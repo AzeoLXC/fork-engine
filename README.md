@@ -1,30 +1,104 @@
-# Cheat Engine — AzeoLXC fork
+# Cheat Engine (AzeoLXC fork)
 
-This is a community-maintained fork of [Cheat Engine](https://github.com/cheat-engine/cheat-engine), maintained by AzeoLXC. It is separate from the official Cheat Engine release.
+Cheat Engine lets you look inside a running Windows program, find values
+like health, score, or item counts, and watch or change them while the
+program runs. People mostly use it with offline games, and it's also a
+handy way to learn how software works under the hood.
+
+This is a community fork maintained by AzeoLXC, with Windows builds
+published on the
+[Releases page](https://github.com/AzeoLXC/cheat-engine/releases). It's
+separate from the official Cheat Engine release.
 
 [Baca dalam Bahasa Indonesia](README_id.md)
 
+> [!NOTE]
+> Please use this on software you own or are allowed to inspect, ideally
+> offline. Modifying online games affects other players, can break the
+> game's rules, and can get your account banned.
+
 ## Download
 
-Get the latest files from the [AzeoLXC releases page](https://github.com/AzeoLXC/cheat-engine/releases). Choose the asset that matches the application you want to inspect:
+Grab the latest build from
+[Releases](https://github.com/AzeoLXC/cheat-engine/releases). There are
+two files, and the right one depends on the program you want to inspect,
+not just on your Windows version:
 
-- **x64** — for 64-bit applications. Use this for most modern Windows games and programs.
-- **x86** — for 32-bit applications.
+- **`x64`** for 64-bit programs. Most modern Windows games and apps are
+  64-bit, so this is usually the one you want.
+- **`x86`** for 32-bit programs, including older games.
 
-Cheat Engine and the target application should use the same architecture. If you are unsure, check whether the target program is 32-bit or 64-bit before downloading.
+Cheat Engine and the target program should match. If scans come up empty
+or the process won't open, a mismatched version is the first thing to
+check.
 
-## Start using Cheat Engine
+Only download from this repository's Releases page. Cheat Engine is a
+popular name for fake downloads, and random sites are an easy way to end
+up with something you didn't ask for.
 
-1. Download and open the x86 or x64 release.
-2. In Cheat Engine, select the running process you want to inspect.
-3. Search for a value you can observe in the application, such as a score or item count.
-4. Change that value in the application, then search again for the new value to narrow the results.
-5. When you have identified the matching address, you can monitor or edit it in Cheat Engine.
+## Your first scan
 
-Cheat Engine also includes a debugger, a disassembler, Lua scripting, and tools for creating standalone trainers. These features are intended for software you own or are authorized to inspect. Use them with offline applications and follow the terms of the game or software you use; modifying online games can affect other players and may violate their rules.
+Here's the basic loop, using a game value you can see on screen:
+
+1. Start the game or program, and note a value you can change, like
+   your score, health, or item count.
+2. Open Cheat Engine and use the process picker to select the running
+   program.
+3. Type the current value into the scan box and click **First Scan**.
+   You'll usually get a long list of possible addresses. That's normal.
+4. Go back to the program and change the value, for example by spending
+   an item or taking damage.
+5. Type the new value and click **Next Scan**. The list gets shorter
+   every round.
+6. Repeat until only one or a few addresses are left. Double-click the
+   address to add it to your list, then edit its value or tick the box
+   to freeze it.
+
+If you don't know the exact value, start with an unknown initial value
+scan, then narrow it down with increased or decreased value scans as
+the number changes in the program.
+
+## What else can it do?
+
+Once you're comfortable with basic scans, there's a lot more in here:
+
+- A debugger and disassembler for following what a program is doing
+- Lua scripting for automating scans and building small tools
+- Pointer scanning, so an address you found can be found again after
+  the program restarts
+- A trainer maker for packaging your changes into a standalone file
+
+You don't need any of that to get started. Basic scans cover most of
+what people open Cheat Engine for.
+
+## If something goes wrong
+
+- **The process won't open:** check the architecture match first. If the
+  target program runs as administrator, Cheat Engine may need to run as
+  administrator too. Some programs protect themselves on purpose;
+  please don't try to work around that.
+- **No results, or the list empties out:** the value on screen may be
+  rounded, stored as a different type, or changed by something else
+  between scans. Start a fresh scan and try a different value type.
+- **The address stops working after a restart:** that's expected.
+  Addresses move between runs, which is what pointer scanning and saved
+  cheat tables are for.
+- **Windows or your antivirus flags the download:** tools that inspect
+  other programs' memory often trip security software. Make sure the
+  file came from this repository's Releases page, and please don't turn
+  off your protection just to run a copy from somewhere else. If a
+  release from here gets flagged, open an issue with your Windows and
+  antivirus versions so it can be looked into.
 
 ## About this fork
 
-This fork is maintained by [AzeoLXC](https://github.com/AzeoLXC). The **View AzeoLXC releases** item in the application opens the releases page. For release-specific questions or to report a problem with this fork, use [GitHub Issues](https://github.com/AzeoLXC/cheat-engine/issues).
+This fork is maintained by [AzeoLXC](https://github.com/AzeoLXC). The
+**View AzeoLXC releases** item inside the app opens this repository's
+Releases page, so checking for a newer build takes one click.
 
-Cheat Engine upstream: [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine)
+Found a problem with this fork, or have a question about a release?
+Please use [GitHub Issues](https://github.com/AzeoLXC/cheat-engine/issues).
+
+Cheat Engine itself comes from the upstream project at
+[github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
+All credit for the tool goes to its original author and contributors.
