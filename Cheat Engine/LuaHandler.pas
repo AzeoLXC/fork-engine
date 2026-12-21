@@ -46,6 +46,7 @@ var
 threadvar
   Thread_LuaVM: PLua_State;
   Thread_LuaRef: integer;
+  LuaExecutionLockDepth: integer;
 
 
 function lua_strtofloat(s: string): double;
@@ -95,6 +96,10 @@ function lua_oldprintoutput:TStrings;
 procedure lua_setPrintOutput(output: TStrings);
 
 function lua_synchronize(L: Plua_State): integer; cdecl;
+procedure LuaEnterExecutionLock;
+procedure LuaLeaveExecutionLock;
+function LuaReleaseExecutionLock: integer;
+procedure LuaReacquireExecutionLock(depth: integer);
 
 resourcestring
   rsPluginAddress = 'Plugin Address';
@@ -300,12 +305,52 @@ begin
   end;
 end;
 
+procedure LuaEnterExecutionLock;
+begin
+  //one Lua VM is shared by every coroutine; serialize entry through
+  //lua_pcall so native threads cannot execute it concurrently
+  if _LuaCS<>nil then
+  begin
+    _LuaCS.Enter;
+    inc(LuaExecutionLockDepth);
+  end;
+end;
+
+procedure LuaLeaveExecutionLock;
+begin
+  if (_LuaCS<>nil) and (LuaExecutionLockDepth>0) then
+  begin
+    dec(LuaExecutionLockDepth);
+    _LuaCS.Leave;
+  end;
+end;
+
+function LuaReleaseExecutionLock: integer;
+begin
+  result:=LuaExecutionLockDepth;
+  while LuaExecutionLockDepth>0 do
+    LuaLeaveExecutionLock;
+end;
+
+procedure LuaReacquireExecutionLock(depth: integer);
+begin
+  while depth>0 do
+  begin
+    LuaEnterExecutionLock;
+    dec(depth);
+  end;
+end;
+
 function lua_pcall(L: Plua_State; nargs, nresults, errf: Integer): Integer; cdecl;
 var
   error: string;
   usesluaengineform: boolean;
   addedexceptionhandler: boolean;
+  stackbase: integer;
 begin
+  LuaEnterExecutionLock;
+  try
+  stackbase:=lua_gettop(L)-nargs-1;
   try
     if lua_isfunction(L, (-nargs)-1)=false then
     begin
@@ -340,7 +385,9 @@ begin
   except
     on e: exception do
     begin
-      lua_pop(L, lua_gettop(L));
+      //restore the caller's stack instead of clearing all of it
+      if lua_gettop(L)>stackbase then
+        lua_pop(L, lua_gettop(L)-stackbase);
       result:=LUA_ERRRUN;
       if addedexceptionhandler then
         errf:=0;
@@ -387,13 +434,16 @@ begin
         if usesluaengineform then
           printoutput:=nil;
 
-        lua_pop(L, lua_gettop(L));
+        lua_pop(L, 1);
       end;
     end
     else
     begin
       //MessageBoxA(0, pchar(Lua_ToString(l, -1)), pchar(rsNonMainthreadLuaError), MB_OK);
     end;
+  end;
+  finally
+    LuaLeaveExecutionLock;
   end;
 end;
 
@@ -3456,6 +3506,7 @@ end;
 function lua_synchronize(L: Plua_State): integer; cdecl;
 var lc: TLuaCaller;
   f: integer;
+  i: integer;
   routine: string;
 begin
   result:=0;
@@ -3487,7 +3538,13 @@ begin
     else
       lc.synchronizeparam:=0;
 
-    tthread.Synchronize(nil, lc.synchronize);
+    //the main thread needs the execution lock to run the callback
+    i:=LuaReleaseExecutionLock;
+    try
+      tthread.Synchronize(nil, lc.synchronize);
+    finally
+      LuaReacquireExecutionLock(i);
+    end;
 
     result:=1;
   end;
@@ -16414,11 +16471,11 @@ begin
   end;
   {$endif}
 
-  if Thread_LuaVM<>nil then
-    Thread_LuaVM:=nil;
-
-  if _LuaVM<>nil then
-    _LuaVM:=nil;
+  //the old VM is intentionally not closed here: resetLuaState runs
+  //inside it, so closing would free the executing state
+  Thread_LuaVM:=nil;
+  Thread_LuaRef:=0;
+  _LuaVM:=nil;
 
   _LuaVM:=lua_open();
 
@@ -17013,7 +17070,7 @@ begin
     lua_register(L, 'cpuid', lua_cpuid);
     lua_register(L, 'gc_setPassive', lua_gc_setPassive);
     lua_register(L, 'gc_setActivate', lua_gc_setPassive);
-    lua_register(L, 'gc_setActive', lua_gc_setPassive);
+    lua_register(L, 'gc_setActive', lua_gc_setActive);
 
     lua_register(L, 'getHotkeyHandlerThread', lua_getHotkeyHandlerThread);
     lua_register(L, 'enumMemoryRegions', lua_enumMemoryRegions);
