@@ -206,26 +206,54 @@ jobs:
           git fetch --tags --force
           previous_tag=$(git tag --merged "$GITHUB_SHA" --sort=-creatordate | grep -vx "$RELEASE_TAG" | head -n 1 || true)
           if [ -n "$previous_tag" ]; then
-            changelog=$(git log --format='- %h %s' "$previous_tag..$GITHUB_SHA")
+            range="$previous_tag..$GITHUB_SHA"
           else
-            changelog=$(git log --format='- %h %s' "$GITHUB_SHA")
+            range="$GITHUB_SHA"
           fi
-          {
-            echo "Fork Engine ${RELEASE_TAG#v} for Windows (x86 and x64 in one installer)."
-            echo
-            echo "Install: run the Setup executable and pick per-user or per-machine. Start Menu shortcuts are created for both architectures; use x64 for 64-bit programs and x86 for 32-bit programs."
-            echo
-            echo "SHA-256:"
-            echo '```'
-            cat package/SHA256SUMS.txt
-            echo '```'
-            echo
-            echo "Based on Cheat Engine by Dark Byte and contributors. Existing Cheat Engine settings are not carried over."
-            echo
-            echo "## Changelog"
-            echo
-            echo "$changelog"
-          } > release-notes.md
+          git log --format='%h %s' "$range" > commits.txt
+          RELEASE_TAG="$RELEASE_TAG" python3 - <<'PYEOF'
+          import os, re, collections
+          tag = os.environ['RELEASE_TAG'].lstrip('v')
+          commits = [l.rstrip() for l in open('commits.txt') if l.strip()]
+          groups = collections.OrderedDict([
+              ('Features', []), ('Fixes', []), ('Docs', []), ('CI and build', []), ('Other', [])])
+          for line in commits:
+              h, _, title = line.partition(' ')
+              kind = title.split('(')[0].split(':')[0].strip().lower()
+              entry = f'- `{h}` {title}'
+              if kind == 'feat': groups['Features'].append(entry)
+              elif kind == 'fix': groups['Fixes'].append(entry)
+              elif kind == 'docs': groups['Docs'].append(entry)
+              elif kind in ('ci', 'build', 'chore'): groups['CI and build'].append(entry)
+              else: groups['Other'].append(entry)
+          sha = open('package/SHA256SUMS.txt').read().strip()
+          out = [f'Fork Engine {tag} for Windows. One installer with both x86 and x64 builds.',
+                 '',
+                 'Install: run the Setup executable and pick per-user or per-machine. Use the x64 shortcut for 64-bit programs and x86 for 32-bit programs.',
+                 '',
+                 f'**SHA-256:** `{sha.split()[0]}`',
+                 '',
+                 'Based on Cheat Engine by Dark Byte and contributors. Existing Cheat Engine settings are not carried over.',
+                 '',
+                 '## Changelog',
+                 '']
+          for name, items in groups.items():
+              if not items: continue
+              out.append(f'### {name} ({len(items)})')
+              out.append('')
+              if len(items) <= 15:
+                  out.extend(items)
+              else:
+                  out.extend(items[:15])
+                  out.append('')
+                  out.append(f'<details><summary>{len(items) - 15} more</summary>')
+                  out.append('')
+                  out.extend(items[15:])
+                  out.append('')
+                  out.append('</details>')
+              out.append('')
+          open('release-notes.md', 'w').write('\n'.join(out))
+          PYEOF
           gh release create "$RELEASE_TAG" "$setup" package/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
