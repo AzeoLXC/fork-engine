@@ -220,7 +220,7 @@ jobs:
           for line in commits:
               h, _, title = line.partition(' ')
               kind = title.split('(')[0].split(':')[0].strip().lower()
-              entry = f'- `{h}` {title}'
+              entry = f'- {h} {title}'
               if kind == 'feat': groups['Features'].append(entry)
               elif kind == 'fix': groups['Fixes'].append(entry)
               elif kind == 'docs': groups['Docs'].append(entry)
