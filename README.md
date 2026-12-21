@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Cheat%20Engine/images/forklogo.png" alt="Fork Engine logo" width="220">
+</p>
+
 # Fork Engine
 
 Fork Engine lets you look inside a running Windows program, find values
@@ -106,6 +110,20 @@ not carried over.
   off your protection just to run a copy from somewhere else. If a
   release from here gets flagged, open an issue with your Windows and
   antivirus versions so it can be looked into.
+
+## Built from source
+
+Fork Engine is built to be standalone and auditable. The app, Lua,
+the VEH debugger, speedhack, tutorials, launcher, TCC libraries, and
+the Java agent are built in CI from source in this repository.
+SQLite, LuaFileSystem, libipt, and libmikmod are vendored under
+`third_party/` with their upstream licenses. The only prebuilt
+binaries left are the Direct3D hooks and Microsoft's
+`dbghelp.dll`/`symsrv.dll`.
+
+Every third-party component, its owner, and its license is listed in
+[THIRD_PARTY.md](THIRD_PARTY.md). Release installers ship with a
+`SHA256SUMS.txt` so downloads can be verified.
 
 ## About this fork
 
