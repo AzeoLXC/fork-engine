@@ -659,6 +659,13 @@ begin
     currentarray:=currentarray[entrynr].ReversePointerlistArray;
   end;
 
+  if result=nil then exit;
+
+  while (result<>nil) and (result.pointervalue>_stopvalue) do
+    result:=result.previous;
+
+  if result=nil then exit;
+
   stopvalue:=result.pointervalue;
 
   //clean up bad results
@@ -1481,14 +1488,14 @@ begin
       for i:=0 to length(memoryregion)-1 do
       begin
         actualread:=0;
-        if readprocessmemory(processhandle,pointer(Memoryregion[i].BaseAddress),buffer,Memoryregion[i].MemorySize,actualread) then
+        if Memoryregion[i].ValidPointerRange and readprocessmemory(processhandle,pointer(Memoryregion[i].BaseAddress),buffer,Memoryregion[i].MemorySize,actualread) then
         begin
           bytepointer:=buffer;
-          lastaddress:=ptrUint(buffer)+Memoryregion[i].MemorySize;
+          lastaddress:=ptrUint(buffer)+Memoryregion[i].MemorySize-processhandler.pointersize;
 
           if processhandler.is64Bit then
           begin
-            while ptrUint(bytepointer)<lastaddress do
+            while ptrUint(bytepointer)<=lastaddress do
             begin
 
 
@@ -1536,7 +1543,7 @@ begin
           end
           else
           begin
-            while ptrUint(bytepointer)<lastaddress do
+            while ptrUint(bytepointer)<=lastaddress do
             begin
 
 
