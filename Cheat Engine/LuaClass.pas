@@ -191,7 +191,7 @@ begin
   if (o<>nil) and (Assigned(InitialAddMetaDataFunction)) then
   begin
     lua_newuserdata(L, o);
-    luaclass_newClassFunction(L, InitialAddMetaDataFunction);
+    luaclass_newClassFunction(L, InitialAddMetaDataFunction, garbagecollectable);
   end
   else
     lua_pushnil(L);
