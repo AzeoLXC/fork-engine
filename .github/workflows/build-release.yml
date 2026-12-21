@@ -20,6 +20,8 @@ jobs:
     env:
       LAZARUS_DIR: C:\lazarus
       PROJECT_DIR: Cheat Engine
+      INNO_VERSION: 7.1.1
+      INNO_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -43,6 +45,27 @@ jobs:
             throw 'lazbuild.exe was not installed at C:\lazarus'
           }
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $innoInstaller = Join-Path $env:TEMP "innosetup-$env:INNO_VERSION-x64.exe"
+          $innoUrl = "https://github.com/jrsoftware/issrc/releases/download/is-$($env:INNO_VERSION -replace '\.', '_')/innosetup-$env:INNO_VERSION-x64.exe"
+          curl.exe -fL --retry 3 --output $innoInstaller $innoUrl
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup download failed with exit code $LASTEXITCODE" }
+          $actualHash = (Get-FileHash $innoInstaller -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $env:INNO_SHA256) {
+            throw "Inno Setup SHA-256 mismatch: expected $env:INNO_SHA256, got $actualHash"
+          }
+          $innoInstall = Start-Process $innoInstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($innoInstall.ExitCode -ne 0) { throw "Inno Setup installer failed with exit code $($innoInstall.ExitCode)" }
+          $iscc = @(
+            "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'ISCC.exe was not found after installing Inno Setup' }
+          "ISCC=$iscc" | Out-File $env:GITHUB_ENV -Append
+
       - name: Build 32-bit and 64-bit binaries
         shell: pwsh
         run: |
@@ -55,61 +78,38 @@ jobs:
             if (-not (Test-Path "$env:PROJECT_DIR\bin\$exe")) { throw "Expected build output $exe was not produced" }
           }
 
-      - name: Prepare self-extracting executables
+      - name: Build Inno Setup installer
         shell: pwsh
         env:
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = $env:RELEASE_TAG
+          $version = $env:RELEASE_TAG -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+') {
+            throw "Release tag '$env:RELEASE_TAG' does not start with a numeric version"
+          }
+          $versionParts = $version -replace '[^0-9.].*$', ''
+          $versionInfo = ($versionParts.Split('.') + @('0', '0', '0', '0'))[0..3] -join '.'
           $date = Get-Date -AsUTC -Format 'yyyyMMdd'
           $hash = $env:GITHUB_SHA.Substring(0, 7)
-          $output = "Fork-Engine_${version}_${date}_${hash}"
+          $outputName = "Fork-Engine_v${version}_${date}_${hash}_Setup"
+          $outputDir = Join-Path $PWD 'package'
           $payload = Join-Path $env:RUNNER_TEMP 'fork-engine-payload'
-          New-Item -ItemType Directory -Force $output | Out-Null
+          New-Item -ItemType Directory -Force $outputDir | Out-Null
           New-Item -ItemType Directory -Force $payload | Out-Null
           Copy-Item "$env:PROJECT_DIR\bin\*" $payload -Recurse
 
-          $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source
-          $sdkArchive = Join-Path $env:RUNNER_TEMP 'lzma-sdk.7z'
-          $sdkDir = Join-Path $env:RUNNER_TEMP 'lzma-sdk'
-          curl.exe -fL --retry 3 --output $sdkArchive 'https://github.com/ip7z/7zip/releases/download/26.03/lzma2603.7z'
-          New-Item -ItemType Directory -Force $sdkDir | Out-Null
-          & $sevenZip x $sdkArchive "-o$sdkDir" -y | Out-Host
-          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract the LZMA SDK' }
-          $sfx = (Get-ChildItem -Path $sdkDir -Recurse -File |
-            Where-Object { $_.Extension -ieq '.sfx' -and $_.Name -ieq '7zSD.sfx' } |
-            Select-Object -First 1).FullName
-          if (-not $sfx) {
-            $sfx = (Get-ChildItem -Path $sdkDir -Recurse -File |
-              Where-Object { $_.Extension -ieq '.sfx' } |
-              Select-Object -First 1).FullName
-          }
-          if (-not $sfx) { throw 'No SFX module was found in the LZMA SDK' }
-
-          function New-Sfx($targetName, $programName) {
-            $config = Join-Path $env:RUNNER_TEMP "$targetName.txt"
-            $configText = ';!@Install@!UTF-8!' + "`r`n" + 'RunProgram="' + $programName + '"' + "`r`n" + ';!@InstallEnd@!' + "`r`n"
-            [IO.File]::WriteAllText($config, $configText, [Text.UTF8Encoding]::new($false))
-            $archive = Join-Path $env:RUNNER_TEMP "$targetName.7z"
-            & $sevenZip a -t7z -mx=9 $archive "$payload\*" | Out-Host
-            if ($LASTEXITCODE -ne 0) { throw "7-Zip failed for $targetName" }
-            $target = Join-Path $output $targetName
-            $targetStream = [IO.File]::Create($target)
-            try {
-              foreach ($part in @($sfx, $config, $archive)) {
-                $partStream = [IO.File]::OpenRead($part)
-                try { $partStream.CopyTo($targetStream) } finally { $partStream.Dispose() }
-              }
-            } finally { $targetStream.Dispose() }
-            if (-not (Test-Path $target)) { throw "SFX creation failed for $targetName" }
-          }
-
-          New-Sfx "${output}_x86.exe" 'forkengine-i386.exe'
-          New-Sfx "${output}_x64.exe" 'forkengine-x86_64.exe'
-          "PACKAGE_DIR=$output" | Out-File $env:GITHUB_ENV -Append
-          "X86_FILE=$output\${output}_x86.exe" | Out-File $env:GITHUB_ENV -Append
-          "X64_FILE=$output\${output}_x64.exe" | Out-File $env:GITHUB_ENV -Append
+          & $env:ISCC 'installer\fork-engine.iss' `
+            "/DAppVersion=$version" `
+            "/DVersionInfoVersion=$versionInfo" `
+            "/DSourceDir=$payload" `
+            "/O$outputDir" `
+            "/F$outputName"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed with exit code $LASTEXITCODE" }
+          $setupFile = Join-Path $outputDir "$outputName.exe"
+          if (-not (Test-Path $setupFile)) { throw "Installer $setupFile was not produced" }
+          "PACKAGE_DIR=$outputDir" | Out-File $env:GITHUB_ENV -Append
+          "SETUP_FILE=$setupFile" | Out-File $env:GITHUB_ENV -Append
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -117,6 +117,8 @@ jobs:
           name: fork-engine-${{ github.sha }}
           path: ${{ env.PACKAGE_DIR }}\*.exe
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 
       - name: Create GitHub release
         if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
@@ -125,7 +127,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         shell: pwsh
         run: |
-          gh release create "$env:RELEASE_TAG" "$env:X86_FILE" "$env:X64_FILE" `
+          gh release create "$env:RELEASE_TAG" "$env:SETUP_FILE" `
             --target "$env:GITHUB_SHA" `
             --title "Fork Engine $($env:RELEASE_TAG -replace '^v', '')" `
             --generate-notes
