@@ -20,8 +20,8 @@ uses
      debuggertypedefinitions, commonTypeDefs, betterControls;
 
 const
-  ceversion=0.01;
-  strVersionPart='0.0.1';
+  ceversion=0.02;
+  strVersionPart='0.0.2';
 {$ifdef altname}  //i'd use $MACRO ON but fpc bugs out
   strCheatEngine='Runtime Modifier'; //if you change this, also change it in first.pas
   strCheatTable='Code Table';   //because it contains code.... duh.....
