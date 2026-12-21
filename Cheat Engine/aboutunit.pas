@@ -140,8 +140,7 @@ begin
 
   UpdateDBVMStatus;
 
-  {$ifdef altname}
-  rs := TResourceStream.Create(HInstance, 'IMAGES_ALT_CELOGO', RT_RCDATA);
+  rs := TResourceStream.Create(HInstance, 'IMAGES_CELOGO', RT_RCDATA);
   logopic:=TPicture.Create;
   logopic.LoadFromStreamWithFileExt(rs,'.PNG');
   image1.Picture:=logopic;
@@ -150,7 +149,6 @@ begin
 
   logopic.free;
   freeandnil(rs);
-  {$endif}
 
 
 
@@ -158,7 +156,7 @@ end;
 
 procedure TAbout.Label4Click(Sender: TObject);
 begin
-  shellexecute(0,'open',pchar('https://www.patreon.com/cheatengine'),nil,nil,sw_maximize);
+  shellexecute(0,'open',pchar('https://github.com/AzeoLXC/fork-engine'),nil,nil,sw_maximize);
 end;
 
 procedure TAbout.Label1Click(Sender: TObject);
@@ -168,12 +166,12 @@ end;
 
 procedure TAbout.Label8Click(Sender: TObject);
 begin
-  ShellExecute(0, pchar('open'),pchar('https://cheatengine.org/'), pchar(''),pchar(''), SW_MAXIMIZE	);
+  ShellExecute(0, pchar('open'),pchar('https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Home.md'), pchar(''),pchar(''), SW_MAXIMIZE	);
 end;
 
 procedure TAbout.Label9Click(Sender: TObject);
 begin
-  ShellExecute(0, pchar('open'),pchar('http://forum.cheatengine.org/'), pchar(''),pchar(''), SW_MAXIMIZE	);
+  ShellExecute(0, pchar('open'),pchar('https://github.com/AzeoLXC/fork-engine/issues'), pchar(''),pchar(''), SW_MAXIMIZE	);
 end;
 
 procedure TAbout.Image1MouseDown(Sender: TObject; Button: TMouseButton;
