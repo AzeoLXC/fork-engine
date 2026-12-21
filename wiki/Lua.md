@@ -19,7 +19,7 @@ open it, that script is what this page is about.
 
 Fork Engine has its own version numbering, starting at 0.0.1.
 `getCEVersion()` therefore returns a small number (for example
-`0.03` for version 0.0.2), not the 7.x values from official Cheat
+`0.04` for version 0.0.2), not the 7.x values from official Cheat
 Engine. Scripts that check `getCEVersion()` against a 7.x minimum
 will think Fork Engine is too old. If you write scripts for Fork
 Engine, check for the features you need instead of a version floor,
