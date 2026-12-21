@@ -381,6 +381,7 @@ var
 
   newL: Plua_State;
   paramstart, paramcount: integer;
+  lockdepth: integer;
 begin
   result:=0;
   c:=luaclass_getClassObject(L, @paramstart, @paramcount);
@@ -416,7 +417,12 @@ begin
     else
       c.syncparam:=0;
 
-    c.Synchronize(c, c.sync);
+    lockdepth:=LuaReleaseExecutionLock;
+    try
+      c.Synchronize(c, c.sync);
+    finally
+      LuaReacquireExecutionLock(lockdepth);
+    end;
 
     luaL_unref(L, LUA_REGISTRYINDEX, f);
 
