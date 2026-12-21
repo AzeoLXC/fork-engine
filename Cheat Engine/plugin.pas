@@ -1603,7 +1603,7 @@ begin
     for i:=0 to length(plugins)-1 do
     begin
       //check if it was loaded already or not
-      if s=uppercase(plugins[length(plugins)-1].dllname) then
+      if s=uppercase(plugins[i].dllname) then
       begin
         result:=i;
         exit; //already in the list so no need to load again
@@ -1640,11 +1640,18 @@ begin
     GetVersion:=getprocaddress(hmodule,'GetVersion');
 
 
-  if not assigned(GetVersion) then raise exception.Create(Format(rsErrorLoadingTheDllIsMissingTheCEPlugin_GetVersionE, [dllname]));
+  if not assigned(GetVersion) then
+  begin
+    freelibrary(hmodule);
+    raise exception.Create(Format(rsErrorLoadingTheDllIsMissingTheCEPlugin_GetVersionE, [dllname]));
+  end;
   if GetVersion(PluginVersion,sizeof(TPluginVersion)) then
   begin
     if PluginVersion.version>currentpluginversion then
+    begin
+      freelibrary(hmodule);
       raise exception.Create(Format(rsErrorLoadingThisDllRequiresANewerVersionOfCeToFunc, [dllname]));
+    end;
 
     pluginCS.enter;
     try
@@ -1680,6 +1687,7 @@ begin
         on e: exception do
         begin
           setlength(plugins,length(plugins)-1);
+          freelibrary(hmodule);
           raise exception.create(e.message);
         end;
       end;
@@ -1687,7 +1695,11 @@ begin
       pluginCS.leave;
     end;
 
-  end else raise exception.Create(Format(rsErrorLoadingTheGetVersionFunctionReturnedFALSE, [dllname]));
+  end else
+  begin
+    freelibrary(hmodule);
+    raise exception.Create(Format(rsErrorLoadingTheGetVersionFunctionReturnedFALSE, [dllname]));
+  end;
 end;
 
 
