@@ -20,14 +20,19 @@ separate from the official Cheat Engine release.
 ## Download
 
 Grab the latest build from
-[Releases](https://github.com/AzeoLXC/fork-engine/releases). There are
-two files, and the right one depends on the program you want to inspect,
-not just on your Windows version:
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). There is
+one installer, **`Fork-Engine_..._Setup.exe`**. Run it and pick whether
+to install for just your user or for everyone on the PC; no
+administrator rights are needed for a per-user install. Fork Engine
+shows up in the Start Menu and can be removed again from Windows
+Settings like any other app.
 
-- **`Fork-Engine_..._x64.exe`** for 64-bit programs. Most modern Windows
-  games and apps are 64-bit, so this is usually the one you want.
-- **`Fork-Engine_..._x86.exe`** for 32-bit programs, including older
-  games.
+The installer contains both builds. Which one you launch depends on the
+program you want to inspect, not just on your Windows version:
+
+- **Fork Engine (x64)** for 64-bit programs. Most modern Windows games
+  and apps are 64-bit, so this is usually the one you want.
+- **Fork Engine (x86)** for 32-bit programs, including older games.
 
 Fork Engine and the target program should match. If scans come up empty
 or the process won't open, a mismatched version is the first thing to
