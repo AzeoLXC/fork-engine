@@ -31,30 +31,37 @@ plainly instead of guessed.
 - **EDK II `mpService.h`**: Intel, BSD-2-Clause-Patent.
 - **Direct3D hooks** (`Cheat Engine/Direct x mess/`) and
   **CEJVMTI** (`Cheat Engine/Java/CEJVMTI/`): Cheat Engine
-  components, source in this repository.
+  components, source in this repository. CEJVMTI is built in CI;
+  the Direct3D hook binaries are still prebuilt (see below).
+- **SQLite 3.8.8** (`third_party/sqlite/`): public domain, by the
+  SQLite developers. Built in CI as `sqlite3.dll`.
+- **LuaFileSystem 1.6.3** (`third_party/luafilesystem/`): Kepler
+  Project, MIT-style license in `third_party/luafilesystem/LICENSE`.
+  Built in CI as `lfs.dll`.
+- **Intel Processor Trace decoder library (libipt) 1.5**
+  (`third_party/libipt/`): Intel Corporation, BSD-3-Clause license
+  in `third_party/libipt/LICENSE`. Built in CI as `libipt-32.dll`
+  and `libipt-64.dll`.
+- **libmikmod 3.1.18** (`third_party/libmikmod/`): Miodrag Vallat
+  and contributors, GNU Library General Public License version 2
+  or later (`third_party/libmikmod/COPYING.LIB`; the LGPL 2.1 text
+  is in `third_party/libmikmod/COPYING.LESSER`). Built in CI as
+  `libmikmod32.dll` and `libmikmod64.dll`.
 
 ## Prebuilt binaries shipped in the installer
 
-Every shipped binary is listed with its SHA-256 in
-`installer/payload-manifest.sha256` and verified in CI.
+Every prebuilt binary below is listed with its SHA-256 in
+`installer/payload-manifest.sha256` and verified in CI. Binaries
+built in CI from the sources above are not in that manifest.
 
 - **Microsoft `dbghelp.dll` / `symsrv.dll`** (10.0.22000.194, plus
   6.3.9600.x under `win64/old/`): proprietary Microsoft binaries,
   redistributed unmodified for symbol handling. Not Fork Engine
   code and not open source.
-- **SQLite 3.8.8** (`sqlite3.dll`): public domain, by the SQLite
-  developers.
-- **LuaFileSystem 1.6.3** (`lfs.dll`): Kepler Project. Source is
-  not in this repository yet.
-- **Intel Processor Trace** (`libipt-32.dll`, `libipt-64.dll`):
-  Intel. Source is not in this repository yet.
-- **libmikmod** (`libmikmod32.dll`, `libmikmod64.dll`): source is
-  not in this repository yet.
-- **Lua 5.3.0 binaries** (`lua53-32.dll`, `lua53-64.dll`,
-  `lua_extra/`): built from the Lua source above; being moved to
-  CI builds from that source.
-- **Direct3D hook and CEJVMTI binaries**: built from the sources
-  above; being moved to CI builds from those sources.
+- **Direct3D hook binaries** (`CED3D10Hook.dll`, `CED3D11Hook.dll`,
+  `ced3d9hook.dll`, `d3dhook.dll`, and their 64-bit variants):
+  built from the Direct3D hook source above, but still shipped
+  prebuilt until they can be built in CI.
 
 ## License not yet proven from repository contents
 
