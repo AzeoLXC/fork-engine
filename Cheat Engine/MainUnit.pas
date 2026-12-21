@@ -3948,7 +3948,7 @@ begin
   {$ifdef darwin}
   OpenDocument(pchar(ExtractFilePath(application.ExeName)+'../Lua/celua.txt'));
   {$else}
-  ShellExecute(0,'open',pchar(ExtractFilePath(application.ExeName)+'celua.txt'),nil,nil,SW_SHOW);
+  ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Lua.md',nil,nil,SW_SHOW);
   {$endif}
 
 end;
@@ -5899,19 +5899,19 @@ begin
   callhelp := False;
   Result := True;
 
-  wikipath:='https://wiki.cheatengine.org/index.php';
+  wikipath:='https://github.com/AzeoLXC/fork-engine/blob/main/wiki/';
   wikiurl:='';
 
   if command = HELP_CONTEXT then
   begin
     case data of
-      1:    wikiurl:='?';
-      2:    wikiurl:='?title=Help_File:AboutLong';
-      4:    wikiurl:='?title=Tutorials:AttachToProcess';
-      11:   wikiurl:='?title=Help_File:Table_Extras';
-      12:   wikiurl:='?title=Help_File:Memory_view';
-      19:   wikiurl:='?title=Cheat_Engine:Lua';
-      1089: wikiurl:='?title=Cheat_Engine:Auto_Assembler';
+      1:    wikiurl:='Home.md';
+      2:    wikiurl:='About.md';
+      4:    wikiurl:='Attach-to-Process.md';
+      11:   wikiurl:='Table-Extras.md';
+      12:   wikiurl:='Memory-View.md';
+      19:   wikiurl:='Lua.md';
+      1089: wikiurl:='Auto-Assembler.md';
     end;
 
     {$ifdef windows}
@@ -7297,7 +7297,7 @@ end;
 procedure TMainForm.LogoClick(Sender: TObject);
 var s: string;
 begin
-  s:=format('http://www.cheatengine.org/?referredby=CE%.2f',[ceversion]);
+  s:='https://github.com/AzeoLXC/fork-engine';
   if messagedlg(rsDoYouWantToGoToTheCheatEngineWebsite, mtConfirmation,
     [mbYes, mbNo], 0) = mrYes then
     ShellExecute(0, PChar('open'), PChar(s),
@@ -11137,7 +11137,7 @@ end;
 
 procedure TMainForm.Helpindex1Click(Sender: TObject);
 begin
-  ShellExecute(0,'open','https://wiki.cheatengine.org/index.php',nil,nil,SW_SHOW);
+  ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Home.md',nil,nil,SW_SHOW);
 //  Application.HelpContext(1);
 end;
 
