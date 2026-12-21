@@ -10,7 +10,7 @@ with Windows builds published on the
 [Releases page](https://github.com/AzeoLXC/fork-engine/releases). It's
 separate from the official Cheat Engine release.
 
-[Baca dalam Bahasa Indonesia](README_id.md)
+[English](README.md) | [简体中文](README_zh-CN.md) | [Español](README_es.md) | [Deutsch](README_de.md) | [日本語](README_ja.md) | [Français](README_fr.md) | [Português (Brasil)](README_pt-BR.md) | [Русский](README_ru.md) | [한국어](README_ko.md) | [Bahasa Indonesia](README_id.md)
 
 > [!NOTE]
 > Please use this on software you own or are allowed to inspect, ideally
