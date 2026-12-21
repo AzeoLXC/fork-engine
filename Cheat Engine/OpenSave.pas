@@ -286,7 +286,7 @@ begin
   //same-directory temp file + replace, so a crash or write error
   //never leaves a truncated table behind
   {$ifdef windows}
-  if not MoveFileEx(pchar(tempfilename), pchar(filename), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+  if not MoveFileEx(pchar(tempfilename), pchar(filename), MOVEFILE_REPLACE_EXISTING or $00000008 {MOVEFILE_WRITE_THROUGH}) then
     raise exception.Create('Could not replace '+filename+' (error '+inttostr(GetLastError)+')');
   {$else}
   if not RenameFile(tempfilename, filename) then
@@ -394,7 +394,7 @@ begin
 
       mainform.addresslist.clear;
       advancedoptions.clear;
-      Comments.Memo1.Text:='';
+      Commentsunit.Comments.Memo1.Text:='';
     end;
 
 
