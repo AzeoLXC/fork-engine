@@ -1,14 +1,14 @@
-# Cheat Engine (fork AzeoLXC)
+# Fork Engine
 
-Cheat Engine membantumu melihat isi program Windows yang sedang berjalan,
+Fork Engine membantumu melihat isi program Windows yang sedang berjalan,
 mencari nilai seperti health, skor, atau jumlah item, lalu memantau atau
 mengubahnya saat program berjalan. Kebanyakan orang memakainya untuk game
 offline, dan alat ini juga enak buat belajar cara kerja software dari
 dalam.
 
-Ini adalah fork komunitas yang dikelola AzeoLXC, dengan build Windows
-yang diterbitkan di
-[halaman Releases](https://github.com/AzeoLXC/cheat-engine/releases).
+Fork Engine adalah fork komunitas dari Cheat Engine yang dikelola
+AzeoLXC, dengan build Windows yang diterbitkan di
+[halaman Releases](https://github.com/AzeoLXC/fork-engine/releases).
 Fork ini terpisah dari rilis resmi Cheat Engine.
 
 [Read in English](README.md)
@@ -21,19 +21,21 @@ Fork ini terpisah dari rilis resmi Cheat Engine.
 ## Unduh
 
 Ambil build terbaru dari
-[Releases](https://github.com/AzeoLXC/cheat-engine/releases). Ada dua
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). Ada dua
 file, dan pilihan yang benar tergantung program yang ingin kamu periksa,
 bukan cuma versi Windows-mu:
 
-- **`x64`** untuk program 64-bit. Sebagian besar game dan aplikasi
-  Windows modern sudah 64-bit, jadi biasanya ini yang kamu butuhkan.
-- **`x86`** untuk program 32-bit, termasuk game lama.
+- **`Fork-Engine_..._x64.exe`** untuk program 64-bit. Sebagian besar
+  game dan aplikasi Windows modern sudah 64-bit, jadi biasanya ini yang
+  kamu butuhkan.
+- **`Fork-Engine_..._x86.exe`** untuk program 32-bit, termasuk game
+  lama.
 
-Cheat Engine dan program target sebaiknya sama arsitekturnya. Kalau hasil
+Fork Engine dan program target sebaiknya sama arsitekturnya. Kalau hasil
 scan kosong atau prosesnya tidak bisa dibuka, versi yang tidak cocok
 adalah hal pertama yang perlu dicek.
 
-Unduh hanya dari halaman Releases repo ini. Nama Cheat Engine sering
+Unduh hanya dari halaman Releases repo ini. Alat seperti ini sering
 dipakai untuk unduhan palsu, dan situs random adalah cara gampang untuk
 mendapat file yang tidak kamu minta.
 
@@ -43,7 +45,7 @@ Ini alur dasarnya, memakai nilai game yang bisa kamu lihat di layar:
 
 1. Jalankan game atau programnya, lalu catat nilai yang bisa kamu ubah,
    misalnya skor, health, atau jumlah item.
-2. Buka Cheat Engine dan pakai pemilih proses untuk memilih program yang
+2. Buka Fork Engine dan pakai pemilih proses untuk memilih program yang
    sedang berjalan.
 3. Ketik nilai saat ini di kotak scan, lalu klik **First Scan**.
    Biasanya hasilnya daftar alamat yang panjang. Itu normal.
@@ -70,12 +72,23 @@ Setelah nyaman dengan scan dasar, masih banyak yang bisa dijelajahi:
 - Trainer maker untuk membungkus perubahanmu jadi file mandiri
 
 Kamu tidak butuh semua itu untuk mulai. Scan dasar sudah mencakup
-sebagian besar alasan orang membuka Cheat Engine.
+sebagian besar alasan orang membuka Fork Engine.
+
+## Kompatibilitas
+
+Rebrand ini nama baru, bukan format baru. Cheat table (`.CT`), trainer
+(`.CETRAINER`), script Lua, dan plugin dari Cheat Engine tetap bekerja
+seperti sebelumnya.
+
+Setting adalah satu-satunya pengecualian: Fork Engine menyimpan
+setting-nya sendiri di `HKEY_CURRENT_USER\Software\Fork Engine`,
+terpisah dari instalasi Cheat Engine resmi, jadi setting Cheat Engine
+yang sudah ada tidak ikut terbawa.
 
 ## Kalau ada masalah
 
 - **Proses tidak bisa dibuka:** cek dulu kecocokan arsitekturnya. Kalau
-  program target berjalan sebagai administrator, Cheat Engine mungkin
+  program target berjalan sebagai administrator, Fork Engine mungkin
   juga perlu berjalan sebagai administrator. Sebagian program memang
   melindungi dirinya; tolong jangan mencoba mengakali perlindungan itu.
 - **Hasil kosong, atau daftarnya habis:** nilai di layar mungkin
@@ -93,13 +106,14 @@ sebagian besar alasan orang membuka Cheat Engine.
 
 ## Tentang fork ini
 
-Fork ini dikelola oleh [AzeoLXC](https://github.com/AzeoLXC). Menu
-**View AzeoLXC releases** di dalam aplikasi membuka halaman Releases repo
+Fork ini dikelola oleh [AzeoLXC](https://github.com/AzeoLXC). Tautan
+**Fork maintained by AzeoLXC** di jendela About aplikasi membuka repo
 ini, jadi mengecek build yang lebih baru cukup satu klik.
 
 Menemukan masalah pada fork ini, atau punya pertanyaan soal rilis?
-Silakan pakai [GitHub Issues](https://github.com/AzeoLXC/cheat-engine/issues).
+Silakan pakai [GitHub Issues](https://github.com/AzeoLXC/fork-engine/issues).
 
-Cheat Engine sendiri berasal dari proyek upstream di
+Fork Engine berbasis Cheat Engine, dari proyek upstream di
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
-Semua kredit untuk alat ini milik penulis asli dan para kontributornya.
+Semua kredit untuk alat aslinya milik penulisnya, Dark Byte, dan para
+kontributornya.
