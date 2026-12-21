@@ -145,6 +145,33 @@ jobs:
             if (-not (Test-Path "$env:PROJECT_DIR\bin\$exe")) { throw "Expected build output $exe was not produced" }
           }
 
+      - name: Build bundled components from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $projects = @(
+            @{ Path = 'Cheat Engine\VEHDebug\vehdebug.lpi'; Modes = @('release 32', 'release 64') },
+            @{ Path = 'Cheat Engine\speedhack\speedhack.lpi'; Modes = @('32-bit', '64-bit') },
+            @{ Path = 'Cheat Engine\Tutorial\tutorial.lpi'; Modes = @('release 32-Bit', 'release 64-Bit') },
+            @{ Path = 'Cheat Engine\launcher\cheatengine.lpi'; Modes = @('release') }
+          )
+          foreach ($project in $projects) {
+            foreach ($mode in $project.Modes) {
+              $log = & "$env:LAZARUS_DIR\lazbuild.exe" $project.Path --build-mode=$mode 2>&1
+              $code = $LASTEXITCODE
+              $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+              if ($code -ne 0) {
+                $log | Where-Object { $_ -match 'Error:|Fatal:|error:' } | Select-Object -First 20 | ForEach-Object {
+                  Write-Host "::error::$($_ -replace '%','%25')"
+                }
+                throw "$($project.Path) ($mode) build failed with exit code $code"
+              }
+            }
+          }
+          foreach ($file in @('vehdebug-i386.dll', 'vehdebug-x86_64.dll', 'speedhack-i386.dll', 'speedhack-x86_64.dll', 'tutorial-i386.exe', 'tutorial-x86_64.exe', 'Fork Engine.exe')) {
+            if (-not (Test-Path "Cheat Engine\bin\$file")) { throw "Expected component $file was not produced" }
+          }
+
       - name: Build Inno Setup installer
         shell: pwsh
         env:
