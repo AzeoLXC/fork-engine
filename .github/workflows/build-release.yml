@@ -203,7 +203,8 @@ jobs:
         run: |
           set -euo pipefail
           setup=$(ls package/Fork-Engine_*_Setup.exe)
-          previous_tag=$(git tag --merged "$GITHUB_SHA" --sort=-v:refname | grep -vx "$RELEASE_TAG" | head -n 1 || true)
+          git fetch --tags --force
+          previous_tag=$(git tag --merged "$GITHUB_SHA" --sort=-creatordate | grep -vx "$RELEASE_TAG" | head -n 1 || true)
           if [ -n "$previous_tag" ]; then
             changelog=$(git log --format='- %h %s' "$previous_tag..$GITHUB_SHA")
           else
