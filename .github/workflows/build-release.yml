@@ -102,7 +102,7 @@ jobs:
             if ($actual -ne $expected) { throw "Manifest SHA-256 mismatch for ${path}: expected $expected, got $actual" }
           }
 
-      - name: Build Lua 5.3 from source
+      - name: Build Lua and CEJVMTI from source
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -119,6 +119,17 @@ jobs:
                 Write-Host "::error::$($_ -replace '%','%25')"
               }
               throw "Lua $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-cejvmti.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "CEJVMTI $($arch.Bits)-bit build failed with exit code $code"
             }
           }
           $src = 'Cheat Engine\lua53\lua53\src'
