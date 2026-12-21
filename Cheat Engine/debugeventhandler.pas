@@ -2675,7 +2675,7 @@ begin
         begin
           //no override, let's be kind and only unset those that are actually used
           for i:=0 to ActiveBPList.count-1 do
-            TDebuggerthread(debuggerthread).UnsetBreakpoint(breakpointlist[i], currentthread.context);
+            TDebuggerthread(debuggerthread).UnsetBreakpoint(ActiveBPList[i], currentthread.context);
 
           currentthread.setContext(cfDebug);
         end;
