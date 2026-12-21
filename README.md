@@ -120,3 +120,6 @@ Fork Engine is based on Cheat Engine, from the upstream project at
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
 All credit for the original tool goes to its author, Dark Byte, and its
 contributors.
+
+Third-party components, their owners, and their licenses are listed
+in [THIRD_PARTY.md](THIRD_PARTY.md).
