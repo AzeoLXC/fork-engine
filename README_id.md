@@ -21,15 +21,19 @@ Fork ini terpisah dari rilis resmi Cheat Engine.
 ## Unduh
 
 Ambil build terbaru dari
-[Releases](https://github.com/AzeoLXC/fork-engine/releases). Ada dua
-file, dan pilihan yang benar tergantung program yang ingin kamu periksa,
-bukan cuma versi Windows-mu:
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). Ada satu
+installer, **`Fork-Engine_..._Setup.exe`**. Jalankan, lalu pilih mau
+install untuk user kamu saja atau untuk semua user di PC; install
+per-user tidak butuh hak administrator. Fork Engine muncul di Start
+Menu dan bisa dihapus lagi dari Windows Settings seperti aplikasi lain.
 
-- **`Fork-Engine_..._x64.exe`** untuk program 64-bit. Sebagian besar
-  game dan aplikasi Windows modern sudah 64-bit, jadi biasanya ini yang
-  kamu butuhkan.
-- **`Fork-Engine_..._x86.exe`** untuk program 32-bit, termasuk game
-  lama.
+Installer-nya berisi kedua build. Yang kamu jalankan tergantung program
+yang ingin kamu periksa, bukan cuma versi Windows-mu:
+
+- **Fork Engine (x64)** untuk program 64-bit. Sebagian besar game dan
+  aplikasi Windows modern sudah 64-bit, jadi biasanya ini yang kamu
+  butuhkan.
+- **Fork Engine (x86)** untuk program 32-bit, termasuk game lama.
 
 Fork Engine dan program target sebaiknya sama arsitekturnya. Kalau hasil
 scan kosong atau prosesnya tidak bisa dibuka, versi yang tidak cocok
