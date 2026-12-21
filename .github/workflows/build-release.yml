@@ -102,6 +102,24 @@ jobs:
             if ($actual -ne $expected) { throw "Manifest SHA-256 mismatch for ${path}: expected $expected, got $actual" }
           }
 
+      - name: Build Lua 5.3 from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vcvars = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio" -Recurse -Filter vcvarsall.bat | Select-Object -First 1
+          if (-not $vcvars) { throw 'vcvarsall.bat not found' }
+          $src = 'Cheat Engine\lua53\lua53\src'
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $bits = $arch.Bits
+            $cmd = "`"$($vcvars.FullName)`" $($arch.Vc) && cd /d `"$src`" && del /q *.obj *.lib 2>nul & cl /nologo /MT /O2 /c /DLUA_BUILD_AS_DLL /DLUA_USER_H=\"lua_user.h\" *.c && ren lua.obj lua.o && ren luac.obj luac.o && copy /y luac.o luac.obj && link /nologo /DLL /IMPLIB:lua53-$bits.lib /OUT:lua53-$bits.dll *.obj && link /nologo /OUT:lua$bits.exe lua.o lua53-$bits.lib && lib /nologo /OUT:lua53-$bits-static.lib *.obj && link /nologo /OUT:luac$bits.exe luac.o lua53-$bits-static.lib"
+            cmd /c $cmd
+            if ($LASTEXITCODE -ne 0) { throw "Lua $bits-bit build failed" }
+            Copy-Item "$src\lua53-$bits.dll" "Cheat Engine\bin\lua53-$bits.dll" -Force
+          }
+          Copy-Item "$src\lua64.exe" 'Cheat Engine\bin\lua_extra\lua.exe' -Force
+          Copy-Item "$src\luac32.exe" 'Cheat Engine\bin\lua_extra\luac32.exe' -Force
+          Copy-Item "$src\luac64.exe" 'Cheat Engine\bin\lua_extra\luac64.exe' -Force
+
       - name: Build 32-bit and 64-bit binaries
         shell: pwsh
         run: |
