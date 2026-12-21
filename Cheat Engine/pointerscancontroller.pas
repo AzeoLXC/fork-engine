@@ -2007,6 +2007,17 @@ begin
                   overflowqueue[oldstart+i]:=overflowqueuebuffer[i];
 
                 overflowqueuecs.leave;
+
+                //buffer slots are reusable now; detach the dynamic
+                //arrays the queued copies still reference
+                overfloqeueuebufferpos:=0;
+                for i:=0 to 127 do
+                begin
+                  overflowqueuebuffer[i].tempresults:=nil;
+                  overflowqueuebuffer[i].valuelist:=nil;
+                  setlength(overflowqueuebuffer[i].tempresults,maxlevel+1);
+                  setlength(overflowqueuebuffer[i].valuelist,maxlevel+1);
+                end;
               end;
 
 
@@ -2021,8 +2032,8 @@ begin
 
           overflowqueuecs.enter;
           oldstart:=length(overflowqueue);
-          setlength(overflowqueue,length(overflowqueue)+length(overflowqueuebuffer));
-          for i:=0 to length(overflowqueuebuffer)-1 do
+          setlength(overflowqueue,length(overflowqueue)+overfloqeueuebufferpos);
+          for i:=0 to overfloqeueuebufferpos-1 do
             overflowqueue[oldstart+i]:=overflowqueuebuffer[i];
 
           overflowqueuecs.leave;
