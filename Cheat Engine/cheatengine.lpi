@@ -25,12 +25,12 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <AutoIncrementBuild Value="True"/>
-      <MajorVersionNr Value="7"/>
-      <MinorVersionNr Value="5"/>
-      <BuildNr Value="7712"/>
+      <MajorVersionNr Value="0"/>
+      <MinorVersionNr Value="0"/>
+      <BuildNr Value="1"/>
       <Language Value="041C"/>
       <CharSet Value="04B0"/>
-      <StringTable CompanyName="AzeoLXC" FileDescription="Fork Engine" ProductVersion="7.5"/>
+      <StringTable CompanyName="AzeoLXC" FileDescription="Fork Engine" ProductVersion="0.0.1"/>
     </VersionInfo>
     <BuildModes Count="11">
       <Item1 Name="Release 32-Bit" Default="True"/>
