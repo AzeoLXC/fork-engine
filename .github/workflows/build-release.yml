@@ -1,4 +1,4 @@
-name: Build and release Cheat Engine
+name: Build and release Fork Engine
 
 on:
   workflow_dispatch:
@@ -35,8 +35,10 @@ jobs:
           $cross = "$base/lazarus-2.2.2-fpc-3.2.2-cross-i386-win32-win64.exe/download"
           curl.exe -fL --retry 3 --output "$env:TEMP\lazarus.exe" $native
           curl.exe -fL --retry 3 --output "$env:TEMP\lazarus-cross-i386.exe" $cross
-          Start-Process "$env:TEMP\lazarus.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
-          Start-Process "$env:TEMP\lazarus-cross-i386.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $nativeInstall = Start-Process "$env:TEMP\lazarus.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($nativeInstall.ExitCode -ne 0) { throw "Lazarus installer failed with exit code $($nativeInstall.ExitCode)" }
+          $crossInstall = Start-Process "$env:TEMP\lazarus-cross-i386.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($crossInstall.ExitCode -ne 0) { throw "Lazarus cross installer failed with exit code $($crossInstall.ExitCode)" }
           if (-not (Test-Path "$env:LAZARUS_DIR\lazbuild.exe")) {
             throw 'lazbuild.exe was not installed at C:\lazarus'
           }
@@ -46,7 +48,12 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           & "$env:LAZARUS_DIR\lazbuild.exe" "$env:PROJECT_DIR\cheatengine.lpi" --build-mode='Release 32-Bit'
+          if ($LASTEXITCODE -ne 0) { throw "32-bit build failed with exit code $LASTEXITCODE" }
           & "$env:LAZARUS_DIR\lazbuild.exe" "$env:PROJECT_DIR\cheatengine.lpi" --build-mode='Release 64-Bit'
+          if ($LASTEXITCODE -ne 0) { throw "64-bit build failed with exit code $LASTEXITCODE" }
+          foreach ($exe in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
+            if (-not (Test-Path "$env:PROJECT_DIR\bin\$exe")) { throw "Expected build output $exe was not produced" }
+          }
 
       - name: Prepare self-extracting executables
         shell: pwsh
@@ -57,8 +64,8 @@ jobs:
           $version = $env:RELEASE_TAG
           $date = Get-Date -AsUTC -Format 'yyyyMMdd'
           $hash = $env:GITHUB_SHA.Substring(0, 7)
-          $output = "Cheat-Engine_${version}_${date}_${hash}"
-          $payload = Join-Path $env:RUNNER_TEMP 'cheat-engine-payload'
+          $output = "Fork-Engine_${version}_${date}_${hash}"
+          $payload = Join-Path $env:RUNNER_TEMP 'fork-engine-payload'
           New-Item -ItemType Directory -Force $output | Out-Null
           New-Item -ItemType Directory -Force $payload | Out-Null
           Copy-Item "$env:PROJECT_DIR\bin\*" $payload -Recurse
@@ -98,8 +105,8 @@ jobs:
             if (-not (Test-Path $target)) { throw "SFX creation failed for $targetName" }
           }
 
-          New-Sfx "${output}_x86.exe" 'cheatengine-i386.exe'
-          New-Sfx "${output}_x64.exe" 'cheatengine-x86_64.exe'
+          New-Sfx "${output}_x86.exe" 'forkengine-i386.exe'
+          New-Sfx "${output}_x64.exe" 'forkengine-x86_64.exe'
           "PACKAGE_DIR=$output" | Out-File $env:GITHUB_ENV -Append
           "X86_FILE=$output\${output}_x86.exe" | Out-File $env:GITHUB_ENV -Append
           "X64_FILE=$output\${output}_x64.exe" | Out-File $env:GITHUB_ENV -Append
@@ -107,7 +114,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cheat-engine-${{ github.sha }}
+          name: fork-engine-${{ github.sha }}
           path: ${{ env.PACKAGE_DIR }}\*.exe
           if-no-files-found: error
 
@@ -120,5 +127,6 @@ jobs:
         run: |
           gh release create "$env:RELEASE_TAG" "$env:X86_FILE" "$env:X64_FILE" `
             --target "$env:GITHUB_SHA" `
-            --title "Cheat Engine $($env:RELEASE_TAG -replace '^v', '')" `
+            --title "Fork Engine $($env:RELEASE_TAG -replace '^v', '')" `
             --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
