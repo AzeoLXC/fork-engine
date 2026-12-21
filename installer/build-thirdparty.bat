@@ -16,7 +16,7 @@ if "%~3"=="32" copy /y lfs.dll "%~dp0..\Cheat Engine\bin\clibs32\lfs.dll" >nul
 if "%~3"=="64" copy /y lfs.dll "%~dp0..\Cheat Engine\bin\clibs64\lfs.dll" >nul
 cd /d "%~dp0..\third_party\libipt"
 del /q *.obj 2>nul
-cl /nologo /MT /O2 /LD /DFEATURE_THREADS /DPT_VERSION_MAJOR=1 /DPT_VERSION_MINOR=5 /DPT_VERSION_BUILD=0 /DPT_VERSION_EXT=\\\"FE\\\" "/Dpt_export=__declspec(dllexport)" /Dinline=__inline /D_CRT_SECURE_NO_WARNINGS /Iinclude /Iinclude\windows /Iinternal\include /Iinternal\include\windows src\*.c src\windows\*.c /Fe:libipt-%~3.dll
+cl /nologo /MT /O2 /LD /DFEATURE_THREADS /DPT_VERSION_MAJOR=1 /DPT_VERSION_MINOR=5 /DPT_VERSION_BUILD=0 /DPT_VERSION_EXT=\"FE\" "/Dpt_export=__declspec(dllexport)" /Dinline=__inline /D_CRT_SECURE_NO_WARNINGS /Iinclude /Iinclude\windows /Iinternal\include /Iinternal\include\windows src\*.c src\windows\*.c /Fe:libipt-%~3.dll
 if errorlevel 1 exit /b 1
 copy /y libipt-%~3.dll "%~dp0..\Cheat Engine\bin\libipt-%~3.dll" >nul
 cd /d "%~dp0..\third_party\libmikmod"
