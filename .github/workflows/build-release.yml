@@ -194,7 +194,8 @@ jobs:
             @{ Path = 'Cheat Engine\VEHDebug\vehdebug.lpi'; Modes = @('release 32', 'release 64') },
             @{ Path = 'Cheat Engine\speedhack\speedhack.lpi'; Modes = @('32-bit', '64-bit') },
             @{ Path = 'Cheat Engine\Tutorial\tutorial.lpi'; Modes = @('release 32-Bit', 'release 64-Bit') },
-            @{ Path = 'Cheat Engine\launcher\cheatengine.lpi'; Modes = @('release') }
+            @{ Path = 'Cheat Engine\launcher\cheatengine.lpi'; Modes = @('release') },
+            @{ Path = 'Cheat Engine\Tutorial\graphical\project1.lpi'; Modes = @('Release 32', 'Release 64') }
           )
           foreach ($project in $projects) {
             foreach ($mode in $project.Modes) {
@@ -209,6 +210,8 @@ jobs:
               }
             }
           }
+          Copy-Item 'Cheat Engine\Tutorial\graphical\gtutorial-i386.exe' 'Cheat Engine\bin\gtutorial-i386.exe' -Force
+          Copy-Item 'Cheat Engine\Tutorial\graphical\gtutorial-x86_64.exe' 'Cheat Engine\bin\gtutorial-x86_64.exe' -Force
           foreach ($file in @('vehdebug-i386.dll', 'vehdebug-x86_64.dll', 'speedhack-i386.dll', 'speedhack-x86_64.dll', 'tutorial-i386.exe', 'tutorial-x86_64.exe', 'Fork Engine.exe')) {
             if (-not (Test-Path "Cheat Engine\bin\$file")) { throw "Expected component $file was not produced" }
           }
