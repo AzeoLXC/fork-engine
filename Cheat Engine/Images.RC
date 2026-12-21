@@ -1,3 +1,2 @@
 IMAGES_CELOGO RCDATA ".\\images\\celogo.png"
-
-
+IMAGES_FORKLOGO RCDATA ".\\images\\forklogo.png"
