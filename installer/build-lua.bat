@@ -4,7 +4,7 @@ call "%~1" %~2
 if errorlevel 1 exit /b 1
 cd /d "%~dp0..\Cheat Engine\lua53\lua53\src"
 del /q *.obj *.lib 2>nul
-cl /nologo /MT /O2 /c /DLUA_BUILD_AS_DLL /DLUA_USER_H=\"lua_user.h\" *.c
+cl /nologo /MT /O2 /c /DWIN32 /DLUA_BUILD_AS_DLL /DLUA_USER_H=\"lua_user.h\" *.c
 if errorlevel 1 exit /b 1
 ren lua.obj lua.o
 ren luac.obj luac.o
