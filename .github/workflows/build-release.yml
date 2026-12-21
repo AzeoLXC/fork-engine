@@ -143,6 +143,25 @@ jobs:
               throw "Third-party $($arch.Bits)-bit build failed with exit code $code"
             }
           }
+          $tccVariants = @(
+            @{ Vc = 'x86'; Target = 'TCC_TARGET_I386'; Format = 'TCC_TARGET_PE'; Out = 'tcc32-32.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_I386'; Format = 'TCC_TARGET_PE'; Out = 'tcc64-32.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_X86_64'; Format = 'TCC_TARGET_PE'; Out = 'tcc64-64.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_I386'; Format = 'TCC_TARGET_ELF'; Out = 'tcc64-32-linux.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_X86_64'; Format = 'TCC_TARGET_ELF'; Out = 'tcc64-64-linux.dll' }
+          )
+          foreach ($variant in $tccVariants) {
+            $log = cmd /c installer\build-tcc.bat "`"$vcvarsPath`"" $variant.Vc $variant.Target $variant.Format $variant.Out 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "TCC $($variant.Out) build failed with exit code $code"
+            }
+            if (-not (Test-Path "Cheat Engine\bin\$($variant.Out)")) { throw "Expected TCC output $($variant.Out) was not produced" }
+          }
           $src = 'Cheat Engine\lua53\lua53\src'
           Copy-Item "$src\lua64.exe" 'Cheat Engine\bin\lua_extra\lua.exe' -Force
           Copy-Item "$src\luac32.exe" 'Cheat Engine\bin\lua_extra\luac32.exe' -Force
