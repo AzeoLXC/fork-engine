@@ -999,12 +999,7 @@ var i: integer;
 begin
   result:=false;
   for i:=0 to length(ts)-1 do
-  begin
-    if pchar(buf)[i] in ['a'..'z'] then //change to uppercase
-      dec(pbytearray(buf)[i],$20);
-
-    if ts[i]<>(pchar(buf)[i]) then exit;
-  end;
+    if ts[i]<>UpCase(pchar(buf)[i]) then exit;
 
   result:=true;
 end;
@@ -1017,12 +1012,7 @@ begin
   i:=0;
 
   for i:=0 to length(ts)-1 do
-  begin
-    if pchar(buf)[i*sizeof(wchar)] in ['a'..'z'] then //change to uppercase
-      dec(pbytearray(buf)[i*sizeof(wchar)],$20);
-
-    if ts[i]<>(pwidechar(buf)[i]) then exit;
-  end;
+    if ts[i]<>system.UpCase(pwidechar(buf)[i]) then exit;
 
   result:=true;
 end;
@@ -1044,7 +1034,7 @@ begin
         result:=groupdata[i].wildcard or
                 (not groupdata[i].range and (pbyte(newvalue)^=byte(groupdata[i].valuei))) or
                 (groupdata[i].range and
-                   (groupdata[i].signed and (PSmallInt(newvalue)^>=smallint(groupdata[i].valuei)) and (PSmallInt(newvalue)^<=smallint(groupdata[i].valuei2))) or
+                   (groupdata[i].signed and (PShortInt(newvalue)^>=shortint(groupdata[i].valuei)) and (PShortInt(newvalue)^<=shortint(groupdata[i].valuei2))) or
                    (not groupdata[i].signed and (PByte(newvalue)^>=Byte(groupdata[i].valuei)) and (PByte(newvalue)^<=Byte(groupdata[i].valuei2)))
                 );
 
@@ -1056,7 +1046,7 @@ begin
         result:=groupdata[i].wildcard or
                 (not groupdata[i].range and (pword(newvalue)^=word(groupdata[i].valuei))) or
                 (groupdata[i].range and
-                   (groupdata[i].signed and (PShortint(newvalue)^>=Shortint(groupdata[i].valuei)) and (PShortint(newvalue)^<=Shortint(groupdata[i].valuei2))) or
+                   (groupdata[i].signed and (PSmallInt(newvalue)^>=smallint(groupdata[i].valuei)) and (PSmallInt(newvalue)^<=smallint(groupdata[i].valuei2))) or
                    (not groupdata[i].signed and (PWord(newvalue)^>=Word(groupdata[i].valuei)) and (PWord(newvalue)^<=Word(groupdata[i].valuei2)))
                 );
         inc(newvalue, 2);
@@ -2503,12 +2493,7 @@ begin
   //scanvalue1 has already been converted to uppercase in config
   result:=false;
   for i:=1 to length(scanvalue1) do
-  begin
-    if pchar(newvalue)[(i-1)] in ['a'..'z'] then //change to uppercase
-      dec(pbytearray(newvalue)[(i-1)],$20);
-
-    if scanvalue1[i]<>(pchar(newvalue)[i-1]) then exit;
-  end;
+    if scanvalue1[i]<>UpCase(pchar(newvalue)[i-1]) then exit;
 
   result:=true; //it got here, so a match
 end;
@@ -2685,7 +2670,7 @@ end;
 
 function TScanner.SignedByteBetween(newvalue,oldvalue: pointer):boolean;
 begin
-  result:=(PSmallInt(newvalue)^>=SmallInt(value)) and (PSmallInt(newvalue)^<=SmallInt(value2));
+  result:=(PShortInt(newvalue)^>=ShortInt(value)) and (PShortInt(newvalue)^<=ShortInt(value2));
 end;
 
 function TScanner.ByteBetweenPercentage(newvalue,oldvalue: pointer):boolean;
@@ -2774,7 +2759,7 @@ end;
 
 function TScanner.SignedWordBetween(newvalue,oldvalue: pointer):boolean;
 begin
-  result:=(PShortInt(newvalue)^>=shortint(value)) and (PShortInt(newvalue)^<=shortint(value2));
+  result:=(PSmallInt(newvalue)^>=smallint(value)) and (PSmallInt(newvalue)^<=smallint(value2));
 end;
 
 function TScanner.WordBetweenPercentage(newvalue,oldvalue: pointer):boolean;
@@ -4209,7 +4194,7 @@ var i,j,k: dword;
     maxindex: dword;
     vsize: dword;
     currentbase: ptruint;
-    newmemory: array [0..4095] of byte;
+    newmemory: array of byte;
     oldmem: pbytearray;
     alist: pbitaddressarray;
     actualread: ptrUint;
@@ -4228,6 +4213,8 @@ begin
   oldmem:=oldmemory;
   alist:=addresslist;
   valuetype:=vtall;
+
+  setlength(newmemory,4096+vsize);
 
   while i<=maxindex do
   begin
@@ -4253,7 +4240,20 @@ begin
       j:=maxindex;
 
     currentbase:=alist[i].address;
-    if readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j].address-currentbase)+vsize,actualread) then
+    actualread:=0;
+    if (not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j].address-currentbase)+vsize,actualread)) and (j>i) then
+    begin
+      //grouped read failed; retry this address alone so one bad page
+      //does not silently drop the rest of the group
+      j:=i;
+      if not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],vsize,actualread) then
+      begin
+        i:=j+1;
+        continue;
+      end;
+    end;
+
+    if actualread>=(alist[j].address-currentbase)+vsize then
     begin
 
 
@@ -4367,7 +4367,7 @@ var
     maxindex: dword;
     vsize: dword;
     currentbase: ptruint;
-    newmemory: array [0..4095] of byte;
+    newmemory: array of byte;
 
     alist: PBitAddressArray;
     actualread: ptrUint;
@@ -4381,6 +4381,8 @@ begin
   alist:=addresslist;
   currentbase:=0;
   phandle:=processhandle;
+
+  setlength(newmemory,4096+vsize);
 
   while i<=maxindex do
   begin
@@ -4410,7 +4412,20 @@ begin
 
 
     currentbase:=alist[i].address;
-    if readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j].address-currentbase)+vsize,actualread) then
+    actualread:=0;
+    if (not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j].address-currentbase)+vsize,actualread)) and (j>i) then
+    begin
+      //grouped read failed; retry this address alone so one bad page
+      //does not silently drop the rest of the group
+      j:=i;
+      if not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],vsize,actualread) then
+      begin
+        i:=j+1;
+        continue;
+      end;
+    end;
+
+    if actualread>=(alist[j].address-currentbase)+vsize then
     begin
       k:=i;
       while k<=j do
@@ -4460,7 +4475,7 @@ var
     maxindex: dword;
     vsize: dword;
     currentbase: ptruint;
-    newmemory: array [0..4095] of byte;
+    newmemory: array of byte;
     oldmem: pbytearray;
     alist: PPtrUintArray;
     actualread: ptrUint;
@@ -4503,6 +4518,8 @@ begin
   end;
 
 
+  setlength(newmemory,4096+vsize);
+
   while i<=maxindex do
   begin
     currentbase:=alist[i] and qword($FFFFFFFFFFFFF000);
@@ -4529,7 +4546,18 @@ begin
 
 
     currentbase:=alist[i];
-    if readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j]-currentbase)+vsize,actualread) then
+    actualread:=0;
+    if (not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j]-currentbase)+vsize,actualread)) and (j>i) then
+    begin
+      j:=i;
+      if not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],vsize,actualread) then
+      begin
+        i:=j+1;
+        continue;
+      end;
+    end;
+
+    if actualread>=(alist[j]-currentbase)+vsize then
     begin
       if compareToSavedScan then
       begin
@@ -6327,9 +6355,10 @@ var
   e: PMemoryRegionInfo;
   matchingPointerTypes: TPointertypes;
 begin
-  if isExecutablePointerLookupTree=nil then
+  if ((ptExecutable in pointertypes) and (isExecutablePointerLookupTree=nil)) or
+     ((ptDynamic in pointertypes) and (isDynamicPointerLookupTree=nil)) or
+     ((ptStatic in pointertypes) and (isStaticPointerLookupTree=nil)) then
   begin
-    isExecutablePointerLookupTree:=TAvgLvlTree.Create(@RegionCompare);
 
     a:=0;
     zeromemory(@mbi,sizeof(mbi));
@@ -6351,17 +6380,16 @@ begin
 
       if matchingPointerTypes<>[] then
       begin
-        getmem(e,sizeof(TMemoryRegionInfo));
-        e^.baseaddress:=ptruint(mbi.BaseAddress);
-        e^.size:=mbi.RegionSize;
-
-
-
+        //each tree owns its own entry; sharing one allocation between
+        //trees double-frees it during cleanup
         if ptExecutable in matchingPointerTypes then
         begin
           if isExecutablePointerLookupTree=nil then
             isExecutablePointerLookupTree:=TAvgLvlTree.Create(@RegionCompare);
 
+          getmem(e,sizeof(TMemoryRegionInfo));
+          e^.baseaddress:=ptruint(mbi.BaseAddress);
+          e^.size:=mbi.RegionSize;
           isExecutablePointerLookupTree.Add(e);
         end;
 
@@ -6370,6 +6398,9 @@ begin
           if isDynamicPointerLookupTree=nil then
             isDynamicPointerLookupTree:=TAvgLvlTree.Create(@RegionCompare);
 
+          getmem(e,sizeof(TMemoryRegionInfo));
+          e^.baseaddress:=ptruint(mbi.BaseAddress);
+          e^.size:=mbi.RegionSize;
           isDynamicPointerLookupTree.Add(e);
         end;
 
@@ -6378,6 +6409,9 @@ begin
           if isStaticPointerLookupTree=nil then
             isStaticPointerLookupTree:=TAvgLvlTree.Create(@RegionCompare);
 
+          getmem(e,sizeof(TMemoryRegionInfo));
+          e^.baseaddress:=ptruint(mbi.BaseAddress);
+          e^.size:=mbi.RegionSize;
           isStaticPointerLookupTree.Add(e);
         end;
       end;
@@ -6398,9 +6432,9 @@ var e: TMemoryRegionInfo;
 begin
   e.baseaddress:=address;
   e.size:=4;
-  result:=((ptDynamic in pointertypes) and (isDynamicPointerLookupTree.Find(@e)<>nil)) or
-          ((ptStatic in pointertypes) and (isStaticPointerLookupTree.Find(@e)<>nil)) or
-          ((ptExecutable in pointertypes) and (isExecutablePointerLookupTree.Find(@e)<>nil));
+  result:=((ptDynamic in pointertypes) and (isDynamicPointerLookupTree<>nil) and (isDynamicPointerLookupTree.Find(@e)<>nil)) or
+          ((ptStatic in pointertypes) and (isStaticPointerLookupTree<>nil) and (isStaticPointerLookupTree.Find(@e)<>nil)) or
+          ((ptExecutable in pointertypes) and (isExecutablePointerLookupTree<>nil) and (isExecutablePointerLookupTree.Find(@e)<>nil));
 end;
 
 procedure TScanController.CleanupIsPointerLookupTree(var lookupTree: TAvgLvlTree);
@@ -6421,8 +6455,8 @@ begin
       end;
     end;
 
-    freemem(e);
-    freemem(lookupTree);
+    e.Free;
+    lookupTree.Free;
 
   end;
 
