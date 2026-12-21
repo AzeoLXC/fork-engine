@@ -163,7 +163,7 @@ end;
 
 procedure TAbout.Label1Click(Sender: TObject);
 begin
-  ShellExecute(0, pchar('open'), pchar('https://github.com/AzeoLXC/cheat-engine'), pchar(''), pchar(''), SW_MAXIMIZE);
+  ShellExecute(0, pchar('open'), pchar('https://github.com/AzeoLXC/fork-engine'), pchar(''), pchar(''), SW_MAXIMIZE);
 end;
 
 procedure TAbout.Label8Click(Sender: TObject);
