@@ -1,5 +1,7 @@
 # Fork Engine Wiki
 
+[English](Home.md) | [简体中文](zh-CN/Home.md) | [Español](es/Home.md) | [Deutsch](de/Home.md) | [日本語](ja/Home.md) | [Français](fr/Home.md) | [Português (Brasil)](pt-BR/Home.md) | [Русский](ru/Home.md) | [한국어](ko/Home.md) | [Bahasa Indonesia](id/Home.md)
+
 Welcome to the Fork Engine wiki. Fork Engine lets you look inside a
 running Windows program, find values like health, score, or item counts,
 and watch or change them while the program runs. It is mostly used with
