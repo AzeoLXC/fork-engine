@@ -2350,6 +2350,15 @@ object MainForm: TMainForm
         ImageIndex = 10
         OnClick = miLuaDocumentationClick
       end
+      object miCheckForUpdates: TMenuItem
+        Caption = 'Check for Updates'
+        OnClick = miCheckForUpdatesClick
+      end
+      object miUpdateCheckOnStartup: TMenuItem
+        Caption = 'Check for updates on startup'
+        Checked = True
+        OnClick = miUpdateCheckOnStartupClick
+      end
       object miTutorial: TMenuItem
         Caption = 'Fork Engine Tutorial'
         ImageIndex = 23
