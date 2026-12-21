@@ -1,13 +1,13 @@
-# Cheat Engine (AzeoLXC fork)
+# Fork Engine
 
-Cheat Engine lets you look inside a running Windows program, find values
+Fork Engine lets you look inside a running Windows program, find values
 like health, score, or item counts, and watch or change them while the
 program runs. People mostly use it with offline games, and it's also a
 handy way to learn how software works under the hood.
 
-This is a community fork maintained by AzeoLXC, with Windows builds
-published on the
-[Releases page](https://github.com/AzeoLXC/cheat-engine/releases). It's
+Fork Engine is a community fork of Cheat Engine, maintained by AzeoLXC,
+with Windows builds published on the
+[Releases page](https://github.com/AzeoLXC/fork-engine/releases). It's
 separate from the official Cheat Engine release.
 
 [Baca dalam Bahasa Indonesia](README_id.md)
@@ -20,21 +20,22 @@ separate from the official Cheat Engine release.
 ## Download
 
 Grab the latest build from
-[Releases](https://github.com/AzeoLXC/cheat-engine/releases). There are
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). There are
 two files, and the right one depends on the program you want to inspect,
 not just on your Windows version:
 
-- **`x64`** for 64-bit programs. Most modern Windows games and apps are
-  64-bit, so this is usually the one you want.
-- **`x86`** for 32-bit programs, including older games.
+- **`Fork-Engine_..._x64.exe`** for 64-bit programs. Most modern Windows
+  games and apps are 64-bit, so this is usually the one you want.
+- **`Fork-Engine_..._x86.exe`** for 32-bit programs, including older
+  games.
 
-Cheat Engine and the target program should match. If scans come up empty
+Fork Engine and the target program should match. If scans come up empty
 or the process won't open, a mismatched version is the first thing to
 check.
 
-Only download from this repository's Releases page. Cheat Engine is a
-popular name for fake downloads, and random sites are an easy way to end
-up with something you didn't ask for.
+Only download from this repository's Releases page. Tools like this are
+a popular name for fake downloads, and random sites are an easy way to
+end up with something you didn't ask for.
 
 ## Your first scan
 
@@ -42,7 +43,7 @@ Here's the basic loop, using a game value you can see on screen:
 
 1. Start the game or program, and note a value you can change, like
    your score, health, or item count.
-2. Open Cheat Engine and use the process picker to select the running
+2. Open Fork Engine and use the process picker to select the running
    program.
 3. Type the current value into the scan box and click **First Scan**.
    You'll usually get a long list of possible addresses. That's normal.
@@ -69,12 +70,23 @@ Once you're comfortable with basic scans, there's a lot more in here:
 - A trainer maker for packaging your changes into a standalone file
 
 You don't need any of that to get started. Basic scans cover most of
-what people open Cheat Engine for.
+what people open Fork Engine for.
+
+## Compatibility
+
+The rebrand is a new name, not a new format. Cheat tables (`.CT`),
+trainers (`.CETRAINER`), Lua scripts, and plugins from Cheat Engine keep
+working as they did before.
+
+Settings are the one exception: Fork Engine keeps its own settings
+under `HKEY_CURRENT_USER\Software\Fork Engine`, separate from an
+official Cheat Engine install, so existing Cheat Engine settings are
+not carried over.
 
 ## If something goes wrong
 
 - **The process won't open:** check the architecture match first. If the
-  target program runs as administrator, Cheat Engine may need to run as
+  target program runs as administrator, Fork Engine may need to run as
   administrator too. Some programs protect themselves on purpose;
   please don't try to work around that.
 - **No results, or the list empties out:** the value on screen may be
@@ -93,12 +105,13 @@ what people open Cheat Engine for.
 ## About this fork
 
 This fork is maintained by [AzeoLXC](https://github.com/AzeoLXC). The
-**View AzeoLXC releases** item inside the app opens this repository's
-Releases page, so checking for a newer build takes one click.
+**Fork maintained by AzeoLXC** link in the app's About window opens this
+repository, so checking for a newer build takes one click.
 
 Found a problem with this fork, or have a question about a release?
-Please use [GitHub Issues](https://github.com/AzeoLXC/cheat-engine/issues).
+Please use [GitHub Issues](https://github.com/AzeoLXC/fork-engine/issues).
 
-Cheat Engine itself comes from the upstream project at
+Fork Engine is based on Cheat Engine, from the upstream project at
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
-All credit for the tool goes to its original author and contributors.
+All credit for the original tool goes to its author, Dark Byte, and its
+contributors.
