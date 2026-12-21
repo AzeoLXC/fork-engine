@@ -1,0 +1,23 @@
+# Preserve existing line endings exactly. The tree mixes CRLF and LF
+# by file; renormalizing would bury real changes in whitespace diffs,
+# so text conversion is disabled and editors must not flip endings.
+*.pas -text
+*.lfm -text
+*.lrt -text
+*.lpi -text
+*.dpr -text
+*.iss -text
+*.c -text
+*.cpp -text
+*.h -text
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sha256 text eol=lf
+*.dll binary
+*.exe binary
+*.sys binary
+*.ico binary
+*.png binary
+*.res binary
+*.lrs binary
