@@ -106,12 +106,14 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $vcvars = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio" -Recurse -Filter vcvarsall.bat | Select-Object -First 1
-          if (-not $vcvars) { Write-Host '::error::vcvarsall.bat not found'; throw 'vcvarsall.bat not found' }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vcvarsPath = Join-Path $vsPath 'VC\Auxiliary\Build\vcvarsall.bat'
+          if (-not (Test-Path $vcvarsPath)) { throw "vcvarsall.bat not found at $vcvarsPath" }
           $src = 'Cheat Engine\lua53\lua53\src'
           foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
             $bits = $arch.Bits
-            $cmd = "`"$($vcvars.FullName)`" $($arch.Vc) && cd /d `"$src`" && del /q *.obj *.lib 2>nul & cl /nologo /MT /O2 /c /DLUA_BUILD_AS_DLL /DLUA_USER_H=\"lua_user.h\" *.c && ren lua.obj lua.o && ren luac.obj luac.o && copy /y luac.o luac.obj && link /nologo /DLL /IMPLIB:lua53-$bits.lib /OUT:lua53-$bits.dll *.obj && link /nologo /OUT:lua$bits.exe lua.o lua53-$bits.lib && lib /nologo /OUT:lua53-$bits-static.lib *.obj && link /nologo /OUT:luac$bits.exe luac.o lua53-$bits-static.lib"
+            $cmd = "`"$vcvarsPath`" $($arch.Vc) && cd /d `"$src`" && del /q *.obj *.lib 2>nul & cl /nologo /MT /O2 /c /DLUA_BUILD_AS_DLL /DLUA_USER_H=\"lua_user.h\" *.c && ren lua.obj lua.o && ren luac.obj luac.o && copy /y luac.o luac.obj && link /nologo /DLL /IMPLIB:lua53-$bits.lib /OUT:lua53-$bits.dll *.obj && link /nologo /OUT:lua$bits.exe lua.o lua53-$bits.lib && lib /nologo /OUT:lua53-$bits-static.lib *.obj && link /nologo /OUT:luac$bits.exe luac.o lua53-$bits-static.lib"
             $log = cmd /c $cmd 2>&1
             $code = $LASTEXITCODE
             $log | Select-Object -Last 30 | ForEach-Object { Write-Host $_ }
