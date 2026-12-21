@@ -327,8 +327,11 @@ jobs:
               out.append('')
           open('release-notes.md', 'w').write('\n'.join(out))
           PYEOF
+          prerelease=()
+          case "$RELEASE_TAG" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$RELEASE_TAG" "$setup" package/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Fork Engine ${RELEASE_TAG#v}" \
+            "${prerelease[@]}" \
             --notes-file release-notes.md
