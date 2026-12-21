@@ -281,6 +281,19 @@ end;
 
 var imagehint: TImageHint;
 
+procedure AtomicReplaceFile(tempfilename, filename: string);
+begin
+  //same-directory temp file + replace, so a crash or write error
+  //never leaves a truncated table behind
+  {$ifdef windows}
+  if not MoveFileEx(pchar(tempfilename), pchar(filename), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+    raise exception.Create('Could not replace '+filename+' (error '+inttostr(GetLastError)+')');
+  {$else}
+  if not RenameFile(tempfilename, filename) then
+    raise exception.Create('Could not replace '+filename);
+  {$endif}
+end;
+
 procedure LoadXML(doc: TXMLDocument; merge: boolean; isTrainer: boolean=false);
 var
     CheatTable: TDOMNode;
@@ -348,6 +361,10 @@ begin
     LuaScript:=nil;
 
 
+    CheatTable:=doc.FindNode('CheatTable');
+    if CheatTable=nil then
+      raise exception.Create(rsThisIsNotAValidCheatTable);
+
     if not merge then
     begin
       i:=0;
@@ -376,13 +393,14 @@ begin
         TDissectedStruct(DissectedStructs[0]).free;
 
       mainform.addresslist.clear;
+      advancedoptions.clear;
+      Comments.Memo1.Text:='';
     end;
 
 
     //first load the form. If the lua functions are not loaded it's no biggy, the events just don't do anything then
     //and just assume that the loading of the lua script initializes the objects accordingly
 
-    CheatTable:=doc.FindNode('CheatTable');
     if CheatTable<>nil then
     begin
 
@@ -1160,13 +1178,8 @@ begin
   SetCurrentDir(ExtractFilePath(filename)); //in case it's a table with 'external' files
   Extension:=uppercase(extractfileext(filename));
 
-  if not merge then
-  begin
-    //delete everything
-    advancedoptions.clear;
-    mainform.addresslist.clear;
-    Comments.Memo1.Text:='';
-  end;
+  //existing entries are cleared by LoadXML only after the file has
+  //been parsed and validated, so a corrupt table changes nothing
 
   {if Extension='.AMT' then LoadAMT(filename,merge) else
   if Extension='.GH' then LoadGH(filename,merge) else
@@ -1368,11 +1381,22 @@ end;
 
 procedure SaveXML(Filename: string; dontDeactivateDesignerForms: boolean=false; skipsign: boolean=false);
 var doc: TXMLDocument;
+  tempfilename: string;
 begin
   doc:=TXMLDocument.Create;
-  SaveXML(doc, dontDeactivateDesignerForms, skipsign);
-  WriteXMLFile(doc, filename);
-  doc.Free;
+  try
+    SaveXML(doc, dontDeactivateDesignerForms, skipsign);
+    tempfilename:=filename+'.tmp'+inttostr(TThread.CurrentThread.ThreadID);
+    try
+      WriteXMLFile(doc, tempfilename);
+      AtomicReplaceFile(tempfilename, filename);
+    except
+      DeleteFile(tempfilename);
+      raise;
+    end;
+  finally
+    doc.Free;
+  end;
 end;
 
 procedure SaveTable(Filename: string; protect: boolean=false; dontDeactivateDesignerForms: boolean=true);
@@ -1559,7 +1583,14 @@ begin
     m[i]:=m[i] xor m[i-2];
 
 
-  f2.SaveToFile(filename);
+  try
+    f2.SaveToFile(filename+'.tmp'+inttostr(TThread.CurrentThread.ThreadID));
+    AtomicReplaceFile(filename+'.tmp'+inttostr(TThread.CurrentThread.ThreadID), filename);
+  except
+    DeleteFile(filename+'.tmp'+inttostr(TThread.CurrentThread.ThreadID));
+    freeandnil(f2);
+    raise;
+  end;
 
   freeandnil(f2);
 end;
