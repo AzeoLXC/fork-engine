@@ -115,7 +115,7 @@ jobs:
             $code = $LASTEXITCODE
             $log | Select-Object -Last 30 | ForEach-Object { Write-Host $_ }
             if ($code -ne 0) {
-              $log | Select-Object -Last 20 | ForEach-Object {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
                 Write-Host "::error::$($_ -replace '%','%25')"
               }
               throw "Lua $($arch.Bits)-bit build failed with exit code $code"
