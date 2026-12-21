@@ -8649,17 +8649,13 @@ begin
   rname:='IMAGES_CELOGO';
   {$endif}
 
-  {$ifdef windows}
-  {$ifndef altname}
-  if logo.Width>=90 then
-  {$endif}
-  {$endif}
   begin
     rs := TResourceStream.Create(HInstance, rname, RT_RCDATA);
     logopic:=TPicture.Create;
     logopic.LoadFromStreamWithFileExt(rs,'.PNG');
     logo.Picture:=logopic;
     logo.Stretch:=true;
+    logo.Proportional:=true;
 
 
     logopic.free;
@@ -8669,18 +8665,6 @@ begin
   if settingsbutton.Width>logo.Picture.Width then
     logo.Width:=settingsbutton.width;
 
-  if logo.Width>=80 then
-  begin
-    rs := TResourceStream.Create(HInstance, rname, RT_RCDATA);
-    logopic:=TPicture.Create;
-    logopic.LoadFromStreamWithFileExt(rs,'.PNG');
-    logo.Picture:=logopic;
-    logo.Stretch:=true;
-
-
-    logopic.free;
-    freeandnil(rs);
-  end;
 
   logo.Height:=trunc((logo.Width / logo.picture.Width)*logo.picture.Height);
 
