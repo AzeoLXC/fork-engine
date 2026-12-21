@@ -45,7 +45,7 @@ uses
   groupscancommandparser, GraphType, IntfGraphics, RemoteMemoryManager,
   DBK64SecondaryLoader, savedscanhandler, debuggertypedefinitions, networkInterface,
   FrmMemoryRecordDropdownSettingsUnit, xmlutils, zstream, zstreamext, commonTypeDefs,
-  VirtualQueryExCache, LazLogger, LazUTF8, LCLVersion, fgl, betterControls;
+  VirtualQueryExCache, LazLogger, LazUTF8, LCLVersion, fgl, betterControls, forkupdate;
   {$endif}
 //the following are just for compatibility
 
@@ -344,6 +344,8 @@ type
     Copyselectedaddresses1: TMenuItem;
     miAutoAssembleErrorMessage: TMenuItem;
     miLuaDocumentation: TMenuItem;
+    miCheckForUpdates: TMenuItem;
+    miUpdateCheckOnStartup: TMenuItem;
     miForgotScan: TMenuItem;
     miDotNET: TMenuItem;
     miGetDotNetObjectList: TMenuItem;
@@ -767,6 +769,8 @@ type
     procedure miAboutClick(Sender: TObject);
     procedure CreateProcess1Click(Sender: TObject);
     procedure Helpindex1Click(Sender: TObject);
+    procedure miCheckForUpdatesClick(Sender: TObject);
+    procedure miUpdateCheckOnStartupClick(Sender: TObject);
     procedure New1Click(Sender: TObject);
     procedure File1Click(Sender: TObject);
     procedure actOpenProcesslistExecute(Sender: TObject);
@@ -8462,6 +8466,8 @@ var
 
   rname: string;
 begin
+  miUpdateCheckOnStartup.Checked := UpdateCheckEnabled;
+  CheckForUpdatesOnStartup;
   if onetimeonly then
     exit;
 
@@ -11123,6 +11129,17 @@ procedure TMainForm.Helpindex1Click(Sender: TObject);
 begin
   ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Home.md',nil,nil,SW_SHOW);
 //  Application.HelpContext(1);
+end;
+
+procedure TMainForm.miCheckForUpdatesClick(Sender: TObject);
+begin
+  CheckForUpdatesManual;
+end;
+
+procedure TMainForm.miUpdateCheckOnStartupClick(Sender: TObject);
+begin
+  miUpdateCheckOnStartup.Checked := not miUpdateCheckOnStartup.Checked;
+  SetUpdateCheckEnabled(miUpdateCheckOnStartup.Checked);
 end;
 
 procedure TMainForm.New1Click(Sender: TObject);
