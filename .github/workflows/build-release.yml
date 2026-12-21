@@ -132,6 +132,17 @@ jobs:
               throw "CEJVMTI $($arch.Bits)-bit build failed with exit code $code"
             }
           }
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-thirdparty.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "Third-party $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
           $src = 'Cheat Engine\lua53\lua53\src'
           Copy-Item "$src\lua64.exe" 'Cheat Engine\bin\lua_extra\lua.exe' -Force
           Copy-Item "$src\luac32.exe" 'Cheat Engine\bin\lua_extra\luac32.exe' -Force
