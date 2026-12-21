@@ -107,7 +107,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $vcvars = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio" -Recurse -Filter vcvarsall.bat | Select-Object -First 1
-          if (-not $vcvars) { throw 'vcvarsall.bat not found' }
+          if (-not $vcvars) { Write-Host '::error::vcvarsall.bat not found'; throw 'vcvarsall.bat not found' }
           $src = 'Cheat Engine\lua53\lua53\src'
           foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
             $bits = $arch.Bits
@@ -116,7 +116,7 @@ jobs:
             $code = $LASTEXITCODE
             $log | Select-Object -Last 30 | ForEach-Object { Write-Host $_ }
             if ($code -ne 0) {
-              $log | Where-Object { $_ -match 'error|fatal' } | Select-Object -First 20 | ForEach-Object {
+              $log | Select-Object -Last 20 | ForEach-Object {
                 Write-Host "::error::$($_ -replace '%','%25' -replace "`r",'%0D' -replace "`n",'%0A')"
               }
               throw "Lua $bits-bit build failed with exit code $code"
