@@ -47,7 +47,7 @@ the code instead.
 ## A table says it needs Cheat Engine 7.x and refuses to run.
 
 Fork Engine versions start at 0.0.1, so `getCEVersion()` returns a
-small number like `0.02`. Scripts with a hard 7.x version check
+small number like `0.04`. Scripts with a hard 7.x version check
 misread that as "too old". The features are there; the check is the
 problem. See the [Lua](Lua.md) page for details and workarounds.
 
