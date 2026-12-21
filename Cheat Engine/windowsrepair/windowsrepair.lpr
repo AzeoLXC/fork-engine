@@ -44,10 +44,16 @@ begin
   deleteKey('\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Cheat Engine.exe');
   deleteKey('\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\cheatengine-i386.exe');
   deleteKey('\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\cheatengine-x86_64.exe');
+  deleteKey('\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Fork Engine.exe');
+  deleteKey('\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\forkengine-i386.exe');
+  deleteKey('\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\forkengine-x86_64.exe');
 
   deleteKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Cheat Engine.exe');
   deleteKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\cheatengine-i386.exe');
   deleteKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\cheatengine-x86_64.exe');
+  deleteKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Fork Engine.exe');
+  deleteKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\forkengine-i386.exe');
+  deleteKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\forkengine-x86_64.exe');
 
   reg:=Tregistry.Create;
   try
@@ -57,6 +63,9 @@ begin
       reg.deletekey('Cheat Engine.exe');
       reg.deletekey('cheatengine-i386.exe');
       reg.deletekey('cheatengine-x86_64.exe');
+      reg.deletekey('Fork Engine.exe');
+      reg.deletekey('forkengine-i386.exe');
+      reg.deletekey('forkengine-x86_64.exe');
     end;
 
     if reg.OpenKey('\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options',false) then
@@ -64,12 +73,15 @@ begin
       reg.deletekey('Cheat Engine.exe');
       reg.deletekey('cheatengine-i386.exe');
       reg.deletekey('cheatengine-x86_64.exe');
+      reg.deletekey('Fork Engine.exe');
+      reg.deletekey('forkengine-i386.exe');
+      reg.deletekey('forkengine-x86_64.exe');
     end;
   finally
     reg.free;
   end;
 
   if (ParamCount=0) or (ParamStr(1)<>'/s') then
-    messagebox(0,'Your windows install should be repaired. Try running Cheat Engine now', 'Windows Repair (CE)',0);
+    messagebox(0,'Your windows install should be repaired. Try running Fork Engine now', 'Windows Repair (Fork Engine)',0);
 end.
 
