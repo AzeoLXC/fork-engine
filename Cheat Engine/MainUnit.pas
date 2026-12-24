@@ -38,7 +38,7 @@ uses
   windows7taskbar, tablist, DebuggerInterface, vehdebugger, tableconverter,
   customtypehandler, lua, luahandler, lauxlib, lualib, frmSelectionlistunit,
   htmlhelp, win32int, {defaulttranslator,} fileaccess, formdesignerunit,
-  ceguicomponents, frmautoinjectunit, cesupport, trainergenerator, genericHotkey,
+  ceguicomponents, frmautoinjectunit, trainergenerator, genericHotkey,
   luafile, xmplayer_server, sharedMemory{$ifdef windows}, win32proc{$endif},
   vmxfunctions, FileUtil, networkInterfaceApi, networkconfig, d3dhookUnit, PNGcomn,
   FPimage, byteinterpreter, frmgroupscanalgoritmgeneratorunit, vartypestrings,
@@ -1127,7 +1127,7 @@ uses cefuncproc, MainUnit2, ProcessWindowUnit, MemoryBrowserFormUnit, TypePopup,
   PointerscanresultReader, Parsers, Globals {$ifdef windows},GnuAssembler, xinput{$endif} ,DPIHelper,
   multilineinputqueryunit {$ifdef windows},winsapi{$endif} ,LuaClass, Filehandler{$ifdef windows}, feces{$endif}
   {$ifdef windows},frmDBVMWatchConfigUnit, frmDotNetObjectListUnit{$endif} ,ceregistry ,UnexpectedExceptionsHelper
-  ,frmFoundlistPreferencesUnit, fontSaveLoadRegistry{$ifdef windows}, cheatecoins{$endif},strutils, iptlogdisplay,
+  ,frmFoundlistPreferencesUnit, fontSaveLoadRegistry,strutils, iptlogdisplay,
   libcepack, symbolsync;
 
 resourcestring
@@ -3022,9 +3022,6 @@ begin
   if getConnection<>nil then
     updateNetworkOptions;
 
-  {$ifdef windows}
-  if aprilfools then decreaseCheatECoinCount;
-  {$endif}
 
   DoNotOpenAssociatedTable:=false;
 
@@ -7739,11 +7736,6 @@ begin
       inc(i);
   end;
 
-  {$ifdef windows}
-  if adwindow <> nil then
-    FreeAndNil(adwindow);
-  {$endif}
-
   //cleanup the user forms
   if formdesigner <> nil then
     formdesigner.Close;
@@ -8582,19 +8574,6 @@ begin
     aprilfools := True;
 
 
-  //aprilfools:=true;
-  {$ifdef windows}
-  if aprilfools then  //what whould happen if this var is false?
-  begin
-    if copy(cenorm,1,5)='Cheat' then
-    begin
-      cenorm[3]:='E';
-      cenorm[4]:='A';
-      caption:=cenorm;
-    end;
-    EnableCheatECoinSystem;
-  end;
-  {$endif}
 
 
   //Load the table if one was suplied
@@ -10381,8 +10360,6 @@ var
   fastscanmethod: TFastscanmethod;
 begin
   {$ifdef windows}
-  if aprilfools then decreaseCheatECoinCount;
-
   QueryPerformanceCounter(scantimestart);
   {$endif}
 
@@ -10670,9 +10647,6 @@ var
   totaldiskspacefree: LARGE_INTEGER;{$endif}
   percentage: boolean;
 begin
-  {$ifdef windows}
-  if aprilfools then decreaseCheatECoinCount;
-  {$endif}
 
   { estimateddiskspaceneeded:=foundcount*8*3;
   GetDiskFreeSpaceEx(pchar(memscan.ScanresultFolder), diskspacefree, totaldiskspace,@totaldiskspacefree);
