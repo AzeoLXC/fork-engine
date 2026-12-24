@@ -2779,28 +2779,13 @@ Methods:
 
 
 
-supportCheatEngine(attachwindow, hasclosebutton, width, height, position ,yoururl OPTIONAL, extraparameters OPTIONAL, percentageshown OPTIONAL):
-  Will show an advertising window which will help keep the development of Cheat Engine going.
-  If you provide your own url it will be shown Up to 75% of the time.
+supportCheatEngine(...):
+  Deprecated no-op in Fork Engine. Ads were removed; this function
+  remains only so existing tables and trainers that call it keep
+  working. It shows nothing and ignores all arguments.
 
-  attachwindow: Type=Form : The form that the ad is attached to
-  hasclosebutton: Type=boolean : If true the window will have a border an a close button at top
-  width, height: Type=integer :
-    The client width and height of the window.
-    Prefered formats are : 120x600 , 160x600, 300x250, 468x60, 728x90  ,But you are free to use different formats
-
-  Position: Type=integer/enum: The place of the window
-    0=Top, 1=Right, 2=Bottom, 3=left
-
-  Yoururl: Type=string: The url you want to show. When given instead of showing CE's ads 100% it will show your url up to 75%.
-    You can use it for your own income, or for updating users about new versions of your trainer or whatever you feel like
-
-  Extraparameters: Type=String :  are url request parameters you can add to the default parameters (e.g trainername=mytrainer for tracking purposes)
-
-  PercentageShown: You can change the default of 75% to a smaller value like 50%
-
-
-fuckCheatEngine() : Removes the ad window if it was showing
+fuckCheatEngine() :
+  Deprecated no-op in Fork Engine, kept for compatibility.
 
 
 Following are some more internal functions for Cheat Engine
