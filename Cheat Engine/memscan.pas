@@ -16,7 +16,7 @@ interface
 
 
 {$ifdef jni}
-uses sysutils, unixporthelper, customtypehandler, commonTypeDefs, classes,
+uses sysutils, unixporthelper, customtypehandler, commonTypeDefs, classes, forkscancore,
      syncobjs, math, groupscancommandparser, NewKernelHandler, strutils,
      savedscanhandler;
 {$else}
@@ -31,7 +31,7 @@ uses
      SyncObjs, SyncObjs2 {$ifdef windows},windows7taskbar{$endif},SaveFirstScan, savedscanhandler, autoassembler,
      symbolhandler, CEFuncProc{$ifdef windows},shellapi{$endif}, CustomTypeHandler, lua,lualib,lauxlib,
      LuaHandler, {$ifdef windows}fileaccess,{$endif} groupscancommandparser, commonTypeDefs, LazUTF8,
-     forms, LazFileUtils, LCLProc, LCLVersion, AvgLvlTree, {$ifdef laztrunk}AVL_Tree{$else}laz_avl_Tree{$endif};
+     forms, LazFileUtils, LCLProc, LCLVersion, AvgLvlTree, forkscancore, {$ifdef laztrunk}AVL_Tree{$else}laz_avl_Tree{$endif};
 {$define customtypeimplemented}
 {$endif}
 
@@ -995,26 +995,14 @@ begin
 end;
 
 function TGroupData.testString(buf: PChar; ts: pchar): boolean;
-var i: integer;
 begin
-  result:=false;
-  for i:=0 to length(ts)-1 do
-    if ts[i]<>UpCase(pchar(buf)[i]) then exit;
-
-  result:=true;
+  result:=AnsiTextMatchesUpper(buf, ts, length(ts));
 end;
 
 
 function TGroupData.testWideString(buf: PWideChar; ts: pwidechar): boolean;
-var i: integer;
 begin
-  result:=false;
-  i:=0;
-
-  for i:=0 to length(ts)-1 do
-    if ts[i]<>system.UpCase(pwidechar(buf)[i]) then exit;
-
-  result:=true;
+  result:=WideTextMatchesUpper(buf, ts, length(ts));
 end;
 
 function TGroupData.compareblock(newvalue,oldvalue: pointer): boolean;
@@ -1161,8 +1149,7 @@ begin
   result:=false;
 
   for i:=startoffset to blocksize-1 do
-    if ((not signed) and (buf[i]>=value) and (buf[i]<=value2)) or
-       ((signed) and (Smallint(buf[i])>=Smallint(value)) and (Smallint(buf[i])<=Smallint(value2)))
+    if ByteInRange(buf[i], value, value2, signed)
     then
     begin
       startoffset:=i+1;
@@ -1219,8 +1206,7 @@ begin
 
   while i<blocksize-1 do
   begin
-    if ((not signed) and (pword(current)^>=value) and (pword(current)^<=value2)) or
-       ((signed) and (PShortint(current)^>=Shortint(value)) and (PShortint(current)^<=Shortint(value2)))
+    if WordInRange(pword(current)^, value, value2, signed)
     then
     begin
       startoffset:=i+1;
