@@ -391,7 +391,7 @@ var
 begin
   if ReadRegString('UpdateCheckEnabled', '1') = '0' then exit;
   last := StrToFloatDef(ReadRegString('UpdateLastCheck', '0'), 0);
-  if Now - last < 1 then exit;
+  if Now - last < 1/24 then exit; // at most once an hour
   WriteRegString('UpdateLastCheck', FloatToStr(Now));
   StartCheck(false);
 end;
