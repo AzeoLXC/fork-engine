@@ -316,7 +316,7 @@ object frmTrainerGenerator: TfrmTrainerGenerator
             BorderSpacing.Right = 8
             Lines.Strings = (
               'This trainer was made by Fork Engine'
-              'www.cheatengine.org'
+              'github.com/AzeoLXC/fork-engine'
             )
             ScrollBars = ssVertical
             TabOrder = 1
