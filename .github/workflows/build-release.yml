@@ -68,6 +68,21 @@ jobs:
             throw 'lazbuild.exe was not installed at C:\lazarus'
           }
 
+      - name: Run core unit tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fpc = Get-ChildItem "$env:LAZARUS_DIR\fpc" -Recurse -Filter 'fpc.exe' |
+            Where-Object { $_.FullName -match 'x86_64-win64' } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $fpc) { throw 'fpc.exe was not found under the Lazarus install' }
+          $out = Join-Path $env:TEMP 'fork-engine-tests'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          & $fpc -Mdelphi -Cr -Co -gh '-FuCheat Engine' "-FU$out" "-FE$out" 'tests\forkengine_tests.lpr'
+          if ($LASTEXITCODE -ne 0) { throw "Test build failed with exit code $LASTEXITCODE" }
+          & (Join-Path $out 'forkengine_tests.exe') --all --format=plain
+          if ($LASTEXITCODE -ne 0) { throw "Core unit tests failed with exit code $LASTEXITCODE" }
+
       - name: Install Inno Setup
         shell: pwsh
         run: |
@@ -166,6 +181,41 @@ jobs:
           Copy-Item "$src\lua64.exe" 'Cheat Engine\bin\lua_extra\lua.exe' -Force
           Copy-Item "$src\luac32.exe" 'Cheat Engine\bin\lua_extra\luac32.exe' -Force
           Copy-Item "$src\luac64.exe" 'Cheat Engine\bin\lua_extra\luac64.exe' -Force
+
+      - name: Build Direct3D hooks from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '9.29.952.8'
+          $expected = 'ead0906ae8a26c18a7525da7490127a2110f7c58f18293738283e30e97c6ea4b'
+          $nupkg = Join-Path $env:TEMP "microsoft.dxsdk.d3dx.$version.nupkg"
+          $url = "https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/$version/microsoft.dxsdk.d3dx.$version.nupkg"
+          curl.exe -fL --retry 3 --output $nupkg $url
+          if ($LASTEXITCODE -ne 0) { throw "D3DX NuGet download failed with exit code $LASTEXITCODE" }
+          $actual = (Get-FileHash $nupkg -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "D3DX NuGet SHA-256 mismatch: expected $expected, got $actual" }
+          $d3dx = Join-Path $env:TEMP 'microsoft.dxsdk.d3dx'
+          Expand-Archive -Path $nupkg -DestinationPath $d3dx -Force
+          $hooks = @('ced3d9hook.dll', 'ced3d9hook64.dll', 'CED3D10Hook.dll', 'CED3D10Hook64.dll',
+                     'CED3D11Hook.dll', 'CED3D11Hook64.dll', 'd3dhook.dll', 'd3dhook64.dll')
+          foreach ($hook in $hooks) { Remove-Item "Cheat Engine\bin\$hook" -ErrorAction SilentlyContinue }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vcvarsPath = Join-Path $vsPath 'VC\Auxiliary\Build\vcvarsall.bat'
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-d3dhooks.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits "`"$d3dx`"" 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "Direct3D hooks $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
+          foreach ($hook in $hooks) {
+            if (-not (Test-Path "Cheat Engine\bin\$hook")) { throw "Expected Direct3D hook $hook was not produced" }
+          }
 
       - name: Build 32-bit and 64-bit binaries
         shell: pwsh
