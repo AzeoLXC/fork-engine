@@ -115,11 +115,10 @@ not carried over.
 
 Fork Engine is built to be standalone and auditable. The app, Lua,
 the VEH debugger, speedhack, tutorials, launcher, TCC libraries, and
-the Java agent are built in CI from source in this repository.
-SQLite, LuaFileSystem, libipt, and libmikmod are vendored under
-`third_party/` with their upstream licenses. The only prebuilt
-binaries left are the Direct3D hooks and Microsoft's
-`dbghelp.dll`/`symsrv.dll`.
+the Java agent, and the Direct3D hooks are built in CI from source
+in this repository. SQLite, LuaFileSystem, libipt, and libmikmod are
+vendored under `third_party/` with their upstream licenses. The only
+prebuilt binaries left are Microsoft's `dbghelp.dll`/`symsrv.dll`.
 
 Every third-party component, its owner, and its license is listed in
 [THIRD_PARTY.md](THIRD_PARTY.md). Release installers ship with a
