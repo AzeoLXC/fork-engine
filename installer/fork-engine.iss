@@ -4,10 +4,10 @@
 ; plus the runtime files from "Cheat Engine/bin".
 
 #ifndef AppVersion
-  #define AppVersion "0.0.6"
+  #define AppVersion "0.0.7"
 #endif
 #ifndef VersionInfoVersion
-  #define VersionInfoVersion "0.0.6.0"
+  #define VersionInfoVersion "0.0.7.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\Cheat Engine\bin"
