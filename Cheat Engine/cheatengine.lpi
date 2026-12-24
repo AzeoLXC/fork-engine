@@ -30,7 +30,7 @@
       <BuildNr Value="5"/>
       <Language Value="041C"/>
       <CharSet Value="04B0"/>
-      <StringTable CompanyName="AzeoLXC" FileDescription="Fork Engine" ProductVersion="0.0.6"/>
+      <StringTable CompanyName="AzeoLXC" FileDescription="Fork Engine" ProductVersion="0.0.7"/>
     </VersionInfo>
     <BuildModes Count="11">
       <Item1 Name="Release 32-Bit" Default="True"/>
