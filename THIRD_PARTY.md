@@ -31,8 +31,11 @@ plainly instead of guessed.
 - **EDK II `mpService.h`**: Intel, BSD-2-Clause-Patent.
 - **Direct3D hooks** (`Cheat Engine/Direct x mess/`) and
   **CEJVMTI** (`Cheat Engine/Java/CEJVMTI/`): Cheat Engine
-  components, source in this repository. CEJVMTI is built in CI;
-  the Direct3D hook binaries are still prebuilt (see below).
+  components, source in this repository, both built in CI. The
+  Direct3D hooks compile against the official Microsoft NuGet
+  package `Microsoft.DXSDK.D3DX` 9.29.952.8, downloaded in CI at a
+  pinned version with SHA-256 verification and not vendored, since
+  its headers are not licensed for redistribution as source.
 - **SQLite 3.8.8** (`third_party/sqlite/`): public domain, by the
   SQLite developers. Built in CI as `sqlite3.dll`.
 - **LuaFileSystem 1.6.3** (`third_party/luafilesystem/`): Kepler
@@ -58,10 +61,6 @@ built in CI from the sources above are not in that manifest.
   6.3.9600.x under `win64/old/`): proprietary Microsoft binaries,
   redistributed unmodified for symbol handling. Not Fork Engine
   code and not open source.
-- **Direct3D hook binaries** (`CED3D10Hook.dll`, `CED3D11Hook.dll`,
-  `ced3d9hook.dll`, `d3dhook.dll`, and their 64-bit variants):
-  built from the Direct3D hook source above, but still shipped
-  prebuilt until they can be built in CI.
 
 ## License not yet proven from repository contents
 
