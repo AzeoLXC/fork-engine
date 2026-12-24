@@ -113,7 +113,7 @@ uses autoassembler, MainUnit, MainUnit2, LuaClass, frmluaengineunit, plugin, plu
   formsettingsunit, MemoryRecordUnit, debuggertypedefinitions, symbolhandler,
   symbolhandlerstructs, types,
   frmautoinjectunit, simpleaobscanner, addresslist, memscan, foundlisthelper,
-  cesupport, DBK32functions, sharedMemory, disassemblerComments, disassembler,
+  DBK32functions, sharedMemory, disassemblerComments, disassembler,
   LuaCanvas, LuaPen, LuaFont, LuaBrush, LuaPicture, LuaMenu, LuaDebug, LuaThread,
   LuaGraphic, LuaProgressBar, LuaOldD3DHook, LuaWinControl, LuaMemoryRecord,
   LuaForm, MemoryBrowserFormUnit, disassemblerviewunit, hexviewunit,
@@ -5212,75 +5212,16 @@ end;
 
 
 function supportCheatEngine(L: Plua_State): integer; cdecl;
-var
-  parameters: integer;
-  //attachwindow, hasclosebutton, width, height, position ,yoururl OPTIONAL, extraparameters OPTIONAL, percentageshown OPTIONAL
-  attachwindow: TCustomForm;
-  hasCloseButton: boolean;
-  width: integer;
-  height: integer;
-  position: integer;
-  yoururl: string;
-  extraparameters: string;
-  percentageshown: integer;
 begin
+  // Ads were removed in Fork Engine; keep the Lua name as a no-op so
+  // existing tables and trainers that call it keep working.
+  lua_pop(L, lua_gettop(L));
   result:=0;
-  parameters:=lua_gettop(L);
-  if parameters>=5 then
-  begin
-    attachwindow:=lua_toceuserdata(L, 1);
-    hasCloseButton:=lua_toboolean(L, 2);
-    width:=lua_tointeger(L, 3);
-    height:=lua_tointeger(L, 4);
-    position:=lua_tointeger(L, 5);
-
-    if parameters>=6 then
-      yoururl:=Lua_ToString(L, 6)
-    else
-      yoururl:='';
-
-    if parameters>=7 then
-      extraparameters:=Lua_ToString(L, 7)
-    else
-      extraparameters:='';
-
-    if parameters>=8 then
-      percentageshown:=lua_tointeger(L, 8)
-    else
-      percentageshown:=0;
-
-    lua_pop(L, lua_gettop(L));
-
-    if adwindow=nil then
-      adwindow:=TADWindow.Create2(Application, hasclosebutton);
-
-    adwindow.clientWidth:=width;
-    adwindow.clientheight:=height;
-    adwindow.show;
-    adwindow.AttachToForm(attachwindow);
-    case position of
-      0: adwindow.setPosition(akTop);
-      1: adwindow.setPosition(akRight);
-      2: adwindow.setPosition(akBottom);
-      3: adwindow.setPosition(akLeft);
-    end;
-
-    adwindow.setUserUrl(yoururl);
-    adwindow.setUserPercentage(percentageshown);
-    adwindow.optional:=extraparameters;
-
-    adwindow.LoadAdNow;
-
-
-  end else lua_pop(L, lua_gettop(L));
 end;
 
 function fuckCheatEngine(L: Plua_State): integer; cdecl;
 begin
   lua_pop(L, lua_gettop(L));
-  if adwindow<>nil then
-    adWindow.visible:=false;
-
   result:=0;
 end;
 
