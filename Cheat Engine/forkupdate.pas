@@ -12,7 +12,7 @@ procedure SetUpdateCheckEnabled(enabled: boolean);
 implementation
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, Dialogs, Registry,
+  Classes, SysUtils, Forms, Controls, StdCtrls, ComCtrls, Dialogs, Registry,
   fpjson, jsonparser, LuaInternet, MainUnit2
   {$ifdef windows}, Windows, ShellAPI{$endif};
 
@@ -39,6 +39,22 @@ type
     procedure Execute; override;
   public
     constructor Create(manual: boolean);
+  end;
+
+  { Downloads and verifies the installer off the UI thread so the
+    progress dialog stays alive. Stage: 0 downloading, 1 verifying
+    SHA-256, 2 starting the installer. Error: 0 none, 1 download
+    failed, 2 checksum mismatch. }
+  TDownloadThread = class(TThread)
+  private
+    FInfo: TReleaseInfo;
+  public
+    Stage: integer;
+    Error: integer;
+    InstallerPath: string;
+    constructor Create(const info: TReleaseInfo);
+  protected
+    procedure Execute; override;
   end;
 
 function RegistryKey: string;
@@ -264,39 +280,132 @@ begin
   end;
 end;
 
-procedure DownloadAndRunInstaller(const info: TReleaseInfo);
+constructor TDownloadThread.Create(const info: TReleaseInfo);
+begin
+  inherited Create(true);
+  FInfo := info;
+  Stage := 0;
+  Error := 0;
+  InstallerPath := '';
+end;
+
+procedure TDownloadThread.Execute;
 var
   stream: TMemoryStream;
-  expected, actual, path: string;
+  expected, actual: string;
   fs: TFileStream;
 begin
   stream := TMemoryStream.Create;
   try
-    if not DownloadToStream(info.InstallerURL, stream) then
-    begin
-      MessageDlg('Fork Engine update', 'Downloading the update failed. ' +
-        'You can download it manually from the Releases page.', mtError, [mbOK], 0);
-      exit;
-    end;
-    expected := ExpectedChecksum(info);
-    actual := SHA256Hex(stream);
-    if (expected = '') or (expected <> actual) then
-    begin
-      MessageDlg('Fork Engine update', 'The downloaded installer did not match ' +
-        'the published SHA-256 checksum, so it was discarded. ' +
-        'Please download it manually from the Releases page.', mtError, [mbOK], 0);
-      exit;
-    end;
-    path := IncludeTrailingPathDelimiter(GetTempDir) + info.InstallerName;
-    fs := TFileStream.Create(path, fmCreate);
     try
-      stream.Position := 0;
-      fs.CopyFrom(stream, stream.Size);
-    finally
-      fs.Free;
+      if not DownloadToStream(FInfo.InstallerURL, stream) then
+      begin
+        Error := 1;
+        exit;
+      end;
+      Stage := 1;
+      expected := ExpectedChecksum(FInfo);
+      actual := SHA256Hex(stream);
+      if (expected = '') or (expected <> actual) then
+      begin
+        Error := 2;
+        exit;
+      end;
+      InstallerPath := IncludeTrailingPathDelimiter(GetTempDir) +
+        FInfo.InstallerName;
+      fs := TFileStream.Create(InstallerPath, fmCreate);
+      try
+        stream.Position := 0;
+        fs.CopyFrom(stream, stream.Size);
+      finally
+        fs.Free;
+      end;
+      Stage := 2;
+    except
+      if Stage = 0 then
+        Error := 1
+      else
+        Error := 2;
     end;
   finally
     stream.Free;
+  end;
+end;
+
+procedure DownloadAndRunInstaller(const info: TReleaseInfo);
+var
+  form: TForm;
+  lblStage, lblFile: TLabel;
+  bar: TProgressBar;
+  thread: TDownloadThread;
+  shownStage: integer;
+  path: string;
+  error: integer;
+begin
+  form := TForm.Create(nil);
+  thread := TDownloadThread.Create(info);
+  try
+    form.Caption := 'Fork Engine update';
+    form.Width := 440;
+    form.Height := 150;
+    form.Position := poScreenCenter;
+    form.BorderStyle := bsDialog;
+    form.BorderIcons := [];
+    form.FormStyle := fsStayOnTop;
+    lblStage := TLabel.Create(form);
+    lblStage.Parent := form;
+    lblStage.Left := 16; lblStage.Top := 16;
+    lblStage.Caption := 'Downloading Fork Engine ' + info.Version + '...';
+    lblFile := TLabel.Create(form);
+    lblFile.Parent := form;
+    lblFile.Left := 16; lblFile.Top := 40;
+    lblFile.Caption := info.InstallerName;
+    bar := TProgressBar.Create(form);
+    bar.Parent := form;
+    bar.Left := 16; bar.Top := 70;
+    bar.Width := form.Width - 32;
+    bar.Height := 20;
+    { getURL reports no byte progress, so the bar stays indeterminate
+      instead of showing a made-up percentage. }
+    bar.Style := pbstMarquee;
+    form.Show;
+    thread.Start;
+    shownStage := 0;
+    while not thread.Finished do
+    begin
+      if thread.Stage <> shownStage then
+      begin
+        shownStage := thread.Stage;
+        case shownStage of
+          1: lblStage.Caption := 'Verifying SHA-256 checksum...';
+          2: lblStage.Caption := 'Starting the installer...';
+        end;
+      end;
+      Application.ProcessMessages;
+      Sleep(50);
+    end;
+    thread.WaitFor;
+    error := thread.Error;
+    path := thread.InstallerPath;
+  finally
+    thread.Free;
+    form.Free;
+  end;
+  case error of
+    1: begin
+         MessageDlg('Fork Engine update', 'Downloading the update failed. ' +
+           'You can download it manually from the Releases page.',
+           mtError, [mbOK], 0);
+         exit;
+       end;
+    2: begin
+         MessageDlg('Fork Engine update',
+           'The downloaded installer did not match ' +
+           'the published SHA-256 checksum, so it was discarded. ' +
+           'Please download it manually from the Releases page.',
+           mtError, [mbOK], 0);
+         exit;
+       end;
   end;
   {$ifdef windows}
   ShellExecute(0, 'open', PChar(path), nil, nil, SW_SHOW);
