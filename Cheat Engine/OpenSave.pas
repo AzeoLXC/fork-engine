@@ -19,7 +19,7 @@ uses
      {MemoryTrainerDesignUnit,}StdCtrls,{ExtraTrainerComponents,}Graphics,Controls,
      tableconverter, ExtCtrls,Dialogs,NewKernelHandler, hotkeyhandler, structuresfrm,
      StructuresFrm2, comctrls,dom, xmlread,xmlwrite, FileUtil, ceguicomponents,
-     zstream, luafile, disassemblerComments, commonTypeDefs, lazutf8, betterControls;
+     zstream, luafile, disassemblerComments, commonTypeDefs, lazutf8, betterControls, forktablecore;
 
 const _CurrentTableVersion=45;
 
@@ -361,7 +361,7 @@ begin
     LuaScript:=nil;
 
 
-    CheatTable:=doc.FindNode('CheatTable');
+    CheatTable:=FindCheatTableNode(doc);
     if CheatTable=nil then
       raise exception.Create(rsThisIsNotAValidCheatTable);
 
