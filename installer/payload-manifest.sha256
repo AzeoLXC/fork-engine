@@ -1,13 +1,5 @@
 # SHA-256 of prebuilt payload binaries shipped in the installer.
 # CI verifies every entry; update this file in the same commit as any blob change.
-148f12445f11a50efbd23509139bf06a47d453e8514733b5a15868d10cc6e066  Cheat Engine/bin/CED3D10Hook.dll
-a2ac2ba27b0ed9acc3f0ea1bef9909a59169bc2eb16c979ef8e736a784bf2fa4  Cheat Engine/bin/CED3D10Hook64.dll
-1e30126badfffb231a605c6764dd98895208779ef440ea20015ab560263dd288  Cheat Engine/bin/CED3D11Hook.dll
-6f505cc5973687bbda1c2d9ac8a635d333f57c12067c54da7453d9448ab40b8f  Cheat Engine/bin/CED3D11Hook64.dll
-fd2a2b4fe4504c56347c35f24d566cc0510e81706175395d0a2ba26a013c4daf  Cheat Engine/bin/ced3d9hook.dll
-8783f06f7b123e16042bb0af91ff196b698d3cd2aa930e3ea97cfc553d9fc0f4  Cheat Engine/bin/ced3d9hook64.dll
-e2a7df4c380667431f4443d5e5fc43964b76c8fcb9cf4c7db921c4140b225b42  Cheat Engine/bin/d3dhook.dll
-7d82694094c1bbc586e554fa87a4b1ed6ebc9eb14902fd429824dcd501339722  Cheat Engine/bin/d3dhook64.dll
 74ccb6f5334248ba7020b9cddc7d581fc6a3ac5a034489324a1fc134cf21de6c  Cheat Engine/bin/win32/dbghelp.dll
 254609ec81013a878306c710acfd258907e338c32eeb5fdddb561116dfa65d40  Cheat Engine/bin/win32/symsrv.dll
 009681092f6a13c5c28bb3b08ea14bb03ba959f9ce1a53730d069550da376c48  Cheat Engine/bin/win64/dbghelp.dll
