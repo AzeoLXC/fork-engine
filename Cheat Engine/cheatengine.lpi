@@ -1666,10 +1666,6 @@
         <Filename Value="LuaSyntax.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit150>
-      <Unit151>
-        <Filename Value="cesupport.pas"/>
-        <IsPartOfProject Value="True"/>
-      </Unit151>
       <Unit152>
         <Filename Value="trainergenerator.pas"/>
         <IsPartOfProject Value="True"/>
@@ -1704,13 +1700,6 @@
         <Filename Value="xmplayer_defines.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit158>
-      <Unit159>
-        <Filename Value="frmAdConfigUnit.pas"/>
-        <IsPartOfProject Value="True"/>
-        <ComponentName Value="frmAdConfig"/>
-        <HasResources Value="True"/>
-        <ResourceBaseClass Value="Form"/>
-      </Unit159>
       <Unit160>
         <Filename Value="IconStuff.pas"/>
         <IsPartOfProject Value="True"/>
@@ -2834,18 +2823,6 @@
         <ResourceBaseClass Value="Form"/>
         <UnitName Value="frmDebuggerAttachTimeoutUnit"/>
       </Unit378>
-      <Unit379>
-        <Filename Value="cheatecoins.pas"/>
-        <IsPartOfProject Value="True"/>
-      </Unit379>
-      <Unit380>
-        <Filename Value="frmmicrotransactionsunit.pas"/>
-        <IsPartOfProject Value="True"/>
-        <ComponentName Value="frmMicroTransactions"/>
-        <HasResources Value="True"/>
-        <ResourceBaseClass Value="Form"/>
-        <UnitName Value="frmMicrotransactionsUnit"/>
-      </Unit380>
       <Unit381>
         <Filename Value="frmsyntaxhighlightereditor.pas"/>
         <IsPartOfProject Value="True"/>
