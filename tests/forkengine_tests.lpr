@@ -24,6 +24,7 @@ type
     procedure AnsiCaseInsensitiveMatchDoesNotMutate;
     procedure AnsiCaseInsensitiveMismatch;
     procedure WideCaseInsensitiveMatchDoesNotMutate;
+    procedure BufferScansFindPlantedHits;
   end;
 
   TTableCoreTests = class(TTestCase)
@@ -107,6 +108,26 @@ begin
   AssertTrue(WideTextMatchesUpper(PWideChar(buf), PWideChar(expected),
     length(buf)));
   AssertEquals('FoRk', string(buf));
+end;
+
+procedure TScanCoreTests.BufferScansFindPlantedHits;
+var
+  buf: array[0..63] of byte;
+  f: single;
+begin
+  FillChar(buf, SizeOf(buf), 0);
+  PCardinal(@buf[4])^ := $12345678;
+  buf[16] := $48; buf[17] := $8B; buf[18] := $05;
+  buf[23] := $48; buf[24] := $85; buf[25] := $C0;
+  Move('FoRk', buf[32], 4);
+  f := 123.5;
+  PSingle(@buf[40])^ := f;
+  AssertEquals(1, ScanExactDword(@buf[0], SizeOf(buf), $12345678));
+  AssertEquals(1, ScanAOBWildcard(@buf[0], SizeOf(buf),
+    [$48, $8B, $05, -1, -1, -1, -1, $48, $85, $C0]));
+  AssertEquals(1, ScanFloatRange(@buf[0], SizeOf(buf), 123.0, 124.0));
+  AssertEquals(1, ScanAnsiStringCI(@buf[0], SizeOf(buf), 'FORK', 4));
+  AssertEquals(0, ScanExactDword(@buf[0], 3, $12345678));
 end;
 
 const
