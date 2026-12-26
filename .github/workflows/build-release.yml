@@ -78,10 +78,20 @@ jobs:
           if (-not $fpc) { throw 'fpc.exe was not found under the Lazarus install' }
           $out = Join-Path $env:TEMP 'fork-engine-tests'
           New-Item -ItemType Directory -Force $out | Out-Null
-          & $fpc -Mdelphi -Cr -Co -gh '-FuCheat Engine' "-FU$out" "-FE$out" 'tests\forkengine_tests.lpr'
-          if ($LASTEXITCODE -ne 0) { throw "Test build failed with exit code $LASTEXITCODE" }
-          & (Join-Path $out 'forkengine_tests.exe') --all --format=plain
-          if ($LASTEXITCODE -ne 0) { throw "Core unit tests failed with exit code $LASTEXITCODE" }
+          $buildLog = & $fpc -Mdelphi -Cr -Co -gh '-FuCheat Engine' "-FU$out" "-FE$out" 'tests\forkengine_tests.lpr' 2>&1
+          $buildCode = $LASTEXITCODE
+          $buildLog | Write-Host
+          if ($buildCode -ne 0) {
+            $buildLog | Select-Object -Last 5 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Test build failed with exit code $buildCode"
+          }
+          $testLog = & (Join-Path $out 'forkengine_tests.exe') --all --format=plain 2>&1
+          $testCode = $LASTEXITCODE
+          $testLog | Write-Host
+          if ($testCode -ne 0) {
+            $testLog | Select-Object -Last 10 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Core unit tests failed with exit code $testCode"
+          }
 
       - name: Build native scan benchmark
         shell: pwsh
