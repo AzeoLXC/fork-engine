@@ -158,8 +158,8 @@ begin
   {$ifdef windows}
   WriteLn('OS: Windows ', Win32MajorVersion, '.', Win32MinorVersion,
     ' build ', Win32BuildNumber);
-  if GetEnvironmentVariable('PROCESSOR_IDENTIFIER') <> '' then
-    WriteLn('CPU: ', GetEnvironmentVariable('PROCESSOR_IDENTIFIER'));
+  if SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER') <> '' then
+    WriteLn('CPU: ', SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER'));
   {$endif}
   BuildBuffer;
   try
