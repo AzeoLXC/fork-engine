@@ -7,7 +7,7 @@ program scan_benchmark;
 // over a deterministic in-memory buffer. No process is attached and
 // no Python or other runtime is needed: run the .exe as-is.
 //
-//   scan_benchmark.exe [--size-mib 256] [--repeat 3]
+//   scan_benchmark.exe [--size-mib 256] [--repeat 3] [--no-pause]
 //
 // Build (from the repository root, Windows x64):
 //   fpc -Mdelphi -O3 -Fu"Cheat Engine" tools\benchmark\scan_benchmark.lpr
@@ -30,6 +30,7 @@ var
   BufferSize: PtrInt;
   SizeMiB: integer = 256;
   RepeatCount: integer = 3;
+  NoPause: boolean = false;
 
 function NowSeconds: double;
 {$ifdef windows}
@@ -78,47 +79,78 @@ begin
   end;
 end;
 
-procedure RunScenario(const name: string; hits: PtrInt; best: double);
+procedure Announce(const name: string);
+begin
+  Write('Running ', name, ' ... ');
+  Flush(Output);
+end;
+
+procedure ReportScenario(const name: string; hits: PtrInt; best: double);
 begin
   WriteLn(Format('%-26s %8.3f s  %9.1f MiB/s  hits=%d',
     [name, best, SizeMiB / best, hits]));
+  Flush(Output);
 end;
 
 procedure BenchAll;
 var
   r: integer;
-  start, elapsed, bestExact, bestAOB, bestFloat, bestString: double;
-  hitsExact, hitsAOB, hitsFloat, hitsString: PtrInt;
+  start, elapsed, best: double;
+  hits: PtrInt;
 begin
-  bestExact := 1E30; bestAOB := 1E30; bestFloat := 1E30; bestString := 1E30;
-  hitsExact := 0; hitsAOB := 0; hitsFloat := 0; hitsString := 0;
+  Announce('exact dword');
+  best := 1E30; hits := 0;
   for r := 1 to RepeatCount do
   begin
     start := NowSeconds;
-    hitsExact := ScanExactDword(Buffer, BufferSize, ExactValue);
+    hits := ScanExactDword(Buffer, BufferSize, ExactValue);
     elapsed := NowSeconds - start;
-    if elapsed < bestExact then bestExact := elapsed;
+    if elapsed < best then best := elapsed;
+  end;
+  ReportScenario('exact dword', hits, best);
 
+  Announce('aob wildcard');
+  best := 1E30; hits := 0;
+  for r := 1 to RepeatCount do
+  begin
     start := NowSeconds;
-    hitsAOB := ScanAOBWildcard(Buffer, BufferSize, AOBPattern);
+    hits := ScanAOBWildcard(Buffer, BufferSize, AOBPattern);
     elapsed := NowSeconds - start;
-    if elapsed < bestAOB then bestAOB := elapsed;
+    if elapsed < best then best := elapsed;
+  end;
+  ReportScenario('aob wildcard', hits, best);
 
+  Announce('float range');
+  best := 1E30; hits := 0;
+  for r := 1 to RepeatCount do
+  begin
     start := NowSeconds;
-    hitsFloat := ScanFloatRange(Buffer, BufferSize, 123.0, 124.0);
+    hits := ScanFloatRange(Buffer, BufferSize, 123.0, 124.0);
     elapsed := NowSeconds - start;
-    if elapsed < bestFloat then bestFloat := elapsed;
+    if elapsed < best then best := elapsed;
+  end;
+  ReportScenario('float range', hits, best);
 
+  Announce('string case-insensitive');
+  best := 1E30; hits := 0;
+  for r := 1 to RepeatCount do
+  begin
     start := NowSeconds;
-    hitsString := ScanAnsiStringCI(Buffer, BufferSize,
+    hits := ScanAnsiStringCI(Buffer, BufferSize,
       BenchTextUpper, Length(BenchTextUpper));
     elapsed := NowSeconds - start;
-    if elapsed < bestString then bestString := elapsed;
+    if elapsed < best then best := elapsed;
   end;
-  RunScenario('exact dword', hitsExact, bestExact);
-  RunScenario('aob wildcard', hitsAOB, bestAOB);
-  RunScenario('float range', hitsFloat, bestFloat);
-  RunScenario('string case-insensitive', hitsString, bestString);
+  ReportScenario('string case-insensitive', hits, best);
+end;
+
+procedure PauseBeforeClose;
+begin
+  if NoPause then exit;
+  WriteLn;
+  Write('Press Enter to close...');
+  Flush(Output);
+  ReadLn;
 end;
 
 procedure ParseArgs;
@@ -137,7 +169,9 @@ begin
     begin
       inc(i);
       RepeatCount := StrToIntDef(ParamStr(i), RepeatCount);
-    end;
+    end
+    else if ParamStr(i) = '--no-pause' then
+      NoPause := true;
     inc(i);
   end;
   if SizeMiB < 1 then SizeMiB := 1;
@@ -146,26 +180,43 @@ end;
 
 begin
   ParseArgs;
-  WriteLn('Fork Engine native scan benchmark');
-  {$ifdef CPUX86_64}
-  WriteLn('Build: Windows x64, buffer ', SizeMiB, ' MiB, ',
-    RepeatCount, ' run(s) per scenario, best time wins');
-  {$else}
-  WriteLn('Build: ', {$ifdef CPU386}'x86'{$else}'unknown arch'{$endif},
-    ', buffer ', SizeMiB, ' MiB, ', RepeatCount,
-    ' run(s) per scenario, best time wins');
-  {$endif}
-  {$ifdef windows}
-  WriteLn('OS: Windows ', Win32MajorVersion, '.', Win32MinorVersion,
-    ' build ', Win32BuildNumber);
-  if SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER') <> '' then
-    WriteLn('CPU: ', SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER'));
-  {$endif}
-  BuildBuffer;
   try
-    BenchAll;
-  finally
-    FreeMem(Buffer);
+    WriteLn('Fork Engine native scan benchmark');
+    {$ifdef CPUX86_64}
+    WriteLn('Build: Windows x64, buffer ', SizeMiB, ' MiB, ',
+      RepeatCount, ' run(s) per scenario, best time wins');
+    {$else}
+    WriteLn('Build: ', {$ifdef CPU386}'x86'{$else}'unknown arch'{$endif},
+      ', buffer ', SizeMiB, ' MiB, ', RepeatCount,
+      ' run(s) per scenario, best time wins');
+    {$endif}
+    {$ifdef windows}
+    WriteLn('OS: Windows ', Win32MajorVersion, '.', Win32MinorVersion,
+      ' build ', Win32BuildNumber);
+    if SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER') <> '' then
+      WriteLn('CPU: ', SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER'));
+    {$endif}
+    WriteLn;
+    Write('Building ', SizeMiB, ' MiB test buffer ... ');
+    Flush(Output);
+    BuildBuffer;
+    WriteLn('done');
+    Flush(Output);
+    try
+      BenchAll;
+    finally
+      FreeMem(Buffer);
+    end;
+    WriteLn('Compare only runs on the same PC with the same arguments.');
+  except
+    on E: Exception do
+    begin
+      WriteLn;
+      WriteLn('Benchmark failed: ', E.ClassName, ': ', E.Message);
+      Flush(Output);
+      PauseBeforeClose;
+      Halt(1);
+    end;
   end;
-  WriteLn('Compare only runs on the same PC with the same arguments.');
+  PauseBeforeClose;
 end.
