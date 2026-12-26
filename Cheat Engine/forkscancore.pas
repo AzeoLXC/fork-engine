@@ -124,7 +124,10 @@ begin
   while i <= size - 4 do
   begin
     v := PSingle(buf + i)^;
-    if (v >= lowValue) and (v <= highValue) then
+    // Skip NaN bit patterns: comparing them can raise EInvalidOp
+    // when FPU exceptions are unmasked, and NaN is never in range.
+    if ((PCardinal(buf + i)^ and $7F800000) <> $7F800000) and
+      (v >= lowValue) and (v <= highValue) then
       inc(result);
     inc(i, 4);
   end;
