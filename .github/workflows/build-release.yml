@@ -136,6 +136,7 @@ jobs:
           $smokeCode = $LASTEXITCODE
           $smokeLog | Write-Host
           if ($smokeCode -ne 0) {
+            $smokeLog | Select-Object -Last 10 | ForEach-Object { Write-Host "::error::$_" }
             throw "Benchmark smoke test failed with exit code $smokeCode"
           }
           foreach ($scenario in @('exact dword', 'aob wildcard', 'float range', 'string case-insensitive')) {
