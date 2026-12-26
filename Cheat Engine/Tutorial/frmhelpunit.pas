@@ -84,9 +84,9 @@ end;
 procedure TfrmHelp.Image1Click(Sender: TObject);
 begin
   {$ifdef windows}
-  ShellExecute(0, PChar('open'), PChar('https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Tutorials.md'),PChar(''), PChar(''), SW_SHOW);
+  ShellExecute(0, PChar('open'), PChar('https://github.com/AzeoLXC/fork-engine/wiki/Tutorials'),PChar(''), PChar(''), SW_SHOW);
   {$else}
-  OpenURL('https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Tutorials.md');
+  OpenURL('https://github.com/AzeoLXC/fork-engine/wiki/Tutorials');
   {$endif}
 end;
 
