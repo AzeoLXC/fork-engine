@@ -25,10 +25,14 @@ scan_benchmark_x64.exe
 
 An x86 build is included when the CI cross compiler is available.
 Options: `--size-mib 64` sets the buffer size (default 256),
-`--repeat 3` sets runs per scenario (default 3). The best time per
+`--repeat 3` sets runs per scenario (default 3), and `--no-pause`
+skips the press-Enter prompt at the end (for scripts and CI). The
+best time per
 scenario wins. Output is seconds, MiB/s, and hit count per scenario,
-plus OS and CPU info. Paste the whole output when reporting a
-baseline.
+plus OS and CPU info. Progress is printed per scenario as it runs,
+and the window waits for Enter at the end so a double-click does
+not close it before the results can be read. Paste the whole output
+when reporting a baseline.
 
 Close heavy background programs first and run it a few times; only
 compare numbers taken under the same conditions and arguments.
