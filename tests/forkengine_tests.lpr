@@ -122,12 +122,12 @@ begin
   Move('FoRk', buf[32], 4);
   f := 123.5;
   PSingle(@buf[40])^ := f;
-  AssertEquals(1, ScanExactDword(@buf[0], SizeOf(buf), $12345678));
-  AssertEquals(1, ScanAOBWildcard(@buf[0], SizeOf(buf),
-    [$48, $8B, $05, -1, -1, -1, -1, $48, $85, $C0]));
-  AssertEquals(1, ScanFloatRange(@buf[0], SizeOf(buf), 123.0, 124.0));
-  AssertEquals(1, ScanAnsiStringCI(@buf[0], SizeOf(buf), 'FORK', 4));
-  AssertEquals(0, ScanExactDword(@buf[0], 3, $12345678));
+  AssertTrue(ScanExactDword(@buf[0], SizeOf(buf), $12345678) = 1);
+  AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf),
+    [$48, $8B, $05, -1, -1, -1, -1, $48, $85, $C0]) = 1);
+  AssertTrue(ScanFloatRange(@buf[0], SizeOf(buf), 123.0, 124.0) = 1);
+  AssertTrue(ScanAnsiStringCI(@buf[0], SizeOf(buf), 'FORK', 4) = 1);
+  AssertTrue(ScanExactDword(@buf[0], 3, $12345678) = 0);
 end;
 
 const
