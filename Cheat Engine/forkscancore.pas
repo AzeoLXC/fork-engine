@@ -68,19 +68,6 @@ end;
 
 function WideTextMatchesUpper(buf, expectedUpper: PWideChar;
   length: integer): boolean;
-
-// Whole-buffer scans with the same per-position semantics memscan uses:
-// exact/AOB/string test every byte offset, float range tests aligned
-// 4-byte positions. pattern entries are byte values, -1 is a wildcard,
-// matching TScanner.ArrayOfBytesExact. These are the loops the native
-// benchmark measures and the first place scan optimizations land.
-function ScanExactDword(buf: PByte; size: PtrInt; value: cardinal): PtrInt;
-function ScanAOBWildcard(buf: PByte; size: PtrInt;
-  const pattern: array of integer): PtrInt;
-function ScanFloatRange(buf: PByte; size: PtrInt;
-  lowValue, highValue: single): PtrInt;
-function ScanAnsiStringCI(buf: PByte; size: PtrInt;
-  expectedUpper: PChar; length: integer): PtrInt;
 var
   i: integer;
 begin
