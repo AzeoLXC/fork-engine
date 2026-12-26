@@ -3949,7 +3949,7 @@ begin
   {$ifdef darwin}
   OpenDocument(pchar(ExtractFilePath(application.ExeName)+'../Lua/celua.txt'));
   {$else}
-  ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Lua.md',nil,nil,SW_SHOW);
+  ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/wiki/Lua',nil,nil,SW_SHOW);
   {$endif}
 
 end;
@@ -5900,19 +5900,19 @@ begin
   callhelp := False;
   Result := True;
 
-  wikipath:='https://github.com/AzeoLXC/fork-engine/blob/main/wiki/';
+  wikipath:='https://github.com/AzeoLXC/fork-engine/wiki/';
   wikiurl:='';
 
   if command = HELP_CONTEXT then
   begin
     case data of
-      1:    wikiurl:='Home.md';
-      2:    wikiurl:='About.md';
-      4:    wikiurl:='Attach-to-Process.md';
-      11:   wikiurl:='Table-Extras.md';
-      12:   wikiurl:='Memory-View.md';
-      19:   wikiurl:='Lua.md';
-      1089: wikiurl:='Auto-Assembler.md';
+      1:    wikiurl:='Home';
+      2:    wikiurl:='About';
+      4:    wikiurl:='Attach-to-Process';
+      11:   wikiurl:='Table-Extras';
+      12:   wikiurl:='Memory-View';
+      19:   wikiurl:='Lua';
+      1089: wikiurl:='Auto-Assembler';
     end;
 
     {$ifdef windows}
@@ -11101,7 +11101,7 @@ end;
 
 procedure TMainForm.Helpindex1Click(Sender: TObject);
 begin
-  ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Home.md',nil,nil,SW_SHOW);
+  ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/wiki/Home',nil,nil,SW_SHOW);
 //  Application.HelpContext(1);
 end;
 
