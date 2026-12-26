@@ -80,26 +80,47 @@ end;
 
 function ScanExactDword(buf: PByte; size: PtrInt; value: cardinal): PtrInt;
 var
-  i: PtrInt;
+  i, last: PtrInt;
+  firstByte: byte;
 begin
   result := 0;
   if size < 4 then exit;
-  for i := 0 to size - 4 do
-    if PCardinal(buf + i)^ = value then
+  // Prefilter on the first byte: most positions die on one compare
+  // instead of an unaligned cardinal load.
+  firstByte := byte(value);
+  last := size - 4;
+  for i := 0 to last do
+    if (buf[i] = firstByte) and (PCardinal(buf + i)^ = value) then
       inc(result);
 end;
 
 function ScanAOBWildcard(buf: PByte; size: PtrInt;
   const pattern: array of integer): PtrInt;
 var
-  i: PtrInt;
-  j: integer;
+  i, last: PtrInt;
+  j, anchor: integer;
+  anchorByte: byte;
   matched: boolean;
 begin
   result := 0;
   if (Length(pattern) = 0) or (size < Length(pattern)) then exit;
-  for i := 0 to size - Length(pattern) do
+  // Anchor on the first fixed byte and only verify the full pattern
+  // at positions where that byte occurs.
+  anchor := -1;
+  for j := 0 to High(pattern) do
+    if pattern[j] <> -1 then
+    begin
+      anchor := j;
+      break;
+    end;
+  last := size - Length(pattern);
+  if anchor < 0 then
+    exit(last + 1); // all wildcards: every position matches
+  anchorByte := byte(pattern[anchor]);
+  for i := 0 to last do
   begin
+    if buf[i + anchor] <> anchorByte then
+      continue;
     matched := true;
     for j := 0 to High(pattern) do
       if (pattern[j] <> -1) and (buf[i + j] <> pattern[j]) then
@@ -136,12 +157,23 @@ end;
 function ScanAnsiStringCI(buf: PByte; size: PtrInt;
   expectedUpper: PChar; length: integer): PtrInt;
 var
-  i: PtrInt;
+  i, last: PtrInt;
+  firstUpper, firstLower: byte;
 begin
   result := 0;
   if (length <= 0) or (size < length) then exit;
-  for i := 0 to size - length do
-    if AnsiTextMatchesUpper(PChar(buf + i), expectedUpper, length) then
+  // Anchor on the first character in either case with a tight byte
+  // loop; the full case-insensitive verify runs only at candidates.
+  // This avoids an UpCase call at every buffer position.
+  firstUpper := byte(expectedUpper[0]);
+  if (firstUpper >= byte('A')) and (firstUpper <= byte('Z')) then
+    firstLower := firstUpper + 32
+  else
+    firstLower := firstUpper;
+  last := size - length;
+  for i := 0 to last do
+    if ((buf[i] = firstUpper) or (buf[i] = firstLower)) and
+      AnsiTextMatchesUpper(PChar(buf + i), expectedUpper, length) then
       inc(result);
 end;
 
