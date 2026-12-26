@@ -79,16 +79,52 @@ begin
   end;
 end;
 
+type
+  TScenarioResult = record
+    Name: string;
+    Hits: PtrInt;
+    Best: double;
+  end;
+
+var
+  Results: array[0..3] of TScenarioResult;
+  ResultCount: integer = 0;
+
 procedure Announce(const name: string);
 begin
-  Write('Running ', name, ' ... ');
+  Write('  Running ', name, ' ... ');
   Flush(Output);
 end;
 
 procedure ReportScenario(const name: string; hits: PtrInt; best: double);
 begin
-  WriteLn(Format('%-26s %8.3f s  %9.1f MiB/s  hits=%d',
-    [name, best, SizeMiB / best, hits]));
+  Results[ResultCount].Name := name;
+  Results[ResultCount].Hits := hits;
+  Results[ResultCount].Best := best;
+  inc(ResultCount);
+  WriteLn('done');
+  Flush(Output);
+end;
+
+procedure PrintResults;
+var
+  fs: TFormatSettings;
+  i: integer;
+begin
+  fs := DefaultFormatSettings;
+  fs.DecimalSeparator := '.';
+  fs.ThousandSeparator := ',';
+  WriteLn;
+  WriteLn('RESULTS');
+  WriteLn;
+  WriteLn(Format('  %-26s %10s %14s %10s',
+    ['SCENARIO', 'TIME (s)', 'THROUGHPUT', 'HITS'], fs));
+  for i := 0 to ResultCount - 1 do
+    WriteLn(Format('  %-26s %10.3f %9.1f MiB/s %10d',
+      [Results[i].Name, Results[i].Best,
+       SizeMiB / Results[i].Best, Results[i].Hits], fs));
+  WriteLn;
+  WriteLn('Note: Compare results only on the same PC with identical arguments.');
   Flush(Output);
 end;
 
@@ -181,23 +217,26 @@ end;
 begin
   ParseArgs;
   try
-    WriteLn('Fork Engine native scan benchmark');
+    WriteLn('FORK ENGINE NATIVE SCAN BENCHMARK');
+    WriteLn;
     {$ifdef CPUX86_64}
-    WriteLn('Build: Windows x64, buffer ', SizeMiB, ' MiB, ',
-      RepeatCount, ' run(s) per scenario, best time wins');
+    WriteLn('  Build     Windows x64, ', SizeMiB, ' MiB buffer, ',
+      RepeatCount, ' runs (best time wins)');
     {$else}
-    WriteLn('Build: ', {$ifdef CPU386}'x86'{$else}'unknown arch'{$endif},
-      ', buffer ', SizeMiB, ' MiB, ', RepeatCount,
-      ' run(s) per scenario, best time wins');
+    WriteLn('  Build     ', {$ifdef CPU386}'x86'{$else}'unknown arch'{$endif},
+      ', ', SizeMiB, ' MiB buffer, ', RepeatCount,
+      ' runs (best time wins)');
     {$endif}
     {$ifdef windows}
-    WriteLn('OS: Windows ', Win32MajorVersion, '.', Win32MinorVersion,
+    WriteLn('  OS        Windows ', Win32MajorVersion, '.', Win32MinorVersion,
       ' build ', Win32BuildNumber);
     if SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER') <> '' then
-      WriteLn('CPU: ', SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER'));
+      WriteLn('  CPU       ', SysUtils.GetEnvironmentVariable('PROCESSOR_IDENTIFIER'));
     {$endif}
     WriteLn;
-    Write('Building ', SizeMiB, ' MiB test buffer ... ');
+    WriteLn('STATUS');
+    WriteLn;
+    Write('  Allocating ', SizeMiB, ' MiB test buffer ... ');
     Flush(Output);
     BuildBuffer;
     WriteLn('done');
@@ -207,7 +246,7 @@ begin
     finally
       FreeMem(Buffer);
     end;
-    WriteLn('Compare only runs on the same PC with the same arguments.');
+    PrintResults;
   except
     on E: Exception do
     begin
