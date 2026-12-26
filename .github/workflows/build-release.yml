@@ -104,13 +104,23 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'scan-benchmark'
           $units = Join-Path $env:RUNNER_TEMP 'scan-benchmark-units'
           New-Item -ItemType Directory -Force $out, $units | Out-Null
-          & $fpc64 -Mdelphi -O3 '-FuCheat Engine' "-FU$units" "-FE$out" '-oscan_benchmark_x64.exe' 'tools\benchmark\scan_benchmark.lpr'
-          if ($LASTEXITCODE -ne 0) { throw "Benchmark x64 build failed with exit code $LASTEXITCODE" }
+          $benchLog = & $fpc64 -Mdelphi -O3 '-FuCheat Engine' "-FU$units" "-FE$out" '-oscan_benchmark_x64.exe' 'tools\benchmark\scan_benchmark.lpr' 2>&1
+          $benchCode = $LASTEXITCODE
+          $benchLog | Write-Host
+          if ($benchCode -ne 0) {
+            $benchLog | Select-Object -Last 5 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Benchmark x64 build failed with exit code $benchCode"
+          }
           $ppcross = Get-ChildItem "$env:LAZARUS_DIR\fpc" -Recurse -Filter 'ppcross386.exe' |
             Select-Object -First 1 -ExpandProperty FullName
           if ($ppcross) {
-            & $fpc64 -Pi386 -Twin32 -Mdelphi -O3 '-FuCheat Engine' "-FU$units" "-FE$out" '-oscan_benchmark_x86.exe' 'tools\benchmark\scan_benchmark.lpr'
-            if ($LASTEXITCODE -ne 0) { throw "Benchmark x86 build failed with exit code $LASTEXITCODE" }
+            $benchLog = & $fpc64 -Pi386 -Twin32 -Mdelphi -O3 '-FuCheat Engine' "-FU$units" "-FE$out" '-oscan_benchmark_x86.exe' 'tools\benchmark\scan_benchmark.lpr' 2>&1
+            $benchCode = $LASTEXITCODE
+            $benchLog | Write-Host
+            if ($benchCode -ne 0) {
+              $benchLog | Select-Object -Last 5 | ForEach-Object { Write-Host "::error::$_" }
+              throw "Benchmark x86 build failed with exit code $benchCode"
+            }
           }
           if (-not (Test-Path (Join-Path $out 'scan_benchmark_x64.exe'))) {
             throw 'scan_benchmark_x64.exe was not produced'
