@@ -127,6 +127,23 @@ jobs:
           }
           "BENCHMARK_DIR=$out" | Out-File $env:GITHUB_ENV -Append
 
+      - name: Smoke test scan benchmark
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:BENCHMARK_DIR 'scan_benchmark_x64.exe'
+          $smokeLog = & $exe --size-mib 16 --repeat 1 --no-pause 2>&1
+          $smokeCode = $LASTEXITCODE
+          $smokeLog | Write-Host
+          if ($smokeCode -ne 0) {
+            throw "Benchmark smoke test failed with exit code $smokeCode"
+          }
+          foreach ($scenario in @('exact dword', 'aob wildcard', 'float range', 'string case-insensitive')) {
+            if (-not ($smokeLog -match [regex]::Escape($scenario))) {
+              throw "Benchmark smoke test output is missing scenario: $scenario"
+            }
+          }
+
       - name: Upload scan benchmark artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
