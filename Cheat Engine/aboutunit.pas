@@ -167,7 +167,7 @@ end;
 
 procedure TAbout.Label8Click(Sender: TObject);
 begin
-  ShellExecute(0, pchar('open'),pchar('https://github.com/AzeoLXC/fork-engine/blob/main/wiki/Home.md'), pchar(''),pchar(''), SW_MAXIMIZE	);
+  ShellExecute(0, pchar('open'),pchar('https://github.com/AzeoLXC/fork-engine/wiki/Home'), pchar(''),pchar(''), SW_MAXIMIZE	);
 end;
 
 procedure TAbout.Label9Click(Sender: TObject);
