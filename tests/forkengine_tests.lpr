@@ -25,6 +25,9 @@ type
     procedure AnsiCaseInsensitiveMismatch;
     procedure WideCaseInsensitiveMatchDoesNotMutate;
     procedure BufferScansFindPlantedHits;
+    procedure AnchoredStringScanEdgeCases;
+    procedure AnchoredAOBScanEdgeCases;
+    procedure AnchoredExactScanEdgeCases;
   end;
 
   TTableCoreTests = class(TTestCase)
@@ -128,6 +131,51 @@ begin
   AssertTrue(ScanFloatRange(@buf[0], SizeOf(buf), 123.0, 124.0) = 1);
   AssertTrue(ScanAnsiStringCI(@buf[0], SizeOf(buf), 'FORK', 4) = 1);
   AssertTrue(ScanExactDword(@buf[0], 3, $12345678) = 0);
+end;
+
+procedure TScanCoreTests.AnchoredStringScanEdgeCases;
+var
+  buf: string;
+begin
+  // Overlapping hits and mixed case, hit ending exactly at buffer end.
+  buf := 'aAaA';
+  AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), 'AA', 2) = 3);
+  buf := 'xxFoRk';
+  AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), 'FORK', 4) = 1);
+  AssertEquals('xxFoRk', buf); // buffer never mutated
+  // First character not a letter: anchor must stay exact, NUL is no space.
+  buf := ' a b';
+  AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), ' A', 2) = 1);
+  // Pattern longer than buffer and empty pattern find nothing.
+  AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), 'TOOLONGPATTERN', 14) = 0);
+  AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), '', 0) = 0);
+end;
+
+procedure TScanCoreTests.AnchoredAOBScanEdgeCases;
+var
+  buf: array[0..7] of byte;
+begin
+  buf[0] := $48; buf[1] := $48; buf[2] := $48; buf[3] := $8B;
+  buf[4] := $00; buf[5] := $48; buf[6] := $8B; buf[7] := $05;
+  // Overlapping anchor candidates, only true matches count.
+  AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [$48, $8B]) = 2);
+  // Wildcard first: anchor is the second byte, hit at buffer end.
+  AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [-1, $05]) = 1);
+  // Wildcard last and all-wildcard patterns.
+  AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [$48, -1]) = 4);
+  AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [-1, -1]) = 7);
+  AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), []) = 0);
+end;
+
+procedure TScanCoreTests.AnchoredExactScanEdgeCases;
+var
+  buf: array[0..11] of byte;
+begin
+  FillChar(buf, SizeOf(buf), $78);
+  // First-byte prefilter candidates everywhere, full value only at end.
+  PCardinal(@buf[8])^ := $12345678;
+  AssertTrue(ScanExactDword(@buf[0], SizeOf(buf), $12345678) = 1);
+  AssertTrue(ScanExactDword(@buf[0], SizeOf(buf), $78787878) = 6);
 end;
 
 const
