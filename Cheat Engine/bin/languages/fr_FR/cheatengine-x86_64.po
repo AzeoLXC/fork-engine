@@ -715,7 +715,7 @@ msgstr ""
 
 #: cedebugger.rsdonotclosece
 msgid "If you close Cheat Engine while the game is running, the game will close too. Are you sure you want to do this?"
-msgstr "Si vous fermez Cheat Engine pendant que le jeu est en cours d'éxecution, le jeu se fermera aussi. Être vous sur de vouloir faire cela ?"
+msgstr "Si vous fermez Fork Engine pendant que le jeu est en cours d'éxecution, le jeu se fermera aussi. Être vous sur de vouloir faire cela ?"
 
 #: cedebugger.rspleasetargetanotherprocess
 msgid "Please target another process"
@@ -8855,7 +8855,7 @@ msgstr ""
 
 #: tformsettings.aboutlabel.caption
 msgid "About CE"
-msgstr "A propos de Cheat Engine"
+msgstr "A propos de Fork Engine"
 
 #: tformsettings.askforreplacewithnops.caption
 msgid "Ask for replace with nop"
@@ -14664,7 +14664,7 @@ msgstr "Options de Scan Mémoire"
 
 #: tmainform.helpindex1.caption
 msgid "Cheat Engine Help"
-msgstr "Aide de Cheat Engine"
+msgstr "Aide de Fork Engine"
 
 #: tmainform.hint
 msgid " "
@@ -14736,7 +14736,7 @@ msgstr ""
 
 #: tmainform.menuitem12.caption
 msgid "Cheat Engine Tutorial (64-Bit)"
-msgstr "Tutoriel de Cheat Engine (64-Bit)"
+msgstr "Tutoriel de Fork Engine (64-Bit)"
 
 #: tmainform.menuitem13.caption
 msgctxt "TMAINFORM.MENUITEM13.CAPTION"
@@ -14750,7 +14750,7 @@ msgstr ""
 
 #: tmainform.menuitem15.caption
 msgid "Cheat Engine Tutorial Games"
-msgstr "Jeux Tutoriels de Cheat Engine"
+msgstr "Jeux Tutoriels de Fork Engine"
 
 #: tmainform.menuitem19.caption
 msgctxt "TMAINFORM.MENUITEM19.CAPTION"
@@ -15105,7 +15105,7 @@ msgstr ""
 
 #: tmainform.mitutorial.caption
 msgid "Cheat Engine Tutorial"
-msgstr "Tutoriel de Cheat Engine"
+msgstr "Tutoriel de Fork Engine"
 
 #: tmainform.miundovalue.caption
 msgid "Undo last edit"
