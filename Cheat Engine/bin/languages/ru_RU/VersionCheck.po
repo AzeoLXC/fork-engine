@@ -32,7 +32,7 @@ msgstr "Через сколько дней я снова должен вас у�
 
 #: VC-SETTINGS-TEXT
 msgid "Check for updates when Cheat Engine starts"
-msgstr "Проверять наличие обновлений при запуске Cheat Engine"
+msgstr "Проверять наличие обновлений при запуске Fork Engine"
 
 #: VC-INTERVAL
 msgid "Interval(days):"
