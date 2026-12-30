@@ -1,3 +1,9 @@
+-- CE Share is disabled by default in Fork Engine. This file is kept
+-- for manual opt-in only: rename it back to ceshare.lua in the autorun
+-- folder and restart. Enabling it restores the upstream first-run
+-- community setup, which fetches the server list from cheatengine.org
+-- and connects to the community server you pick.
+
 if getTranslationFolder()~='' then
   loadPOFile(getTranslationFolder()..'CeShare.po')
 end
