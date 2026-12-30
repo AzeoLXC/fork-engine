@@ -950,7 +950,7 @@ begin
     begin
       bytestovalue:=Lua_ToString(L, 3);
       lua_getglobal(L, pchar(bytestovalue));
-      f_valuetobytes:=luaL_ref(L,LUA_REGISTRYINDEX);
+      f_bytestovalue:=luaL_ref(L,LUA_REGISTRYINDEX);
     end
     else
     begin
@@ -971,7 +971,7 @@ begin
     if lua_isstring(L,4) then
     begin
       valuetobytes:=Lua_ToString(L, 4);
-      lua_getglobal(LuaVM, pchar(valuetobytes));
+      lua_getglobal(L, pchar(valuetobytes));
       f_valuetobytes:=luaL_ref(L,LUA_REGISTRYINDEX);
     end
     else
