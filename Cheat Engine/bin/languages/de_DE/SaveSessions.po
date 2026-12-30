@@ -17,7 +17,7 @@ msgstr "Öffne zuerst einen Prozess"
 
 #: SS-CESF
 msgid "Cheat Engine Scan files"
-msgstr "Cheat Engine Scan-Dateien"
+msgstr "Fork Engine Scan-Dateien"
 
 #: SS-OaPFDaS
 msgid "Open a process first and do a scan"

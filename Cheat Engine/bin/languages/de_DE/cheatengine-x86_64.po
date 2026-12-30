@@ -187,7 +187,7 @@ msgstr "Dies ist keine gültige Adresse"
 #: advancedoptionsunit.rsaocheatenginefailedtogetintotheconfigofselectedprogram
 msgid "Cheat Engine failed to get into the config of the selected program."
 msgstr ""
-"Cheat Engine ist es nicht gelungen, in die Konfiguration des ausgewählten "
+"Fork Engine ist es nicht gelungen, in die Konfiguration des ausgewählten "
 "Programms zu gelangen."
 
 #: advancedoptionsunit.rsaoerrorwhiletryingtocreatethesharedkeystructureetc
@@ -819,7 +819,7 @@ msgid ""
 "If you close Cheat Engine while the game is running, the game will close too. "
 "Are you sure you want to do this?"
 msgstr ""
-"Wenn du Cheat Engine schließt während das Spiel läuft, schließt sich das Spiel "
+"Wenn du Fork Engine schließt während das Spiel läuft, schließt sich das Spiel "
 "auch. Bist du dir sicher, das zu machen?"
 
 #: cedebugger.rspleasetargetanotherprocess
@@ -829,7 +829,7 @@ msgstr "Wähle bitte einen weiteren Prozess aus"
 #: cedebugger.rsthiswillattachthedebuggerofcheatenginetothecurrent
 msgid "This will attach the debugger of Cheat Engine to the current process."
 msgstr ""
-"Dadurch wird der Debugger von Cheat Engine an den aktuellen Prozess angehängt."
+"Dadurch wird der Debugger von Fork Engine an den aktuellen Prozess angehängt."
 
 #: cedebugger.rsyoumustfirstopenaprocess
 msgid "You must first open a process"
@@ -1249,7 +1249,7 @@ msgstr ""
 
 #: dbk32functions.rspleaserunthe64bitversionofce
 msgid "Please run the 64-bit version of Cheat Engine"
-msgstr "Bitte führe die 64-Bit-Version von Cheat Engine aus"
+msgstr "Bitte führe die 64-Bit-Version von Fork Engine aus"
 
 #: dbk32functions.rsthedrivercouldntbeopened
 msgid ""
@@ -1282,7 +1282,7 @@ msgid ""
 "The driver that is currently loaded belongs to a different version of Cheat "
 "Engine. Please unload this driver or reboot."
 msgstr ""
-"Der aktuell geladene Treiber gehört zu einer anderen Version von Cheat Engine. "
+"Der aktuell geladene Treiber gehört zu einer anderen Version von Fork Engine. "
 "Bitte entlade diesen Treiber oder starte neu."
 
 #: dbk32functions.rstheservicecouldntgetopened
@@ -1311,7 +1311,7 @@ msgid ""
 "You are missing the driver. Try reinstalling Cheat Engine, and try to disable "
 "your anti-virus before doing so."
 msgstr ""
-"Dir fehlt der Treiber. Versuche, Cheat Engine neu zu installieren und "
+"Dir fehlt der Treiber. Versuche, Fork Engine neu zu installieren und "
 "deaktiviere vorher dein Antivirenprogramm."
 
 #: dbk64secondaryloader.rserrorwhiletryingtoloadthedriveratpart
@@ -1884,7 +1884,7 @@ msgstr "bcrypt konnte nicht verwendet werden"
 
 #: feces.rscheatenginesignaturefiles
 msgid "Cheat Engine signature files"
-msgstr "Cheat Engine-Signaturdateien"
+msgstr "Fork Engine-Signaturdateien"
 
 #: feces.rscouldnotopenthealgorithmprovider
 msgid "Could not open the algorithm provider"
@@ -1942,7 +1942,7 @@ msgstr "Abfrage der Signaturgröße fehlgeschlagen"
 
 #: feces.rsfailedtoloadcheatenginepublickey
 msgid "Failed to load Cheat Engine public key"
-msgstr "Der öffentliche Schlüssel von Cheat Engine konnte nicht geladen werden"
+msgstr "Der öffentliche Schlüssel von Fork Engine konnte nicht geladen werden"
 
 #: feces.rsfailedtoloadprivatekey
 msgid "Failed to load private key"
@@ -1957,7 +1957,7 @@ msgid ""
 "The provided public key is invalid(Not signed by the Cheat Engine guy). Remove "
 "the signature section to load this table"
 msgstr ""
-"Der angegebene öffentliche Schlüssel ist ungültig (nicht vom Cheat Engine-Typ "
+"Der angegebene öffentliche Schlüssel ist ungültig (nicht vom Fork Engine-Typ "
 "signiert). Entferne den Signaturabschnitt, um diese Tabelle zu laden"
 
 #: feces.rsispasswordcorrect
@@ -2658,7 +2658,7 @@ msgstr "Plugins"
 
 #: formsettingsunit.rspopuphidecheatengine
 msgid "Popup/Hide Cheat Engine"
-msgstr "Popup/Verstecke Cheat Engine"
+msgstr "Popup/Verstecke Fork Engine"
 
 #: formsettingsunit.rsrequiresdbvm
 msgid "(Requires DBVM)"
@@ -2667,7 +2667,7 @@ msgstr "(Benötigt DBVM)"
 #: formsettingsunit.rsrestartce
 msgid "It is recommended to restart Cheat Engine for this change to take effect"
 msgstr ""
-"Es wird empfohlen, Cheat Engine neu zu starten, damit diese Änderung wirksam "
+"Es wird empfohlen, Fork Engine neu zu starten, damit diese Änderung wirksam "
 "wird"
 
 #: formsettingsunit.rsscansettings
@@ -2772,7 +2772,7 @@ msgid ""
 "You haven't selected any memory type. This will result in Cheat Engine finding "
 "NO memory! Are you stupid?"
 msgstr ""
-"Du hast keinen Speichertyp ausgewählt. Dies führt dazu, dass Cheat Engine KEIN "
+"Du hast keinen Speichertyp ausgewählt. Dies führt dazu, dass Fork Engine KEIN "
 "Speicher findet! Bist du dumm?"
 
 #: formsettingsunit.strprocesswatcherwillpreventunloader
@@ -2843,11 +2843,11 @@ msgstr "Auto assembler"
 
 #: frmautoinjectunit.rsceafilter
 msgid "Cheat Engine Assembly (*.CEA)|*.CEA|All Files ( *.* )|*.*"
-msgstr "Cheat Engine Assembly (*.CEA)|*.CEA|Alle Dateien ( *.* )|*.*"
+msgstr "Fork Engine Assembly (*.CEA)|*.CEA|Alle Dateien ( *.* )|*.*"
 
 #: frmautoinjectunit.rscegafilter
 msgid "Cheat Engine GNU Assembly (*.CEGA)|*.CEGA|All Files ( *.* )|*.*"
-msgstr "Cheat Engine GNU Assembly (*.CEGA)|*.CEGA|Alle Dateien ( *.* )|*.*"
+msgstr "Fork Engine GNU Assembly (*.CEGA)|*.CEGA|Alle Dateien ( *.* )|*.*"
 
 #: frmautoinjectunit.rscodeinjecttemplate
 msgid "Code inject template"
@@ -3769,7 +3769,7 @@ msgid ""
 "startaddress text field when loaded for you)"
 msgstr ""
 "Wenn du die Kopfdaten nicht einfügst, musst du die Startadresse selbst angeben, "
-"wenn du die Datei lädst (das heißt, Cheat Engine füllt das Textfeld für die "
+"wenn du die Datei lädst (das heißt, Fork Engine füllt das Textfeld für die "
 "Startadresse nicht aus, wenn es für dich geladen wird)."
 
 #: frmsavememoryregionunit.rsnotallthememorywasreadablein
@@ -4450,7 +4450,7 @@ msgstr "Pause"
 #: frmultimapunit.rsuupleaserunthe64bitversionofcheatenginetomakeuseofthisfeature
 msgid "Please run the 64-bit version of Cheat Engine to make use of this feature"
 msgstr ""
-"Bitte verwende die 64-Bit-Version von Cheat Engine, um diese Funktion zu nutzen"
+"Bitte verwende die 64-Bit-Version von Fork Engine, um diese Funktion zu nutzen"
 
 #: frmultimapunit.rsuuresume
 msgid "Resume"
@@ -5047,7 +5047,7 @@ msgstr "zwischen %"
 
 #: mainunit.rsbringscheatenginetofront
 msgid "brings Cheat Engine to front"
-msgstr "bringt Cheat Engine nach vorne"
+msgstr "bringt Fork Engine nach vorne"
 
 #: mainunit.rsbusy
 msgid "<busy>"
@@ -5484,7 +5484,7 @@ msgstr "Möchtest du das Tutorial ausprobieren?"
 #: mainunit.rsunabletoscanfixyourscansettings
 msgid "Unable to scan. Fix your scan settings and restart Cheat Engine"
 msgstr ""
-"Scannen nicht möglich. Korrigiere deine Scan-Einstellungen und starte Cheat "
+"Scannen nicht möglich. Korrigiere deine Scan-Einstellungen und starte Fork "
 "Engine neu"
 
 #: mainunit.rsunrandomizerinfo
@@ -5614,7 +5614,7 @@ msgid ""
 "Don't even bother. Cheat Engine uses the main thread to receive messages when "
 "the scan is done, freeze it and CE will crash!"
 msgstr ""
-"Mach dir keine Mühe. Cheat Engine benutzt den Hauptthread um Nachrichten zu "
+"Mach dir keine Mühe. Fork Engine benutzt den Hauptthread um Nachrichten zu "
 "erhalten wenn der Scan fertig ist, friere es ein und CE wird abstürzen!"
 
 #: mainunit.strenablecheat
@@ -5650,7 +5650,7 @@ msgstr "Friere alle Adressen in dieser Liste ein"
 #: mainunit.strfuture
 msgid "Wow,I never imagined people would use Cheat Engine up to today"
 msgstr ""
-"Wow, ich hätte nie gedacht, dass die Leute bis heute Cheat Engine verwenden "
+"Wow, ich hätte nie gedacht, dass die Leute bis heute Fork Engine verwenden "
 "würden"
 
 #: mainunit.strhappybirthday
@@ -5821,12 +5821,12 @@ msgstr "Frohe Weihnachten und ein schönes neues Jahr"
 
 #: mainunit2.cename
 msgid "Cheat Engine 7.4.1"
-msgstr "Cheat Engine 7.4.1"
+msgstr "Fork Engine 7.4.1"
 
 #: mainunit2.rscheatengine
 msgctxt "mainunit2.rscheatengine"
 msgid "Cheat Engine"
-msgstr "Cheat Engine"
+msgstr "Fork Engine"
 
 #: mainunit2.rsdbvmmissedentries
 msgid "Missed %d entries due to a too small buffer or slow copy operation"
@@ -6221,7 +6221,7 @@ msgstr "Bitte gib den neuen Symbol-Suchpfad an (; trennt Pfade)"
 
 #: memorybrowserformunit.rspleasetargetanotherprocess
 msgid "Start another version of Cheat Engine and attach to that instead"
-msgstr "Starte eine andere Version von Cheat Engine und verbinde sie mit dieser"
+msgstr "Starte eine andere Version von Fork Engine und verbinde sie mit dieser"
 
 #: memorybrowserformunit.rspleasetargetaprocessfirst
 msgid "Please target a process first"
@@ -6465,7 +6465,7 @@ msgid ""
 "It's recommended to restart Cheat Engine"
 msgstr ""
 "Der Scan wurde zwangsweise abgebrochen. Nachfolgende Scans funktionieren "
-"möglicherweise nicht richtig. Es wird empfohlen, Cheat Engine neu zu starten"
+"möglicherweise nicht richtig. Es wird empfohlen, Fork Engine neu zu starten"
 
 #: memscan.rsmstupidalignsize
 msgid "Stupid alignsize"
@@ -6635,7 +6635,7 @@ msgid ""
 "There is a newer version of Cheat Engine out. It's recommended to use that "
 "version instead"
 msgstr ""
-"Es gibt eine neuere Version von Cheat Engine. Es wird empfohlen, stattdessen "
+"Es gibt eine neuere Version von Fork Engine. Es wird empfohlen, stattdessen "
 "diese Version zu verwenden"
 
 #: opensave.rsosthischeattableiscorrupt
@@ -6648,7 +6648,7 @@ msgstr "Der Bereich bei %s war teilweise oder vollständig unlesbar"
 
 #: opensave.rstheversionofisincompatiblewiththisceversion
 msgid "The version of %s is incompatible with this Cheat Engine version"
-msgstr "Die Version von %s ist nicht kompatibel mit dieser Cheat Engine Version"
+msgstr "Die Version von %s ist nicht kompatibel mit dieser Fork Engine Version"
 
 #: opensave.rsthisisnotavalidcheattable
 msgid "This is not a valid cheat table"
@@ -6673,13 +6673,13 @@ msgstr "Du kannst nur deine Datei schützzen, wenn es eine .CETRAINER Endung hat
 
 #: opensave.strcantloadfilepatcher
 msgid "The file patcher can't be loaded by Cheat Engine!"
-msgstr "Der Dateipatcher kann von Cheat Engine nicht geladen werden!"
+msgstr "Der Dateipatcher kann von Fork Engine nicht geladen werden!"
 
 #: opensave.strcantloadprotectedfile
 msgid ""
 "This Trainer is protected from being opened by Cheat Engine. Now go away!!!"
 msgstr ""
-"Dieser Trainer ist davor geschützt, von Cheat Engine geöffnet zu werden. Jetzt "
+"Dieser Trainer ist davor geschützt, von Fork Engine geöffnet zu werden. Jetzt "
 "geh weg!!!"
 
 #: opensave.strcorrupticon
@@ -6689,7 +6689,7 @@ msgstr "Das Symbol wurde beschädigt"
 #: opensave.strnotacetrainer
 msgid "This is not a Trainer made by Cheat Engine (If it is a Trainer at all!)"
 msgstr ""
-"Dies ist kein Trainer von Cheat Engine (wenn es überhaupt ein Trainer ist!)"
+"Dies ist kein Trainer von Fork Engine (wenn es überhaupt ein Trainer ist!)"
 
 #: opensave.strunknowncomponent
 msgid "There is a unknown component in the trainer! compnr="
@@ -6700,7 +6700,7 @@ msgid ""
 "This version of Cheat Engine doesn't know how to read this Trainer! "
 "Trainerversion="
 msgstr ""
-"Diese Version von Cheat Engine weiß nicht, wie man diesen Trainer liest! "
+"Diese Version von Fork Engine weiß nicht, wie man diesen Trainer liest! "
 "Trainerversion="
 
 #: parsers.rsinvalidinteger
@@ -7279,7 +7279,7 @@ msgstr "Fehler beim Laden von %s. Die GetVersion-Funktion gab FALSE zurück"
 msgid ""
 "Error loading %s. This dll requires a newer version of ce to function properly"
 msgstr ""
-"Fehler beim Laden von %s. Diese DLL benötigt eine neuere Version von Cheat "
+"Fehler beim Laden von %s. Diese DLL benötigt eine neuere Version von Fork "
 "Engine um richtig zu funktionieren"
 
 #: plugin.rsismissingtheceplugin_disablepluginexport
@@ -8297,7 +8297,7 @@ msgid ""
 "Do you want Cheat Engine to try and fill in the most basic types of the struct "
 "using the current address?"
 msgstr ""
-"Willst du, dass Cheat Engine versucht, die grundlegenden Typen der Struktur mit "
+"Willst du, dass Fork Engine versucht, die grundlegenden Typen der Struktur mit "
 "der aktuellen Adresse auszufüllen?"
 
 #: structuresfrm.rsfirstselectastructureyouwanttomodifyordefine
@@ -8511,7 +8511,7 @@ msgid ""
 "Do you want Cheat Engine to try and fill in the most basic types of the struct "
 "using the current address?"
 msgstr ""
-"Willst du, dass Cheat Engine versucht, die grundlegenden Typen der Struktur mit "
+"Willst du, dass Fork Engine versucht, die grundlegenden Typen der Struktur mit "
 "der aktuellen Adresse auszufüllen?"
 
 #: structuresfrm2.rsfillintheoffsetyouwanttogoto
@@ -8919,7 +8919,7 @@ msgid ""
 "This structure file was generated with a newer version of Cheat Engine. (That "
 "means there's more than likely a new version so please update....)"
 msgstr ""
-"Diese Strukturdatei wurde mit einer neueren Version von Cheat Engine erstellt. "
+"Diese Strukturdatei wurde mit einer neueren Version von Fork Engine erstellt. "
 "(Das bedeutet, dass es höchstwahrscheinlich eine neue Version gibt, also "
 "aktualisiere bitte....)"
 
@@ -8997,12 +8997,12 @@ msgstr ""
 
 #: tabout.caption
 msgid "About Cheat Engine"
-msgstr "Über Cheat Engine"
+msgstr "Über Fork Engine"
 
 #: tabout.groupbox1.caption
 msgctxt "tabout.groupbox1.caption"
 msgid "Cheat Engine"
-msgstr "Cheat Engine"
+msgstr "Fork Engine"
 
 #: tabout.label1.caption
 msgid "Made by: Dark Byte"
@@ -10157,7 +10157,7 @@ msgstr "Löschen"
 
 #: tformsettings.caption
 msgid "Cheat Engine settings"
-msgstr "Cheat Engine-Einstellungen"
+msgstr "Fork Engine-Einstellungen"
 
 #: tformsettings.cballbyte.caption
 msgctxt "tformsettings.cballbyte.caption"
@@ -10236,7 +10236,7 @@ msgstr "Möglichkeit zum Durchlaufen des Kernel-Codes"
 
 #: tformsettings.cbcenteronpopup.caption
 msgid "Center Cheat Engine when bringing to front"
-msgstr "Cheat Engine zentrieren, wenn nach vorne gebracht"
+msgstr "Fork Engine zentrieren, wenn nach vorne gebracht"
 
 #: tformsettings.cbdbvmdebugkernelmodebreaks.caption
 #, fuzzy
@@ -10553,7 +10553,7 @@ msgid ""
 "The number of milliseconds that Cheat Engine will wait before resetting the "
 "frozen addresses to their original value."
 msgstr ""
-"Die Anzahl der Millisekunden, die Cheat Engine wartet, bevor die eingefrorenen "
+"Die Anzahl der Millisekunden, die Fork Engine wartet, bevor die eingefrorenen "
 "Adressen auf ihren ursprünglichen Wert zurückgesetzt werden."
 
 #: tformsettings.editfreezeinterval.text
@@ -10566,7 +10566,7 @@ msgid ""
 "The number of milliseconds that Cheat Engine will wait before refreshing the "
 "list of found addresses"
 msgstr ""
-"Die Anzahl der Millisekunden, die Cheat Engine wartet, bevor die Liste der "
+"Die Anzahl der Millisekunden, die Fork Engine wartet, bevor die Liste der "
 "gefundenen Adressen aktualisiert wird"
 
 #: tformsettings.editupdatefoundinterval.text
@@ -10579,7 +10579,7 @@ msgid ""
 "The number of milliseconds that Cheat Engine will wait before refreshing the "
 "list of addresses"
 msgstr ""
-"Die Anzahl der Millisekunden, die Cheat Engine wartet, bevor die Liste der "
+"Die Anzahl der Millisekunden, die Fork Engine wartet, bevor die Liste der "
 "Adressen aktualisiert wird"
 
 #: tformsettings.editupdateinterval.text
@@ -12673,7 +12673,7 @@ msgid ""
 "Only put the trainer data in the trainer. The user must have Cheat Engine "
 "installed to run this trainer"
 msgstr ""
-"Nur die Trainerdaten in den Trainer legen. Der Benutzer muss Cheat Engine "
+"Nur die Trainerdaten in den Trainer legen. Der Benutzer muss Fork Engine "
 "installiert haben, um diesen Trainer auszuführen"
 
 #: tfrmexetrainergenerator.cbvehdebug.caption
@@ -14180,7 +14180,7 @@ msgstr ""
 "Meistens ist der Engpass eines Zeigerscan das Schreiben auf die Festplatte, "
 "daher ist es empfehlenswert, diese Option zu verwenden.\n"
 "\n"
-"Komprimierte .PTR-Dateien können von älteren Cheat Engine-Versionen nicht "
+"Komprimierte .PTR-Dateien können von älteren Fork Engine-Versionen nicht "
 "ausgelesen werden\n"
 
 #: tfrmpointerscannersettings.cbconnecttonode.caption
@@ -16301,7 +16301,7 @@ msgid ""
 "Does not affect the standalone trainer because that one is protected by "
 "default\n"
 msgstr ""
-"Verschlüsselt die generierte cetrainer-Datei und wenn Cheat Engine diese Datei "
+"Verschlüsselt die generierte cetrainer-Datei und wenn Fork Engine diese Datei "
 "wieder lädt, zerstört es das Hauptformular und verhindert, dass der Benutzer "
 "etwas damit machen kann.\n"
 "Hat keinen Einfluss auf den eigenständigen Trainer, da dieser standardmäßig "
@@ -16377,7 +16377,7 @@ msgid ""
 msgstr ""
 "Tipp: Der Trainergenerator ist ein Werkzeug für Anfänger. Es wird empfohlen, "
 "lua und den formdesigner zu lernen und manuell als .exe zu speichern, um die "
-"volle Leistung eines Cheat Engine-Trainers zu erleben"
+"volle Leistung eines Fork Engine-Trainers zu erleben"
 
 #: tfrmtrainergenerator.lblactivatesound.caption
 msgctxt "tfrmtrainergenerator.lblactivatesound.caption"
@@ -16537,7 +16537,7 @@ msgid ""
 "When enabled Cheat Engine will flush the data for each cpu instead of only when "
 "the buffer is full"
 msgstr ""
-"Wenn diese Option aktiviert ist, wird Cheat Engine die Daten für jede CPU "
+"Wenn diese Option aktiviert ist, wird Fork Engine die Daten für jede CPU "
 "spülen, anstatt nur, wenn der Puffer voll ist"
 
 #: tfrmultimap.edit1.text
@@ -16736,7 +16736,7 @@ msgid ""
 "\n"
 "These trace files can grow really big, so make sure you have enough diskspace\n"
 msgstr ""
-"Normalerweise löscht Cheat Engine die Trace-Dateien, nachdem sie verarbeitet "
+"Normalerweise löscht Fork Engine die Trace-Dateien, nachdem sie verarbeitet "
 "worden sind. Wenn Sie sie jedoch für Ihren eigenen Gebrauch speichern möchten, "
 "markieren Sie dieses Feld\n"
 "\n"
@@ -17346,7 +17346,7 @@ msgstr "Adressen neu berechen"
 #: tmainform.caption
 msgctxt "tmainform.caption"
 msgid "Cheat Engine"
-msgstr "Cheat Engine"
+msgstr "Fork Engine"
 
 #: tmainform.cbcasesensitive.caption
 msgctxt "tmainform.cbcasesensitive.caption"
@@ -17681,7 +17681,7 @@ msgstr "Suchoptionen"
 
 #: tmainform.helpindex1.caption
 msgid "Cheat Engine Help"
-msgstr "Cheat Engine Hilfe"
+msgstr "Fork Engine Hilfe"
 
 #: tmainform.label1.caption
 msgctxt "tmainform.label1.caption"
@@ -17743,15 +17743,15 @@ msgstr "Alle auswählen"
 
 #: tmainform.menuitem12.caption
 msgid "Cheat Engine Tutorial (x86_64)"
-msgstr "Cheat Engine Tutorial (x86_64)"
+msgstr "Fork Engine Tutorial (x86_64)"
 
 #: tmainform.menuitem15.caption
 msgid "Cheat Engine Tutorial Games"
-msgstr "Cheat Engine Tutorial-Spiele"
+msgstr "Fork Engine Tutorial-Spiele"
 
 #: tmainform.menuitem16.caption
 msgid "Cheat Engine Tutorial (AArch64)"
-msgstr "Cheat Engine Tutorial (AArch64)"
+msgstr "Fork Engine Tutorial (AArch64)"
 
 #: tmainform.menuitem2.caption
 msgid "New Item1"
@@ -18105,7 +18105,7 @@ msgstr "Tabelle"
 
 #: tmainform.mitutorial.caption
 msgid "Cheat Engine Tutorial"
-msgstr "Cheat Engine Tutorial"
+msgstr "Fork Engine Tutorial"
 
 #: tmainform.miundovalue.caption
 msgctxt "tmainform.miundovalue.caption"
@@ -18172,7 +18172,7 @@ msgstr "Kein Prozess ausgewählt"
 
 #: tmainform.progressbar.hint
 msgid "This shows how far Cheat Engine is with searching"
-msgstr "Dies zeigt, wie weit Cheat Engine beim Suchen ist"
+msgstr "Dies zeigt, wie weit Fork Engine beim Suchen ist"
 
 #: tmainform.rbbit.caption
 msgid "Bits"
@@ -18686,7 +18686,7 @@ msgstr ""
 "Tipp: Wenn du auf den Wert doppelklickst und er eine Adresse darstellt, kannst "
 "du die Umschalttaste gedrückt halten, damit er im Disassembler angezeigt wird, "
 "und die Strg-Taste, damit er in der Speicheransicht angezeigt wird. Andernfalls "
-"errät Cheat Engine für dich, ob es sich um ausführbaren Speicher handelt oder "
+"errät Fork Engine für dich, ob es sich um ausführbaren Speicher handelt oder "
 "nicht.\n"
 
 #: tmemorybrowser.makepagewritable1.caption
@@ -19749,7 +19749,7 @@ msgid ""
 "Engine would have terminated"
 msgstr ""
 "Dieses Formular hatte ein onClose-Ereignis. Gut, dass dies nur ein Stub war, "
-"sonst wäre Cheat Engine beendet worden"
+"sonst wäre Fork Engine beendet worden"
 
 #: trainergenerator.rspleaseselecttypeinaprocessname
 msgid "Please select/type in a processname"
@@ -20149,7 +20149,7 @@ msgstr "2 Bytes"
 #: vehdebugger.rscheatenginefailedtogetintotheconfig
 msgid ""
 "Cheat Engine failed to get into the config of the selected program. (Error=%s)"
-msgstr "Cheat Engine konnte nicht an der Prozess angehangen werden (Fehler=%s)"
+msgstr "Fork Engine konnte nicht an der Prozess angehangen werden (Fehler=%s)"
 
 #: vehdebugger.rserrorwhiletryingtocreatetheconfigurationstructure
 msgid ""
