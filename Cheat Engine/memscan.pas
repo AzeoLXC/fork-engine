@@ -423,6 +423,7 @@ type
 
 
     procedure configurescanroutine; //parses scanvalue1,2 according to the VariableType and scanoptions
+  private
     //anchored scan state, only valid while TryAnchoredScan runs
     anchoredBase: ptruint;
     anchoredBuffer: pointer;
