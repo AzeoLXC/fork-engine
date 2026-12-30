@@ -423,6 +423,12 @@ type
 
 
     procedure configurescanroutine; //parses scanvalue1,2 according to the VariableType and scanoptions
+    //anchored scan state, only valid while TryAnchoredScan runs
+    anchoredBase: ptruint;
+    anchoredBuffer: pointer;
+    anchoredStopAfterFirst: boolean;
+    function AnchoredHit(offset: PtrInt): boolean;
+    function TryAnchoredScan(base: ptruint; buffer: pointer; size: integer; stopAfterFirst: boolean): boolean;
     procedure FirstScanmem(base:ptruint; buffer: pointer; size: integer); //routine that gets a buffer and saves all the results it finds in the buffer (For firstscan)
     procedure FirstNextScanmem(base:ptruint; buffer,oldbuffer: pointer; size: integer);
 
@@ -3824,8 +3830,81 @@ begin
   inherited create(false); //start it  
 end;
 
+{$ifdef customtypeimplemented}
+// Lua custom types share one LuaVM without a lock, so any scan that can
+// reach one must run single threaded: a direct Lua custom type, a
+// grouped scan (elements may be Lua custom types), or an all-types
+// scan including custom types while a Lua custom type is registered.
+function ScanMayUseLuaCustomType(variableType: TVariableType;
+  customType: TCustomType): boolean;
+var i: integer;
+begin
+  result:=false;
+  if (variableType=vtCustom) and (customType<>nil) and
+    (customType.CustomTypeType=cttLuaScript) then
+    exit(true);
+  if (variableType=vtGrouped) or
+    ((variableType=vtAll) and (vtCustom in ScanAllTypes)) then
+    for i:=0 to customTypes.count-1 do
+      if TCustomType(customTypes[i]).CustomTypeType=cttLuaScript then
+        exit(true);
+end;
+{$endif}
+
 //=============TScanner===========//
 
+function TScanner.AnchoredHit(offset: PtrInt): boolean;
+begin
+  StoreResultRoutine(anchoredBase + ptruint(offset),
+    pointer(ptruint(anchoredBuffer) + ptruint(offset)));
+  if anchoredStopAfterFirst then
+    AddressFound := anchoredBase + ptruint(offset);
+  result := not anchoredStopAfterFirst;
+end;
+
+function TScanner.TryAnchoredScan(base: ptruint; buffer: pointer;
+  size: integer; stopAfterFirst: boolean): boolean;
+begin
+  // Anchored iterators only where they emit exactly the positions
+  // the per-position predicate loop would store: exact value, one
+  // byte step, no inverse scan, no lua formula. Anything else
+  // (alignment, nibble wildcards, unicode, other scan options)
+  // keeps the legacy loop. variablesize must equal the pattern
+  // length so the last start offset matches lastmem in the caller.
+  result := false;
+  if inverseScan or luaformula or (scanOption <> soExactValue) or
+    (fastscanmethod <> fsmNotAligned) or (size < 0) then
+    exit;
+  anchoredBase := base;
+  anchoredBuffer := buffer;
+  anchoredStopAfterFirst := stopAfterFirst;
+  case variableType of
+    vtDWord:
+      if variablesize = 4 then
+      begin
+        ForEachExactDwordHit(PByte(buffer), size, cardinal(value),
+          AnchoredHit);
+        result := true;
+      end;
+    vtByteArray:
+      if (not nibbleSupport) and (abs_arraylength > 0) and
+        (variablesize = abs_arraylength) then
+      begin
+        ForEachAOBWildcardHit(PByte(buffer), size, abs_arraytofind,
+          AnchoredHit);
+        result := true;
+      end;
+    vtString:
+      if (not unicode) and (length(scanvalue1) > 0) and
+        (variablesize = length(scanvalue1)) then
+      begin
+        // scanvalue1 is already uppercase when not caseSensitive
+        ForEachAnsiStringHit(PByte(buffer), size, PChar(scanvalue1),
+          length(scanvalue1), caseSensitive, AnchoredHit);
+        result := true;
+      end;
+  end;
+end;
 
 procedure TScanner.FirstScanmem(base:ptruint; buffer: pointer; size: integer);
 {
@@ -3967,6 +4046,7 @@ begin
     begin
 
       lastpart:=10210;
+      if not TryAnchoredScan(base, buffer, size, OnlyOne) then
       while (ptruint(p)<=lastmem) do
       begin
         if checkroutine(p,nil) xor inv then //found one
@@ -4155,6 +4235,9 @@ begin
     else
     begin
       lastpart:=311;
+      // stopAfterFirst stays false: this loop never honored OnlyOne,
+      // and the exact predicates ignore oldp, so oldbuffer is unused
+      if not TryAnchoredScan(base, buffer, size, false) then
       while ptruint(p)<=lastmem do
       begin
 {$ifdef overflowdebug}
@@ -6472,7 +6555,7 @@ begin
   offsetcount:=0;
 
   {$ifdef customtypeimplemented}
-  if (variableType=vtCustom) and (customType<>nil) and (customtype.CustomTypeType=cttLuaScript) then
+  if ScanMayUseLuaCustomType(variableType, customType) then
     threadcount:=1
   else
   {$ENDIF}
@@ -6656,7 +6739,7 @@ var
 begin
   threadcount:=GetCPUCount;
   {$ifdef customtypeimplemented}
-  if (variableType=vtCustom) and (customType<>nil) and (customtype.CustomTypeType=cttLuaScript) then
+  if ScanMayUseLuaCustomType(variableType, customType) then
     threadcount:=1;
   {$ENDIF}
 
@@ -7046,7 +7129,7 @@ begin
 
   //if it's a custom scan with luascript as type just use one cpu so there is less overhead
   {$ifdef customtypeimplemented}
-  if (variableType=vtCustom) and (customType<>nil) and (customtype.CustomTypeType=cttLuaScript) then
+  if ScanMayUseLuaCustomType(variableType, customType) then
     threadcount:=1;
   {$ENDIF}
 
