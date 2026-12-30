@@ -13,7 +13,8 @@ plainly instead of guessed.
   by Dark Byte and contributors. No root LICENSE file exists
   upstream, so no license is claimed for the codebase as a whole.
   Attribution is kept in the app, README, and wiki.
-- **Lua 5.3.0** (`Cheat Engine/lua53/`), **Lua 5.1.4**
+- **Lua 5.3.6** (`Cheat Engine/lua53/`, official lua.org
+  tarball SHA-256 `fc5fd69bb8736323f026672b1b7235da613d7177e72558893a0bdcd320466d60`), **Lua 5.1.4**
   (`lua/`), and a modified **Lua 5.3.5** (`dbvm/vmm/lua/`):
   by Lua.org / PUC-Rio, MIT-style license in the tail of `lua.h`.
 - **TinyCC 0.9.27** (`Cheat Engine/tcclib/`): mixed licensing,
@@ -36,10 +37,14 @@ plainly instead of guessed.
   package `Microsoft.DXSDK.D3DX` 9.29.952.8, downloaded in CI at a
   pinned version with SHA-256 verification and not vendored, since
   its headers are not licensed for redistribution as source.
-- **SQLite 3.8.8** (`third_party/sqlite/`): public domain, by the
-  SQLite developers. Built in CI as `sqlite3.dll`.
-- **LuaFileSystem 1.6.3** (`third_party/luafilesystem/`): Kepler
-  Project, MIT-style license in `third_party/luafilesystem/LICENSE`.
+- **SQLite 3.55.0** (`third_party/sqlite/`): public domain, by the
+  SQLite developers, official amalgamation zip SHA3-256
+  `d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`.
+  Built in CI as `sqlite3.dll`.
+- **LuaFileSystem 1.9.0** (`third_party/luafilesystem/`): Kepler
+  Project, MIT-style license in `third_party/luafilesystem/LICENSE`,
+  official lunarmodules release archive SHA-256
+  `1142c1876e999b3e28d1c236bf21ffd9b023018e336ac25120fb5373aade1450`.
   Built in CI as `lfs.dll`.
 - **Intel Processor Trace decoder library (libipt) 1.5**
   (`third_party/libipt/`): Intel Corporation, BSD-3-Clause license
@@ -61,6 +66,12 @@ built in CI from the sources above are not in that manifest.
   6.3.9600.x under `win64/old/`): proprietary Microsoft binaries,
   redistributed unmodified for symbol handling. Not Fork Engine
   code and not open source.
+- **`standalonephase1.dat` / `tiny.dat`** (`Cheat Engine/bin/`):
+  prebuilt upstream Cheat Engine standalone trainer stub executables,
+  copied into generated standalone trainers. The stub source is in
+  `Cheat Engine/sfx/level1/`, but the shipped `.dat` files are not
+  rebuilt in CI, so they are listed here and in the payload manifest
+  as prebuilt binaries.
 
 ## License not yet proven from repository contents
 
