@@ -337,6 +337,43 @@ jobs:
             if (-not (Test-Path "Cheat Engine\bin\$file")) { throw "Expected component $file was not produced" }
           }
 
+      - name: Verify installer payload inventory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @(
+            'forkengine-i386.exe', 'forkengine-x86_64.exe', 'Fork Engine.exe',
+            'vehdebug-i386.dll', 'vehdebug-x86_64.dll',
+            'speedhack-i386.dll', 'speedhack-x86_64.dll',
+            'tutorial-i386.exe', 'tutorial-x86_64.exe',
+            'gtutorial-i386.exe', 'gtutorial-x86_64.exe',
+            'lua53-32.dll', 'lua53-64.dll',
+            'lua_extra\lua.exe', 'lua_extra\luac32.exe', 'lua_extra\luac64.exe',
+            'clibs32\lfs.dll', 'clibs64\lfs.dll',
+            'autorun\dlls\32\CEJVMTI.dll', 'autorun\dlls\64\CEJVMTI.dll',
+            'win32\sqlite3.dll', 'win64\sqlite3.dll',
+            'libipt-32.dll', 'libipt-64.dll',
+            'libmikmod32.dll', 'libmikmod64.dll',
+            'tcc32-32.dll', 'tcc64-32.dll', 'tcc64-64.dll',
+            'tcc64-32-linux.dll', 'tcc64-64-linux.dll',
+            'ced3d9hook.dll', 'ced3d9hook64.dll',
+            'CED3D10Hook.dll', 'CED3D10Hook64.dll',
+            'CED3D11Hook.dll', 'CED3D11Hook64.dll',
+            'd3dhook.dll', 'd3dhook64.dll'
+          )
+          $missing = @()
+          foreach ($file in $required) {
+            $path = "Cheat Engine\bin\$file"
+            if (-not (Test-Path $path) -or (Get-Item $path).Length -eq 0) {
+              $missing += $file
+            }
+          }
+          if ($missing.Count -gt 0) {
+            foreach ($file in $missing) { Write-Host "::error::Missing payload file: $file" }
+            throw "Installer payload is missing $($missing.Count) required file(s)"
+          }
+          Write-Host "Payload inventory OK: $($required.Count) required files present"
+
       - name: Build Inno Setup installer
         shell: pwsh
         env:
@@ -472,9 +509,17 @@ jobs:
           PYEOF
           prerelease=()
           case "$RELEASE_TAG" in *-*) prerelease=(--prerelease) ;; esac
+          # Immutable releases lock on publish, so create a draft,
+          # verify both assets landed, and only then publish.
           gh release create "$RELEASE_TAG" "$setup" package/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Fork Engine ${RELEASE_TAG#v}" \
             "${prerelease[@]}" \
+            --draft \
             --notes-file release-notes.md
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,assets \
+            --jq 'select(.isDraft == true and (.assets | length) == 2 and ([.assets[].size] | all(. > 0)))' \
+            | grep -q . || { echo "::error::Draft release verification failed"; exit 1; }
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
