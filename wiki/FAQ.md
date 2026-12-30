@@ -57,6 +57,14 @@ Fork Engine keeps its settings separate from official Cheat Engine,
 so both can coexist. Old settings are not imported automatically;
 set your preferences once in Fork Engine and they will stick.
 
+## Where is CE Share?
+
+Off by default. Fork Engine does not show the upstream first-run
+community setup and does not fetch the cheatengine.org server list
+at startup. The CE Share files still ship: rename
+`autorun/ceshare.lua.disabled` back to `ceshare.lua` and restart
+to opt in manually.
+
 ## Where do I report a bug or ask for help?
 
 Open an issue on the
