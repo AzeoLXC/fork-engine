@@ -29,11 +29,14 @@ type
     ChecksumsURL: string;
   end;
 
+  TUpdateCheckStatus = (ucsUpdateAvailable, ucsLatest, ucsOffline,
+    ucsRateLimited, ucsBadResponse, ucsNoInstaller);
+
   TUpdateThread = class(TThread)
   private
     FManual: boolean;
     FInfo: TReleaseInfo;
-    FFound: boolean;
+    FStatus: TUpdateCheckStatus;
     procedure ShowResult;
   protected
     procedure Execute; override;
@@ -44,7 +47,7 @@ type
   { Downloads and verifies the installer off the UI thread so the
     progress dialog stays alive. Stage: 0 downloading, 1 verifying
     SHA-256, 2 starting the installer. Error: 0 none, 1 download
-    failed, 2 checksum mismatch. }
+    failed, 2 checksum mismatch, 3 checksum could not be verified. }
   TDownloadThread = class(TThread)
   private
     FInfo: TReleaseInfo;
@@ -209,7 +212,7 @@ begin
   end;
 end;
 
-function FetchLatestRelease(out info: TReleaseInfo): boolean;
+function FetchLatestRelease(out info: TReleaseInfo): TUpdateCheckStatus;
 var
   stream: TStringStream;
   json: TJSONData;
@@ -218,16 +221,23 @@ var
   i: integer;
   name: string;
 begin
-  result := false;
+  result := ucsBadResponse;
   info.Version := ''; info.Notes := '';
   info.InstallerURL := ''; info.InstallerName := ''; info.ChecksumsURL := '';
   stream := TStringStream.Create('');
   try
-    if not DownloadToStream(LatestReleaseURL, stream) then exit;
-    json := GetJSON(stream.DataString);
+    if not DownloadToStream(LatestReleaseURL, stream) then
+      exit(ucsOffline);
+    try
+      json := GetJSON(stream.DataString);
+    except
+      exit(ucsBadResponse);
+    end;
     try
       if not (json is TJSONObject) then exit;
       obj := TJSONObject(json);
+      if Pos('rate limit', LowerCase(obj.Get('message', ''))) > 0 then
+        exit(ucsRateLimited);
       info.Version := obj.Get('tag_name', '');
       info.Notes := obj.Get('body', '');
       assets := obj.Find('assets') as TJSONArray;
@@ -244,7 +254,12 @@ begin
             info.InstallerName := name;
           end;
         end;
-      result := (info.Version <> '') and (info.InstallerURL <> '');
+      if info.Version = '' then
+        result := ucsBadResponse
+      else if info.InstallerURL = '' then
+        result := ucsNoInstaller
+      else
+        result := ucsUpdateAvailable;
     finally
       json.Free;
     end;
@@ -306,7 +321,12 @@ begin
       Stage := 1;
       expected := ExpectedChecksum(FInfo);
       actual := SHA256Hex(stream);
-      if (expected = '') or (expected <> actual) then
+      if expected = '' then
+      begin
+        Error := 3;
+        exit;
+      end;
+      if expected <> actual then
       begin
         Error := 2;
         exit;
@@ -325,7 +345,7 @@ begin
       if Stage = 0 then
         Error := 1
       else
-        Error := 2;
+        Error := 3;
     end;
   finally
     stream.Free;
@@ -406,6 +426,14 @@ begin
            mtError, [mbOK], 0);
          exit;
        end;
+    3: begin
+         MessageDlg('Fork Engine update',
+           'The published SHA-256 checksum could not be downloaded, ' +
+           'so the installer was not verified and was discarded. ' +
+           'Please download it manually from the Releases page.',
+           mtError, [mbOK], 0);
+         exit;
+       end;
   end;
   {$ifdef windows}
   ShellExecute(0, 'open', PChar(path), nil, nil, SW_SHOW);
@@ -473,19 +501,55 @@ end;
 
 procedure TUpdateThread.ShowResult;
 begin
-  if FFound then
-    ShowUpdateDialog(FInfo)
-  else if FManual then
-    MessageDlg('Fork Engine update', 'You are running the latest version (' +
-      strVersionPart + ').', mtInformation, [mbOK], 0);
+  case FStatus of
+    ucsUpdateAvailable: ShowUpdateDialog(FInfo);
+    ucsLatest:
+      if FManual then
+        MessageDlg('Fork Engine update',
+          'You are running the latest version (' + strVersionPart + ').',
+          mtInformation, [mbOK], 0);
+  else
+    // A failed check must never claim the current version is latest.
+    // Startup checks stay silent; manual checks say what happened.
+    if FManual then
+      case FStatus of
+        ucsOffline:
+          MessageDlg('Fork Engine update',
+            'Could not reach GitHub to check for updates. ' +
+            'Check your internet connection and try again.',
+            mtError, [mbOK], 0);
+        ucsRateLimited:
+          MessageDlg('Fork Engine update',
+            'GitHub rate limited the update check. ' +
+            'Please try again in a while.',
+            mtError, [mbOK], 0);
+        ucsNoInstaller:
+          MessageDlg('Fork Engine update',
+            'The latest release has no installer attached yet. ' +
+            'Please check the Releases page manually.',
+            mtError, [mbOK], 0);
+      else
+        MessageDlg('Fork Engine update',
+          'GitHub returned an unexpected response, so the update ' +
+          'check could not be completed.',
+          mtError, [mbOK], 0);
+      end;
+  end;
 end;
 
 procedure TUpdateThread.Execute;
 begin
-  FFound := FetchLatestRelease(FInfo) and IsNewerVersion(FInfo.Version, strVersionPart);
-  if FFound and (not FManual) and
-    (ReadRegString('UpdateSkippedVersion', '') = FInfo.Version) then
-    FFound := false;
+  try
+    FStatus := FetchLatestRelease(FInfo);
+    if (FStatus = ucsUpdateAvailable) and
+      not IsNewerVersion(FInfo.Version, strVersionPart) then
+      FStatus := ucsLatest;
+    if (FStatus = ucsUpdateAvailable) and (not FManual) and
+      (ReadRegString('UpdateSkippedVersion', '') = FInfo.Version) then
+      FStatus := ucsLatest;
+  except
+    FStatus := ucsBadResponse;
+  end;
   Synchronize(ShowResult);
 end;
 
