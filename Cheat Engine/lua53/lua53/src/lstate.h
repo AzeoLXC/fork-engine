@@ -12,6 +12,22 @@
 #include "lobject.h"
 #include "ltm.h"
 #include "lzio.h"
+#ifndef WIN32
+#include <pthread.h>
+#endif
+
+/* Fork Engine: per-state lock used by lua_user.c (lua_lock hooks).
+   RCS mirrors CRITICAL_SECTION layout without including windows.h. */
+#pragma pack(push, 8)
+typedef struct {
+  void *DebugInfo;
+  long LockCount;
+  long RecursionCount;
+  size_t OwningThread;
+  size_t LockSemaphore;
+  size_t SpinCount;
+} RCS, *PRCS;
+#pragma pack(pop)
 
 
 /*
@@ -169,6 +185,12 @@ typedef struct global_State {
   TString *tmname[TM_N];  /* array with tag-method names */
   struct Table *mt[LUA_NUMTAGS];  /* metatables for basic types */
   TString *strcache[STRCACHE_N][STRCACHE_M];  /* cache for strings in API */
+#ifdef WIN32
+  RCS lock;
+#else
+  pthread_mutex_t lock;
+#endif
+  char lock_init;
 } global_State;
 
 
