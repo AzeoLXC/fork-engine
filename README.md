@@ -92,6 +92,12 @@ under `HKEY_CURRENT_USER\Software\Fork Engine`, separate from an
 official Cheat Engine install, so existing Cheat Engine settings are
 not carried over.
 
+The upstream CE Share community feature is off by default: there is
+no first-run setup popup and no server list is fetched at startup.
+Its files still ship for manual opt-in. Rename
+`autorun/ceshare.lua.disabled` back to `ceshare.lua` and restart to
+enable it.
+
 ## If something goes wrong
 
 - **The process won't open:** check the architecture match first. If the
@@ -117,8 +123,10 @@ Fork Engine is built to be standalone and auditable. The app, Lua,
 the VEH debugger, speedhack, tutorials, launcher, TCC libraries, and
 the Java agent, and the Direct3D hooks are built in CI from source
 in this repository. SQLite, LuaFileSystem, libipt, and libmikmod are
-vendored under `third_party/` with their upstream licenses. The only
-prebuilt binaries left are Microsoft's `dbghelp.dll`/`symsrv.dll`.
+vendored under `third_party/` with their upstream licenses. The
+prebuilt binaries left are Microsoft's `dbghelp.dll`/`symsrv.dll`
+and the upstream standalone trainer stubs `standalonephase1.dat`
+and `tiny.dat`, which are shipped as-is and not rebuilt in CI.
 
 Every third-party component, its owner, and its license is listed in
 [THIRD_PARTY.md](THIRD_PARTY.md). Release installers ship with a
