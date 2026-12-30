@@ -18,4 +18,5 @@ if errorlevel 1 exit /b 1
 link /nologo /OUT:luac%~3.exe luac.o lua53-%~3-static.lib
 if errorlevel 1 exit /b 1
 copy /y lua53-%~3.dll "%~dp0..\Cheat Engine\bin\lua53-%~3.dll" >nul
+if errorlevel 1 exit /b 1
 exit /b 0
