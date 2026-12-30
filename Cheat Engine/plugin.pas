@@ -931,9 +931,14 @@ resourcestring
 
 function TPluginHandler.GetDLLFilePath(pluginid: integer):string;
 begin
+  result:='';
   pluginCS.Enter;
-  result:=plugins[pluginid].filepath;
-  pluginCS.Leave;
+  try
+    if (pluginid>=0) and (pluginid<length(plugins)) then
+      result:=plugins[pluginid].filepath;
+  finally
+    pluginCS.Leave;
+  end;
 end;
 
 function TPluginHandler.registerfunction(pluginid,functiontype:integer; init: pointer):integer;
@@ -1366,6 +1371,7 @@ var e: texportedfunctions;
     enet: TExportedFunctionsDotNetV1 absolute e;
     x: boolean;
 begin
+  if (pluginid<0) or (pluginid>=length(plugins)) then exit;
   e:=exportedfunctions;  //save it to prevent plugins from fucking it up
 
 
@@ -1389,8 +1395,6 @@ begin
 
   pluginCS.Enter;
   try
-    if pluginid>=length(plugins) then exit;
-
     if not plugins[pluginid].enabled then
     begin
       OutputDebugString('Calling EnablePlugin');
@@ -1408,6 +1412,7 @@ end;
 procedure TPluginHandler.UnloadPlugin(pluginid: integer);
 //will disable and unload the plugin
 begin
+  if (pluginid<0) or (pluginid>=length(plugins)) then exit;
   pluginCS.Enter;
   try
     DisablePlugin(pluginid); //disable the plugin if it was active
@@ -1426,6 +1431,7 @@ end;
 procedure TPluginHandler.DisablePlugin(pluginid: integer);
 var i: integer;
 begin
+  if (pluginid<0) or (pluginid>=length(plugins)) then exit;
   pluginCS.Enter;
   try
     if plugins[pluginid].enabled then
