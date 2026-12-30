@@ -5909,18 +5909,16 @@ begin
       1:    wikiurl:='Home';
       2:    wikiurl:='About';
       4:    wikiurl:='Attach-to-Process';
+      7,9:  wikiurl:='Home'; //scan value/scan type controls
       11:   wikiurl:='Table-Extras';
       12:   wikiurl:='Memory-View';
       19:   wikiurl:='Lua';
       1089: wikiurl:='Auto-Assembler';
     end;
 
-    {$ifdef windows}
-    if wikiurl='' then //no wikilink given
-      HtmlHelpA(Win32WidgetSet.AppHandle, PChar(cheatenginedir + 'cheatengine.chm'), HH_HELP_CONTEXT, Data)
-    else
-    {$endif}
-      ShellExecute(0,'open',pchar(wikipath+wikiurl),nil,nil,SW_SHOW);
+    if wikiurl='' then //no specific page, use the wiki home instead of the old .chm help
+      wikiurl:='Home';
+    ShellExecute(0,'open',pchar(wikipath+wikiurl),nil,nil,SW_SHOW);
 
   end;
 
