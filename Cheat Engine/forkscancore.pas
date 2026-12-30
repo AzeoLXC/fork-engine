@@ -32,6 +32,21 @@ function ScanFloatRange(buf: PByte; size: PtrInt;
 function ScanAnsiStringCI(buf: PByte; size: PtrInt;
   expectedUpper: PChar; length: integer): PtrInt;
 
+type
+  // Anchored iterators emit every hit offset in ascending order,
+  // overlaps included, and never modify buf. Return false from the
+  // callback to stop early. Pattern entries are -1 (wildcard) or
+  // 0..255; nibble wildcards are not supported here. For a
+  // case-insensitive string scan expected must already be uppercase.
+  TScanHitCallback = function(offset: PtrInt): boolean of object;
+
+procedure ForEachExactDwordHit(buf: PByte; size: PtrInt; value: cardinal;
+  callback: TScanHitCallback);
+procedure ForEachAOBWildcardHit(buf: PByte; size: PtrInt;
+  const pattern: array of integer; callback: TScanHitCallback);
+procedure ForEachAnsiStringHit(buf: PByte; size: PtrInt; expected: PChar;
+  length: integer; caseSensitive: boolean; callback: TScanHitCallback);
+
 implementation
 
 function ByteInRange(value, lowValue, highValue: byte;
@@ -175,6 +190,99 @@ begin
     if ((buf[i] = firstUpper) or (buf[i] = firstLower)) and
       AnsiTextMatchesUpper(PChar(buf + i), expectedUpper, length) then
       inc(result);
+end;
+
+procedure ForEachExactDwordHit(buf: PByte; size: PtrInt; value: cardinal;
+  callback: TScanHitCallback);
+var
+  i, last: PtrInt;
+  firstByte: byte;
+begin
+  if (size < 4) or not Assigned(callback) then exit;
+  firstByte := byte(value);
+  last := size - 4;
+  for i := 0 to last do
+    if (buf[i] = firstByte) and (PCardinal(buf + i)^ = value) then
+      if not callback(i) then exit;
+end;
+
+procedure ForEachAOBWildcardHit(buf: PByte; size: PtrInt;
+  const pattern: array of integer; callback: TScanHitCallback);
+var
+  i, last: PtrInt;
+  j, anchor: integer;
+  anchorByte: byte;
+  matched: boolean;
+begin
+  if (Length(pattern) = 0) or (size < Length(pattern)) or
+    not Assigned(callback) then exit;
+  anchor := -1;
+  for j := 0 to High(pattern) do
+    if pattern[j] <> -1 then
+    begin
+      anchor := j;
+      break;
+    end;
+  last := size - Length(pattern);
+  if anchor < 0 then
+  begin
+    // all wildcards: every start offset matches
+    for i := 0 to last do
+      if not callback(i) then exit;
+    exit;
+  end;
+  anchorByte := byte(pattern[anchor]);
+  for i := 0 to last do
+  begin
+    if buf[i + anchor] <> anchorByte then
+      continue;
+    matched := true;
+    for j := 0 to High(pattern) do
+      if (pattern[j] <> -1) and (buf[i + j] <> pattern[j]) then
+      begin
+        matched := false;
+        break;
+      end;
+    if matched then
+      if not callback(i) then exit;
+  end;
+end;
+
+procedure ForEachAnsiStringHit(buf: PByte; size: PtrInt; expected: PChar;
+  length: integer; caseSensitive: boolean; callback: TScanHitCallback);
+var
+  i, last: PtrInt;
+  j: integer;
+  first, alt: byte;
+  matched: boolean;
+begin
+  if (length <= 0) or (size < length) or not Assigned(callback) then exit;
+  first := byte(expected[0]);
+  if (not caseSensitive) and (first >= byte('A')) and
+    (first <= byte('Z')) then
+    alt := first + 32
+  else
+    alt := first;
+  last := size - length;
+  for i := 0 to last do
+  begin
+    if (buf[i] <> first) and (buf[i] <> alt) then
+      continue;
+    if caseSensitive then
+    begin
+      matched := true;
+      for j := 0 to length - 1 do
+        if buf[i + j] <> byte(expected[j]) then
+        begin
+          matched := false;
+          break;
+        end;
+    end
+    else
+      matched := AnsiTextMatchesUpper(PChar(buf + i), expected, length);
+    if matched then
+      if not callback(i) then exit;
+  end;
 end;
 
 end.
