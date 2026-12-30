@@ -47,7 +47,7 @@ begin
   k:=LoadLibrary('kernel32.dll');
   SetDefaultDllDirectories:=GetProcAddress(k,'SetDefaultDllDirectories');
   AddDllDirectory:=GetProcAddress(k,'AddDllDirectory');
-  RemoveDllDirectory:=GetProcAddress(k,'AddDllDirectory');
+  RemoveDllDirectory:=GetProcAddress(k,'RemoveDllDirectory');
 
   if assigned(SetDefaultDllDirectories) then
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS or LOAD_LIBRARY_SEARCH_USER_DIRS)
