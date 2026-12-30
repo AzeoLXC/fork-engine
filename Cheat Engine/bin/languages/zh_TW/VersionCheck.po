@@ -46,7 +46,7 @@ msgstr "我應該在幾天後再次通知您？"
 
 #: VC-SETTINGS-TEXT
 msgid "Check for updates when Cheat Engine starts"
-msgstr "開啟 Cheat Engine 時檢查更新"
+msgstr "開啟 Fork Engine 時檢查更新"
 
 #: VC-INTERVAL
 msgid "Interval(days):"

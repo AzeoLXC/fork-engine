@@ -33,7 +33,7 @@ msgstr "這表示您尚未執行 DBVM，但您的電腦能夠執行"
 
 #: aboutunit.rsthismeansthatyoursystemisrunningdbvm
 msgid "This means that your system is running dbvm. This means ce will make use of some advanced tools that are otherwise unavailable"
-msgstr "這表示您的系統正在執行 DBVM。Cheat Engine 能夠使用某些進階工具"
+msgstr "這表示您的系統正在執行 DBVM。Fork Engine 能夠使用某些進階工具"
 
 #: aboutunit.rsthismeansthatyouwillneedanewcpuinteltobeabletouset
 msgid "This means that you will need a new cpu (intel) to be able to use the advanced dbvm options"
@@ -739,7 +739,7 @@ msgstr ""
 
 #: cedebugger.rsdonotclosece
 msgid "If you close Cheat Engine while the game is running, the game will close too. Are you sure you want to do this?"
-msgstr "如果您在遊戲仍在運行時關閉 Cheat Engine，遊戲也會跟著一起關閉。您確定要這麼做嗎？"
+msgstr "如果您在遊戲仍在運行時關閉 Fork Engine，遊戲也會跟著一起關閉。您確定要這麼做嗎？"
 
 #: cedebugger.rspleasetargetanotherprocess
 msgid "Please target another process"
@@ -1136,7 +1136,7 @@ msgstr ""
 
 #: dbk32functions.rspleaserunthe64bitversionofce
 msgid "Please run the 64-bit version of Cheat Engine"
-msgstr "請執行 64 位元版本的 Cheat Engine"
+msgstr "請執行 64 位元版本的 Fork Engine"
 
 #: dbk32functions.rsthedrivercouldntbeopened
 msgid "The driver couldn't be opened! It's not loaded or not responding. Luckely you are running dbvm so it's not a total waste. Do you wish to force load the driver?"
@@ -1164,7 +1164,7 @@ msgstr ""
 
 #: dbk32functions.rsyouaremissingthedriver
 msgid "You are missing the driver. Try reinstalling cheat engine, and try to disable your anti-virus before doing so."
-msgstr "驅動程式遺失。請先停用防毒軟體，並重新安裝 Cheat Engine。"
+msgstr "驅動程式遺失。請先停用防毒軟體，並重新安裝 Fork Engine。"
 
 #: dbk64secondaryloader.rserrorwhiletryingtoloadthedriveratpart
 msgid "Error while trying to load the driver at part "
@@ -1686,7 +1686,7 @@ msgstr "無法使用 bcrypt"
 
 #: feces.rscheatenginesignaturefiles
 msgid "Cheat engine signature files"
-msgstr "Cheat Engine 簽名檔"
+msgstr "Fork Engine 簽名檔"
 
 #: feces.rscouldnotopenthealgorithmprovider
 msgid "Could not open the algorithm provider"
@@ -2432,7 +2432,7 @@ msgstr "(需要 DBVM)"
 
 #: formsettingsunit.rsrestartce
 msgid "It is recommended to restart Cheat Engine for this change to take effect"
-msgstr "建議重新啟動 Cheat Engine 以套用此變更"
+msgstr "建議重新啟動 Fork Engine 以套用此變更"
 
 #: formsettingsunit.rsscansettings
 msgctxt "formsettingsunit.rsscansettings"
@@ -2521,7 +2521,7 @@ msgstr "去隨機器"
 
 #: formsettingsunit.rsyouhaventselectedanymemorytypethiswillresultinchea
 msgid "You haven't selected any memory type. This will result in Cheat Engine finding NO memory! Are you stupid?"
-msgstr "你尚未選擇任何記憶體類型。Cheat Engine 將無法找到任何記憶體。你認真？"
+msgstr "你尚未選擇任何記憶體類型。Fork Engine 將無法找到任何記憶體。你認真？"
 
 #: formsettingsunit.strprocesswatcherwillpreventunloader
 msgid "Enabling the process watcher will prevent the unloader from working"
@@ -3649,7 +3649,7 @@ msgstr "鎖定"
 
 #: frmstructurecompareunit.rsspsneednewce
 msgid "You'll need a newer CE version to open this file"
-msgstr "您需要新版的 Cheat Engine 才能開啟此檔案"
+msgstr "您需要新版的 Fork Engine 才能開啟此檔案"
 
 #: frmstructurecompareunit.rsspsnoerror
 msgid "No error"
@@ -3994,7 +3994,7 @@ msgstr "暫停"
 
 #: frmultimapunit.rsuupleaserunthe64bitversionofcheatenginetomakeuseofthisfeature
 msgid "Please run the 64-bit version of Cheat Engine to make use of this feature"
-msgstr "請執行 64 位元版本的 Cheat Engine 以使用此功能"
+msgstr "請執行 64 位元版本的 Fork Engine 以使用此功能"
 
 #: frmultimapunit.rsuuresume
 msgctxt "frmultimapunit.rsuuresume"
@@ -4566,7 +4566,7 @@ msgstr "取消"
 
 #: mainunit.rsceerror
 msgid "CE Error:"
-msgstr "Cheat Engine 錯誤："
+msgstr "Fork Engine 錯誤："
 
 #: mainunit.rschangevalue
 msgctxt "mainunit.rschangevalue"
@@ -4576,7 +4576,7 @@ msgstr "修改數值"
 #: mainunit.rscheatengine
 msgctxt "mainunit.rscheatengine"
 msgid "Cheat Engine"
-msgstr "Cheat Engine"
+msgstr "Fork Engine"
 
 #: mainunit.rschooselanguage
 msgid "Which language do you wish to use?"
@@ -4627,7 +4627,7 @@ msgstr ""
 
 #: mainunit.rsdoyouwanttogotothecheatenginewebsite
 msgid "Do you want to go to the Cheat Engine website?"
-msgstr "您要前往 Cheat Engine 的網站嗎？"
+msgstr "您要前往 Fork Engine 的網站嗎？"
 
 #: mainunit.rsdoyouwanttoprotectthistrainerfilefromediting
 msgid "Do you want to protect this trainer file from editing?"
@@ -4762,7 +4762,7 @@ msgstr "語言"
 
 #: mainunit.rslicenseexpired
 msgid "Your license to use Cheat Engine has expired. You can buy a license to use cheat engine for 1 month for $200, 6 months for only $1000 and for 1 year for only $1800. If you don't renew your license Cheat Engine will be severely limited in it's abilities. (e.g: Next scan has been disabled)"
-msgstr "您的 Cheat Engine 使用授權已經過期了。您可以選擇以 200 美金購買 1 個月的使用授權，6 個月只要 1000 美金，而 1 年的使用授權只需要 1800 美金。如果您不續訂的話，Cheat Engine 的功能會大幅受限 (繼續掃描按鈕已經被停用了)。"
+msgstr "您的 Fork Engine 使用授權已經過期了。您可以選擇以 200 美金購買 1 個月的使用授權，6 個月只要 1000 美金，而 1 年的使用授權只需要 1800 美金。如果您不續訂的話，Fork Engine 的功能會大幅受限 (繼續掃描按鈕已經被停用了)。"
 
 #: mainunit.rsloadtheassociatedtable
 msgid "Load the associated table? (%s)"
@@ -4903,7 +4903,7 @@ msgstr "終止掃描中..."
 
 #: mainunit.rsthankyoufortryingoutcheatenginebecauseithasexpired
 msgid "Thank you for trying out Cheat Engine. Because it has expired Cheat Engine will now close. Is that ok with you?"
-msgstr "感謝您試用 Cheat Engine。由於您的授權已過期，Cheat Engine 即將關閉。您接受嗎？"
+msgstr "感謝您試用 Fork Engine。由於您的授權已過期，Fork Engine 即將關閉。您接受嗎？"
 
 #: mainunit.rstheprocessisntfullyopenedindicatingainvalidprocess
 msgid "The process isn't fully opened. Indicating a invalid ProcessID. You still want to find out the EPROCESS? (BSOD is possible)"
@@ -4935,7 +4935,7 @@ msgstr "您要試試新手教學嗎？"
 
 #: mainunit.rsunabletoscanfixyourscansettings
 msgid "Unable to scan. Fix your scan settings and restart cheat engine"
-msgstr "無法掃描。請修復您的掃描設定並重啟 Cheat Engine"
+msgstr "無法掃描。請修復您的掃描設定並重啟 Fork Engine"
 
 #: mainunit.rsunrandomizerinfo
 msgid "This will scan for and change some routines that are commonly used to generate a random value so they always return the same. Please be aware that there is a chance it overwrites the wrong routines causing the program to crash, or that the program uses an unknown random generator. Continue?"
@@ -4955,7 +4955,7 @@ msgstr ""
 
 #: mainunit.rswhatareyousayingyouregoingtocontinueusingceillegal
 msgid "WHAT!!! Are you saying you're going to continue using CE ILLEGALLY??? If you say yes, i'm going to mail the cops to get you and send you to jail!!!"
-msgstr "什麼？？？你是說你要繼續非法的使用 Cheat Engine 嗎？？？如果是的話，我就要叫警察把你抓走然後送進監獄了！！！"
+msgstr "什麼？？？你是說你要繼續非法的使用 Fork Engine 嗎？？？如果是的話，我就要叫警察把你抓走然後送進監獄了！！！"
 
 #: mainunit.rswhatdoyouwantthegroupnametobe
 msgid "What do you want the groupname to be?"
@@ -5022,7 +5022,7 @@ msgstr ""
 
 #: mainunit.strclicktogohome
 msgid "Click here to go to the Cheat Engine homepage"
-msgstr "點擊此處以前往 Cheat Engine 的網頁"
+msgstr "點擊此處以前往 Fork Engine 的網頁"
 
 #: mainunit.strconfirmprocesstermination
 msgid "This will close the current process. Are you sure you want to do this?"
@@ -5247,7 +5247,7 @@ msgstr "聖誕快樂，新年吉祥"
 #: mainunit2.cename
 msgctxt "mainunit2.cename"
 msgid "Cheat Engine 7.2"
-msgstr "Cheat Engine 7.2"
+msgstr "Fork Engine 7.2"
 
 #: mainunit2.rsdbvmmissedentries
 msgid "Missed %d entries due to a too small buffer or slow copy operation"
@@ -8150,12 +8150,12 @@ msgstr "如果您喜歡 Cheat Engine，且想為開發作出貢獻，可以透�
 
 #: tabout.caption
 msgid "About Cheat Engine"
-msgstr "關於 Cheat Engine"
+msgstr "關於 Fork Engine"
 
 #: tabout.groupbox1.caption
 msgctxt "tabout.groupbox1.caption"
 msgid "Cheat Engine"
-msgstr "Cheat Engine"
+msgstr "Fork Engine"
 
 #: tabout.label1.caption
 msgid "Made by: Dark Byte"
@@ -9211,7 +9211,7 @@ msgstr ""
 
 #: tformsettings.aboutlabel.caption
 msgid "About CE"
-msgstr "關於 Cheat Engine"
+msgstr "關於 Fork Engine"
 
 #: tformsettings.askforreplacewithnops.caption
 msgid "Ask for replace with nop"
@@ -9278,7 +9278,7 @@ msgstr "刪除"
 
 #: tformsettings.caption
 msgid "Cheat Engine settings"
-msgstr "Cheat Engine 設定"
+msgstr "Fork Engine 設定"
 
 #: tformsettings.cballocsaddtowatchedregions.caption
 msgctxt "tformsettings.cballocsaddtowatchedregions.caption"
@@ -15058,7 +15058,7 @@ msgstr ""
 #: tmainform.caption
 msgctxt "tmainform.caption"
 msgid "Cheat Engine 7.2"
-msgstr "Cheat Engine 7.2"
+msgstr "Fork Engine 7.2"
 
 #: tmainform.cbcasesensitive.caption
 msgctxt "TMAINFORM.CBCASESENSITIVE.CAPTION"
@@ -15347,7 +15347,7 @@ msgstr ""
 
 #: tmainform.helpindex1.caption
 msgid "Cheat Engine Help"
-msgstr "Cheat Engine 幫助"
+msgstr "Fork Engine 幫助"
 
 #: tmainform.label1.caption
 msgctxt "TMAINFORM.LABEL1.CAPTION"
@@ -15407,11 +15407,11 @@ msgstr "全選"
 
 #: tmainform.menuitem12.caption
 msgid "Cheat Engine Tutorial (64-Bit)"
-msgstr "Cheat Engine 教學 (64 位元)"
+msgstr "Fork Engine 教學 (64 位元)"
 
 #: tmainform.menuitem15.caption
 msgid "Cheat Engine Tutorial Games"
-msgstr "Cheat Engine 遊戲教學"
+msgstr "Fork Engine 遊戲教學"
 
 #: tmainform.menuitem2.caption
 msgid "New Item1"
@@ -15749,7 +15749,7 @@ msgstr ""
 
 #: tmainform.mitutorial.caption
 msgid "Cheat Engine Tutorial"
-msgstr "Cheat Engine 教學"
+msgstr "Fork Engine 教學"
 
 #: tmainform.miundovalue.caption
 msgctxt "tmainform.miundovalue.caption"
@@ -15814,7 +15814,7 @@ msgstr "未選擇任何處理程序"
 
 #: tmainform.progressbar.hint
 msgid "This shows how far Cheat Engine is with searching"
-msgstr "這顯示了 Cheat Engine 的掃描進度"
+msgstr "這顯示了 Fork Engine 的掃描進度"
 
 #: tmainform.rbbit.caption
 msgid "Bits"
