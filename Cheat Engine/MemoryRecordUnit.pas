@@ -1654,7 +1654,7 @@ begin
             l:=0;
             for k:=0 to tempnode2.ChildNodes.Count-1 do
             begin
-              if tempnode2.ChildNodes[k].NodeName='Key' then
+              if (tempnode2.ChildNodes[k].NodeName='Key') and (l<=high(hk.keys)) then
               begin
                 try
                   hk.keys[l]:=StrToInt(tempnode2.ChildNodes[k].TextContent);
