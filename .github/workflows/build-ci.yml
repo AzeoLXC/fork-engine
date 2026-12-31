@@ -1,0 +1,421 @@
+name: Build CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Release version to stamp into the installer, for example 0.0.10'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ci-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: ${{ inputs.version == '' }}
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      LAZARUS_DIR: C:\lazarus
+      PROJECT_DIR: Cheat Engine
+      INNO_VERSION: 7.1.1
+      INNO_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
+      LAZARUS_SHA256: 3aecce3f12f9c1824dcb149142abfbaee4e162a2624e62cb0ecd9b7c2142b7e3
+      LAZARUS_CROSS_SHA256: 83e4c0d0ab1517d83c41879114cccc797651b2adf587204e69b6ea022154acf4
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Lazarus 2.2.2 and cross compiler
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%202.2.2'
+          $native = "$base/lazarus-2.2.2-fpc-3.2.2-win64.exe/download"
+          $cross = "$base/lazarus-2.2.2-fpc-3.2.2-cross-i386-win32-win64.exe/download"
+          curl.exe -fL --retry 3 --output "$env:TEMP\lazarus.exe" $native
+          if ($LASTEXITCODE -ne 0) { throw "Lazarus download failed with exit code $LASTEXITCODE" }
+          curl.exe -fL --retry 3 --output "$env:TEMP\lazarus-cross-i386.exe" $cross
+          if ($LASTEXITCODE -ne 0) { throw "Lazarus cross download failed with exit code $LASTEXITCODE" }
+          foreach ($item in @(@("$env:TEMP\lazarus.exe", $env:LAZARUS_SHA256), @("$env:TEMP\lazarus-cross-i386.exe", $env:LAZARUS_CROSS_SHA256))) {
+            $actualHash = (Get-FileHash $item[0] -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualHash -ne $item[1]) { throw "SHA-256 mismatch for $($item[0]): expected $($item[1]), got $actualHash" }
+          }
+          $nativeInstall = Start-Process "$env:TEMP\lazarus.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($nativeInstall.ExitCode -ne 0) { throw "Lazarus installer failed with exit code $($nativeInstall.ExitCode)" }
+          $crossInstall = Start-Process "$env:TEMP\lazarus-cross-i386.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($crossInstall.ExitCode -ne 0) { throw "Lazarus cross installer failed with exit code $($crossInstall.ExitCode)" }
+          if (-not (Test-Path "$env:LAZARUS_DIR\lazbuild.exe")) {
+            throw 'lazbuild.exe was not installed at C:\lazarus'
+          }
+
+      - name: Run core unit tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fpc = Get-ChildItem "$env:LAZARUS_DIR\fpc" -Recurse -Filter 'fpc.exe' |
+            Where-Object { $_.FullName -match 'x86_64-win64' } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $fpc) { throw 'fpc.exe was not found under the Lazarus install' }
+          $out = Join-Path $env:TEMP 'fork-engine-tests'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $buildLog = & $fpc -Mdelphi -Cr -Co -gh '-FuCheat Engine' "-FU$out" "-FE$out" 'tests\forkengine_tests.lpr' 2>&1
+          $buildCode = $LASTEXITCODE
+          $buildLog | Write-Host
+          if ($buildCode -ne 0) {
+            $buildLog | Select-Object -Last 5 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Test build failed with exit code $buildCode"
+          }
+          $testLog = & (Join-Path $out 'forkengine_tests.exe') --all --format=plain 2>&1
+          $testCode = $LASTEXITCODE
+          $testLog | Write-Host
+          if ($testCode -ne 0) {
+            $testLog | Select-Object -Last 10 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Core unit tests failed with exit code $testCode"
+          }
+
+      - name: Build native scan benchmark
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fpc64 = Get-ChildItem "$env:LAZARUS_DIR\fpc" -Recurse -Filter 'fpc.exe' |
+            Where-Object { $_.FullName -match 'x86_64-win64' } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $fpc64) { throw 'fpc.exe was not found under the Lazarus install' }
+          $out = Join-Path $env:RUNNER_TEMP 'scan-benchmark'
+          $units = Join-Path $env:RUNNER_TEMP 'scan-benchmark-units'
+          New-Item -ItemType Directory -Force $out, $units | Out-Null
+          $benchLog = & $fpc64 -Mdelphi -O3 '-FuCheat Engine' "-FU$units" "-FE$out" '-oscan_benchmark_x64.exe' 'tools\benchmark\scan_benchmark.lpr' 2>&1
+          $benchCode = $LASTEXITCODE
+          $benchLog | Write-Host
+          if ($benchCode -ne 0) {
+            $benchLog | Select-Object -Last 5 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Benchmark x64 build failed with exit code $benchCode"
+          }
+          $ppcross = Get-ChildItem "$env:LAZARUS_DIR\fpc" -Recurse -Filter 'ppcross386.exe' |
+            Select-Object -First 1 -ExpandProperty FullName
+          if ($ppcross) {
+            $benchLog = & $fpc64 -Pi386 -Twin32 -Mdelphi -O3 '-FuCheat Engine' "-FU$units" "-FE$out" '-oscan_benchmark_x86.exe' 'tools\benchmark\scan_benchmark.lpr' 2>&1
+            $benchCode = $LASTEXITCODE
+            $benchLog | Write-Host
+            if ($benchCode -ne 0) {
+              $benchLog | Select-Object -Last 5 | ForEach-Object { Write-Host "::error::$_" }
+              throw "Benchmark x86 build failed with exit code $benchCode"
+            }
+          }
+          if (-not (Test-Path (Join-Path $out 'scan_benchmark_x64.exe'))) {
+            throw 'scan_benchmark_x64.exe was not produced'
+          }
+          "BENCHMARK_DIR=$out" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Smoke test scan benchmark
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:BENCHMARK_DIR 'scan_benchmark_x64.exe'
+          $smokeLog = & $exe --size-mib 16 --repeat 1 --no-pause 2>&1
+          $smokeCode = $LASTEXITCODE
+          $smokeLog | Write-Host
+          if ($smokeCode -ne 0) {
+            $smokeLog | Select-Object -Last 10 | ForEach-Object { Write-Host "::error::$_" }
+            throw "Benchmark smoke test failed with exit code $smokeCode"
+          }
+          foreach ($scenario in @('exact dword', 'aob wildcard', 'float range', 'string case-insensitive')) {
+            if (-not ($smokeLog -match [regex]::Escape($scenario))) {
+              throw "Benchmark smoke test output is missing scenario: $scenario"
+            }
+          }
+
+      - name: Upload scan benchmark artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-benchmark-${{ github.sha }}
+          path: ${{ env.BENCHMARK_DIR }}\*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $innoInstaller = Join-Path $env:TEMP "innosetup-$env:INNO_VERSION-x64.exe"
+          $innoUrl = "https://github.com/jrsoftware/issrc/releases/download/is-$($env:INNO_VERSION -replace '\.', '_')/innosetup-$env:INNO_VERSION-x64.exe"
+          curl.exe -fL --retry 3 --output $innoInstaller $innoUrl
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup download failed with exit code $LASTEXITCODE" }
+          $actualHash = (Get-FileHash $innoInstaller -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $env:INNO_SHA256) {
+            throw "Inno Setup SHA-256 mismatch: expected $env:INNO_SHA256, got $actualHash"
+          }
+          $innoInstall = Start-Process $innoInstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($innoInstall.ExitCode -ne 0) { throw "Inno Setup installer failed with exit code $($innoInstall.ExitCode)" }
+          $iscc = @(
+            "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'ISCC.exe was not found after installing Inno Setup' }
+          "ISCC=$iscc" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Verify prebuilt payload manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($line in Get-Content 'installer\payload-manifest.sha256') {
+            if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { continue }
+            $expected = $Matches[1]
+            $path = $Matches[2] -replace '/', '\'
+            if (-not (Test-Path $path)) { throw "Manifest file missing: $path" }
+            $actual = (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) { throw "Manifest SHA-256 mismatch for ${path}: expected $expected, got $actual" }
+          }
+
+      - name: Build Lua and CEJVMTI from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vcvarsPath = Join-Path $vsPath 'VC\Auxiliary\Build\vcvarsall.bat'
+          if (-not (Test-Path $vcvarsPath)) { throw "vcvarsall.bat not found at $vcvarsPath" }
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-lua.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 30 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "Lua $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-cejvmti.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "CEJVMTI $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-thirdparty.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "Third-party $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
+          $tccVariants = @(
+            @{ Vc = 'x86'; Target = 'TCC_TARGET_I386'; Format = 'TCC_TARGET_PE'; Out = 'tcc32-32.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_I386'; Format = 'TCC_TARGET_PE'; Out = 'tcc64-32.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_X86_64'; Format = 'TCC_TARGET_PE'; Out = 'tcc64-64.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_I386'; Format = 'TCC_TARGET_ELF'; Out = 'tcc64-32-linux.dll' },
+            @{ Vc = 'x64'; Target = 'TCC_TARGET_X86_64'; Format = 'TCC_TARGET_ELF'; Out = 'tcc64-64-linux.dll' }
+          )
+          foreach ($variant in $tccVariants) {
+            $log = cmd /c installer\build-tcc.bat "`"$vcvarsPath`"" $variant.Vc $variant.Target $variant.Format $variant.Out 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "TCC $($variant.Out) build failed with exit code $code"
+            }
+            if (-not (Test-Path "Cheat Engine\bin\$($variant.Out)")) { throw "Expected TCC output $($variant.Out) was not produced" }
+          }
+          $src = 'Cheat Engine\lua53\lua53\src'
+          Copy-Item "$src\lua64.exe" 'Cheat Engine\bin\lua_extra\lua.exe' -Force
+          Copy-Item "$src\luac32.exe" 'Cheat Engine\bin\lua_extra\luac32.exe' -Force
+          Copy-Item "$src\luac64.exe" 'Cheat Engine\bin\lua_extra\luac64.exe' -Force
+
+      - name: Build Direct3D hooks from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '9.29.952.8'
+          $expected = 'ead0906ae8a26c18a7525da7490127a2110f7c58f18293738283e30e97c6ea4b'
+          $nupkg = Join-Path $env:TEMP "microsoft.dxsdk.d3dx.$version.nupkg"
+          $url = "https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/$version/microsoft.dxsdk.d3dx.$version.nupkg"
+          curl.exe -fL --retry 3 --output $nupkg $url
+          if ($LASTEXITCODE -ne 0) { throw "D3DX NuGet download failed with exit code $LASTEXITCODE" }
+          $actual = (Get-FileHash $nupkg -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "D3DX NuGet SHA-256 mismatch: expected $expected, got $actual" }
+          $d3dx = Join-Path $env:TEMP 'microsoft.dxsdk.d3dx'
+          Expand-Archive -Path $nupkg -DestinationPath $d3dx -Force
+          $hooks = @('ced3d9hook.dll', 'ced3d9hook64.dll', 'CED3D10Hook.dll', 'CED3D10Hook64.dll',
+                     'CED3D11Hook.dll', 'CED3D11Hook64.dll', 'd3dhook.dll', 'd3dhook64.dll')
+          foreach ($hook in $hooks) { Remove-Item "Cheat Engine\bin\$hook" -ErrorAction SilentlyContinue }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vcvarsPath = Join-Path $vsPath 'VC\Auxiliary\Build\vcvarsall.bat'
+          foreach ($arch in @(@{Vc='x86'; Bits='32'}, @{Vc='x64'; Bits='64'})) {
+            $log = cmd /c installer\build-d3dhooks.bat "`"$vcvarsPath`"" $arch.Vc $arch.Bits "`"$d3dx`"" 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'error|unresolved|fatal' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25')"
+              }
+              throw "Direct3D hooks $($arch.Bits)-bit build failed with exit code $code"
+            }
+          }
+          foreach ($hook in $hooks) {
+            if (-not (Test-Path "Cheat Engine\bin\$hook")) { throw "Expected Direct3D hook $hook was not produced" }
+          }
+
+      - name: Build 32-bit and 64-bit binaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($mode in @('Release 32-Bit', 'Release 64-Bit')) {
+            $log = & "$env:LAZARUS_DIR\lazbuild.exe" "$env:PROJECT_DIR\cheatengine.lpi" --build-mode=$mode 2>&1
+            $code = $LASTEXITCODE
+            $log | Select-Object -Last 40 | ForEach-Object { Write-Host $_ }
+            if ($code -ne 0) {
+              $log | Where-Object { $_ -match 'Error:|Fatal:|error:' } | Select-Object -First 20 | ForEach-Object {
+                Write-Host "::error::$($_ -replace '%','%25' -replace "`r",'%0D' -replace "`n",'%0A')"
+              }
+              throw "$mode build failed with exit code $code"
+            }
+          }
+          foreach ($exe in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
+            if (-not (Test-Path "$env:PROJECT_DIR\bin\$exe")) { throw "Expected build output $exe was not produced" }
+          }
+
+      - name: Build bundled components from source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $projects = @(
+            @{ Path = 'Cheat Engine\VEHDebug\vehdebug.lpi'; Modes = @('release 32', 'release 64') },
+            @{ Path = 'Cheat Engine\speedhack\speedhack.lpi'; Modes = @('32-bit', '64-bit') },
+            @{ Path = 'Cheat Engine\Tutorial\tutorial.lpi'; Modes = @('release 32-Bit', 'release 64-Bit') },
+            @{ Path = 'Cheat Engine\launcher\cheatengine.lpi'; Modes = @('release') },
+            @{ Path = 'Cheat Engine\Tutorial\graphical\project1.lpi'; Modes = @('Release 32', 'Release 64') }
+          )
+          foreach ($project in $projects) {
+            foreach ($mode in $project.Modes) {
+              $log = & "$env:LAZARUS_DIR\lazbuild.exe" $project.Path --build-mode=$mode 2>&1
+              $code = $LASTEXITCODE
+              $log | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+              if ($code -ne 0) {
+                $log | Where-Object { $_ -match 'Error:|Fatal:|error:' } | Select-Object -First 20 | ForEach-Object {
+                  Write-Host "::error::$($_ -replace '%','%25')"
+                }
+                throw "$($project.Path) ($mode) build failed with exit code $code"
+              }
+            }
+          }
+          Copy-Item 'Cheat Engine\Tutorial\graphical\gtutorial-i386.exe' 'Cheat Engine\bin\gtutorial-i386.exe' -Force
+          Copy-Item 'Cheat Engine\Tutorial\graphical\gtutorial-x86_64.exe' 'Cheat Engine\bin\gtutorial-x86_64.exe' -Force
+          Copy-Item 'Cheat Engine\Tutorial\graphical\badassets' 'Cheat Engine\bin\badassets' -Recurse -Force
+          foreach ($file in @('vehdebug-i386.dll', 'vehdebug-x86_64.dll', 'speedhack-i386.dll', 'speedhack-x86_64.dll', 'tutorial-i386.exe', 'tutorial-x86_64.exe', 'Fork Engine.exe')) {
+            if (-not (Test-Path "Cheat Engine\bin\$file")) { throw "Expected component $file was not produced" }
+          }
+
+      - name: Verify installer payload inventory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @(
+            'forkengine-i386.exe', 'forkengine-x86_64.exe', 'Fork Engine.exe',
+            'vehdebug-i386.dll', 'vehdebug-x86_64.dll',
+            'speedhack-i386.dll', 'speedhack-x86_64.dll',
+            'tutorial-i386.exe', 'tutorial-x86_64.exe',
+            'gtutorial-i386.exe', 'gtutorial-x86_64.exe',
+            'lua53-32.dll', 'lua53-64.dll',
+            'lua_extra\lua.exe', 'lua_extra\luac32.exe', 'lua_extra\luac64.exe',
+            'clibs32\lfs.dll', 'clibs64\lfs.dll',
+            'autorun\dlls\32\CEJVMTI.dll', 'autorun\dlls\64\CEJVMTI.dll',
+            'win32\sqlite3.dll', 'win64\sqlite3.dll',
+            'libipt-32.dll', 'libipt-64.dll',
+            'libmikmod32.dll', 'libmikmod64.dll',
+            'tcc32-32.dll', 'tcc64-32.dll', 'tcc64-64.dll',
+            'tcc64-32-linux.dll', 'tcc64-64-linux.dll',
+            'ced3d9hook.dll', 'ced3d9hook64.dll',
+            'CED3D10Hook.dll', 'CED3D10Hook64.dll',
+            'CED3D11Hook.dll', 'CED3D11Hook64.dll',
+            'd3dhook.dll', 'd3dhook64.dll'
+          )
+          $missing = @()
+          foreach ($file in $required) {
+            $path = "Cheat Engine\bin\$file"
+            if (-not (Test-Path $path) -or (Get-Item $path).Length -eq 0) {
+              $missing += $file
+            }
+          }
+          if ($missing.Count -gt 0) {
+            foreach ($file in $missing) { Write-Host "::error::Missing payload file: $file" }
+            throw "Installer payload is missing $($missing.Count) required file(s)"
+          }
+          Write-Host "Payload inventory OK: $($required.Count) required files present"
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:RELEASE_VERSION -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+') {
+            if ($env:RELEASE_VERSION) {
+              throw "Release version '$env:RELEASE_VERSION' does not start with a numeric version"
+            }
+            $version = '0.0.0-ci'
+          }
+          $versionParts = $version -replace '[^0-9.].*$', ''
+          $versionInfo = ($versionParts.Split('.') + @('0', '0', '0', '0'))[0..3] -join '.'
+          $date = Get-Date -AsUTC -Format 'yyyyMMdd'
+          $hash = $env:GITHUB_SHA.Substring(0, 7)
+          $outputName = "Fork-Engine_v${version}_${date}_${hash}_Setup"
+          $outputDir = Join-Path $PWD 'package'
+          $payload = Join-Path $env:RUNNER_TEMP 'fork-engine-payload'
+          New-Item -ItemType Directory -Force $outputDir | Out-Null
+          New-Item -ItemType Directory -Force $payload | Out-Null
+          Copy-Item "$env:PROJECT_DIR\bin\*" $payload -Recurse
+
+          & $env:ISCC 'installer\fork-engine.iss' `
+            "/DAppVersion=$version" `
+            "/DVersionInfoVersion=$versionInfo" `
+            "/DSourceDir=$payload" `
+            "/O$outputDir" `
+            "/F$outputName"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed with exit code $LASTEXITCODE" }
+          $setupFile = Join-Path $outputDir "$outputName.exe"
+          if (-not (Test-Path $setupFile)) { throw "Installer $setupFile was not produced" }
+          "PACKAGE_DIR=$outputDir" | Out-File $env:GITHUB_ENV -Append
+          "SETUP_FILE=$setupFile" | Out-File $env:GITHUB_ENV -Append
+          $setupHash = (Get-FileHash $setupFile -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$setupHash  $outputName.exe" | Out-File (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ascii
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fork-engine-${{ github.sha }}
+          path: ${{ env.PACKAGE_DIR }}\*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
