@@ -1,9 +1,3 @@
-/*
- * context.c
- *
- *  Created on: May 18, 2015
- *      Author: eric
- */
 
 
 #include "context.h"
@@ -72,7 +66,6 @@ int getContext(int tid, CONTEXT *context)
 #endif
 
 
-
   return r;
 #else
   int r,r2;
@@ -135,7 +128,6 @@ int getContext(int tid, CONTEXT *context)
 #endif
 
 
-
   }
   return r;
 #endif
@@ -145,7 +137,7 @@ int getContext(int tid, CONTEXT *context)
 int setContext(int tid, CONTEXT *context)
 {
   int r;
-  //todo FPU
+
   debug_log("setContext\n");
 #ifndef NT_PRSTATUS
   return safe_ptrace(PTRACE_SETREGS, tid, 0, &context->regs);
@@ -169,7 +161,7 @@ int setContext(int tid, CONTEXT *context)
         break;
 
       case 3:
-        //set the fpu fields
+
 
         break;
 
@@ -182,5 +174,4 @@ int setContext(int tid, CONTEXT *context)
   return r;
 #endif
 }
-
 

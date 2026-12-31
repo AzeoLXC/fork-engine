@@ -1,10 +1,5 @@
 BITS 64
 
-;param passing in 64-bit (linux ABI, NOT windows)
-;1=rdi
-;2=rsi
-;3=rdx
-;4=rcx
 
 extern password1
 extern password2
@@ -26,7 +21,7 @@ brk:
 
 global timeCheck
 timeCheck:
-  ;rdi is a pointer to an array of 5 qwords
+
   sub rsp,64+8
   mov [rsp+0],r8
   mov [rsp+0x08],r9
@@ -79,7 +74,7 @@ timeCheck:
 global readMSR
 readMSR:
   xchg ecx,edi
-  rdmsr ;return goes into edx:eax , which just so happens to be the needed value
+  rdmsr
   shl rdx,32
   add rax,rdx
   xchg ecx,edi
@@ -93,7 +88,7 @@ writeMSR:
   mov rdx,rsi
   shr rdx,32
 
-  wrmsr ;write edx:eax into ecx
+  wrmsr
 
   xchg ecx,edi
   ret
@@ -214,7 +209,7 @@ getEflags:
 global getRSP
 getRSP:
   mov rax,rsp
-  add rax,8 ;undo the call push
+  add rax,8
   ret
 
 global getRBP
@@ -359,11 +354,6 @@ dovmcall2:
   pop r8
   ret
 
-;extern UINT64 dovmcall(void *vmcallinfo, unsigned int level1pass);
-;extern void dovmcall2(void *vmcallinfo, unsigned int level1pass, QWORD *r1, QWORD *r2);
-                              ;rdi                     rsi           rdx           rcx
-
-
 
 %define SERIALPORT 0b070h
 
@@ -373,43 +363,42 @@ dd 0
 
 GLOBAL enableSerial
 enableSerial:
-mov dx,[rel SerialPort] ;3f9h
+mov dx,[rel SerialPort]
 add dx,1
 mov al,0h
 out dx,al
 
-mov dx,[rel SerialPort]; 3fbh
+mov dx,[rel SerialPort]
 add dx,3
 mov al,80h
-out dx ,al ;access baud rate generator
+out dx ,al
 
-mov dx,[rel SerialPort]; 3f8h
-mov al,1h  ;0c=9600 (1152000/divisor)
-out dx,al ;9600 baud
+mov dx,[rel SerialPort]
+mov al,1h
+out dx,al
 
-mov dx,[rel SerialPort]; 3f9h
+mov dx,[rel SerialPort]
 add dx,1
-mov al,0h ;high part of devisor
-out dx,al ;
+mov al,0h
+out dx,al
 
-mov dx,[rel SerialPort]; 3fbh
+mov dx,[rel SerialPort]
 add dx,3
 mov al,3h
-out dx,al ;8 bits, no parity, one stop
+out dx,al
 ret
-
 
 
 GLOBAL waitforkeypress
 waitforkeypress:
-mov dx,[rel  SerialPort] ;0x3fd
+mov dx,[rel  SerialPort]
 add dx,5
 waitforkeypress2:
 in al,dx
 and al,1
 cmp al,1
 jne waitforkeypress2
-mov dx,[rel SerialPort] ;0x3f8
+mov dx,[rel SerialPort]
 in al,dx
 ret
 
@@ -421,7 +410,7 @@ push rcx
 mov rcx,0
 
 sendchar32loop:
-mov dx,[rel SerialPort] ;3fdh
+mov dx,[rel SerialPort]
 add dx,5
 in al,dx
 and al,0x20
@@ -437,9 +426,8 @@ sendchar32loopbreak:
 
 pop rcx
 
-mov dx,[rel SerialPort]; 0x3f8
+mov dx,[rel SerialPort]
 mov al,dil
 out dx,al
 ret
-
 

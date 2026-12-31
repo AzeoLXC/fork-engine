@@ -67,7 +67,7 @@ extern "C" {
 #endif
 #endif
 
-  /* CRT stuff */
+
 #if 1
   extern const unsigned char __newclmap[];
   extern const unsigned char __newcumap[];

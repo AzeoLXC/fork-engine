@@ -11,17 +11,13 @@
 #include "lobject.h"
 
 
-/*
-* WARNING: if you change the order of this enumeration,
-* grep "ORDER TM" and "ORDER OP"
-*/
 typedef enum {
   TM_INDEX,
   TM_NEWINDEX,
   TM_GC,
   TM_MODE,
   TM_LEN,
-  TM_EQ,  /* last tag method with fast access */
+  TM_EQ,
   TM_ADD,
   TM_SUB,
   TM_MUL,
@@ -40,9 +36,8 @@ typedef enum {
   TM_LE,
   TM_CONCAT,
   TM_CALL,
-  TM_N		/* number of elements in the enum */
+  TM_N
 } TMS;
-
 
 
 #define gfasttm(g,et,e) ((et) == NULL ? NULL : \
@@ -70,7 +65,6 @@ LUAI_FUNC void luaT_trybinTM (lua_State *L, const TValue *p1, const TValue *p2,
                               StkId res, TMS event);
 LUAI_FUNC int luaT_callorderTM (lua_State *L, const TValue *p1,
                                 const TValue *p2, TMS event);
-
 
 
 #endif

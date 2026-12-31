@@ -1,9 +1,3 @@
-/*
- * main.c
- *
- *  Created on: Nov 10, 2017
- *      Author: eric
- */
 
 
 #include <efi.h>
@@ -115,19 +109,10 @@ void printDevicePath(EFI_DEVICE_PATH *path)
   }
 }
 
-/*
-inline uint64_t rdmsr(uint32_t msr_id)
-{
-    uint64_t msr_value;
-    asm volatile ( "rdmsr" : "=A" (msr_value) : "c" (msr_id) );
-    return msr_value;
-}*/
-
-
 
 EFIAPI VOID LaunchDBVMAP (IN VOID *Buffer)
 {
- // writeMSR(0x3b,0);
+
   Print(L"AP CPU %d entering DBVM mode\n", (int)Buffer);
 
   Print(L"CR0 before = 0x%lx\n", getCR0());
@@ -157,14 +142,14 @@ void outportb(unsigned int port,unsigned char value)
 extern int SerialPort;
 
 EFI_STATUS
-//EFIAPI //Not with GNU_EFI_USE_MS_ABI enabled we are
+
 efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
 {
 
   EFI_PHYSICAL_ADDRESS dbvmimage;
   CHAR16 something[200];
 
-  //UINT64 c=testfunction();
+
   EFI_STATUS s;
   int i;
 
@@ -174,59 +159,8 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   UINT64 tx[5];
 
 
-
-
-
   Print(L"efi_main at %lx\n",(UINT64)efi_main);
-  //FunctionX(NULL);
-/*
-  Print(L"Testing 2:\n");
 
-  int counter=0;
-
-  for (i=7; i<0x10000; i+=8)
-  {
-	  outportb(i,0xce);
-	  if (inportb(i)==0xce)
-	  {
-		  counter++;
-		  Print(L"%d: Correct at %x: ",counter, i);
-
-		  if (counter>0)
-		  {
-
-			  //SerialPort=i-7;
-
-			 // Print(L"a");
-			  //enableSerial();
-
-			  //int j;
-			  //Print(L"b");
-			  //for (j=0; j<10; j++)
-			  //{
-			//	  Print(L"c");
-			//	  sendchar32('a'+counter);
-			//	  Print(L"d");
-			 // }
-		  }
-
-		  Print(L"\n");
-	  }
-
-  }
-
-  Print(L"Done testing");
-
-  outportb(0x80,0xce);
-
-
-  SerialPort=0xff10;
-  enableSerial();
-  while (1)
-	  sendchar32('x');
-
-  outportb(0x80,0xcd);
-*/
 
   tx[0]=0;
   tx[1]=0;
@@ -260,10 +194,6 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   Print(L"debugsilicon(0xc80)=%lx\n",debugsilicon);
 
 
-
-  //Input(L"Type something : ", something, 200);
-
-
   EFI_MP_SERVICES_PROTOCOL *MpProto=NULL;
   EFI_GUID z=EFI_MP_SERVICES_PROTOCOL_GUID;
 
@@ -277,7 +207,7 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   {
     UINTN NumEnabled;
 
-    //s=uefi_call_wrapper(MpProto->GetNumberOfProcessors,3,MpProto,&NumProc,&NumEnabled);
+
     s=MpProto->GetNumberOfProcessors(MpProto,&cpucount,&NumEnabled);
     if(EFI_ERROR(s))
     {
@@ -286,29 +216,13 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
     else
     {
       Print(L"%d Processors of which %d are enabled\n", cpucount, NumEnabled);
-      /*
-      int i;
-      for (i=1; i<cpucount; i++)
-      {
-        s=MpProto->StartupThisAP(MpProto, FunctionX,i,NULL,0,(void*)(uintptr_t)i,NULL);
-        if(EFI_ERROR(s))
-        {
-          Print(L"%d Failed to launch AP:%r\n",i,s);
-        }
-      }*/
 
 
     }
   }
 
- // Input(L"Type something : ", something, 200);
 
-
-
-
-
-  //s=SystemTable->BootServices->AllocatePages(AllocateAnyPages, EfiLoaderData, 4, &pa);
-  s=AllocatePages(AllocateAnyPages,EfiRuntimeServicesCode,1024,&dbvmimage); //4MB
+  s=AllocatePages(AllocateAnyPages,EfiRuntimeServicesCode,1024,&dbvmimage);
 
   if (s!=EFI_SUCCESS)
   {
@@ -321,24 +235,11 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   ZeroMem((void *)dbvmimage, 1024*4096);
 
 
-/*
-  pa2=0xfffff;
-  s=AllocatePages(AllocateMaxAddress,EfiRuntimeServicesCode,4,&pa2);
-  Print(L"AllocatePages: s=%x\n",s);
-  Print(L"after pa2=%lx\n",pa2);
-
-*/
-  //EFI_INVALID_PARAMETER
- // s=SystemTable->BootServices->Exit(ImageHandle,1,0, NULL);
-  //Print(L"Exit: s=%x\n",s);
-
   CHAR16 filepath[128];
   FILEPATH_DEVICE_PATH *vmdisk;
 
   EFI_HANDLE dh;
   SIMPLE_READ_FILE srh;
-
-
 
 
   SetMem(filepath, 128*2,0xce);
@@ -358,14 +259,11 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   Print(L"calling OpenSimpleReadFile\n",s);
 
 
-
-  //bs->LocateDevicePath
-
   s=OpenSimpleReadFile(FALSE,NULL, 0, &d, &dh, &srh);
   Print(L"OpenSimpleReadFile: s=%d\n",s);
   if (s==EFI_SUCCESS)
   {
-    UINTN size=2; //16384*4096;
+    UINTN size=2;
     UINT16 startsector;
 
     s=ReadSimpleReadFile(srh, 8, &size, &startsector);
@@ -392,20 +290,14 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   FreePool(vmdisk);
 
 
-  UINT64 base=(UINT64)dbvmimage; //filepath;
+  UINT64 base=(UINT64)dbvmimage;
   for (i=0; i<128; i++)
   {
     Print(L"%x ",*(unsigned char *)(base+i));
-    //*(char *)i=0xce;
+
   }
 
   Print(L"\n");
-
-  //offload current state into DBVM
-
-
-
-  //OpenSimpleReadFile(1,NULL,0 )
 
 
   #define DB_SETUP_GUID { 0xEC87D643, 0xEBA4, 0x4BB5, {0xa1, 0xe5, 0x3f, 0x3e, 0x36, 0xb2, 0x0d, 0xa9} }
@@ -424,9 +316,6 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   s=readMSR(0xc80);
   Print(L"readMSR s=%x\n",s);
 
- // s=rdmsr(0xc80);
-// Print(L"readMSR s=%x\n",s);
-
 
   {
     EFI_LOADED_IMAGE *loaded_image = NULL;
@@ -436,17 +325,10 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
     Print(L"Image base: 0x%lx\n", loaded_image->ImageBase);
   }
 
-  //get the memory map
 
- // asm volatile (".byte 0xf1");
-
-
-
-
-  //Input(L"Type something : ", something, 200);
   Print(L"\n");
 
- // if (StrnCmp(something,L"Q",2)!=0)
+
   {
     Print(L"launching DBVM\n");
 
@@ -460,12 +342,9 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
 
     Print(L"Main DBVM CPU loaded. Loading AP cpu\'s:");
 
-   // Input(L"Type something : ", something, 200);
-
 
     int i;
 
-    //cpucount=1; //test while I fix something
 
     for (i=1; i<cpucount; i++)
     {
@@ -479,13 +358,6 @@ efi_main (EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
   }
 
   cleanupMemory();
-
-
-
-
-  //Input(L"Type something : ", something, 200);
-
- // Print(L"Something is %S", something);
 
 
   SystemTable->BootServices->Exit(ImageHandle, 1,0,NULL);

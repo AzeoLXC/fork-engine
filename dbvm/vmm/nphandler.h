@@ -1,9 +1,4 @@
-/*
- * nphandler.h
- *
- *  Created on: Apr 29, 2020
- *      Author: eric
- */
+
 
 #ifndef VMM_NPHANDLER_H_
 #define VMM_NPHANDLER_H_
@@ -18,4 +13,4 @@ VMSTATUS handleNestedPagingFault(pcpuinfo currentcpuinfo, VMRegisters *vmregiste
 void NPMode1CloakSetState(pcpuinfo currentcpuinfo, int state);
 
 
-#endif /* VMM_NPHANDLER_H_ */
+#endif

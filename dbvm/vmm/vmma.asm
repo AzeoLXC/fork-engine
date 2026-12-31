@@ -1,10 +1,5 @@
 BITS 64
 
-;param passing in 64-bit (linux ABI, NOT windows)
-;1=rdi
-;2=rsi
-;3=rdx
-;4=rcx
 
 extern vmm_entry
 extern cinthandler
@@ -12,7 +7,6 @@ extern menu
 extern memorylist
 extern clearScreen
 extern getAPICID
-
 
 
 GLOBAL amain
@@ -54,63 +48,60 @@ GLOBAL contiguousmemorysize
 GLOBAL dbvmversion
 GLOBAL exportlist
 
-%define VMCALL db 0x0f, 0x01, 0xc1 ;vmcall
+%define VMCALL db 0x0f, 0x01, 0xc1
 
-;everything here is in virtual memory, paging has already been setup properly
 
 GLOBAL _start
 _start:
 amain:
 
 jmp short afterinitvariables
-times 16-($-$$) db 0x90 ;pad with nop's till a nice 16-byte alignment
+times 16-($-$$) db 0x90
 
 
-
-loadedOS:           dq 0 ;physical address of the loadedOS section
-vmmstart:           dq 0 ;physical address of virtual address 00400000 (obsoletish...)
-pagedirlvl4:        dq 0 ;virtual address of the pml4 page (the memory after this page is free)
-nextstack:          dq 0 ;start of stack for the next cpu
-extramemory:        dq 0 ;physical address of a contiguous block of physical memory available to DBVM
-extramemorysize:    dq 0 ;number of pages in extramemory
-contiguousmemoryPA: dq 0 ;physical address of a contiguous block of physical memory available for device access
-contiguousmemorysize:dq 0 ;number of pages left in contiguousmemoryPA
+loadedOS:           dq 0
+vmmstart:           dq 0
+pagedirlvl4:        dq 0
+nextstack:          dq 0
+extramemory:        dq 0
+extramemorysize:    dq 0
+contiguousmemoryPA: dq 0
+contiguousmemorysize:dq 0
 dbvmversion:        dq 11
 exportlist:         dq 0
-;uefibooted:         dq 0 ;if set it means this has to launch the AP cpu's as well
 
-initcs: dd 0 ;critical section to block entering cpus.  Each CPU sets up the stack for the next CPU (so there will always be one too many)
-vmmentrycount: dd 0  ;The number of times 0x00400000 has been executed (in short, the number of CPU's launched)
 
-;lasttsc: dq 0
+initcs: dd 0
+vmmentrycount: dd 0
+
 
 afterinitvariables:
 
 lock add dword [vmmentrycount],1
 
 initcs_trylock:
-lock bts dword [initcs],0 ;put the value of bit nr 0 into CF, and then set it to 1
-jnc launchcpu  ;if it was 0, launch the cpu
+lock bts dword [initcs],0
+jnc launchcpu
 
-;it's locked, wait
+
 initcs_waitloop:
 pause
 cmp dword [initcs],0
-je  initcs_trylock ;it is 0, try to lock
+je  initcs_trylock
 jmp initcs_waitloop
 
 
 launchcpu:
 
-;db 0xf1 ;debug test
-mov rax,[nextstack] ;setup the stack
+
+mov rax,[nextstack]
 mov rsp,rax
 
-and rsp,-0x10; //,0xfffffffffffffff0 ;should not be needed as it 'should' be aligned to begin with
+and rsp,-0x10
 
 
 mov rax,cr4
-or rax,0x200 ;enable fxsave
+or rax,0x200
 mov cr4,rax
 
 cmp qword [loadedOS],0
@@ -119,9 +110,6 @@ jne afterbootvarcollection
 cmp byte [isAP],0
 jne afterbootvarcollection
 
-
-
-;save the 64-bit regs (mainly for the upper bits)
 
 mov [0x7100],rax
 mov [0x7108],rbx
@@ -140,7 +128,6 @@ mov [0x7168],r14
 mov [0x7170],r15
 
 
-
 afterbootvarcollection:
 call vmm_entry
 
@@ -154,7 +141,6 @@ dq 0
 align 16,db 0
 isAP:              	dd 0
 bootdisk:           dd 0
-
 
 
 global vmcall_amd
@@ -179,7 +165,7 @@ vmcalltest_asm:
   mov dword [rsp+4],0xfedcba98
   mov dword [rsp+8],0
 
-  ;xchg bx,bx
+
   mov rax,rsp
   mov rdx,0x76543210
   call [vmcall_instr]
@@ -194,47 +180,44 @@ extern Password3
 global _vmcall
 _vmcall:
   sub rsp,8
-  mov rax,rdi  ;data
-  mov rdx,[Password1]  ;password1
+  mov rax,rdi
+  mov rdx,[Password1]
   mov rcx,[Password3]
   call [vmcall_instr]
   add rsp,8
   ret
 
 
-
-
 global vmcall_setintredirects
 vmcall_setintredirects:
-;also int3 and int14
+
   sub rsp,8
   sub rsp,0x20
 
-  mov dword [rsp],0x1c ;size of struct
-  mov dword [rsp+4],0xfedcba98 ;p2
-  mov dword [rsp+8],9 ;VMCALL_REDIRECTINT1
+  mov dword [rsp],0x1c
+  mov dword [rsp+4],0xfedcba98
+  mov dword [rsp+8],9
 
-  mov dword [rsp+0xc],1 ;idt redirect instead of intredirect
+  mov dword [rsp+0xc],1
   mov qword [rsp+0x14], inthandler1
   xor eax,eax
   mov ax,cs
   mov dword [rsp+0x1c], eax
 
 
-   ;int3
   mov rax,rsp
-  mov rdx,0x76543210 ;p1
+  mov rdx,0x76543210
   call [vmcall_instr]
 
   mov rax,rsp
-  mov dword [rsp+8],24 ;VMCALL_REDIRECTINT3
-  mov dword [rsp+0xc],1 ;idt redirect instead of intredirect
+  mov dword [rsp+8],24
+  mov dword [rsp+0xc],1
   mov qword [rsp+0x14], inthandler3
   call [vmcall_instr]
 
   mov rax,rsp
-  mov dword [rsp+8],22 ;VMCALL_REDIRECTINT14
-  mov dword [rsp+0xc],1 ;idt redirect instead of intredirect
+  mov dword [rsp+8],22
+  mov dword [rsp+0xc],1
   mov qword [rsp+0x14], inthandler14
   call [vmcall_instr]
 
@@ -243,9 +226,9 @@ vmcall_setintredirects:
   ret
 
 global SaveExtraHostState
-;void SaveExtraHostState(VMCB_PA)
+
 SaveExtraHostState:
-  ;xchg bx,bx
+
   xchg rax,rdi
   vmsave
   xchg rax,rdi
@@ -268,13 +251,13 @@ struc vmxloop_amd_stackframe
   saved_rbx:      resq 1
   saved_rax:      resq 1
   saved_fsbase:   resq 1
-  fxsavespace:    resb 512 ;fxsavespace must be aligned
+  fxsavespace:    resb 512
 
-  psavedstate:    resq 1 ;saved param4
-  vmcb_hostsave_PA: resq 1 ;saved param3
-  vmcb_PA:        resq 1 ;saved param2
-  currentcpuinfo: resq 1 ;saved param1
-  ;At entry RSP points here
+  psavedstate:    resq 1
+  vmcb_hostsave_PA: resq 1
+  vmcb_PA:        resq 1
+  currentcpuinfo: resq 1
+
   returnaddress:  resq 1
 
 
@@ -284,7 +267,7 @@ extern vmexit_amd
 align 16
 global vmxloop_amd
 vmxloop_amd:
-;xchg bx,bx ;break by bochs
+
 
 sub rsp, vmxloop_amd_stackframe_size
 
@@ -293,14 +276,14 @@ mov [rsp+vmcb_PA], rsi
 mov [rsp+vmcb_hostsave_PA], rdx
 mov [rsp+psavedstate], rcx
 
-clgi ;no more interrupts from this point on. (Not even some special interrupts)
+clgi
 
 
 mov rax,rcx
 cmp rax,0
 je notloadedos_amd
 
-;setup the initial state
+
 mov rbx,[rax+0x08]
 mov rcx,[rax+0x10]
 mov rdx,[rax+0x18]
@@ -320,7 +303,7 @@ jmp vmrun_loop
 
 
 notloadedos_amd:
-;init to startup state (or offloados state)
+
 
 xor rax,rax
 mov rbx,rax
@@ -340,17 +323,17 @@ mov rsi,rax
 
 
 vmrun_loop:
-;xchg bx,bx
+
 mov rax,[rsp+vmcb_hostsave_PA]
 vmsave
 
-mov rax,[rsp+vmcb_PA]  ;for those wondering, RAX is stored in the vmcb->RAX field, not here
+mov rax,[rsp+vmcb_PA]
 vmload
-vmrun ;rax
+vmrun
 vmsave
 
 mov rax,[rsp+vmcb_hostsave_PA]
-vmload ;this way I don't have to fuck with the fsbase msr
+vmload
 
 
 db 0x48
@@ -389,14 +372,13 @@ mov [rsp+saved_rbx],rbx
 mov [rsp+saved_rax],rax
 
 
-
 mov rdi,[rsp+currentcpuinfo]
-lea rsi,[rsp+saved_r15] ;vmregisters
-lea rdx,[rsp+fxsavespace] ;fxsave
+lea rsi,[rsp+saved_r15]
+lea rdx,[rsp+fxsavespace]
 
 call vmexit_amd
 
-;check return. If everything ok restore and jump to vmrun_loop
+
 cmp eax,1
 je vmrun_exit
 
@@ -439,26 +421,22 @@ mov rbx,[rsp+saved_rbx]
 jmp vmrun_loop
 
 
-
 vmrun_exit:
 add rsp,vmxloop_amd_stackframe_size-8
 ret
 
 
 global doVMRUN
-;------------------------------------------------------------------------;
-;QWORD doVMRUN(QWORD VMCB_PA, VMRegisters *vmregisters, QWORD dbvmhost_PA, QWORD emulatedhost_PA);
-;------------------------------------------------------------------------;
+
+
 doVMRUN:
-;1=rdi=VMCB_PA
-;2=rsi=vmregisters
-;3=rdx=dbvmhost_PA
-;4=rcx=emulatedhost_PA
+
+
 xchg bx,bx
 
 sub rsp, vmxloop_amd_stackframe_size-8
 
-;store the host state
+
 mov [rsp+saved_rbx],rbx
 mov [rsp+saved_rcx],rcx
 mov [rsp+saved_rdx],rdx
@@ -474,9 +452,8 @@ mov [rsp+saved_r13],r13
 mov [rsp+saved_r14],r14
 mov [rsp+saved_r15],r15
 
-;dbvm doesn't need to store the fxstate. (has nothing stored there anyhow)
 
-mov rax,[rsp+saved_rsi] ;vmregisters (amd stackframe)
+mov rax,[rsp+saved_rsi]
 mov r15,[rax+saved_r15]
 mov r14,[rax+saved_r14]
 mov r13,[rax+saved_r13]
@@ -492,26 +469,25 @@ mov rdx,[rax+saved_rdx]
 mov rcx,[rax+saved_rcx]
 mov rbx,[rax+saved_rbx]
 
-mov rax,[rsp+saved_rdx] ;dbvmhost_pa
-vmsave ;store the current state
-
-mov rax,[rsp+saved_rcx] ;host_pa
-vmload ;load the state of the host right before vmrun
-
-mov rax,[rsp+saved_rdi] ;emulated guest vmcb pa
-vmrun
-mov rax,[rsp+saved_rcx]  ;save the new state to the previous host vmcb (it will be reposible for calling vmsave next)
+mov rax,[rsp+saved_rdx]
 vmsave
 
-;restore dbvm state
+mov rax,[rsp+saved_rcx]
+vmload
+
+mov rax,[rsp+saved_rdi]
+vmrun
+mov rax,[rsp+saved_rcx]
+vmsave
+
+
 mov rax,[rsp+saved_rdx]
 vmload
 
 
-;store the guest state
 mov rax,[rsp+saved_rsi]
 db 0x48
-fxsave [rax+fxsavespace] ;save fpu
+fxsave [rax+fxsavespace]
 
 mov [rax+saved_rbx],rbx
 mov [rax+saved_rcx],rcx
@@ -548,46 +524,43 @@ add rsp,vmxloop_amd_stackframe_size-8
 ret
 
 
-
 global vmxloop
 extern vmexit
-;-------------------------;
-;int vmxloop(cpuinfo *cpu, UINT64 *rax);
-;-------------------------;
-vmxloop: ;esp=return address, edi = cpuinfo structure pointer, rsi=mapped loadedOS eax base
-;0
 
 
-pushfq   ;8
+vmxloop:
 
-push rax ;16
-push rbx ;24
-push rcx ;32
-push rdx ;40
-push rdi ;48
-push rsi ;56
-push rbp ;64
-push r8  ;72
-push r9  ;80
-push r10 ;88
-push r11 ;96
-push r12 ;112
-push r13 ;120
-push r14 ;128
-push r15 ;136
+
+pushfq
+
+push rax
+push rbx
+push rcx
+push rdx
+push rdi
+push rsi
+push rbp
+push r8
+push r9
+push r10
+push r11
+push r12
+push r13
+push r14
+push r15
 
 mov rax,0x6c14
-vmwrite rax,rsp ;host_esp
+vmwrite rax,rsp
 
 mov rax,0x6c16
 mov rdx,vmxloop_vmexit
-vmwrite rax,rdx  ;host_eip
+vmwrite rax,rdx
 
 cmp rsi,0
 je notloadedOS
 
 osoffload:
-;xchg bx,bx
+
 mov rax,[rsi]
 mov rbx,[rsi+0x08]
 mov rcx,[rsi+0x10]
@@ -613,7 +586,7 @@ mov rbx,rax
 mov rcx,rax
 mov rdx,rax
 mov rdi,rax
-mov rsi,1 ;for the skipAPTerminationWait parameter for reboot
+mov rsi,1
 mov rbp,rax
 mov r8, rax
 mov r9, rax
@@ -626,17 +599,17 @@ mov r15,rax
 
 aftersetup:
 vmlaunch
-;just continued through, restore state
+
 
 %ifdef JTAG
-db 0xf1 ;jtag breakpoint
+db 0xf1
 %endif
 
 nop
-nop ;just making sure as for some reason kvm's gdb continues here, instead of the previous instruction
+nop
 nop
 
-pop r15 ;128
+pop r15
 pop r14
 pop r13
 pop r12
@@ -650,7 +623,7 @@ pop rdi
 pop rdx
 pop rcx
 pop rbx
-pop rax ;8
+pop rax
 
 jc vmxloop_fullerr
 jz vmxloop_halferr
@@ -659,34 +632,21 @@ jmp vmxloop_weirderr
 
 vmxloop_fullerr:
 mov eax,1
-popfq ;(esp-0)
+popfq
 ret
 
 vmxloop_halferr:
 mov eax,2
-popfq ;(esp-0)
+popfq
 ret
 
 vmxloop_weirderr:
 mov eax,3
-popfq ;(esp-0)
+popfq
 ret
 
 align 16
 vmxloop_vmexit:
-;cli
-;ok, this should be executed
-
-;cmp dword [fs:0x14],0
-;je isbootcpu
-
-
-
-;isbootcpu:
-
-;save registers
-
-;db 0xf1
 
 
 sub rsp,15*8
@@ -710,46 +670,41 @@ mov [rsp+12*8],rcx
 mov [rsp+13*8],rbx
 
 
-;set host into a 'valid' state
 mov rbp,rsp
 
 
 fucker:
-mov rdi,[rbp+128+ 72] ; param1:currentcpuinfo (rdi of the original host registers, so past the guest registers, inside the host save state)
-mov rsi,rbp ; param2: pointer to the guest registers (stored on stack)
+mov rdi,[rbp+128+ 72]
+mov rsi,rbp
 
 cmp rdi,0
 jne notfucker
 
-;xchg bx,bx
+
 wbinvd
 
-mov rbx,0x681e  ;RIP
+mov rbx,0x681e
 vmread rax,rbx
 
-mov rbx,0x6808  ;CS
+mov rbx,0x6808
 vmread rbx,rbx
 
 
-
-mov rdi,[rsp+128+ 72] ; param1:currentcpuinfo (rdi of the original host registers, so past the guest registers, inside the host save state)
-mov rsi,rsp ; param2: pointer to the guest registers (stored on stack)
+mov rdi,[rsp+128+ 72]
+mov rsi,rsp
 
 
 notfucker:
-;sub rbp,8
 
-;xchg bx,bx ;boxhs bp
 
-and rsp,-0x10 ;0xfffffffffffffff0;
+and rsp,-0x10
 sub rsp,512
 db 0x48
 fxsave [rsp]
-mov rdx,rsp ;param 3, pointer to fxsave
+mov rdx,rsp
 
 sub rsp,32
 
-;xchg bx,bx
 
 call vmexit
 
@@ -766,13 +721,10 @@ je vmxloop_guestlaunch
 cmp ax,0xce01
 je vmxloop_guestresume
 
-cmp al,1  ;returnvalue of 1 = quit vmx
+cmp al,1
 jae vmxloop_exitvm
 
 
-;returned 0, so
-
-;restore vmx registers (esp-36)
 pop r15
 pop r14
 pop r13
@@ -789,11 +741,8 @@ pop rcx
 pop rbx
 pop rax
 
-;and resume
-vmresume
 
-;never executed unless on error
-;restore state of vmm
+vmresume
 
 
 pop r15
@@ -810,13 +759,13 @@ pop rdi
 pop rdx
 pop rcx
 pop rbx
-pop rax ;skip rax, rax contains the result
-popfq ;restore flags (esp)
+pop rax
+popfq
 mov rax,3
 ret
 
 vmxloop_guestlaunch:
-;restore vmx registers (esp-36)
+
 pop r15
 pop r14
 pop r13
@@ -836,17 +785,11 @@ pop rax
 vmlaunch
 
 
-;db 0xf1 ;debug
-
-;never executed unless on error
-;restore state of vmm
-
-
-mov dword [fs:0x10],0xce00 ;exitreason 0xce00
+mov dword [fs:0x10],0xce00
 jmp vmxloop_vmexit
 
 vmxloop_guestresume:
-;restore vmx registers (esp-36)
+
 pop r15
 pop r14
 pop r13
@@ -865,20 +808,19 @@ pop rax
 
 vmresume
 
-db 0xf1 ;debug
+db 0xf1
 
-;never executed unless on error
-mov dword [fs:0x10],0xce01 ;exitreason 0xce01  (resume fail)
+
+mov dword [fs:0x10],0xce01
 jmp vmxloop_vmexit
 
-vmxloop_exitvm:  ;(esp-68)
-;user quit or couldn't be handled
-xor eax,eax  ;0, so ok
+vmxloop_exitvm:
+
+xor eax,eax
 
 
-
-vmxloop_exit: ;(esp)
-add rsp,120  ;128=eax=eflags=error, 136=ebx=eflags, 120=
+vmxloop_exit:
+add rsp,120
 pop r15
 pop r14
 pop r13
@@ -893,8 +835,8 @@ pop rdi
 pop rdx
 pop rcx
 pop rbx
-add rsp,8 ;;skip rax, rax contains the result
-popfq ;restore flags (esp)
+add rsp,8
+popfq
 ret
 
 
@@ -902,17 +844,14 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;---------------------;
-;void setRFLAGS(void);
-;---------------------;
+
 global setRFLAGS
 setRFLAGS:
 push rdi
 popfq
 ret
-;---------------------;
-;ULONG getRFLAGS(void);
-;---------------------;
+
+
 global getRFLAGS
 getRFLAGS:
 pushfq
@@ -923,9 +862,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;-----------------------------------;
-;void setIDT(UINT64 base, WORD size);
-;-----------------------------------;
+
 setIDT:
 push rbp
 mov rbp,rsp
@@ -941,9 +878,8 @@ ret
 db 0xcc
 db 0xcc
 db 0xcc
-;-----------------------------------;
-;void setGDT(UINT64 base, WORD size);
-;-----------------------------------;
+
+
 setGDT:
 push rbp
 mov rbp,rsp
@@ -960,9 +896,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;----------------------;
-;WORD getGDTsize(void);
-;----------------------;
+
 getGDTsize:
 push rbp
 mov rbp,rsp
@@ -977,9 +911,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;----------------------;
-;WORD getIDTsize(void);
-;----------------------;
+
 getIDTsize:
 push rbp
 mov rbp,rsp
@@ -994,9 +926,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;----------------------;
-;QWORD getGDTbase(void);
-;----------------------;
+
 getGDTbase:
 push rbp
 mov rbp,rsp
@@ -1010,9 +940,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;----------------------;
-;QWORD getIDTbase(void);
-;----------------------;
+
 getIDTbase:
 push rbp
 mov rbp,rsp
@@ -1026,17 +954,13 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;--------------------------;
-;WORD getTaskRegister(void);
-;--------------------------;
+
 GLOBAL getTaskRegister
 getTaskRegister:
 str ax
 ret
 
-;-------------------------------------;
-;void loadTaskRegister(ULONG selector);
-;-------------------------------------;
+
 GLOBAL loadTaskRegister
 loadTaskRegister:
 mov ax,di
@@ -1046,17 +970,14 @@ ret
 db 0xcc
 db 0xcc
 db 0xcc
-;---------------------------;
-;UINT64 _vmread(ULONG index);
-;---------------------------;
+
+
 align 16,db 0xcc
 _vmread:
 vmread rax,rdi
 ret
 
-;---------------------------------------;
-;int _vmread2(ULONG index, QWORD *value);
-;---------------------------------------;
+
 _vmread2:
 vmread rax,rdi
 jc _vmread2_err1
@@ -1077,9 +998,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;---------------------------------------;
-;void _vmwrite(ULONG index,UINT64 value);
-;---------------------------------------;
+
 align 16,db 0xcc
 _vmwrite:
 vmwrite rdi,rsi
@@ -1100,15 +1019,11 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;---------------------------------------;
-;int _vmwrite2(ULONG index, QWORD value);
-;---------------------------------------;
+
 _vmwrite2:
 jmp _vmwrite
 
-;---------------------------------------;
-;int vmclear(unsigned long long address);
-;---------------------------------------;
+
 _vmclear:
 push rdi
 vmclear [rsp]
@@ -1133,17 +1048,11 @@ db 0xcc
 db 0xcc
 
 
-;---------------------------;
-;int vmptrst(QWORD *address);
-;---------------------------;
 _vmptrst:
 vmptrst [rdi]
 ret
 
 
-;-------------------------------------;
-;int vmptrld(PHYSICAL_ADDRESS address);
-;-------------------------------------;
 _vmptrld:
 push rdi
 vmptrld [rsp]
@@ -1168,12 +1077,10 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;-----------------------------------;
-;int vmxon(PHYSICAL_ADDRESS address);
-;-----------------------------------;
+
 _vmxon:
 push rdi
-vmxon [rsp]				 ;vmxon [eax]
+vmxon [rsp]
 pop rdi
 
 jc vmxon_err
@@ -1190,9 +1097,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;-----------------;
-;void vmxoff(void);
-;-----------------;
+
 _vmxoff:
 vmxoff
 ret
@@ -1200,11 +1105,9 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;------------------;
-;int vmlaunch(void);
-;------------------;
+
 _vmlaunch:
-;setup the launch registers
+
 mov eax,0
 mov ebx,0
 mov ecx,0
@@ -1234,23 +1137,19 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;-------------------;
-;void vmresume(void);
-;-------------------;
+
 _vmresume:
 vmresume
-ret ;not really needed...
+ret
 db 0xcc
 db 0xcc
 db 0xcc
 
-;-------------------------------------;
-;unsigned long long readMSR(ULONG msr);
-;-------------------------------------;
+
 global readMSR
 readMSR:
 xchg ecx,edi
-rdmsr ;return goes into edx:eax , which just so happens to be the needed value
+rdmsr
 shl rdx,32
 add rax,rdx
 xchg ecx,edi
@@ -1259,9 +1158,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;-------------------------------------;
-;unsigned long long writeMSR(ULONG msr, unsigned long long newvalue);
-;-------------------------------------;
+
 global writeMSR
 writeMSR:
 
@@ -1282,9 +1179,7 @@ db 0xcc
 db 0xcc
 db 0xcc
 
-;------------------------------------;
-;void xsetbv(ULONG xcr, UINT64 value);
-;------------------------------------;
+
 global _xsetbv
 _xsetbv:
 push rcx
@@ -1306,9 +1201,6 @@ db 0xcc
 db 0xcc
 
 
-;----------------;
-;int3bptest(void);
-;----------------;
 global int3bptest
 int3bptest:
 nop
@@ -1320,9 +1212,7 @@ nop
 nop
 ret
 
-;-------------------;
-;void testcode(int x);
-;-------------------;
+
 global testcode
 testcode:
 mov rax,rdi
@@ -1338,18 +1228,16 @@ nop
 nop
 nop
 
-;popad
+
 ret
 db 0xcc
 db 0xcc
 db 0xcc
 
 
-
 global hascpuid
-;------------------;
-;int hascpuid(void);
-;------------------;
+
+
 hascpuid:
 push rdx
 
@@ -1365,7 +1253,7 @@ pop rax
 cmp rax,rdx
 pop rdx
 
-je hascpuid_no ;same as original (unchanged)
+je hascpuid_no
 mov rax,1
 ret
 db 0xcc
@@ -1380,9 +1268,8 @@ db 0xcc
 db 0xcc
 
 global stopautomation
-;-------------------------;
-;void stopautomation(void);
-;-------------------------;
+
+
 stopautomation:
 mov rax,0xcececece
 VMCALL
@@ -1393,11 +1280,10 @@ db 0xcc
 
 
 global cLIDT
-;----------------------;
-;cLIDT(void *idtloader);
-;----------------------;
+
+
 cLIDT:
-;rdi contains the address of the new idt descriptor
+
 lidt [rdi]
 ret
 db 0xcc
@@ -1405,9 +1291,8 @@ db 0xcc
 db 0xcc
 
 global getCR0
-;------------;
-;ULONG getCR0(void);
-;------------;
+
+
 getCR0:
 mov rax,cr0
 ret
@@ -1416,9 +1301,8 @@ db 0xcc
 db 0xcc
 
 global setCR0
-;--------------------;
-;setCR0(ULONG newcr0);
-;--------------------;
+
+
 setCR0:
 mov cr0,rdi
 ret
@@ -1427,12 +1311,9 @@ db 0xcc
 db 0xcc
 
 
-
-
 global getCR2
-;------------;
-;UINT64 getCR2(void);
-;------------;
+
+
 getCR2:
 mov rax,cr2
 ret
@@ -1441,9 +1322,8 @@ db 0xcc
 db 0xcc
 
 global setCR2
-;--------------------;
-;setCR2(UINT64 newcr2);
-;--------------------;
+
+
 setCR2:
 mov cr2,rdi
 ret
@@ -1452,9 +1332,8 @@ db 0xcc
 db 0xcc
 
 global setCR3
-;------------;
-;setCR3(UINT64 newcr3);
-;------------;
+
+
 setCR3:
 mov cr3,rdi
 ret
@@ -1463,9 +1342,8 @@ db 0xcc
 db 0xcc
 
 global getCR3
-;------------;
-;ULONG getCR3(void);
-;------------;
+
+
 getCR3:
 mov rax,cr3
 ret
@@ -1474,9 +1352,8 @@ db 0xcc
 db 0xcc
 
 global getCR4
-;------------------;
-;ULONG getCR4(void);
-;------------------;
+
+
 getCR4:
 mov rax,cr4
 ret
@@ -1485,9 +1362,8 @@ db 0xcc
 db 0xcc
 
 global setCR4
-;--------------------;
-;setCR4(ULONG newcr4);
-;--------------------;
+
+
 setCR4:
 mov cr4,rdi
 ret
@@ -1496,9 +1372,8 @@ db 0xcc
 db 0xcc
 
 global setCR8
-;--------------------;
-;setCR8(QWORD newcr8);
-;--------------------;
+
+
 setCR8:
 mov cr8,rdi
 ret
@@ -1510,9 +1385,8 @@ ret
 
 
 global getDR0
-;------------------;
-;ULONG getDR0(void);
-;------------------;
+
+
 getDR0:
 mov rax,dr0
 ret
@@ -1522,9 +1396,8 @@ db 0xcc
 
 
 global setDR0
-;--------------------;
-;setDR0(ULONG newdr0);
-;--------------------;
+
+
 setDR0:
 mov dr0,rdi
 ret
@@ -1534,9 +1407,8 @@ db 0xcc
 
 
 global getDR1
-;------------------;
-;ULONG getDR1(void);
-;------------------;
+
+
 getDR1:
 mov rax,dr1
 ret
@@ -1545,9 +1417,8 @@ db 0xcc
 db 0xcc
 
 global setDR1
-;--------------------;
-;setDR1(ULONG newdr1);
-;--------------------;
+
+
 setDR1:
 mov dr1,rdi
 ret
@@ -1556,9 +1427,8 @@ db 0xcc
 db 0xcc
 
 global getDR2
-;------------------;
-;ULONG getDR2(void);
-;------------------;
+
+
 getDR2:
 mov rax,dr2
 ret
@@ -1567,9 +1437,8 @@ db 0xcc
 db 0xcc
 
 global setDR2
-;--------------------;
-;setDR2(ULONG newdr2);
-;--------------------;
+
+
 setDR2:
 mov dr2,rdi
 ret
@@ -1578,9 +1447,8 @@ db 0xcc
 db 0xcc
 
 global getDR3
-;------------------;
-;ULONG getDR3(void);
-;------------------;
+
+
 getDR3:
 mov rax,dr3
 ret
@@ -1589,9 +1457,8 @@ db 0xcc
 db 0xcc
 
 global setDR3
-;--------------------;
-;setDR3(ULONG newdr3);
-;--------------------;
+
+
 setDR3:
 mov dr3,rdi
 ret
@@ -1600,9 +1467,8 @@ db 0xcc
 db 0xcc
 
 global getDR6
-;------------------;
-;ULONG getDR6(void);
-;------------------;
+
+
 getDR6:
 mov rax,dr6
 ret
@@ -1611,9 +1477,8 @@ db 0xcc
 db 0xcc
 
 global setDR6
-;--------------------;
-;setDR6(UINT64 newdr6);
-;--------------------;
+
+
 setDR6:
 mov dr6,rdi
 ret
@@ -1622,9 +1487,8 @@ db 0xcc
 db 0xcc
 
 global getDR7
-;------------------;
-;ULONG getDR7(void);
-;------------------;
+
+
 getDR7:
 mov rax,dr7
 ret
@@ -1633,9 +1497,8 @@ db 0xcc
 db 0xcc
 
 global setDR7
-;--------------------;
-;setDR7(UINT64 newdr7);
-;--------------------;
+
+
 setDR7:
 mov dr7,rdi
 ret
@@ -1644,26 +1507,23 @@ db 0xcc
 db 0xcc
 
 global _invpcid
-;--------------------------;
-;_invlpg(int type, 128data);
-;--------------------------;
+
+
 _invpcid:
-db 0x66,0x0f,0x38,0x82,0x3e ;invpcid rdi,[rsi]
+db 0x66,0x0f,0x38,0x82,0x3e
 ret
 
 global _invept
-;--------------------------;
-;_invept(int type, 128data);  type must be either 1(local for specific ept pointer) or 2(global for all vpids)
-;--------------------------;
+
+
 _invept:
 invept rdi,[rsi]
 ret
 
 
 global _invept2
-;---------------------------;
-;_invept2(int type, 128data);  type must be either 1(local for specific ept pointer) or 2(global for all vpids)
-;---------------------------;
+
+
 _invept2:
 invept rdi,[rsi]
 jc _invept2_err1
@@ -1680,19 +1540,16 @@ mov eax,2
 ret
 
 
-
 global _invvpid
-;--------------------------;
-;_invvpid(int type, 128data);  type must be either 0(specific linear address for specific vpid) 1(local for specific vpid) or 2(global for all vpids)
-;--------------------------;
+
+
 _invvpid:
 invvpid rdi,[rsi]
 ret
 
 global _invvpid2
-;----------------------------;
-;_invvpid2(int type, 128data);  type must be either 0(specific linear address for specific vpid) 1(local for specific vpid) or 2(global for all vpids)
-;----------------------------;
+
+
 _invvpid2:
 invvpid rdi,[rsi]
 jc _vmread2_err1
@@ -1709,12 +1566,9 @@ mov eax,2
 ret
 
 
-
-
 global _invlpg
-;-----------------------;
-;_invlpg(UINT64 address);
-;-----------------------;
+
+
 _invlpg:
 invlpg [rdi]
 ret
@@ -1733,9 +1587,8 @@ invd
 ret
 
 global _rdtsc
-;-------------------------------;
-;unsigned long long _rdtsc(void);
-;-------------------------------;
+
+
 _rdtsc:
 rdtsc
 shl rdx,32
@@ -1746,9 +1599,8 @@ db 0xcc
 db 0xcc
 
 global _pause
-;-------------------------------;
-;void _pause(void);
-;-------------------------------;
+
+
 _pause:
 nop
 nop
@@ -1763,14 +1615,12 @@ db 0xcc
 db 0xcc
 
 
-
 %macro	_inthandler	1
 global inthandler%1
 inthandler%1:
-;xchg bx,bx
-cli ;is probably already done, but just to be sure
 
-;db 0xf1 ; jtag break
+cli
+
 
 push %1
 jmp inthandlerx
@@ -1780,28 +1630,28 @@ db 0xcc
 %endmacro
 
 
-inthandlerx: ;called by the _inthandler macro after it has set it's int nr
-push rax ;8
-push rbx ;16
-push rcx ;24
-push rdx ;32
-push rdi ;
-push rsi ;
-push rbp ;
-push r8  ;64
-push r9  ;
-push r10 ;
-push r11 ;
-push r12 ;
-push r13 ;
-push r14 ;
-push r15 ;128
+inthandlerx:
+push rax
+push rbx
+push rcx
+push rdx
+push rdi
+push rsi
+push rbp
+push r8
+push r9
+push r10
+push r11
+push r12
+push r13
+push r14
+push r15
 
-mov rsi,[rsp+120] ;param2 (intnr)
-mov rdi,rsp ;param1 (stack)
+mov rsi,[rsp+120]
+mov rdi,rsp
 
 mov rbp,rsp
-and rsp,-0x10; 0xfffffffffffffff0
+and rsp,-0x10
 sub rsp,32
 
 call cinthandler
@@ -1828,16 +1678,15 @@ cmp rax,0
 pop rax
 je inthandlerx_noerrorcode
 
-;errocode
-add rsp,16 ;undo push (intnr) and errorcode
+
+add rsp,16
 jmp inthandlerx_exit
 
 inthandlerx_noerrorcode:
-add rsp,8  ;undo push (intnr)
+add rsp,8
 
 inthandlerx_exit:
 iretq
-
 
 
 db 0xcc
@@ -2131,9 +1980,6 @@ inc al
 jmp lp
 
 
-;---------------------;
-;void changetask(void);
-;---------------------;
 global changetask
 changetask:
 nop
@@ -2146,9 +1992,7 @@ nop
 
 ret
 
-;-------------------;
-;void tasktest(void);
-;-------------------;
+
 global tasktest
 tasktest:
 pushfq
@@ -2157,15 +2001,15 @@ and rax,0x10000
 cmp rax,0x10000
 je tasktest_RF
 
-mov byte [0xb8000],'B';
-mov byte [0xb8002],'L';
-mov byte [0xb8004],'A';
+mov byte [0xb8000],'B'
+mov byte [0xb8002],'L'
+mov byte [0xb8004],'A'
 jmp tasktest_return
 
 tasktest_RF:
-mov byte [0xb8000],'R';
-mov byte [0xb8002],'F';
-mov byte [0xb8004],'1';
+mov byte [0xb8000],'R'
+mov byte [0xb8002],'F'
+mov byte [0xb8004],'1'
 
 tasktest_return:
 nop
@@ -2181,12 +2025,9 @@ jmp tasktest
 
 bits 64
 global virtual8086_start
-;----------------------------;
-;void virtual8086_start(void);
-;----------------------------;
-virtual8086_start:
-;called from 64-bit, so still in 64-bit mode
 
+
+virtual8086_start:
 
 
 jmp far [moveto32bitstart]
@@ -2199,13 +2040,12 @@ dw 24
 bits 32
 global virtual8086entry32bit
 virtual8086entry32bit:
-;this gets moved to 0x2000
 
 
-mov byte [0xb8000],'1';
-mov byte [0xb8001],15;
+mov byte [0xb8000],'1'
+mov byte [0xb8001],15
 
-;disable paging
+
 mov eax,cr0
 and eax,0x7FFFFFFF
 mov cr0,eax
@@ -2213,12 +2053,10 @@ mov cr0,eax
 xor eax,eax
 mov cr3,eax
 
-mov byte [0xb8000],'2';
-mov byte [0xb8001],15;
+mov byte [0xb8000],'2'
+mov byte [0xb8001],15
 
 
-
-;unset IA32_EFER_LME to 0 (disable 64 bits)
 mov ecx,0xc0000080
 rdmsr
 and eax,0xFFFFFEFF
@@ -2229,25 +2067,20 @@ mov eax,cr4
 or eax,1
 mov cr4,eax
 
-mov byte [0xb8000],'3';
-mov byte [0xb8001],15;
+mov byte [0xb8000],'3'
+mov byte [0xb8001],15
 
 
-;xchg bx,bx
 mov word [0x40000],0x4f
 mov eax,[0x3004]
 mov dword [0x40002],eax
 lgdt [0x40000]
 
 
-mov byte [0xb8000],'4';
-mov byte [0xb8001],15;
+mov byte [0xb8000],'4'
+mov byte [0xb8001],15
 
 
-
-;xchg bx,bx
-;xor eax,eax
-;mov cr0,eax
 jmp (4*8):(0x2000+entry16-virtual8086entry32bit)
 
 bits 16
@@ -2258,15 +2091,6 @@ mov cr0,eax
 jmp 0:(0x2000+realmodetest-virtual8086entry32bit)
 
 
-;mov eax,[0x3000]
-;mov cr3,eax
-;mov eax,cr0
-;or eax,0x80000000 ;enable paging
-;mov cr0,eax
-;jmp virtual8086entry32bit2
-
-;virtual8086entry32bit2:
-
 bits 32
 nop
 mov ax,8
@@ -2276,10 +2100,9 @@ mov fs,ax
 mov gs,ax
 mov ss,ax
 
-;mov byte [0xdead],1
 
 mov word [0x40008],256*8
-mov eax,[0x3008] ;idt table
+mov eax,[0x3008]
 mov dword [0x4000a],eax
 lidt [0x40008]
 
@@ -2293,24 +2116,14 @@ jmp 64:0
 notcrashed:
 jmp notcrashed
 
-;global idttable32
-;idttable32:
-;times 256*8 db 0   ; Make space
-
 
 global inthandler_32
 inthandler_32:
-;protected mode interrupt
+
 push ebp
 mov ebp,esp
 
-;ebp+0x0=old ebp
-;ebp+0x4=intnr
-;ebp+0x8=eip
-;ebp+0xc=cs
-;ebp+0x10=eflags
-;ebp+0x14=esp
-;ebp+0x18=ss
+
 pushfd
 push ebx
 push eax
@@ -2318,29 +2131,28 @@ push ds
 mov ax,8
 mov ds,ax
 
-;save state in realmode stack
-sub word [ebp+0x14],6 ;decrease stack with 6 (3 pushes)
+
+sub word [ebp+0x14],6
 
 xor eax,eax
 xor ebx,ebx
-mov ax,[ebp+0x18] ;ss
-mov bx,[ebp+0x14] ;sp
+mov ax,[ebp+0x18]
+mov bx,[ebp+0x14]
 shl eax,4
 add eax,ebx
 
-;eax now contains the stack address in realmode
+
 mov bx,[ebp+8]
-mov [eax],bx ;save ip
+mov [eax],bx
 mov bx,[ebp+0xc]
-mov [eax+2],bx ;save cs
+mov [eax+2],bx
 mov bx,[ebp+0x10]
-mov [eax+4],bx ;save eflags
+mov [eax+4],bx
 
 
-;change return link
-mov eax,[ebp+4] ;eax gets the intnr
-mov bx,word [eax*4]   ;ip
-mov ax,word [eax*4+2] ;cs
+mov eax,[ebp+4]
+mov bx,word [eax*4]
+mov ax,word [eax*4+2]
 mov [ebp+0x8],bx
 mov [ebp+0xc],ax
 pop ds
@@ -2348,7 +2160,7 @@ pop eax
 pop ebx
 popfd
 pop ebp
-add esp,4 ;get rid of push intnr
+add esp,4
 iret
 
 bits 16
@@ -2370,9 +2182,6 @@ xor ebp,ebp
 xor esp,esp
 
 
-
-
-
 mov ax,0xb800
 mov ds,ax
 mov byte [ds:0],'5'
@@ -2390,11 +2199,11 @@ mov byte [ds:1],15
 mov ax,0x8000
 mov ds,ax
 mov es,ax
-mov word [0],0x400   ;  256*4
+mov word [0],0x400
 mov dword [2],0
 lidt [0x0]
 
-mov word [0],0   ;  0
+mov word [0],0
 mov dword [2],0
 lgdt [0x0]
 
@@ -2421,9 +2230,6 @@ mov ds,ax
 mov byte [ds:0],'7'
 mov byte [ds:1],15
 
-;call 0xc000:0000
-
-
 
 mov ah,0
 mov al,3
@@ -2435,7 +2241,6 @@ mov ds,ax
 mov byte [ds:0],'8'
 mov byte [ds:1],15
 
-;at 80x25 now
 
 showpsod:
 xchg bx,bx
@@ -2446,10 +2251,9 @@ mov di,0
 mov ds,ax
 mov es,ax
 mov cx,(80*25)
-mov ax,05000h  ;pink background, black text
+mov ax,05000h
 rep stosw
 
-;write the message (stored at 40000h)
 
 mov ax,06000h
 mov ds,ax
@@ -2458,7 +2262,7 @@ mov di,0
 
 psod_loop:
 cmp byte [ds:si],0
-je psod_lock ;reached end
+je psod_lock
 
 cmp byte [ds:si],10
 je _newline
@@ -2480,8 +2284,6 @@ add si,1
 jmp psod_loop
 
 
-;newline
-
 nonewline:
 mov al,[ds:si]
 mov [es:di],al
@@ -2496,12 +2298,9 @@ psod_lock:
 jmp psod_lock
 
 
-
 bits 64
 
-;--------------------;
-;void infloop(void);
-;--------------------;
+
 global infloop
 infloop:
 nop
@@ -2509,21 +2308,17 @@ nop
 xchg bx,bx
 cpuid
 nop
-;hlt
+
 nop
 nop
-xchg bx,bx ;should never happen
+xchg bx,bx
 nop
 jmp infloop
 
 
-
-;--------------------;
-;void quickboot(void);
-;--------------------;
 global quickboot
 quickboot:
-;quickboot is called by the virtual machine as initial boot startup
+
 call clearScreen
 
 xor rax,rax
@@ -2535,11 +2330,10 @@ mov dr2,rax
 mov dr3,rax
 
 xor edx,edx
-mov ecx,0xc0000100 ;IA32_FS_BASE_MSR
+mov ecx,0xc0000100
 wrmsr
 
 
-;set the upper bits
 mov rax,[0x7100]
 mov rbx,[0x7108]
 mov rcx,[0x7110]
@@ -2557,18 +2351,6 @@ mov r14,[0x7168]
 mov r15,[0x7170]
 
 
-
-;nop
-;nop
-;xchg bx,bx
-;mov eax,0
-;push 0x197
-;popfq
-;cpuid
-;nop
-;nop
-
-;disable cpuid bit
 push rax
 pushfq
 pop rax
@@ -2593,7 +2375,7 @@ dw 24
 global movetoreal
 global movetoreal_end
 bits 32
-movetoreal: ;this gets moved to 0x00020000
+movetoreal:
 nop
 nop
 mov eax,cr0
@@ -2613,8 +2395,6 @@ mov eax,0
 cpuid
 
 
-
-;disable paging
 mov eax,cr0
 and eax,0x7FFFFFFF
 mov cr0,eax
@@ -2625,7 +2405,7 @@ xor eax,eax
 
 mov cr3,eax
 
-;unset IA32_EFER_LME to 0 (disable 64 bits)
+
 mov ecx,0xc0000080
 rdmsr
 and eax,0xFFFFFEFF
@@ -2633,12 +2413,10 @@ wrmsr
 nop
 
 
-
-;mov byte [0x1dead],2
 nop
 nop
 
-;go to 16 bit
+
 jmp 32:0x0000+(real16-movetoreal)
 
 global real16
@@ -2646,7 +2424,7 @@ real16:
 bits 16
 nop
 
-;setup datasegment, just for the fun of it
+
 mov ax,40
 mov ds,ax
 mov es,ax
@@ -2692,10 +2470,7 @@ rmmarker:
 dw 0x0000+(vmxstartup-movetoreal)
 dw 0x2000
 
-;still 16 bits here
-;---------------------;
-;void vmxstartup(void);
-;---------------------;
+
 global vmxstartup
 global vmxstartup_end
 vmxstartup:
@@ -2704,27 +2479,24 @@ nop
 mov ax,0x8000
 mov ds,ax
 mov es,ax
-mov word [0],0x3ff   ;  256*4
+mov word [0],0x3ff
 mov dword [2],0
 lidt [0x0]
 
-mov word [0],0   ;  0
+mov word [0],0
 mov dword [2],0
 lgdt [0x0]
 
-;xchg bx,bx
+
 nop
-mov ecx,0xc0000080 ;test to see how it handles an efer write
+mov ecx,0xc0000080
 xor eax,eax
 xor edx,edx
 wrmsr
 
 nop
-;xchg bx,bx
-nop
 
-;mov ecx,0xc0010117 ;cause an exit
-;rdmsr
+nop
 
 
 xor eax,eax
@@ -2746,7 +2518,7 @@ mov bx,0x2345
 mov ebx,CR0
 
 vm_basicinit:
-;xchg bx,bx
+
 
 xor ax,ax
 mov ds,ax
@@ -2757,9 +2529,9 @@ mov ax,0x7000
 mov ss,ax
 mov sp,0x8000
 
-mov eax,[0x7dfa] ;restore cr0 with the stored value of cr0
+mov eax,[0x7dfa]
 mov cr0,eax
-;jmp 0:0x7c00
+
 
 mov ax,0x2000
 mov ds,ax
@@ -2769,18 +2541,18 @@ xor ax,ax
 mov ds,ax
 
 nop
-;db 0xf1
+
 nop
 nop
 cld
 sti
 nop
 
-;loopafterint:
+
 nop
-;cpuid
+
 nop
-;jmp loopafterint
+
 
 mov ax,3
 int 0x10
@@ -2801,20 +2573,17 @@ pop ds
 
 mov byte [0x7c00],1
 
-;loopy:
-;jmp loopy
 
 hwtest:
 nop
 nop
 nop
 
-;mov byte [0x7c0e],0x80
 
 mov ax,0x3000
 mov es,ax
 
-mov ax,0 ;reset disk
+mov ax,0
 mov dl,[0x7c0e]
 clc
 int 0x13
@@ -2850,7 +2619,7 @@ mov ax,0x0201
 mov bx,0x8000
 mov ch,0
 mov cl,0x1
-mov dl,[0x7c0e] ;dl contains hd
+mov dl,[0x7c0e]
 mov dh,0
 clc
 int 0x13
@@ -2905,14 +2674,14 @@ call printerror
 jmp notok
 
 pass6:
-readagain2: ;final read
+readagain2:
 
 xor ax,ax
 mov es,ax
 
 sti
 mov ax,0x0201
-mov bx,0x7c00 ;;final actual read
+mov bx,0x7c00
 mov ch,0
 mov cl,0x1
 mov dh,0
@@ -2969,14 +2738,14 @@ je hmm
 
 mov ax,0xb800
 mov ds,ax
-mov byte [0],'F';
-mov byte [1],4;
-mov byte [2],'U';
-mov byte [3],4;
-mov byte [4],'C';
-mov byte [5],4;
-mov byte [6],'K';
-mov byte [7],4;
+mov byte [0],'F'
+mov byte [1],4
+mov byte [2],'U'
+mov byte [3],4
+mov byte [4],'C'
+mov byte [5],4
+mov byte [6],'K'
+mov byte [7],4
 
 jmp notok2
 
@@ -2984,16 +2753,15 @@ hmm:
 sti
 mov ax,0xb800
 mov ds,ax
-mov byte [0],'H';
-mov byte [1],4;
-mov byte [2],'M';
-mov byte [3],4;
-mov byte [4],'M';
-mov byte [5],4;
-mov byte [6],'M';
-mov byte [7],4;
+mov byte [0],'H'
+mov byte [1],4
+mov byte [2],'M'
+mov byte [3],4
+mov byte [4],'M'
+mov byte [5],4
+mov byte [6],'M'
+mov byte [7],4
 jmp hmm
-
 
 
 bt_test:
@@ -3007,17 +2775,14 @@ jmp bt_test
 readok:
 mov ax,0xb800
 mov ds,ax
-mov byte [0],'B';
-mov byte [1],6;
-mov byte [2],'O';
-mov byte [3],6;
-mov byte [4],'O';
-mov byte [5],6;
-mov byte [6],'T';
-mov byte [7],6;
-
-;jmp readok
-
+mov byte [0],'B'
+mov byte [1],6
+mov byte [2],'O'
+mov byte [3],6
+mov byte [4],'O'
+mov byte [5],6
+mov byte [6],'T'
+mov byte [7],6
 
 
 xor ax,ax
@@ -3027,7 +2792,7 @@ xor di,di
 mov ss,ax
 mov sp,0xfffe
 
-;setup initial vars (excluding dl whith is set)
+
 mov ax,[0x7022]
 mov ss,ax
 
@@ -3040,10 +2805,9 @@ mov fs,ax
 mov ax,[0x702a]
 mov gs,ax
 
-mov eax,[0x700c] ;edx
-mov al,dl ;save dl
+mov eax,[0x700c]
+mov al,dl
 mov edx,eax
-
 
 
 mov eax,[0x7000]
@@ -3054,9 +2818,9 @@ mov edi,[0x7014]
 mov ebp,[0x7018]
 mov esp,[0x701c]
 
-lgdt [0x7030] ;restore gdt
+lgdt [0x7030]
 
-push word [0x702c] ;restore eflags
+push word [0x702c]
 popf
 
 push ax
@@ -3067,12 +2831,11 @@ pop ax
 
 beforeboot:
 xchg bx,bx
-;jmp beforeboot
-;int 19h
+
 
 jmp 0x0000:0x7c00
 
-;test^^^^
+
 global bochswaitforsipiloop
 bochswaitforsipiloop:
 nop
@@ -3081,7 +2844,7 @@ nop
 jmp bochswaitforsipiloop
 
 sendstring16:
-;ds:si=pointer to string
+
 mov cl,[si]
 call send16
 
@@ -3093,20 +2856,20 @@ ret
 
 send16:
 
-;param cl=byte to send
+
 push ax
 push dx
 
 waitforready:
 %ifdef SERIALPORT
 %if SERIALPORT != 0
-mov dx,SERIALPORT+5 ;3fdh
+mov dx,SERIALPORT+5
 in al,dx
 and al,0x20
 cmp al,0x20
 jne waitforready
 
-mov dx,SERIALPORT ;0x3f8
+mov dx,SERIALPORT
 mov al,cl
 out dx,al
 %endif
@@ -3117,7 +2880,7 @@ pop ax
 ret
 
 printstring:
-;ds:si points to string
+
 push ax
 push cx
 
@@ -3145,13 +2908,13 @@ notnewline:
 push es
 push ax
 push bx
-;get the display buffer offset
+
 
 mov ax,0xb800
 mov es,ax
 
-mov al,80 ;line
-mul byte [display_y-movetoreal]  ;multiply 80 with the value in display_y
+mov al,80
+mul byte [display_y-movetoreal]
 
 xor bx,bx
 mov bl,byte [display_x-movetoreal]
@@ -3184,7 +2947,7 @@ inc byte [display_y-movetoreal]
 cmp byte [display_y-movetoreal],25
 jb newline_exit
 
-mov ax,0x601 ;scroll 1 line
+mov ax,0x601
 mov bh,7
 mov cx,0
 mov dl,79
@@ -3214,7 +2977,7 @@ pop ax
 ret
 
 printerror:
-;cl contains the error number (0..9)
+
 push si
 mov si,(str_fail-movetoreal)
 call printstring
@@ -3229,7 +2992,7 @@ call printstring
 pop si
 ret
 
-;cursor:
+
 display_x:
 db 0
 
@@ -3265,14 +3028,11 @@ vmxstartup_end:
 global realmode_inthooks
 realmode_inthooks:
 
-;;---------------------------realmode int hooks---------------------------;;
-;For launchtime running in unrestricted mode
-;alternatively, I could edit the EPT
 
 global realmode_inthook_new12
 realmode_inthook_new12:
 nop
-;db 0xf1
+
 nop
 push bp
 call getip
@@ -3280,17 +3040,14 @@ getip:
 pop bp
 
 
-
 mov ax,[cs:bp+realmode_inthook_conventional_memsize-getip]
 pop bp
 
-;clear CF flag if it's set
+
 push bp
 mov bp,sp
-;bp+0=old bp
-;bp+2=rip
-;bp+4=cs
-;bp+6=rflags
+
+
 and word [bp+6],0xFFFE
 pop bp
 iret
@@ -3302,7 +3059,7 @@ realmode_inthook_new15:
 nop
 pushf
 nop
-;db 0xf1
+
 nop
 nop
 cmp ah,0x88
@@ -3315,7 +3072,7 @@ cmp ax,0xe820
 je calldbvm
 
 popf
-;not a dbvm hooked situation
+
 jmp realmode_inthook_jmp_to_original15
 calldbvm:
 popf
@@ -3323,11 +3080,10 @@ popf
 global realmode_inthook_calladdress
 realmode_inthook_calladdress:
 vmcall
-;still here so it got handled
+
 jc realmode_inthook_return_cf1
 
-;cf=0
-;clear CF flag if it's set
+
 push bp
 mov bp,sp
 and word [bp+6],0xFFFE
@@ -3335,7 +3091,7 @@ pop bp
 iret
 
 realmode_inthook_return_cf1:
-;cf=1
+
 push bp
 mov bp,sp
 or word [bp+6],0x1
@@ -3343,16 +3099,15 @@ pop bp
 iret
 
 realmode_inthook_new15_88:
-mov ax,0xfc00  ;64MB
+mov ax,0xfc00
 
-;clear CF flag if it's set
+
 push bp
 mov bp,sp
 and word [bp+6],0xFFFE
 pop bp
 
 iret
-
 
 
 global realmode_inthook_original12

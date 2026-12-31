@@ -1,6 +1,6 @@
 #pragma once
 
-//#include "CorDebugManagedCallback2.h"
+
 #include "MyIcorDebugDataTarget.h"
 #include "MyICLRDebuggingLibraryProvider.h"
 #include "pipe.h"
@@ -33,7 +33,7 @@ class CPipeServer : Pipe
 {
 private:
 	TCHAR pipename[255];
-	//HANDLE pipe;
+
 	ULONG processid;
 	HANDLE processhandle;
 	ICLRDebugging *CLRDebugging = NULL;
@@ -46,8 +46,6 @@ private:
 
 
 	std::map<ICorDebugModule* , IMetaDataImport*> moduleMetaData;
-
-	
 
 
 	IMetaDataImport *getMetaData(ICorDebugModule *module);

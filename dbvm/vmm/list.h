@@ -1,9 +1,4 @@
-/*
- * list.h
- *
- *  Created on: Jun 25, 2019
- *      Author: eric
- */
+
 
 #ifndef VMM_LIST_H_
 #define VMM_LIST_H_
@@ -33,4 +28,4 @@ void addresslist_destroy(PAddressList l);
 PAddressList addresslist_create();
 
 
-#endif /* VMM_LIST_H_ */
+#endif

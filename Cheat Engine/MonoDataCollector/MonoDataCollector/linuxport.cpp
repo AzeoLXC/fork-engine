@@ -1,11 +1,4 @@
-/*
- * linuxport.cpp
- *
- *  Created on: Nov 5, 2022
- *      Author: eric heijnen
- *
- *
- */
+
 
 #include <syslog.h>
 #include <sys/socket.h>
@@ -23,10 +16,6 @@
 #include <signal.h>
 
 #include <string.h>
-
-
-
-
 
 
 #ifdef __ANDROID__
@@ -52,8 +41,6 @@ char lastpath[255];
   #define LOG_TAG "MonoDataCollector"
   #define LOGD(fmt, args...) __android_log_vprint(ANDROID_LOG_DEBUG, LOG_TAG, fmt, ##args)
 #endif
-
-
 
 
 void InitializeCriticalSection(CRITICAL_SECTION *cs)
@@ -127,11 +114,10 @@ ssize_t recvall (int s, void *buf, size_t size, int flags)
   ssize_t sizeleft=size;
   unsigned char *buffer=(unsigned char*)buf;
 
-  //printf("enter recvall\n");
+
   #ifdef _WINDOWS
     flags=flags | MSG_WAITALL;
 #endif
-
 
 
   while (sizeleft>0)
@@ -155,7 +141,7 @@ ssize_t recvall (int s, void *buf, size_t size, int flags)
       else
       {
         debug_log((char *)"Error during recvall ( %s ) ", strerror(errno));
-        return i; //read error, or disconnected
+        return i;
       }
 
     }
@@ -164,7 +150,7 @@ ssize_t recvall (int s, void *buf, size_t size, int flags)
     sizeleft-=i;
   }
 
-  //printf("leave recvall\n");
+
   return totalreceived;
 }
 
@@ -227,10 +213,9 @@ BOOL WriteFilePipeWrapper(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToW
 }
 
 
-
-HANDLE CreateNamedPipe(char *name) //createNamedPipe and wait
+HANDLE CreateNamedPipe(char *name)
 {
-    //single connect system
+
     int s;
     OutputDebugString("linuxport: CreateNamedPipeAndWait(\"%s\")\n",name);
     s=socket(AF_UNIX, SOCK_STREAM,0);
@@ -239,7 +224,6 @@ HANDLE CreateNamedPipe(char *name) //createNamedPipe and wait
         char path[100];
 
         sprintf(path," %s", name);
-
 
 
         struct sockaddr_un address;
@@ -278,7 +262,7 @@ HANDLE CreateNamedPipe(char *name) //createNamedPipe and wait
                   {
                       OutputDebugString((char*)"Connection accepted\n");
                       OutputDebugString((char*)"Closing the listener\n");
-                      close(s); //stop listening
+                      close(s);
                       return a;
                   }
                   else

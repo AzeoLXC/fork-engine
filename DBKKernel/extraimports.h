@@ -8,4 +8,3 @@ KeAddSystemServiceTable(
     IN ULONG Index
     );
 
-

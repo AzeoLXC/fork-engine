@@ -19,7 +19,7 @@ namespace CESDK
         private const int LUA_TTABLE         = 5;
         private const int LUA_TFUNCTION      = 6;
         private const int LUA_TUSERDATA      = 7;
-        private const int LUA_TTHREAD        = 8;   
+        private const int LUA_TTHREAD        = 8;
 
         [DllImport("kernel32", SetLastError = true, CharSet = CharSet.Ansi)]
         static extern IntPtr LoadLibraryA([MarshalAs(UnmanagedType.LPStr)]string lpFileName);
@@ -49,9 +49,6 @@ namespace CESDK
         private delegate int dlua_rotate(IntPtr state, int idx, int n);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int dlua_copy(IntPtr state, int fromidx, int toidx);
-
-
-
 
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -92,7 +89,7 @@ namespace CESDK
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate bool dlua_toboolean(IntPtr state, int idx);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate IntPtr dlua_tolstring(IntPtr state, int idx, IntPtr sizeptr); 
+        private delegate IntPtr dlua_tolstring(IntPtr state, int idx, IntPtr sizeptr);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)][return: MarshalAs(UnmanagedType.SysInt)]
         private delegate IntPtr dlua_touserdata(IntPtr state, int idx);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -104,19 +101,15 @@ namespace CESDK
         private delegate int dlua_settable(IntPtr state, int idx);
 
 
-
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int dlua_callk(IntPtr state, int nargs, int nresults, IntPtr context, IntPtr k);   
+        private delegate int dlua_callk(IntPtr state, int nargs, int nresults, IntPtr context, IntPtr k);
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int dlua_pcallk(IntPtr state, int nargs, int nresults, int errfunc, IntPtr context, IntPtr k); 
+        private delegate int dlua_pcallk(IntPtr state, int nargs, int nresults, int errfunc, IntPtr context, IntPtr k);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int dluaL_loadstring(IntPtr state, [MarshalAs(UnmanagedType.LPStr)]string script);
 
-        
 
-
-        //ce plugin:
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate IntPtr dGetLuaState();
 
@@ -125,16 +118,13 @@ namespace CESDK
 
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate void dLuaPushClassInstance(IntPtr state, IntPtr instance);
-        
 
 
-        //lua related sdk exports:
         private dGetLuaState _GetLuaState;
         private dLuaRegister LuaRegister;
         private dLuaPushClassInstance LuaPushClassInstance;
 
 
-        //local native lua functions
         private dlua_gettop lua_gettop;
         private dlua_settop lua_settop;
         private dlua_pushvalue lua_pushvalue;
@@ -142,7 +132,7 @@ namespace CESDK
         private dlua_copy lua_copy;
         private dlua_pushcclosure lua_pushcclosure;
         private dlua_setglobal lua_setglobal;
-        private dlua_getglobal lua_getglobal;        
+        private dlua_getglobal lua_getglobal;
         private dlua_pushnil lua_pushnil;
         private dlua_pushinteger lua_pushinteger;
         private dlua_pushnumber lua_pushnumber;
@@ -173,7 +163,7 @@ namespace CESDK
 
         private static List<LuaCall> luafunctions = new List<LuaCall>();
 
-        //c# versions
+
         public int GetTop() { return lua_gettop(State); }
         public int GetTop(IntPtr L) { return lua_gettop(L); }
         public int SetTop(int idx) { return lua_settop(State, idx); }
@@ -189,7 +179,7 @@ namespace CESDK
         public void Pop(IntPtr L, int n) { lua_settop(State, -n - 1); }
         public void Pop(int n) { Pop(State, n); }
         public void Remove(IntPtr L, int idx) { Rotate(L, idx, -1); Pop(L, 1); }
-        public void Remove(int idx) { Remove(State, idx); }        
+        public void Remove(int idx) { Remove(State, idx); }
         public void Insert(IntPtr L, int idx) { lua_rotate(L, idx, 1); }
         public void Insert(int idx) { Insert(State, idx); }
 
@@ -208,11 +198,7 @@ namespace CESDK
         public int SetGlobal(string str) { return lua_setglobal(State, str); }
         public int GetGlobal(string str) { return lua_getglobal(State, str); }
 
-        /// <summary>
-        /// Registers a new function with CE's lua environment
-        /// </summary>
-        /// <param name="FuncName">new lua function name</param>
-        /// <param name="func">pointer to the method to be called when the function is executed</param>
+
         public void Register(string FuncName, LuaCallSimplified func)
         {
             LuaCall z = delegate (IntPtr x) {
@@ -225,7 +211,7 @@ namespace CESDK
                 return r;
             };
 
-            luafunctions.Add(z); //prevent it from getting garbage collected
+            luafunctions.Add(z);
             LuaRegister(State, FuncName, z);
         }
 
@@ -240,8 +226,8 @@ namespace CESDK
                  lua_StateOverride = oldOverride;
                  return r;
              };
-            luafunctions.Add(z); //prevent it from getting garbage collected
-            LuaRegister(State, FuncName, z);            
+            luafunctions.Add(z);
+            LuaRegister(State, FuncName, z);
         }
 
         public void PushInteger(Int64 i) { lua_pushinteger(State, i); }
@@ -250,7 +236,7 @@ namespace CESDK
         public void PushNumber(Double n) { lua_pushnumber(State, n); }
         public void PushNumber(IntPtr L, Double n) { lua_pushnumber(L, n); }
 
-        public void PushLString(string s, IntPtr size) { lua_pushlstring(State, s, size); }               
+        public void PushLString(string s, IntPtr size) { lua_pushlstring(State, s, size); }
         public void PushLString(IntPtr L, string s, IntPtr size) { lua_pushlstring(L, s, size); }
 
         public void PushString(string s) { lua_pushstring(State, s); }
@@ -294,7 +280,6 @@ namespace CESDK
         public Boolean IsUserData(int idx) { return lua_isuserdata(State, idx); }
         public Boolean IsCEObject(IntPtr L, int idx) { return IsHeavyUserdata(L, idx); }
         public Boolean IsCEObject(int idx) { return IsHeavyUserdata(State, idx); }
-        
 
 
         public double ToNumber(IntPtr L, int idx) { int isnumber = 0; return lua_tonumberx(L, idx, ref isnumber); }
@@ -328,9 +313,9 @@ namespace CESDK
         public IntPtr ToCEObject(IntPtr L, int idx)
         {
             IntPtr p = lua_touserdata(L, idx);
-            p=Marshal.ReadIntPtr(p);           
+            p=Marshal.ReadIntPtr(p);
 
-            return p;            
+            return p;
         }
         public IntPtr ToCEObject(int idx) { return ToCEObject(State, idx); }
 
@@ -357,7 +342,7 @@ namespace CESDK
         }
         public int PCall(int nargs, int nresults) { return PCall(State, nargs, nresults); }
 
-        
+
         public int Call(IntPtr L, int nargs, int nresults) { return lua_callk(L, nargs, nresults, IntPtr.Zero, IntPtr.Zero); }
         public int Call(int nargs, int nresults) { return lua_callk(State, nargs, nresults, IntPtr.Zero, IntPtr.Zero); }
 
@@ -381,20 +366,13 @@ namespace CESDK
             if (_GetLuaState == null)
                 _GetLuaState = Marshal.GetDelegateForFunctionPointer<dGetLuaState>(sdk.pluginexports.GetLuaState);
 
-            /*
-            if (lua_State==(IntPtr)0)
-            {
 
-
-                lua_State = _GetLuaState();
-            }           
-            */
-            return _GetLuaState(); 
+            return _GetLuaState();
         }
 
         public CESDKLua(CESDK sdk)
         {
-            //init lua
+
             IntPtr hLibLua=LoadLibraryA("lua53-32.dll");
 
             if (hLibLua == IntPtr.Zero)
@@ -402,12 +380,12 @@ namespace CESDK
 
             if (hLibLua != IntPtr.Zero)
             {
-                //load the most commonly used functions 
+
                 lua_gettop = Marshal.GetDelegateForFunctionPointer<dlua_gettop>(GetProcAddress(hLibLua, "lua_gettop"));
                 lua_settop = Marshal.GetDelegateForFunctionPointer<dlua_settop>(GetProcAddress(hLibLua, "lua_settop"));
                 lua_pushvalue = Marshal.GetDelegateForFunctionPointer<dlua_pushvalue>(GetProcAddress(hLibLua, "lua_pushvalue"));
                 lua_rotate = Marshal.GetDelegateForFunctionPointer<dlua_rotate>(GetProcAddress(hLibLua, "lua_rotate"));
-                lua_copy = Marshal.GetDelegateForFunctionPointer<dlua_copy>(GetProcAddress(hLibLua, "lua_copy"));                
+                lua_copy = Marshal.GetDelegateForFunctionPointer<dlua_copy>(GetProcAddress(hLibLua, "lua_copy"));
                 lua_pushcclosure = Marshal.GetDelegateForFunctionPointer<dlua_pushcclosure>(GetProcAddress(hLibLua, "lua_pushcclosure"));
                 lua_setglobal = Marshal.GetDelegateForFunctionPointer<dlua_setglobal>(GetProcAddress(hLibLua, "lua_setglobal"));
                 lua_getglobal = Marshal.GetDelegateForFunctionPointer<dlua_getglobal>(GetProcAddress(hLibLua, "lua_getglobal"));
@@ -417,10 +395,10 @@ namespace CESDK
                 lua_pushlstring = Marshal.GetDelegateForFunctionPointer<dlua_pushlstring>(GetProcAddress(hLibLua, "lua_pushlstring"));
                 lua_pushstring = Marshal.GetDelegateForFunctionPointer<dlua_pushstring>(GetProcAddress(hLibLua, "lua_pushstring"));
                 lua_pushboolean = Marshal.GetDelegateForFunctionPointer<dlua_pushboolean>(GetProcAddress(hLibLua, "lua_pushboolean"));
-                
+
 
                 lua_type = Marshal.GetDelegateForFunctionPointer<dlua_type>(GetProcAddress(hLibLua, "lua_type"));
-                
+
                 lua_isnumber = Marshal.GetDelegateForFunctionPointer<dlua_isnumber>(GetProcAddress(hLibLua, "lua_isnumber"));
                 lua_isinteger = Marshal.GetDelegateForFunctionPointer<dlua_isinteger>(GetProcAddress(hLibLua, "lua_isinteger"));
                 lua_isstring = Marshal.GetDelegateForFunctionPointer<dlua_isstring>(GetProcAddress(hLibLua, "lua_isstring"));
@@ -440,7 +418,6 @@ namespace CESDK
                 lua_settable = Marshal.GetDelegateForFunctionPointer<dlua_settable>(GetProcAddress(hLibLua, "lua_settable"));
 
 
-
                 lua_callk = Marshal.GetDelegateForFunctionPointer<dlua_callk>(GetProcAddress(hLibLua, "lua_callk"));
                 lua_pcallk = Marshal.GetDelegateForFunctionPointer<dlua_pcallk>(GetProcAddress(hLibLua, "lua_pcallk"));
 
@@ -450,7 +427,6 @@ namespace CESDK
             LuaRegister = Marshal.GetDelegateForFunctionPointer<dLuaRegister>(sdk.pluginexports.LuaRegister);
 
             LuaPushClassInstance = Marshal.GetDelegateForFunctionPointer<dLuaPushClassInstance>(sdk.pluginexports.LuaPushClassInstance);
-
 
 
             this.sdk = sdk;

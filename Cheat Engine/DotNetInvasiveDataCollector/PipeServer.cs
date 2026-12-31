@@ -10,7 +10,7 @@ using System.Text;
 using System.Runtime.InteropServices;
 
 namespace DotNetInterface
-{   
+{
 
     public class PipeServer
     {
@@ -30,7 +30,7 @@ namespace DotNetInterface
             public const byte FIND_MODULEID_WITH_CLASSLIST = 11;
             public const byte EXIT = 255;
         }
-        
+
 
         Thread ServerThread;
         SafePipeHandle sph;
@@ -39,13 +39,12 @@ namespace DotNetInterface
         List<Module> ModuleList = new List<Module>();
 
 
-
         public void WriteByte(byte v)
         {
             s.Write(BitConverter.GetBytes(v), 0, 1);
         }
 
-        
+
         public byte ReadByte()
         {
             byte[] val = new byte[1];
@@ -53,7 +52,7 @@ namespace DotNetInterface
                 return val[0];
             else
                 throw new Exception("ReadByte returned incorrect amount");
-                
+
         }
 
         public void WriteWord(UInt16 v)
@@ -113,7 +112,7 @@ namespace DotNetInterface
             int methoddef = (int)ReadDword();
             string returntypestring = "void";
             string parameterstring = "";
-            List<TypeCode> parameters = new List<TypeCode>{ }; //first one is the return type, the rest are the parameters
+            List<TypeCode> parameters = new List<TypeCode>{ };
 
             if ((moduleid >= 0) && (moduleid < ModuleList.Count))
             {
@@ -141,15 +140,15 @@ namespace DotNetInterface
                             else
                                 parameterstring = parameterstring + ", " + ps;
 
-                            parameters.Add(Type.GetTypeCode(p.ParameterType));                            
+                            parameters.Add(Type.GetTypeCode(p.ParameterType));
                         }
 
-                        
-                    }                    
+
+                    }
                 }
                 catch
                 {
-                   
+
                 }
             }
 
@@ -158,8 +157,8 @@ namespace DotNetInterface
             WriteUTF8String(parameterstring);
 
             WriteByte((byte)parameters.Count);
-            for (int i=0; i<parameters.Count; i++)            
-                WriteByte((byte)parameters[i]);            
+            for (int i=0; i<parameters.Count; i++)
+                WriteByte((byte)parameters[i]);
 
         }
 
@@ -180,18 +179,18 @@ namespace DotNetInterface
 
                     System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(mb.MethodHandle);
 
-                    Type t = mb.GetType();                    
-                    
+                    Type t = mb.GetType();
+
                     IntPtr p = mb.MethodHandle.GetFunctionPointer();
                     a = (UInt64)p.ToInt64();
                 }
                 catch
-                {                
+                {
                 }
 
-                            
+
             }
-    
+
             WriteQword(a);
         }
 
@@ -201,8 +200,8 @@ namespace DotNetInterface
 
 
             Assembly[] AssemblyList = cd.GetAssemblies();
-            ModuleList.Clear();          
-            
+            ModuleList.Clear();
+
             int i;
             for (i=0; i<AssemblyList.Length; i++)
             {
@@ -211,11 +210,10 @@ namespace DotNetInterface
                 for (j=0; j<LocalModuleList.Length; j++)
                     ModuleList.Add(LocalModuleList[j]);
 
-               
-                
+
             }
 
-            //send the list, the order of this list is going to be used as ID's for modulespecific access           
+
             WriteDword((uint)ModuleList.Count);
             for (i = 0; i < ModuleList.Count; i++)
             {
@@ -227,7 +225,7 @@ namespace DotNetInterface
                 WriteUTF8String(l.ModuleVersionId.ToString());
             }
 
-            
+
         }
 
         private void getFieldTypeName()
@@ -242,7 +240,7 @@ namespace DotNetInterface
                 {
                     FieldInfo mb = m.ResolveField(fielddef);
 
-                    fieldtypename = mb.FieldType.FullName; 
+                    fieldtypename = mb.FieldType.FullName;
                 }
                 catch
                 {
@@ -251,7 +249,6 @@ namespace DotNetInterface
 
             WriteUTF8String(fieldtypename);
         }
-
 
 
         private void getFieldValue()
@@ -266,18 +263,18 @@ namespace DotNetInterface
             instanceGCH = GCHandle.Alloc(null);
             try
             {
-                
+
 
                 if (instanceptr!=IntPtr.Zero)
-                {                    
+                {
                     Marshal.WriteIntPtr((IntPtr)instanceGCH, instanceptr);
                     instance = instanceGCH.Target;
                 }
 
-            
+
                 if ((moduleid >= 0) && (moduleid < ModuleList.Count))
                 {
-                    Module m = ModuleList[moduleid];                    
+                    Module m = ModuleList[moduleid];
                     FieldInfo mb = m.ResolveField(fielddef);
                     if (mb != null)
                     {
@@ -296,12 +293,12 @@ namespace DotNetInterface
                                 value = o.GetType().Name + " : " + real.ToString("X8");
                                 g.Free();
 
-                                System.GC.Collect(); //without this you can see the process memory grow a lot
+                                System.GC.Collect();
                             }
                         }
                         else
                             value = "null";
-                    }                   
+                    }
                 }
             }
             catch
@@ -312,23 +309,23 @@ namespace DotNetInterface
             {
                 WriteUTF8String(value);
 
-                
+
                 if (instanceptr != IntPtr.Zero)
                 {
                     instance = null;
                     try
-                    {                       
+                    {
                         Marshal.WriteIntPtr((IntPtr)instanceGCH, IntPtr.Zero);
                         instanceGCH.Free();
                     }
                     catch
                     {
 
-                    }                        
+                    }
                 }
             }
 
-           
+
         }
 
         private void setFieldValue()
@@ -347,7 +344,7 @@ namespace DotNetInterface
 
                 if (instanceptr != IntPtr.Zero)
                 {
-                    
+
                     Marshal.WriteIntPtr((IntPtr)instanceGCH, instanceptr);
                     instance = instanceGCH.Target;
                 }
@@ -356,11 +353,10 @@ namespace DotNetInterface
                 if ((moduleid >= 0) && (moduleid < ModuleList.Count))
                 {
                     Module m = ModuleList[moduleid];
-                   
+
                     FieldInfo mb = m.ResolveField(fielddef);
                     TypeCode tc = Type.GetTypeCode(mb.FieldType);
 
-          
 
                     switch (tc)
                     {
@@ -424,7 +420,7 @@ namespace DotNetInterface
                             mb.SetValue(instance, value);
                             break;
                     }
-                    
+
                 }
 
                 if (instanceptr != IntPtr.Zero)
@@ -446,13 +442,13 @@ namespace DotNetInterface
         {
             string modulepath=ReadUTF8String();
             try
-            {                
+            {
                 Assembly a = Assembly.LoadFile(modulepath);
-                
+
                 Module[] ml = a.GetModules();
                 int i;
                 for (i=0; i<ml.Length; i++)
-                {                    
+                {
                     Type[] types = ml[i].GetTypes();
                     int j;
                     for (j = 0; j < types.Length; j++)
@@ -462,10 +458,10 @@ namespace DotNetInterface
                         for (k = 0; k < mil.Length; k++)
                         {
                             System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(mil[k].MethodHandle);
-                            Marshal.Prelink(mil[k]);                            
+                            Marshal.Prelink(mil[k]);
                         }
-                       
-                        //Marshal.PrelinkAll(types[j]);
+
+
                     }
                 }
                 WriteDword(1);
@@ -480,11 +476,11 @@ namespace DotNetInterface
 
         private void wrapObject()
         {
-            UInt64 v=ReadQword(); //native address
+            UInt64 v=ReadQword();
             GCHandle h = GCHandle.Alloc(null);
             Marshal.WriteIntPtr((IntPtr)h, (IntPtr)v);
 
-            
+
             object x = h.Target;
 
             reflist.Add(x);
@@ -494,12 +490,12 @@ namespace DotNetInterface
 
         private void unwrapObject()
         {
-            UInt64 v = ReadQword(); //gchandle wrapped address
+            UInt64 v = ReadQword();
             GCHandle h=GCHandle.FromIntPtr((IntPtr)v);
             object t = h.Target;
 
             h.Free();
-            reflist.Remove(t);            
+            reflist.Remove(t);
         }
 
 
@@ -508,9 +504,9 @@ namespace DotNetInterface
             int i;
             int moduleid = (int)ReadDword();
             int methoddef = (int)ReadDword();
-            GCHandle instancehandle = GCHandle.FromIntPtr((IntPtr)ReadQword()); //it's a gcobject
+            GCHandle instancehandle = GCHandle.FromIntPtr((IntPtr)ReadQword());
             object instance = instancehandle.Target;
-            
+
             int paramcount = (int)ReadByte();
             object[] parameters = new object[paramcount];
 
@@ -521,17 +517,17 @@ namespace DotNetInterface
                 byte type = (byte)ReadByte();
                 switch ((TypeCode)type)
                 {
-                    case TypeCode.Boolean:                                        
+                    case TypeCode.Boolean:
                         param = ReadByte()!=0;
-                        break;  
+                        break;
 
                     case TypeCode.Char:
                         v = new byte[2];
                         s.Read(v, 0, 2);
-                        param=BitConverter.ToChar(v, 0);                        
+                        param=BitConverter.ToChar(v, 0);
                         break;
 
-                    case TypeCode.SByte:                        
+                    case TypeCode.SByte:
                         param = (sbyte)ReadByte();
                         break;
 
@@ -575,26 +571,13 @@ namespace DotNetInterface
                         param = BitConverter.ToDouble(v, 0);
                         break;
 
-                    case TypeCode.Decimal:                        
-                        v = new byte[8];                        
+                    case TypeCode.Decimal:
+                        v = new byte[8];
                         s.Read(v, 0, 8);
-                        param = (decimal)BitConverter.ToDouble(v, 0); //convert the double to decimal
+                        param = (decimal)BitConverter.ToDouble(v, 0);
                         break;
 
-                    /*
-                    v = new byte[16];
-                    s.Read(v, 0, 16);
-                    {
-                        int[] bits = new int[4];
-                        bits[0]=BitConverter.ToInt32(v, 0);
-                        bits[1]=BitConverter.ToInt32(v, 4);
-                        bits[2]=BitConverter.ToInt32(v, 8);
-                        bits[3]=BitConverter.ToInt32(v, 12);
 
-                        param = new decimal(bits);
-                    }
-* 
-                    */
                     case TypeCode.DateTime:
                         param=DateTime.FromFileTime((long)ReadQword());
                         break;
@@ -604,7 +587,7 @@ namespace DotNetInterface
                         break;
 
                     case TypeCode.Object:
-                    default: //handle as a wrapped gc handle
+                    default:
                         {
                             IntPtr val;
 
@@ -622,7 +605,7 @@ namespace DotNetInterface
                                 GCHandle h = GCHandle.FromIntPtr(val);
                                 param = h.Target;
                             }
-                           
+
                             break;
                         }
 
@@ -632,7 +615,7 @@ namespace DotNetInterface
 
                 parameters[i] = param;
             }
-        
+
 
             if ((moduleid >= 0) && (moduleid < ModuleList.Count))
             {
@@ -702,16 +685,16 @@ namespace DotNetInterface
                                 break;
 
                             case TypeCode.DateTime:
-                                //conver the time to filetime
+
                                 WriteQword((UInt64)((DateTime)result).ToFileTime());
                                 break;
 
-                            case TypeCode.String: //assuming utf8 string 
+                            case TypeCode.String:
                                 WriteUTF8String((string)result);
                                 break;
 
                             case TypeCode.Object:
-                            default: //return a gchandle
+                            default:
                                 WriteQword((UInt64)GCHandle.ToIntPtr(GCHandle.Alloc(result)));
                                 break;
                         }
@@ -724,7 +707,7 @@ namespace DotNetInterface
                 }
 
             }
-  
+
 
         }
 
@@ -738,16 +721,16 @@ namespace DotNetInterface
             string[] classlist = new string[classcount];
             for (i=0; i<classcount; i++)
                 classlist[i] = ReadUTF8String();
-       
+
             for (i=0; i<ModuleList.Count; i++)
             {
                 int j;
                 found = true;
-                
+
                 for (j=0; j<classcount; j++)
                 {
                     Type r=ModuleList[i].GetType(classlist[j]);
-                   
+
                     if (r == null)
                     {
                         found = false;
@@ -759,7 +742,7 @@ namespace DotNetInterface
                 {
                     WriteWord((ushort)i);
                     break;
-                }                
+                }
             }
 
             if (!found)
@@ -767,18 +750,16 @@ namespace DotNetInterface
         }
 
 
-
-
         private void PipeServerThread()
         {
-            
+
 
             try
             {
                 s = new NamedPipeServerStream(PipeDirection.InOut, false, false, sph);
                 s.WaitForConnection();
 
-                //sph.Close();                                
+
                 sph = null;
             }
             catch
@@ -795,7 +776,7 @@ namespace DotNetInterface
                     switch (command)
                     {
                         case -1:
-                        case Commands.EXIT: return; //pipe closed
+                        case Commands.EXIT: return;
 
                         case Commands.TEST:
                             s.WriteByte((byte)(s.ReadByte() ^ 0xce));
@@ -846,17 +827,16 @@ namespace DotNetInterface
                             break;
 
                     }
-                }                                    
+                }
             }
             catch
-            {                
+            {
             }
             finally
-            {                
+            {
                 s.Close();
             }
 
-            
 
         }
 
@@ -868,7 +848,7 @@ namespace DotNetInterface
                 ServerThread = new Thread(new ThreadStart(PipeServerThread));
                 ServerThread.Start();
 
-                
+
             }
             catch
             {
@@ -876,15 +856,13 @@ namespace DotNetInterface
             }
         }
 
- 
 
         public static int Init(string parameters)
         {
-            //new instance
+
             PipeServer newServer = new PipeServer((IntPtr)UInt64.Parse(parameters));
             return 1;
         }
     }
 }
-
 

@@ -16,25 +16,24 @@ int fixInterruptabilityState(void)
   int handled=0;
 
 
-  is=is & 0x1f; //remove reserved bits
+  is=is & 0x1f;
 
-  if ((guestrflags.IF==0) && (is & (1<<0))) //block by sti may not be enabled when IF is 0
-    is=is & 0x1e; //disable block by sti
-
+  if ((guestrflags.IF==0) && (is & (1<<0)))
+    is=is & 0x1e;
 
 
   if ((is & 3)==3)
-    //both block by STI and block by mov ss are enabled
-    is=is & 0x1e; //disable block by sti
+
+    is=is & 0x1e;
 
   entryinterrupt.interruption_information=vmread(vm_entry_interruptioninfo);
   if (entryinterrupt.valid)
   {
-    if (entryinterrupt.type==0) //external interrupt entry must have the both sti and ss to 0
+    if (entryinterrupt.type==0)
       is = is & 0x1c;
 
-    if (entryinterrupt.type==2) //nmi
-      is = is & 0x1d; //disable blick by ss
+    if (entryinterrupt.type==2)
+      is = is & 0x1d;
   }
 
 
@@ -60,24 +59,13 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
 
   nosendchar[getAPICID()]=0;
 
- // outportb(0x80,0xc1);
 
   sendstring("Handling invalid entry state\n\r");
-  //fix interruptability state (common bug when emulating and fixing it won't cause a problem)
-
-  //check if it must have BT debug state
-
- // outportb(0x80,0xc2);
-
- // while (1) outportb(0x80,0xd4); //todo: remove on release
 
 
   if (((guestrflags.TF) || (vmread(vm_guest_IA32_DEBUGCTL) & (1<<1))) && ((vmread(vm_pending_debug_exceptions) & (1<<14))==0))
   {
-    //TF or BTF is set
-    /*
-    while (1)
-      outportb(0x80,0xc3);*/
+
 
     sendstring("Setting pending debug exception\n\r");
     vmwrite(vm_pending_debug_exceptions, vmread(vm_pending_debug_exceptions) | (1<<14) );
@@ -86,9 +74,6 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
 
   if (fixInterruptabilityState())
   {
-    /*
-    while (1)
-      outportb(0x80,0xc4);*/
 
 
     return VM_OK;
@@ -109,9 +94,7 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
     int result;
 
 
-
     outportb(0x80,0xc5);
-
 
 
     sendstring("Inside realmode. Trying to emulate instructions\n\r");
@@ -121,45 +104,39 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
 
     if (result==TRUE)
     {
-      /*
-      while (1)
-        outportb(0x80,0xc6);*/
+
+
       sendstring("emulation was handled properly\n");
 
-      return VM_OK; //handled at least one instruction
+      return VM_OK;
     }
     else
       sendstring("emulation was a total failure. Not one instruction got emulated. Trying to fix the state");
 
 
-    //emulateRealMode failed
-    if (ISREALMODE(currentcpuinfo)) //still realmode ? (most likely, but possible it isn't anymore once enough has been emulated)
+    if (ISREALMODE(currentcpuinfo))
     {
       if (hasUnrestrictedSupport)
       {
-
-
-
-
 
 
         QWORD cr0=vmread(vm_guest_cr0);
         if (cr0 & CR0_PG)
         {
           sendstringf("paging on in realmode\n");
-          while (1) outportb(0x80,0xe0); //paging on in realmode
+          while (1) outportb(0x80,0xe0);
         }
 
         if (cr0 & CR0_PE)
         {
           sendstringf("protected mode in realmode\n");
-          while (1) outportb(0x80,0xe0); //protected mode in realmode
+          while (1) outportb(0x80,0xe0);
         }
 
         if (vmread(vm_entry_controls) & VMENTRYC_IA32E_MODE_GUEST)
         {
           sendstringf("ia32e mode entry in realmode\n");
-          while (1) outportb(0x80,0xe1); //ia32e mode entry in realmode
+          while (1) outportb(0x80,0xe1);
         }
 
         RFLAGS rflags;
@@ -167,14 +144,14 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         if (rflags.VM) while (1) outportb(0x80,0xe2);
         if (rflags.VIF) while (1) outportb(0x80,0xe2);
         if (rflags.VIP) while (1) outportb(0x80,0xe2);
-        if (vmread(vm_guest_tr) & (1 << 2)) while (1) outportb(0x80,0xe3); //tri.ti flag must be 0
+        if (vmread(vm_guest_tr) & (1 << 2)) while (1) outportb(0x80,0xe3);
 
         Access_Rights ar;
         Access_Rights ss;
         QWORD limit;
         ss.AccessRights=vmread(vm_guest_ss_access_rights);
         ar.AccessRights=vmread(vm_guest_ldtr_access_rights);
-        if ((!ar.unusable) && (vmread(vm_guest_ldtr) & (1<<2))) while (1) outportb(0x80,0xe4); //if ldtr is usable, TI flag must be 0
+        if ((!ar.unusable) && (vmread(vm_guest_ldtr) & (1<<2))) while (1) outportb(0x80,0xe4);
 
         ar.AccessRights=vmread(vm_guest_cs_access_rights);
         switch (ar.Segment_type)
@@ -187,7 +164,7 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
             break;
 
           default:
-            while (1) outportb(0x80,0xe5); //cs access right type must be 3,9,11,13 or 15
+            while (1) outportb(0x80,0xe5);
         }
         if (ar.S==0) while (1) outportb(0x80,0xe8);
         if (ar.P==0) while (1) outportb(0x80,0xed);
@@ -201,7 +178,6 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         if ((limit & 0xFFF00000) && (ar.G==0)) while (1) outportb(0x80,0xf0);
 
 
-
         if (!ss.unusable)
         {
           switch (ss.Segment_type)
@@ -211,7 +187,7 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
               break;
 
             default:
-              while (1) outportb(0x80,0xe6); //ss access right type must be 3 or 7
+              while (1) outportb(0x80,0xe6);
           }
 
           if (ss.S==0) while (1) outportb(0x80,0xe8);
@@ -229,8 +205,8 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         ar.AccessRights=vmread(vm_guest_ds_access_rights);
         if (!ar.unusable)
         {
-          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7); //segment register was usable but not accessed
-          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7); //code segment but type is unreadable
+          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7);
+          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7);
           if (ar.S==0) while (1) outportb(0x80,0xe8);
           if (ar.P==0) while (1) outportb(0x80,0xed);
           if (ar.reserved || ar.reserved_2) while (1) outportb(0x80,0xee);
@@ -243,8 +219,8 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         ar.AccessRights=vmread(vm_guest_es_access_rights);
         if (!ar.unusable)
         {
-          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7); //segment register was usable but not accessed
-          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7); //code segment but type is unreadable
+          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7);
+          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7);
           if (ar.S==0) while (1) outportb(0x80,0xe8);
           if (ar.P==0) while (1) outportb(0x80,0xed);
           if (ar.reserved || ar.reserved_2) while (1) outportb(0x80,0xee);
@@ -257,8 +233,8 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         ar.AccessRights=vmread(vm_guest_fs_access_rights);
         if (!ar.unusable)
         {
-          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7); //segment register was usable but not accessed
-          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7); //code segment but type is unreadable
+          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7);
+          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7);
           if (ar.S==0) while (1) outportb(0x80,0xe8);
           if (ar.P==0) while (1) outportb(0x80,0xed);
           if (ar.reserved || ar.reserved_2) while (1) outportb(0x80,0xee);
@@ -271,8 +247,8 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         ar.AccessRights=vmread(vm_guest_gs_access_rights);
         if (!ar.unusable)
         {
-          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7); //segment register was usable but not accessed
-          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7); //code segment but type is unreadable
+          if ((ar.Segment_type & 1)==0) while (1) outportb(0x80,0xe7);
+          if ((ar.Segment_type & (1<<3)) && (((ar.Segment_type & (1<<1))==0))) while (1) outportb(0x80,0xe7);
           if (ar.S==0) while (1) outportb(0x80,0xe8);
           if (ar.P==0) while (1) outportb(0x80,0xed);
           if (ar.reserved || ar.reserved_2) while (1) outportb(0x80,0xee);
@@ -314,34 +290,33 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         int activitystate=vmread(vm_guest_activity_state);
 
 
-
         int interruptability_state=vmread(vm_guest_interruptability_state);
         if (activitystate>3) while (1) outportb(0x80,0x10);
-        if ((activitystate==1) && (ss.DPL!=0)) while (1) outportb(0x80,0x11);  //hlt and dpl>0
+        if ((activitystate==1) && (ss.DPL!=0)) while (1) outportb(0x80,0x11);
 
 
-        if ((interruptability_state & 3) && (activitystate!=0)) while (1) outportb(0x80,0x12); //not active and block by sti or ss
+        if ((interruptability_state & 3) && (activitystate!=0)) while (1) outportb(0x80,0x12);
 
         VMEntry_interruption_information ii;
         ii.interruption_information=vmread(vm_entry_interruptioninfo);
-        if (ii.valid) while (1) outportb(0x80,0x13); //not gonna deal with this right now
+        if (ii.valid) while (1) outportb(0x80,0x13);
 
-        if (interruptability_state & 0xFFFFFFE0) while (1) outportb(0x80,0x14); //invalid bits set
-        if ((interruptability_state & 3)==3) while (1) outportb(0x80,0x15); //blocking by sti AND ss
+        if (interruptability_state & 0xFFFFFFE0) while (1) outportb(0x80,0x14);
+        if ((interruptability_state & 3)==3) while (1) outportb(0x80,0x15);
 
-        if ((rflags.IF==0) && (interruptability_state & 1))  while (1) outportb(0x80,0x16); //block by sti not possible
+        if ((rflags.IF==0) && (interruptability_state & 1))  while (1) outportb(0x80,0x16);
 
-        if (interruptability_state & (1<<2)) while (1) outportb(0x80,0x17); //no blocking by smi
+        if (interruptability_state & (1<<2)) while (1) outportb(0x80,0x17);
 
         cr0=(QWORD)vmread(vm_guest_cr0);
         QWORD cr0fixed0=(QWORD)readMSR(0x486);
         QWORD cr0fixed1=(QWORD)readMSR(0x487);
 
-        cr0fixed0&=(QWORD)0xFFFFFFFF7FFFFFFE;//unrestricted so pg and pe can be 0
+        cr0fixed0&=(QWORD)0xFFFFFFFF7FFFFFFE;
         if ((cr0 & cr0fixed0)!=cr0fixed0) while (1) outportb(0x80,0x18);
         if ((cr0 & cr0fixed1)!=cr0) while (1) outportb(0x80,0x19);
 
-        if ((cr0 & (1<<29)) && ((cr0 & (1<<30))==0))  while (1) outportb(0x80,0x19); //NW==1, CD==0
+        if ((cr0 & (1<<29)) && ((cr0 & (1<<30))==0))  while (1) outportb(0x80,0x19);
 
 
         QWORD cr4=(QWORD)vmread(vm_guest_cr4);
@@ -364,14 +339,11 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         if ((QWORD)vmread(vm_guest_IA32_DEBUGCTL))  while (1) outportb(0x80,0x25);
 
 
-        //add check for efer.lme/lma and ie32emode
-
-
         if (activitystate==3)
         {
           QWORD secproc=(QWORD)vmread(vm_execution_controls_cpu_secondary);
-          if ((secproc & (1<<7))==0) while (1) outportb(0x80,0x27); //not in unrestricted more
-          if ((secproc & (1<<1))==0) while (1) outportb(0x80,0x28); //ept off
+          if ((secproc & (1<<7))==0) while (1) outportb(0x80,0x27);
+          if ((secproc & (1<<1))==0) while (1) outportb(0x80,0x28);
 
 
           while (1) outportb(0x80,0x26);
@@ -387,7 +359,7 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
             if (currentcpuinfo->cpunr==0)
               outportb(0x80,0x01);
             else
-              outportb(0x80,vmread(vm_guest_rip)); //0x02);
+              outportb(0x80,vmread(vm_guest_rip));
           }
         }
 
@@ -403,16 +375,16 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         idtbase=VirtualToPhysical(idttable32);
 
         sendstring("Still in realmode, enabling VMx86 mode if not already in it and fixing possible other bugs\n\r");
-        //set taskregister to realmode tr
-        //set GDT and IDT to my own (so a 32-bit interrupt is possible)
+
+
         vmwrite(vm_guest_gdtr_base, gdtbase);
         vmwrite(vm_guest_gdt_limit, getGDTsize());
         vmwrite(vm_guest_idtr_base, idtbase);
         vmwrite(vm_guest_idt_limit, 256*8);
         setupTSS8086();
-        vmwrite(vm_guest_tr_base,(UINT64)VirtualToPhysical(VirtualMachineTSS_V8086)); //tr base
-        vmwrite(vm_guest_tr_limit,(ULONG)sizeof(TSS)+32+8192+1); //tr limit
-        vmwrite(vm_guest_tr,64); //the tss o
+        vmwrite(vm_guest_tr_base,(UINT64)VirtualToPhysical(VirtualMachineTSS_V8086));
+        vmwrite(vm_guest_tr_limit,(ULONG)sizeof(TSS)+32+8192+1);
+        vmwrite(vm_guest_tr,64);
 
   #ifdef DEBUG
         UINT64 idtbase2, gdtbase2;
@@ -433,44 +405,43 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
         reg_rmaccessrights.D_B=0;
 
         reg_traccessrights.AccessRights=0;
-        reg_traccessrights.Segment_type=11; //11=32-bit 3=16-bit
+        reg_traccessrights.Segment_type=11;
         reg_traccessrights.S=0;
         reg_traccessrights.DPL=0;
         reg_traccessrights.P=1;
         reg_traccessrights.G=0;
         reg_traccessrights.D_B=1;
-        vmwrite(vm_guest_es_access_rights,(ULONG)reg_rmaccessrights.AccessRights); //es access rights
-        vmwrite(vm_guest_cs_access_rights,(ULONG)reg_rmaccessrights.AccessRights); //cs access rights
-        vmwrite(vm_guest_ss_access_rights,(ULONG)reg_rmaccessrights.AccessRights); //ss access rights
-        vmwrite(vm_guest_ds_access_rights,(ULONG)reg_rmaccessrights.AccessRights); //ds access rights
-        vmwrite(vm_guest_fs_access_rights,(ULONG)reg_rmaccessrights.AccessRights); //fs access rights
-        vmwrite(vm_guest_gs_access_rights,(ULONG)reg_rmaccessrights.AccessRights); //gs access rights
-        vmwrite(vm_guest_ldtr_access_rights,(ULONG)(1<<16)); //ldtr access rights (bit 16 is unusable bit
-        vmwrite(vm_guest_tr_access_rights,(ULONG)reg_traccessrights.AccessRights); //tr access rights
+        vmwrite(vm_guest_es_access_rights,(ULONG)reg_rmaccessrights.AccessRights);
+        vmwrite(vm_guest_cs_access_rights,(ULONG)reg_rmaccessrights.AccessRights);
+        vmwrite(vm_guest_ss_access_rights,(ULONG)reg_rmaccessrights.AccessRights);
+        vmwrite(vm_guest_ds_access_rights,(ULONG)reg_rmaccessrights.AccessRights);
+        vmwrite(vm_guest_fs_access_rights,(ULONG)reg_rmaccessrights.AccessRights);
+        vmwrite(vm_guest_gs_access_rights,(ULONG)reg_rmaccessrights.AccessRights);
+        vmwrite(vm_guest_ldtr_access_rights,(ULONG)(1<<16));
+        vmwrite(vm_guest_tr_access_rights,(ULONG)reg_traccessrights.AccessRights);
 
-        vmwrite(vm_guest_es,(ULONG)vmread(vm_guest_es_base) >> 4); //es selector
-        vmwrite(vm_guest_cs,(ULONG)vmread(vm_guest_cs_base) >> 4); //cs selector
-        vmwrite(vm_guest_ss,(ULONG)vmread(vm_guest_ss_base) >> 4); //ss selector
-        vmwrite(vm_guest_ds,(ULONG)vmread(vm_guest_ds_base) >> 4); //ds selector
-        vmwrite(vm_guest_fs,(ULONG)vmread(vm_guest_fs_base) >> 4); //fs selector
-        vmwrite(vm_guest_gs,(ULONG)vmread(vm_guest_gs_base) >> 4); //gs selector
-        vmwrite(vm_guest_ldtr,(ULONG)0); //ldtr selector
-        vmwrite(vm_guest_tr,(ULONG)0); //tr selector
+        vmwrite(vm_guest_es,(ULONG)vmread(vm_guest_es_base) >> 4);
+        vmwrite(vm_guest_cs,(ULONG)vmread(vm_guest_cs_base) >> 4);
+        vmwrite(vm_guest_ss,(ULONG)vmread(vm_guest_ss_base) >> 4);
+        vmwrite(vm_guest_ds,(ULONG)vmread(vm_guest_ds_base) >> 4);
+        vmwrite(vm_guest_fs,(ULONG)vmread(vm_guest_fs_base) >> 4);
+        vmwrite(vm_guest_gs,(ULONG)vmread(vm_guest_gs_base) >> 4);
+        vmwrite(vm_guest_ldtr,(ULONG)0);
+        vmwrite(vm_guest_tr,(ULONG)0);
 
-        vmwrite(vm_guest_es_limit,(ULONG)0xffff); //es limit
-        vmwrite(vm_guest_cs_limit,(ULONG)0xffff); //cs limit
-        vmwrite(vm_guest_ss_limit,(ULONG)0xffff); //ss limit
-        vmwrite(vm_guest_ds_limit,(ULONG)0xffff); //ds limit
-        vmwrite(vm_guest_fs_limit,(ULONG)0xffff); //fs limit
-        vmwrite(vm_guest_gs_limit,(ULONG)0xffff); //gs limit
+        vmwrite(vm_guest_es_limit,(ULONG)0xffff);
+        vmwrite(vm_guest_cs_limit,(ULONG)0xffff);
+        vmwrite(vm_guest_ss_limit,(ULONG)0xffff);
+        vmwrite(vm_guest_ds_limit,(ULONG)0xffff);
+        vmwrite(vm_guest_fs_limit,(ULONG)0xffff);
+        vmwrite(vm_guest_gs_limit,(ULONG)0xffff);
 
 
-        //make sure VM flag is set appropriatly for vm mode
         guestrflags.value=vmread(vm_guest_rflags);
         guestrflags.IOPL=3;
         guestrflags.VM=1;
-  //      pguesteflags->v
-        //currentcpuinfo->hasIF=pguesteflags->IF;
+
+
         vmwrite(vm_guest_rflags,guestrflags.value);
       }
 
@@ -488,18 +459,17 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
       outportb(0x80,0xf0);
 
 
-
     sendstring("Not in realmode and in an invalid entry state\n");
     sendstring("Emulating instruction\n");
     handled=emulateProtectedMode(currentcpuinfo, vmregisters);
 
     if (handled)
-      return VM_OK; //no error
+      return VM_OK;
 
 
     sendstring("Emulation failed, trying to force state to be valid\n");
-    //try to figure out what could be the problem
-    //segments must be ACCESSED (damn bochs)
+
+
     tempAR.AccessRights=vmread(vm_guest_cs_access_rights);
     if ((tempAR.Segment_type & 1)==0)
     {
@@ -545,60 +515,7 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
       handled=1;
     }
 
-    /*
-    //check if the current cs.rpl = cs.dpl
-    tempAR.AccessRights=vmread(vm_guest_cs_access_rights);
-    segment=vmread(vm_guest_cs);
-    if ( (segment & 3) != tempAR.DPL )
-    {
-      sendstringf("CS: %x is an invalid value for a dpl of %d\n",segment,tempAR.DPL);
-      segment=(segment & 0xfffc) | tempAR.DPL;
-      vmwrite(vm_guest_cs,segment);
-      handled=1;
-    }
 
-    tempAR.AccessRights=vmread(vm_guest_ds_access_rights);
-    segment=vmread(vm_guest_ds);
-    if ( (segment & 3) != tempAR.DPL )
-    {
-      sendstringf("DS: %x is an invalid value for a dpl of %d\n",segment,tempAR.DPL);
-      segment=(segment & 0xfffc) | tempAR.DPL;
-      vmwrite(vm_guest_ds,segment);
-      handled=1;
-    }
-
-    tempAR.AccessRights=vmread(vm_guest_es_access_rights);
-    segment=vmread(vm_guest_es);
-    if ( (segment & 3) != tempAR.DPL )
-    {
-      sendstringf("ES: %x is an invalid value for a dpl of %d\n",segment,tempAR.DPL);
-      segment=(segment & 0xfffc) | tempAR.DPL;
-      vmwrite(vm_guest_es,segment);
-      handled=1;
-    }
-
-    tempAR.AccessRights=vmread(vm_guest_fs_access_rights);
-    segment=vmread(vm_guest_fs);
-    if ( (segment & 3) != tempAR.DPL )
-    {
-      sendstringf("FS: %x is an invalid value for a dpl of %d\n",segment,tempAR.DPL);
-      segment=(segment & 0xfffc) | tempAR.DPL;
-      vmwrite(vm_guest_fs,segment);
-      handled=1;
-    }
-
-    tempAR.AccessRights=vmread(vm_guest_gs_access_rights);
-    segment=vmread(vm_guest_gs);
-    if ( (segment & 3) != tempAR.DPL )
-    {
-      sendstringf("GS: %x is an invalid value for a dpl of %d\n",segment,tempAR.DPL);
-      segment=(segment & 0xfffc) | tempAR.DPL;
-      vmwrite(vm_guest_gs,segment);
-      handled=1;
-    }
-    */
-
-    //check if SS.rpl == CS.rpl
     segment=vmread(vm_guest_ss);
     segment2=vmread(vm_guest_cs);
 
@@ -609,14 +526,14 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
       sendstringf("Setting SS to %x\n",segment);
       vmwrite(vm_guest_ss, segment);
 
-      //also set ss.dpl so ss.rpl
+
       tempAR.AccessRights=vmread(vm_guest_ss_access_rights);
       tempAR.DPL=(segment & 3);
       vmwrite(vm_guest_ss_access_rights, tempAR.AccessRights);
       handled=1;
     }
 
-    //check if CR0 and CR4 have bits set or unset that are not allowed
+
     UINT64 oldcr0,newcr0;
     UINT64 oldcr4,newcr4;
 
@@ -641,21 +558,15 @@ VMSTATUS handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregister
       handled=1;
     }
 
-    //setCR4(((UINT64)getCR4() | (UINT64)IA32_VMX_CR4_FIXED0) & (UINT64)IA32_VMX_CR4_FIXED1);
-
-
-
 
     if (handled==1)
     {
-      //set RF flag
+
       UINT64 rflags=vmread(vm_guest_rflags);
       PRFLAGS prflags=(PRFLAGS)&rflags;
       prflags->RF=1;
       vmwrite(vm_guest_rflags,rflags);
     }
-    //make sure
-
 
 
     return (handled==0);

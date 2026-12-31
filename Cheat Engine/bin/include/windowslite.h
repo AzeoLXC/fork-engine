@@ -19,9 +19,9 @@ typedef struct _RTL_CRITICAL_SECTION {
     void* DebugInfo;
     long LockCount;
     long RecursionCount;
-    HANDLE OwningThread;       
+    HANDLE OwningThread;
     HANDLE LockSemaphore;
-    ULONG_PTR SpinCount; 
+    ULONG_PTR SpinCount;
 } RTL_CRITICAL_SECTION, *PRTL_CRITICAL_SECTION;
 typedef RTL_CRITICAL_SECTION CRITICAL_SECTION;
 typedef CRITICAL_SECTION* LPCRITICAL_SECTION;
@@ -40,10 +40,8 @@ BOOL CloseHandle(HANDLE hObject);
 BOOL DisconnectNamedPipe(HANDLE hNamedPipe);
 
 
-
-    
-#define PIPE_ACCESS_DUPLEX 0x00000003   
-#define PIPE_TYPE_BYTE     0x00000000 
+#define PIPE_ACCESS_DUPLEX 0x00000003
+#define PIPE_TYPE_BYTE     0x00000000
 #define PIPE_READMODE_BYTE 0x00000000
 #define PIPE_WAIT          0x00000000
 

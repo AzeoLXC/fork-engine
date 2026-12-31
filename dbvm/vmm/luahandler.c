@@ -1,9 +1,4 @@
-/*
- * luahandler.c
- *
- *  Created on: Feb 28, 2019
- *      Author: eric
- */
+
 
 #include "common.h"
 #include "mm.h"
@@ -133,9 +128,8 @@ int lua_readBytes(lua_State *L)
     lua_Integer address=lua_tointeger(L,1);
     int size=lua_tointeger(L,2);
 
-    //sendstringf("lua_readBytes(%6,%d)",address,size);
 
-    lua_newtable(L);   //4
+    lua_newtable(L);
     int i;
     unsigned char *b=(unsigned char *)address;
     for (i=0; i<size; i++)
@@ -206,7 +200,6 @@ lua_State *initializeLua(void)
        lua_settop(LuaVM,0);
 
 
-
        lua_register(LuaVM,"print", lua_print);
 
        lua_register(LuaVM,"inportb",lua_inportb);
@@ -222,7 +215,6 @@ lua_State *initializeLua(void)
        lua_register(LuaVM,"writeMSR", lua_writeMSR);
 
        lua_register(LuaVM,"cpuid", lua_cpuid);
-
 
 
        lua_register(LuaVM,"psod", lua_psod);
@@ -255,12 +247,11 @@ void enterLuaConsole(void)
   scriptsize=8;
 
   c=waitforchar();
-  //getchar()
+
   i=0;
 
 
-
-  while (c!=24) //ctrl+x
+  while (c!=24)
   {
     buffer[bufferpos]=c;
     bufferpos++;
@@ -292,10 +283,6 @@ void enterLuaConsole(void)
     if ((c) && (c!=24)) continue;
 
 
-
-    //sendstring("|");
-
-    //c==0
     bi=0;
     for (bi=0; bi<bufferpos; bi++)
     {
@@ -312,7 +299,7 @@ void enterLuaConsole(void)
           script=addCharToString(10, script, i++, &scriptsize);
         }
 
-        if (c==10) //undo double linefeeds
+        if (c==10)
         {
           if (script[i--]==10)
             i--;
@@ -320,7 +307,7 @@ void enterLuaConsole(void)
       }
       else
       {
-        if (c==127) //backspace
+        if (c==127)
         {
           i=i-1;
           sendchar(c);
@@ -332,7 +319,7 @@ void enterLuaConsole(void)
     c=waitforchar();
   }
 
-  //c==24
+
   sendstring("\n");
   script[i]=0;
 
@@ -372,7 +359,7 @@ void enterLuaConsole(void)
     if (lua_istable(LuaVM,i))
     {
       sendstring("Table");
-      //todo: show info
+
 
     }
     else

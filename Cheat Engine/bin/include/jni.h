@@ -14,12 +14,6 @@
  * limitations under the License.
  */
 
-/*
- * JNI specification, as defined by Sun:
- * http://java.sun.com/javase/6/docs/technotes/guides/jni/spec/jniTOC.html
- *
- * Everything here is expected to be VM-neutral.
- */
 
 #ifndef JNI_H
 #define JNI_H
@@ -29,23 +23,22 @@
 #include <stdarg.h>
 #include <stdint.h>
 
-/* Primitive types that match up with Java equivalents. */
-typedef uint8_t  jboolean; /* unsigned 8 bits */
-typedef int8_t   jbyte;    /* signed 8 bits */
-typedef uint16_t jchar;    /* unsigned 16 bits */
-typedef int16_t  jshort;   /* signed 16 bits */
-typedef int32_t  jint;     /* signed 32 bits */
-typedef int64_t  jlong;    /* signed 64 bits */
-typedef float    jfloat;   /* 32-bit IEEE 754 */
-typedef double   jdouble;  /* 64-bit IEEE 754 */
 
-/* "cardinal indices and sizes" */
+typedef uint8_t  jboolean;
+typedef int8_t   jbyte;
+typedef uint16_t jchar;
+typedef int16_t  jshort;
+typedef int32_t  jint;
+typedef int64_t  jlong;
+typedef float    jfloat;
+typedef double   jdouble;
+
+
 typedef jint     jsize;
 
 #ifdef __cplusplus
-/*
- * Reference types, in C++
- */
+
+
 class _jobject {};
 class _jclass : public _jobject {};
 class _jstring : public _jobject {};
@@ -78,11 +71,9 @@ typedef _jthrowable*    jthrowable;
 typedef _jobject*       jweak;
 
 
-#else /* not __cplusplus */
+#else
 
-/*
- * Reference types, in C.
- */
+
 typedef void*           jobject;
 typedef jobject         jclass;
 typedef jobject         jstring;
@@ -99,13 +90,13 @@ typedef jarray          jdoubleArray;
 typedef jobject         jthrowable;
 typedef jobject         jweak;
 
-#endif /* not __cplusplus */
+#endif
 
-struct _jfieldID;                       /* opaque structure */
-typedef struct _jfieldID* jfieldID;     /* field IDs */
+struct _jfieldID;
+typedef struct _jfieldID* jfieldID;
 
-struct _jmethodID;                      /* opaque structure */
-typedef struct _jmethodID* jmethodID;   /* method IDs */
+struct _jmethodID;
+typedef struct _jmethodID* jmethodID;
 
 struct JNIInvokeInterface;
 
@@ -146,9 +137,7 @@ typedef const struct JNINativeInterface* JNIEnv;
 typedef const struct JNIInvokeInterface* JavaVM;
 #endif
 
-/*
- * Table of interface function pointers.
- */
+
 struct JNINativeInterface {
     void*       reserved0;
     void*       reserved1;
@@ -163,13 +152,13 @@ struct JNINativeInterface {
 
     jmethodID   (*FromReflectedMethod)(JNIEnv*, jobject);
     jfieldID    (*FromReflectedField)(JNIEnv*, jobject);
-    /* spec doesn't show jboolean parameter */
+
     jobject     (*ToReflectedMethod)(JNIEnv*, jclass, jmethodID, jboolean);
 
     jclass      (*GetSuperclass)(JNIEnv*, jclass);
     jboolean    (*IsAssignableFrom)(JNIEnv*, jclass, jclass);
 
-    /* spec doesn't show jboolean parameter */
+
     jobject     (*ToReflectedField)(JNIEnv*, jclass, jfieldID, jboolean);
 
     jint        (*Throw)(JNIEnv*, jthrowable);
@@ -376,7 +365,7 @@ struct JNINativeInterface {
     void        (*ReleaseStringChars)(JNIEnv*, jstring, const jchar*);
     jstring     (*NewStringUTF)(JNIEnv*, const char*);
     jsize       (*GetStringUTFLength)(JNIEnv*, jstring);
-    /* JNI spec says this returns const jbyte*, but that's inconsistent */
+
     const char* (*GetStringUTFChars)(JNIEnv*, jstring, jboolean*);
     void        (*ReleaseStringUTFChars)(JNIEnv*, jstring, const char*);
     jsize       (*GetArrayLength)(JNIEnv*, jarray);
@@ -436,7 +425,7 @@ struct JNINativeInterface {
     void        (*GetDoubleArrayRegion)(JNIEnv*, jdoubleArray,
                         jsize, jsize, jdouble*);
 
-    /* spec shows these without const; some jni.h do, some don't */
+
     void        (*SetBooleanArrayRegion)(JNIEnv*, jbooleanArray,
                         jsize, jsize, const jboolean*);
     void        (*SetByteArrayRegion)(JNIEnv*, jbyteArray,
@@ -479,18 +468,13 @@ struct JNINativeInterface {
     void*       (*GetDirectBufferAddress)(JNIEnv*, jobject);
     jlong       (*GetDirectBufferCapacity)(JNIEnv*, jobject);
 
-    /* added in JNI 1.6 */
+
     jobjectRefType (*GetObjectRefType)(JNIEnv*, jobject);
 };
 
-/*
- * C++ object wrapper.
- *
- * This is usually overlaid on a C struct whose first element is a
- * JNINativeInterface*.  We rely somewhat on compiler behavior.
- */
+
 struct _JNIEnv {
-    /* do not rename this; it does not seem to be entirely opaque */
+
     const struct JNINativeInterface* functions;
 
 #if defined(__cplusplus)
@@ -1026,16 +1010,13 @@ struct _JNIEnv {
     jlong GetDirectBufferCapacity(jobject buf)
     { return functions->GetDirectBufferCapacity(this, buf); }
 
-    /* added in JNI 1.6 */
+
     jobjectRefType GetObjectRefType(jobject obj)
     { return functions->GetObjectRefType(this, obj); }
-#endif /*__cplusplus*/
+#endif
 };
 
 
-/*
- * JNI invocation interface.
- */
 struct JNIInvokeInterface {
     void*       reserved0;
     void*       reserved1;
@@ -1048,9 +1029,7 @@ struct JNIInvokeInterface {
     jint        (*AttachCurrentThreadAsDaemon)(JavaVM*, JNIEnv**, void*);
 };
 
-/*
- * C++ version.
- */
+
 struct _JavaVM {
     const struct JNIInvokeInterface* functions;
 
@@ -1065,27 +1044,24 @@ struct _JavaVM {
     { return functions->GetEnv(this, env, version); }
     jint AttachCurrentThreadAsDaemon(JNIEnv** p_env, void* thr_args)
     { return functions->AttachCurrentThreadAsDaemon(this, p_env, thr_args); }
-#endif /*__cplusplus*/
+#endif
 };
 
 struct JavaVMAttachArgs {
-    jint        version;    /* must be >= JNI_VERSION_1_2 */
-    const char* name;       /* NULL or name of thread as modified UTF-8 str */
-    jobject     group;      /* global ref of a ThreadGroup object, or NULL */
+    jint        version;
+    const char* name;
+    jobject     group;
 };
 typedef struct JavaVMAttachArgs JavaVMAttachArgs;
 
-/*
- * JNI 1.2+ initialization.  (As of 1.6, the pre-1.2 structures are no
- * longer supported.)
- */
+
 typedef struct JavaVMOption {
     const char* optionString;
     void*       extraInfo;
 } JavaVMOption;
 
 typedef struct JavaVMInitArgs {
-    jint        version;    /* use JNI_VERSION_1_2 or later */
+    jint        version;
 
     jint        nOptions;
     JavaVMOption* options;
@@ -1095,11 +1071,8 @@ typedef struct JavaVMInitArgs {
 #ifdef __cplusplus
 extern "C" {
 #endif
-/*
- * VM initialization functions.
- *
- * Note these are the only symbols exported for JNI by the VM.
- */
+
+
 jint JNI_GetDefaultJavaVMInitArgs(void*);
 jint JNI_CreateJavaVM(JavaVM**, JNIEnv**, void*);
 jint JNI_GetCreatedJavaVMs(JavaVM**, jsize, jsize*);
@@ -1108,10 +1081,7 @@ jint JNI_GetCreatedJavaVMs(JavaVM**, jsize, jsize*);
 #define JNIEXPORT  __attribute__ ((visibility ("default")))
 #define JNICALL
 
-/*
- * Prototypes for functions exported by loadable shared libs.  These are
- * called by JNI, not provided by JNI.
- */
+
 JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved);
 JNIEXPORT void JNI_OnUnload(JavaVM* vm, void* reserved);
 
@@ -1120,9 +1090,6 @@ JNIEXPORT void JNI_OnUnload(JavaVM* vm, void* reserved);
 #endif
 
 
-/*
- * Manifest constants.
- */
 #define JNI_FALSE   0
 #define JNI_TRUE    1
 
@@ -1131,15 +1098,15 @@ JNIEXPORT void JNI_OnUnload(JavaVM* vm, void* reserved);
 #define JNI_VERSION_1_4 0x00010004
 #define JNI_VERSION_1_6 0x00010006
 
-#define JNI_OK          (0)         /* no error */
-#define JNI_ERR         (-1)        /* generic error */
-#define JNI_EDETACHED   (-2)        /* thread detached from the VM */
-#define JNI_EVERSION    (-3)        /* JNI version error */
-#define JNI_ENOMEM      (-4)        /* Out of memory */
-#define JNI_EEXIST      (-5)        /* VM already created */
-#define JNI_EINVAL      (-6)        /* Invalid argument */
+#define JNI_OK          (0)
+#define JNI_ERR         (-1)
+#define JNI_EDETACHED   (-2)
+#define JNI_EVERSION    (-3)
+#define JNI_ENOMEM      (-4)
+#define JNI_EEXIST      (-5)
+#define JNI_EINVAL      (-6)
 
-#define JNI_COMMIT      1           /* copy content, do not free buffer */
-#define JNI_ABORT       2           /* free buffer w/o copying back */
+#define JNI_COMMIT      1
+#define JNI_ABORT       2
 
-#endif //JNI_H
+#endif

@@ -1,9 +1,4 @@
-/*
- * exports.h
- *
- *  Created on: Apr 9, 2018
- *      Author: root
- */
+
 
 #ifndef VMM_EXPORTS_H_
 #define VMM_EXPORTS_H_
@@ -35,8 +30,8 @@ typedef struct
 
 } DBVMExports, *PDBVMExports;
 
-extern PDBVMExports exportlist; //defined in vmma.asm
+extern PDBVMExports exportlist;
 
 void InitExports();
 
-#endif /* VMM_EXPORTS_H_ */
+#endif

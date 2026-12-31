@@ -1,9 +1,4 @@
-/*
- * exports.c
- *
- *  Created on: Apr 9, 2018
- *      Author: root
- */
+
 
 #include "exports.h"
 #include "common.h"

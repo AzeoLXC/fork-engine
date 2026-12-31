@@ -18,29 +18,21 @@
                          cast(int, sizeof(TValue *)*((n)-1)))
 
 
-/* test whether thread is in 'twups' list */
 #define isintwups(L)	(L->twups != L)
 
 
-/*
-** maximum number of upvalues in a closure (both C and Lua). (Value
-** must fit in a VM register.)
-*/
 #define MAXUPVAL	255
 
 
-/*
-** Upvalues for Lua closures
-*/
 struct UpVal {
-  TValue *v;  /* points to stack or to its own value */
-  lu_mem refcount;  /* reference counter */
+  TValue *v;
+  lu_mem refcount;
   union {
-    struct {  /* (when open) */
-      UpVal *next;  /* linked list */
-      int touched;  /* mark to avoid cycles with dead threads */
+    struct {
+      UpVal *next;
+      int touched;
     } open;
-    TValue value;  /* the value (when closed) */
+    TValue value;
   } u;
 };
 

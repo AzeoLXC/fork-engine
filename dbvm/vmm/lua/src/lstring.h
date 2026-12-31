@@ -21,15 +21,9 @@
                                  (sizeof(s)/sizeof(char))-1))
 
 
-/*
-** test whether a string is a reserved word
-*/
 #define isreserved(s)	((s)->tt == LUA_TSHRSTR && (s)->extra > 0)
 
 
-/*
-** equality for short strings, which are always internalized
-*/
 #define eqshrstr(a,b)	check_exp((a)->tt == LUA_TSHRSTR, (a) == (b))
 
 

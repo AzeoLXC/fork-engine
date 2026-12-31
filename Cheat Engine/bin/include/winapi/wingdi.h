@@ -454,9 +454,6 @@ extern "C" {
 #define CS_DISABLE 0x00000002L
 #define CS_DELETE_TRANSFORM 0x00000003L
 
-//!__TINYC__: #define LCS_SIGNATURE 'PSOC'
-//!__TINYC__: #define LCS_sRGB 'sRGB'
-//!__TINYC__: #define LCS_WINDOWS_COLOR_SPACE 'Win '
 
   typedef LONG LCSCSTYPE;
 #define LCS_CALIBRATED_RGB 0x00000000L
@@ -609,8 +606,6 @@ extern "C" {
     DWORD bV5Reserved;
   } BITMAPV5HEADER,*LPBITMAPV5HEADER,*PBITMAPV5HEADER;
 
-//!__TINYC__: #define PROFILE_LINKED 'LINK'
-//!__TINYC__: #define PROFILE_EMBEDDED 'MBED'
 
 #define BI_RGB 0L
 #define BI_RLE8 1L

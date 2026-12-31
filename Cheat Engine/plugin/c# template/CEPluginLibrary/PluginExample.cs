@@ -16,17 +16,15 @@ namespace CEPluginLibrary
             return "C# Plugin Template for Cheat Engine 7.1+";
         }
 
-        public override bool DisablePlugin() //called when disabled
+        public override bool DisablePlugin()
         {
-            
+
             return true;
         }
-        
-        public override bool EnablePlugin() //called when enabled
+
+        public override bool EnablePlugin()
         {
-            //you can use sdk here
-            //sdk.lua.dostring("print('I am alive')");
-            
+
 
             sdk.lua.Register("pluginexample1", MyFunction);
             sdk.lua.Register("pluginexample2", MyFunction2);
@@ -79,13 +77,13 @@ mf4.OnClick=function(s)
 end
 topm.add(mf4)");
 
-            return true;            
+            return true;
         }
 
         int MyFunction()
         {
             var l = sdk.lua;
-            l.PushString("WEEEE");                        
+            l.PushString("WEEEE");
             if (l.GetTop() > 0)
             {
                 if (l.IsInteger(1))
@@ -113,10 +111,9 @@ topm.add(mf4)");
 
         public void NewThreadExample()
         {
-            //return;
-            sdk.lua.DoString("print('Running from a different thread. And showing this requires the synchronize capability of the main thread')"); //print is threadsafe
 
-            //now running an arbitrary method in a different thread
+            sdk.lua.DoString("print('Running from a different thread. And showing this requires the synchronize capability of the main thread')");
+
 
         }
         int MyFunction3()
@@ -126,13 +123,13 @@ topm.add(mf4)");
             thr.Start();
 
             while (thr.IsAlive)
-            {                
-                sdk.CheckSynchronize(10); //ce would freeze without this as print will call Synchronize to run it in the main thread               
+            {
+                sdk.CheckSynchronize(10);
                 i = i + 1;
             }
 
             sdk.lua.PushInteger(i);
-            
+
             return 1;
         }
 
@@ -143,13 +140,13 @@ topm.add(mf4)");
             PluginExampleForm formpy = new PluginExampleForm();
 
             try
-            {                
+            {
                 System.Windows.Forms.Application.Run(formpy);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
-            }           
+            }
 
             return;
         }
@@ -158,15 +155,15 @@ topm.add(mf4)");
         {
             if (sdk.lua.ToBoolean(1))
             {
-                //run in a thread
+
                 Thread thr = new Thread(NewGuiThread);
                 thr.Start();
             }
             else
             {
-                //formpy.Show(); //or formpy.ShowDialog()
-                //run in the current thread (kinda)
-                NewGuiThread();                
+
+
+                NewGuiThread();
             }
 
             sdk.lua.PushInteger(100);

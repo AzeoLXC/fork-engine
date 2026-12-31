@@ -1,16 +1,11 @@
-/*
- * porthelp.h
- *
- *  Created on: Jul 21, 2011
- *      Author: erich
- */
+
 
 #ifndef PORTHELP_H_
 #define PORTHELP_H_
 
 #include <stdint.h>
 
-typedef uint32_t HANDLE; //just an int, in case of a 32-bit ce version and a 64-bit linux version I can not give pointers, so use ID's for handles
+typedef uint32_t HANDLE;
 typedef uint32_t DWORD;
 
 #define TH32CS_SNAPPROCESS  0x2
@@ -29,7 +24,7 @@ typedef uint32_t DWORD;
 #define MEM_MAPPED 262144
 #define MEM_PRIVATE 131072
 
-typedef enum {htEmpty=0, htProcesHandle, htThreadHandle, htPipeHandle, htTHSProcess, htTHSModule, htTHSThread, htNativeThreadHandle} handleType; //The difference between ThreadHandle and NativeThreadHandle is that threadhandle is based on the processid of the thread, the NativeThreadHandle is in linux usually the pthread_t handle
+typedef enum {htEmpty=0, htProcesHandle, htThreadHandle, htPipeHandle, htTHSProcess, htTHSModule, htTHSThread, htNativeThreadHandle} handleType;
 typedef int BOOL;
 
 typedef int (*HANDLESEARCHCALLBACK) (void *data, void *searchdata);
@@ -44,4 +39,4 @@ handleType GetHandleType(int handle);
 void RemoveHandle(int handle);
 int SearchHandleList(int type, HANDLESEARCHCALLBACK cb, void *searchdata);
 
-#endif /* PORTHELP_H_ */
+#endif

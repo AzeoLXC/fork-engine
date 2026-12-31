@@ -8,4 +8,4 @@
 
 int handleInvalidEntryState(pcpuinfo currentcpuinfo,VMRegisters *vmregisters);
 
-#endif /*VMEVENT_INVALIDSTATE_H_*/
+#endif

@@ -22,7 +22,7 @@ void OutputDebugStringA(char* msg);
 #ifdef __APPLE__
 void openlog(char *ident, int logopt, int facility);
 int setlogmask(int mskptr);
-//int vsyslog(int priority, char* message, __builtin_va_list args);
+
 void syslog(int priority, const char *message, ...);
 
 #define LOG_USER    1 << 3
@@ -51,19 +51,19 @@ void debug_log(const char restrict * format , ...)
       setlogmask(LOG_UPTO(LOG_DEBUG));
       openedlog=1;
   }
-    
+
   char log[256];
   vsnprintf(log, 255, format, list);
   log[255]=0;
-    
-  syslog(LOG_NOTICE, log); //vsyslog didn't work as planned
-    
+
+  syslog(LOG_NOTICE, log);
+
 #elif _WIN32
   char log[256];
   vsnprintf(log, 255, format, list);
   log[256]=0;
-  OutputDebugStringA(log);  
-#endif  
+  OutputDebugStringA(log);
+#endif
   __builtin_va_end(list);
 
 
@@ -71,4 +71,4 @@ void debug_log(const char restrict * format , ...)
 }
 
 
-#endif //CELOG_H
+#endif

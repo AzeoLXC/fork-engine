@@ -15,26 +15,25 @@ void *memset(void *s, int c, size_t n);
 
 jfieldID getFieldIDFromFieldIndex(jvmtiEnv *jvmti, JNIEnv *jni, jobject o, int index);
 
-                
 
 typedef struct
 {
-	//split seperately so it's faster (no double to int conversions during the scan)
-	int scantype;    //0
-	int booleanScan; //4, include boolean fields when scanning
-	jboolean zValue; //8
-	jbyte bValue;    //9
-	jchar cValue;    //10
-	jshort sValue;   //12
-	jint iValue;     //16
-	jlong jValue;    //24
-	jfloat fMinValue, fMaxValue; //32,36
-	jdouble dMinValue, dMaxValue; //40,48
+
+	int scantype;
+	int booleanScan;
+	jboolean zValue;
+	jbyte bValue;
+	jchar cValue;
+	jshort sValue;
+	jint iValue;
+	jlong jValue;
+	jfloat fMinValue, fMaxValue;
+	jdouble dMinValue, dMaxValue;
 } ScanData, *PScanData;
 
 
 typedef struct
-{	
+{
   jobject object;
 	jlong objectTag;
 	jint fieldindex;
@@ -55,43 +54,43 @@ int tagcount=0;
 void scanresult_initentry(jvmtiEnv *jvmti, JNIEnv *jni, PScanResult scanresult)
 {
   int count=0;
-	jobject *objects=NULL;       
-  
-  (*jvmti)->GetObjectsWithTags(jvmti, 1, &scanresult->objectTag, &count, &objects, NULL); 
+	jobject *objects=NULL;
+
+  (*jvmti)->GetObjectsWithTags(jvmti, 1, &scanresult->objectTag, &count, &objects, NULL);
   if (count)
-  {   
+  {
     if (count>1)
       debug_log("scanresult_initentry: unexpected situation: GetObjectsWithTags returns more than 1 object");
-    
+
     scanresult->object=(*jni)->NewGlobalRef(jni, objects[0]);
-        
+
     int i;
     for (i=0; i<count; i++)
       (*jni)->DeleteLocalRef(jni, objects[i]);
   }
-      
+
   if (objects)
     (*jvmti)->Deallocate(jvmti, (unsigned char *)objects);
-  
+
   if (scanresult->fieldID==0)
-  {    
+  {
     debug_log("scanresult_initentry: calling getFieldIDFromFieldIndex");
-	  scanresult->fieldID=getFieldIDFromFieldIndex(jvmti, jni, scanresult->object, scanresult->fieldindex);			
-   
-    debug_log("scanresult->fieldID=%p",scanresult->fieldID) ;  
+	  scanresult->fieldID=getFieldIDFromFieldIndex(jvmti, jni, scanresult->object, scanresult->fieldindex);
+
+    debug_log("scanresult->fieldID=%p",scanresult->fieldID) ;
   }
-  
-  
+
+
 }
 
 
 jint JNICALL StartScan_FieldIteration(jvmtiHeapReferenceKind kind, const jvmtiHeapReferenceInfo* info, jlong object_class_tag, jlong* object_tag_ptr, jvalue value, jvmtiPrimitiveType value_type, void *user_data)
 {
- // debug_log("StartScan_FieldIteration");
-	
+
+
 	if (kind==JVMTI_HEAP_REFERENCE_FIELD)
 	{
-    //debug_log("JVMTI_HEAP_REFERENCE_FIELD");
+
 		int add=1;
 		PScanData sd=(PScanData)user_data;
 
@@ -100,7 +99,7 @@ jint JNICALL StartScan_FieldIteration(jvmtiHeapReferenceKind kind, const jvmtiHe
 			add=0;
 			switch (value_type)
 			{
-				
+
 				case JVMTI_PRIMITIVE_TYPE_BOOLEAN:
 					add=(sd->booleanScan) && (value.z==sd->zValue);
 					break;
@@ -134,20 +133,20 @@ jint JNICALL StartScan_FieldIteration(jvmtiHeapReferenceKind kind, const jvmtiHe
 					break;
 			}
 		}
-    
- 
+
+
 		if (add)
 		{
       debug_log("found match. Tagging and adding to list",add);
-      
+
 			ScanResult sr;
-			if (*object_tag_ptr<=initialtag) //check if it's 0 or part of a previous tagging operation
-			{	
-        
+			if (*object_tag_ptr<=initialtag)
+			{
+
         *object_tag_ptr=0xce000000+tagcount++;
-        debug_log("This object was untagged. Tagged it with ID %x",*object_tag_ptr); 
-      }       
-       
+        debug_log("This object was untagged. Tagged it with ID %x",*object_tag_ptr);
+      }
+
 
       sr.object=NULL;
 			sr.objectTag=*object_tag_ptr;
@@ -156,19 +155,18 @@ jint JNICALL StartScan_FieldIteration(jvmtiHeapReferenceKind kind, const jvmtiHe
 			sr.lastvalue=value;
 			sr.fieldID=0;
 			sr.kind=kind;
-      
-     
+
+
       if (ScanResultsPos>=ScanResultsSize)
       {
         debug_log("reallocating list (ScanResultsPos=%d ScanResultsSize=%d", ScanResultsPos, ScanResultsSize);
-        if (ScanResultsSize<80000) //near 4MB
+        if (ScanResultsSize<80000)
           ScanResultsSize*=2;
         else
-          ScanResultsSize+=80000;        
-        
-        
-        
-        ScanResults=(ScanResult*)realloc(ScanResults, sizeof(ScanResult)*ScanResultsSize);        
+          ScanResultsSize+=80000;
+
+
+        ScanResults=(ScanResult*)realloc(ScanResults, sizeof(ScanResult)*ScanResultsSize);
       }
 
       ScanResults[ScanResultsPos]=sr;
@@ -177,19 +175,18 @@ jint JNICALL StartScan_FieldIteration(jvmtiHeapReferenceKind kind, const jvmtiHe
 	}
   else
   {
-    //debug_log("other (%d)",kind);
+
   }
 
 	return JVMTI_VISIT_OBJECTS;
 }
 
 
-
-void GetAllClassesAndInterfacesFromClass(jvmtiEnv *jvmti, JNIEnv *jni, 
+void GetAllClassesAndInterfacesFromClass(jvmtiEnv *jvmti, JNIEnv *jni,
   jclass c,
-  jclass **classes, 
+  jclass **classes,
   int *classeslen,
-  int *classespos,   
+  int *classespos,
   jclass **interfaces,
   int *interfaceslen,
   int *interfacespos
@@ -198,58 +195,58 @@ void GetAllClassesAndInterfacesFromClass(jvmtiEnv *jvmti, JNIEnv *jni,
 	jint icount;
 	jboolean isInterface;
 	jclass *implementedinterfaces=NULL;
-	
+
 
 	(*jvmti)->IsInterface(jvmti, c, &isInterface);
 	if (isInterface)
 	{
-		//check if this class is already defined
+
 		int i;
 		for (i=0; i<(*interfacespos); i++)
 		{
 			if ((*jni)->IsSameObject(jni, (*interfaces)[i], c))
 			{
-				return; //already in the list			
+				return;
 			}
 		}
-		//still here
+
     (*interfaces)[*interfacespos]=c;
-    (*interfacespos)++;		
-    
+    (*interfacespos)++;
+
     if ((*interfacespos) >= (*interfaceslen))
     {
-      //realloc
+
       int newlen;
       if ((*interfaceslen)<1024)
         newlen=(*interfaceslen)*2;
       else
         newlen=(*interfaceslen)+4096;
-      
-      *interfaces=(jclass *)realloc((*interfaces),newlen*sizeof(jclass));      
+
+      *interfaces=(jclass *)realloc((*interfaces),newlen*sizeof(jclass));
     }
 	}
 	else
   {
     (*classes)[*classespos]=c;
     (*classespos)++;
-   
+
     if ((*classespos) >= (*classeslen))
     {
-      //realloc
+
       int newlen;
       if ((*classeslen)<1024)
         newlen=(*classeslen)*2;
       else
         newlen=(*classeslen)+4096;
-      
-      *classes=(jclass *)realloc((*classes),newlen*sizeof(jclass));        
+
+      *classes=(jclass *)realloc((*classes),newlen*sizeof(jclass));
     }
 
   }
 
 
 	if ((*jvmti)->GetImplementedInterfaces(jvmti, c, &icount, &implementedinterfaces)==JVMTI_ERROR_NONE)
-	{	
+	{
 		for (int i=0; i<icount; i++)
 			GetAllClassesAndInterfacesFromClass(jvmti, jni, implementedinterfaces[i], classes, classeslen, classespos, interfaces, interfaceslen, interfacespos);
 
@@ -272,51 +269,46 @@ void printClassName(jvmtiEnv *jvmti, jclass c)
     if (sig)
     {
       debug_log("Class %p is %s", c, sig);
-     
-      
-      (*jvmti)->Deallocate(jvmti, (unsigned char *)sig);              
+
+
+      (*jvmti)->Deallocate(jvmti, (unsigned char *)sig);
     }
-    
+
     if (gen)
-      (*jvmti)->Deallocate(jvmti, (unsigned char *)gen);      
+      (*jvmti)->Deallocate(jvmti, (unsigned char *)gen);
 
   }
-  
+
 }
 
 void getAllFieldsFromClass(jvmtiEnv *jvmti, JNIEnv *jni, jclass c, jfieldID **allfields, int *allfieldspos, int *allfieldslen)
 {
   debug_log("getAllFieldsFromClass %p",c);
   printClassName(jvmti, c);
-  
-  
-  
 
 
   jclass *classes;
   int classeslen;
   int classespos;
-  
+
   jclass *interfaces;
   int interfaceslen;
   int interfacespos;
-  
+
   classes=(jclass*)malloc(32*sizeof(jclass));
   classeslen=32;
   classespos=0;
-   
+
   interfaces=(jclass*)malloc(16*sizeof(jclass));
   interfaceslen=16;
   interfacespos=0;
-   
+
 
 	GetAllClassesAndInterfacesFromClass(jvmti, jni, c, &classes, &classeslen, &classespos, &interfaces, &interfaceslen, &interfacespos);
 
-	//now that we have a list of all the interfaces and classes, get their fields
-	
-	//first the interfaces
+
   int i;
-	
+
   debug_log("classespos=%d interfacespos=%d", classespos, interfacespos);
 
 
@@ -324,75 +316,72 @@ void getAllFieldsFromClass(jvmtiEnv *jvmti, JNIEnv *jni, jclass c, jfieldID **al
 	{
 		jint fcount;
 		jfieldID *fields=NULL;
-    debug_log("getting fields of intrfaceclass nr %d (%p)", i, interfaces[i]);    
+    debug_log("getting fields of intrfaceclass nr %d (%p)", i, interfaces[i]);
     printClassName(jvmti, interfaces[i]);
-    
+
 		if ((*jvmti)->GetClassFields(jvmti, interfaces[i], &fcount, &fields)==JVMTI_ERROR_NONE)
 		{
 			for (int j=0; j<fcount; j++)
       {
-        debug_log("%d: interfaces %d: field %d=%p", *allfieldspos, i, j, fields[j]); 
+        debug_log("%d: interfaces %d: field %d=%p", *allfieldspos, i, j, fields[j]);
         (*allfields)[*allfieldspos]=fields[j];
         (*allfieldspos)++;
         if ((*allfieldspos)>=(*allfieldslen))
         {
           int newsize;
           if ((*allfieldslen)<1024)
-            (*allfieldslen)=(*allfieldslen)*2;          
+            (*allfieldslen)=(*allfieldslen)*2;
           else
             (*allfieldslen)=(*allfieldslen)+1024;
 
           *allfields=(jfieldID*)realloc(*allfields, (*allfieldslen)*sizeof(jfieldID));
         }
-				
+
       }
-			
+
 			if (fields)
 				(*jvmti)->Deallocate(jvmti, (unsigned char*)fields);
 		}
 
 		(*jni)->DeleteLocalRef(jni, interfaces[i]);
 	}
-	
 
-    
 
-	//and then the classes (reversed)
 	for (i=classespos-1; i>=0; i--)
 	{
     jclass c2;
 		jint fcount;
 		jfieldID *fields=NULL;
-    debug_log("getting fields of class nr %d (%p)", i, classes[i]);    
+    debug_log("getting fields of class nr %d (%p)", i, classes[i]);
     printClassName(jvmti, classes[i]);
-    
+
 		if ((*jvmti)->GetClassFields(jvmti, classes[i], &fcount, &fields)==JVMTI_ERROR_NONE)
 		{
       if (fcount==0)
       {
         debug_log("class %d: This class has no fields", i);
       }
-      
+
 			for (int j=0; j<fcount; j++)
       {
         char *name=NULL, *sig=NULL, *gen=NULL;
         jclass currentclass=classes[i];
         jfieldID fid=fields[j];
-        debug_log("currentclass=%p fieldid=%p",currentclass, fid);        
+        debug_log("currentclass=%p fieldid=%p",currentclass, fid);
         if ((*jvmti)->GetFieldName(jvmti, currentclass, fid, &name, &sig, &gen)==JVMTI_ERROR_NONE)
         {
           if (name)
           {
             debug_log("%d:  fieldname=%s", i , name);
-            (*jvmti)->Deallocate(jvmti, (unsigned char *)name);        
+            (*jvmti)->Deallocate(jvmti, (unsigned char *)name);
           }
-          
+
           if (sig)
           {
             debug_log("%d:  fieldsig=%s", i, sig);
             (*jvmti)->Deallocate(jvmti, (unsigned char *)sig);
           }
-          
+
           if (gen)
           {
             debug_log("%d:  fieldgen=%s", i, gen);
@@ -403,23 +392,23 @@ void getAllFieldsFromClass(jvmtiEnv *jvmti, JNIEnv *jni, jclass c, jfieldID **al
         {
           debug_log("%d:  failed getting the fieldname",i );
         }
-        
-        
+
+
         (*allfields)[*allfieldspos]=fields[j];
         (*allfieldspos)++;
         if ((*allfieldspos)>=(*allfieldslen))
         {
           int newsize;
           if ((*allfieldslen)<1024)
-            (*allfieldslen)=(*allfieldslen)*2;          
+            (*allfieldslen)=(*allfieldslen)*2;
           else
             (*allfieldslen)=(*allfieldslen)+1024;
 
           *allfields=(jfieldID*)realloc(*allfields, (*allfieldslen)*sizeof(jfieldID));
         }
-				
+
       }
-			
+
 			if (fields)
 				(*jvmti)->Deallocate(jvmti, (unsigned char*)fields);
 		}
@@ -427,14 +416,14 @@ void getAllFieldsFromClass(jvmtiEnv *jvmti, JNIEnv *jni, jclass c, jfieldID **al
     {
       debug_log("Failed getting the fields of class nr %d",i);
     }
-   
+
 
 		if (i>0)
-			(*jni)->DeleteLocalRef(jni, classes[i]);	
+			(*jni)->DeleteLocalRef(jni, classes[i]);
 
 
-	}	
-  
+	}
+
   free(classes);
   free(interfaces);
 
@@ -446,19 +435,19 @@ jfieldID getFieldIDFromFieldIndex(jvmtiEnv *jvmti, JNIEnv *jni, jobject o, int i
 	jfieldID *fields;
   int fieldspos=0;
   int fieldslen=32;
-  
+
   debug_log("getFieldIDFromFieldIndex(...,...,%p,%d)", o, index);
-  
+
   fields=(jfieldID*)malloc(32*sizeof(jfieldID));
 
 	jclass currentclass=(*jni)->GetObjectClass(jni, o);
-  
+
   debug_log("currentclass=%p",currentclass);
 
 	(*jvmti)->IsInterface(jvmti, currentclass, &isinterface);
 	if (isinterface)
 	{
-		//OutputDebugStringA("Interface...");
+
 		return 0;
 	}
 
@@ -467,32 +456,32 @@ jfieldID getFieldIDFromFieldIndex(jvmtiEnv *jvmti, JNIEnv *jni, jobject o, int i
 
 
   debug_log("getFieldIDFromFieldIndex: after getAllFieldsFromClass. fieldspos=%d fieldslen=%d", fieldspos, fieldslen);
-  
+
 
 	if (fieldspos>(unsigned int)index)
   {
     jint err;
     char *name=NULL, *sig=NULL, *gen=NULL;
     jfieldID fid=fields[index];
-    
+
     debug_log("currentclass=%p fieldid=%p",currentclass, fid);
     err=(*jvmti)->GetFieldName(jvmti, currentclass, fid, &name, &sig, &gen);
-    
+
     debug_log("err=%d",err);
     if (err==JVMTI_ERROR_NONE)
     {
       if (name)
       {
         debug_log("fieldname=%s", name);
-        (*jvmti)->Deallocate(jvmti, (unsigned char *)name);        
+        (*jvmti)->Deallocate(jvmti, (unsigned char *)name);
       }
-      
+
       if (sig)
       {
         debug_log("fieldsig=%s", sig);
         (*jvmti)->Deallocate(jvmti, (unsigned char *)sig);
       }
-      
+
       if (gen)
       {
         debug_log("fieldgen=%s", gen);
@@ -503,13 +492,13 @@ jfieldID getFieldIDFromFieldIndex(jvmtiEnv *jvmti, JNIEnv *jni, jobject o, int i
     {
       debug_log("failed getting the fieldname");
     }
-    
+
     (*jni)->DeleteLocalRef(jni, currentclass);
 		return fields[index];
-  }	
+  }
   else
   {
-    (*jni)->DeleteLocalRef(jni, currentclass);   
+    (*jni)->DeleteLocalRef(jni, currentclass);
 		return 0;
   }
 }
@@ -518,51 +507,49 @@ jfieldID getFieldIDFromFieldIndex(jvmtiEnv *jvmti, JNIEnv *jni, jobject o, int i
 int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 {
   int i;
-  int newScanResultsPos=0; //ScanResultsPos can never increase
+  int newScanResultsPos=0;
   int scantype=sd.scantype;
-  
-	//go through the results and check if they are usable or invalid now
+
+
   for (i=0; i<ScanResultsPos; i++)
 	{
-    ScanResult sr=ScanResults[i];   
+    ScanResult sr=ScanResults[i];
 		BOOL valid=FALSE;
 
-		
-		//for unknown initial value, it might be more efficient to just start with getting all the objects and enumerating the fields and then get the value instead of this
+
     if (ScanResults[i].object==NULL)
       scanresult_initentry(jvmti, jni, &sr);
-    
+
     debug_log("rescan result %d", i);
 
 		if (sr.object)
-		{      
+		{
 			jobject o=sr.object;
 
 
-		
-			if (sr.fieldID) //so not 0
+			if (sr.fieldID)
 			{
-				//check the current value
+
         debug_log("%d fieldID=%p", i, sr.fieldID);
 
 				switch (sr.type)
-				{					
+				{
 					case JVMTI_PRIMITIVE_TYPE_BOOLEAN:
-					{						
+					{
 						jboolean newvalue=(*jni)->GetBooleanField(jni, o, sr.fieldID);
             debug_log("%d is type BOOLEAN", i);
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=newvalue==sd.zValue; //exact value
+								valid=newvalue==sd.zValue;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.z; //changed
+								valid=newvalue!=sr.lastvalue.z;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.z; //unchanged
+								valid=newvalue==sr.lastvalue.z;
 						}
 
 						break;
@@ -575,23 +562,23 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=newvalue==sd.bValue; //exact value
+								valid=newvalue==sd.bValue;
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.b; //increased value
+								valid=newvalue>sr.lastvalue.b;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.b; //decreased value
+								valid=newvalue<sr.lastvalue.b;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.b; //changed
+								valid=newvalue!=sr.lastvalue.b;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.b; //unchanged
+								valid=newvalue==sr.lastvalue.b;
 						}
 
 						break;
@@ -604,23 +591,23 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=newvalue==sd.cValue; //exact value
+								valid=newvalue==sd.cValue;
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.c; //increased value
+								valid=newvalue>sr.lastvalue.c;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.c; //decreased value
+								valid=newvalue<sr.lastvalue.c;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.c; //changed
+								valid=newvalue!=sr.lastvalue.c;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.c; //unchanged
+								valid=newvalue==sr.lastvalue.c;
 						}
 
 						break;
@@ -633,23 +620,23 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=newvalue==sd.sValue; //exact value
+								valid=newvalue==sd.sValue;
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.s; //increased value
+								valid=newvalue>sr.lastvalue.s;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.s; //decreased value
+								valid=newvalue<sr.lastvalue.s;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.s; //changed
+								valid=newvalue!=sr.lastvalue.s;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.s; //unchanged
+								valid=newvalue==sr.lastvalue.s;
 						}
 
 						break;
@@ -659,29 +646,29 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 					{
             debug_log("%d is type INT", i);
 						jint newvalue=(*jni)->GetIntField(jni, o, sr.fieldID);
-            
+
             debug_log("(int)newvalue=%d", newvalue);
-            
+
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=newvalue==sd.iValue; //exact value
+								valid=newvalue==sd.iValue;
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.i; //increased value
+								valid=newvalue>sr.lastvalue.i;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.i; //decreased value
+								valid=newvalue<sr.lastvalue.i;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.i; //changed
+								valid=newvalue!=sr.lastvalue.i;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.i; //unchanged
+								valid=newvalue==sr.lastvalue.i;
 						}
 
 						break;
@@ -694,23 +681,23 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=newvalue==sd.jValue; //exact value
+								valid=newvalue==sd.jValue;
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.j; //increased value
+								valid=newvalue>sr.lastvalue.j;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.j; //decreased value
+								valid=newvalue<sr.lastvalue.j;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.j; //changed
+								valid=newvalue!=sr.lastvalue.j;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.j; //unchanged
+								valid=newvalue==sr.lastvalue.j;
 						}
 
 						break;
@@ -724,23 +711,23 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 						switch(scantype)
 						{
 							case ST_EXACT:
-								valid=(newvalue>=sd.fMinValue) && (newvalue<=sd.fMaxValue); //exact value
+								valid=(newvalue>=sd.fMinValue) && (newvalue<=sd.fMaxValue);
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.f; //increased value
+								valid=newvalue>sr.lastvalue.f;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.f; //decreased value
+								valid=newvalue<sr.lastvalue.f;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.f; //changed
+								valid=newvalue!=sr.lastvalue.f;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.f; //unchanged
+								valid=newvalue==sr.lastvalue.f;
 						}
 
 						break;
@@ -757,25 +744,25 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 								break;
 
 							case ST_INCREASED:
-								valid=newvalue>sr.lastvalue.d; //increased value
+								valid=newvalue>sr.lastvalue.d;
 								break;
 
 							case ST_DECREASED:
-								valid=newvalue<sr.lastvalue.d; //decreased value
+								valid=newvalue<sr.lastvalue.d;
 								break;
 
 							case ST_CHANGED:
-								valid=newvalue!=sr.lastvalue.d; //changed
+								valid=newvalue!=sr.lastvalue.d;
 								break;
 
 							case ST_UNCHANGED:
-								valid=newvalue==sr.lastvalue.d; //unchanged
+								valid=newvalue==sr.lastvalue.d;
 						}
 
 						break;
 					}
 
-				} //switch				
+				}
 			}
 		}
 
@@ -789,25 +776,24 @@ int jvarscan_refineScanResults(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
     {
       debug_log("%d did not match", i);
       if (sr.object)
-        (*jni)->DeleteGlobalRef(jni, sr.object);  //no longer needed     
+        (*jni)->DeleteGlobalRef(jni, sr.object);
     }
 	}
-  
+
   ScanResultsPos=newScanResultsPos;
-  
+
   return ScanResultsPos;
 }
 
 
 int jvarscan_StartScan(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
 {
-	//iterate over all objects and fields, and for each primitive field create a record with objectid (tagged object), fieldid and original value
 
 
   debug_log("jvarscan_StartScan");
 	jvmtiHeapCallbacks callbacks;
 
-	//ScanData
+
   if (ScanResultsPos)
   {
     int i;
@@ -821,35 +807,35 @@ int jvarscan_StartScan(jvmtiEnv *jvmti, JNIEnv *jni, ScanData sd)
       }
     }
   }
-  
+
 	ScanResultsPos=0;
   if ((ScanResultsSize==0) || (ScanResults==NULL))
   {
     ScanResultsSize=8192;
     ScanResults=(ScanResult*)malloc(sizeof(ScanResult)*ScanResultsSize);
   }
-  
-  
-  debug_log("initializaing callbacks");
-	
 
-  memset(&callbacks, 0, sizeof(callbacks)); //ZeroMemory(&callbacks, sizeof(callbacks));
+
+  debug_log("initializaing callbacks");
+
+
+  memset(&callbacks, 0, sizeof(callbacks));
 
 
 	callbacks.primitive_field_callback=StartScan_FieldIteration;
 
 
 	initialtag=0xce000000+tagcount;
-  
+
   debug_log("initialtag=%x", initialtag);
-  
+
   debug_log("Calling IterateThroughHeap");
-	  
-	
+
+
 	(*jvmti)->IterateThroughHeap(jvmti, 0, NULL, &callbacks, &sd);
-  
+
   debug_log("after IterateThroughHeap");
-  
+
   return ScanResultsPos;
 }
 

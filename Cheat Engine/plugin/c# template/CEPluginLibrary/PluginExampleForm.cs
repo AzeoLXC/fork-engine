@@ -22,28 +22,27 @@ namespace CEPluginLibrary
         }
 
         private void button1_Click(object sender, EventArgs e)
-        {           
+        {
             MessageBox.Show("WEEEEEEE");
             GC.Collect();
         }
 
-        
 
         private void MemScanDone(object sender)
         {
-            //called from CE's main UI thread. Problematic if the form was created using a new thread
+
             if (this.InvokeRequired)
-            {                
+            {
                 this.BeginInvoke(((MemScan)sender).OnScanDone,sender);
             }
             else
             {
                 int count;
                 fl.Initialize();
-                
+
                 count = fl.Count;
                 listView1.VirtualListSize = count;
-                
+
                 button2.Enabled = true;
                 button3.Enabled = true;
                 progressBar1.Value = 0;
@@ -53,7 +52,7 @@ namespace CEPluginLibrary
 
         private void MemScanGuiUpdate(object sender, UInt64 TotalAddressesToScan, UInt64 CurrentlyScanned, UInt64 ResultsFound)
         {
-            //called from CE's main UI thread. Problematic if the form was created using a new thread
+
             if (this.InvokeRequired)
             {
                 this.BeginInvoke(((MemScan)sender).OnGuiUpdate, sender, TotalAddressesToScan, CurrentlyScanned, ResultsFound);
@@ -96,13 +95,13 @@ namespace CEPluginLibrary
             {
                 Value = textBox1.Text,
                 VarType = SelectedVarType()
-            });        
-            button2.Enabled = false;           
+            });
+            button2.Enabled = false;
         }
 
         private void PluginExampleForm_Load(object sender, EventArgs e)
         {
-           
+
             try
             {
                 ms = new MemScan();
@@ -116,10 +115,10 @@ namespace CEPluginLibrary
             {
                 Console.WriteLine(ex.Message);
             }
-           
+
 
             comboBox1.SelectedIndex = 2;
-            //listView1.VirtualListSize = 10;
+
         }
 
         private void listView1_RetrieveVirtualItem(object sender, RetrieveVirtualItemEventArgs e)
@@ -127,21 +126,21 @@ namespace CEPluginLibrary
             if (e.Item == null)
             {
                 e.Item = new ListViewItem();
-                e.Item.Text = fl.GetAddress(e.ItemIndex); //  "weee"+e.ItemIndex;
+                e.Item.Text = fl.GetAddress(e.ItemIndex);
                 e.Item.SubItems.Add(fl.GetValue(e.ItemIndex));
             }
-           
+
         }
 
         private void button3_Click(object sender, EventArgs e)
-        {            
+        {
             listView1.VirtualListSize = 0;
             ms.Reset();
         }
 
         private void button4_Click(object sender, EventArgs e)
         {
-            //you can also directly access lua without writing a wrapper first
+
             CESDKLua lua = CESDK.CESDK.currentPlugin.sdk.lua;
             int ProcessID = 0;
             IntPtr Handle = (IntPtr)0;
@@ -150,7 +149,7 @@ namespace CEPluginLibrary
             if (lua.IsFunction(-1))
             {
                 lua.PCall(0, 1);
-                ProcessID = (int)lua.ToInteger(-1);                
+                ProcessID = (int)lua.ToInteger(-1);
             }
             else
                 MessageBox.Show("Failure getting the ProcessID");
@@ -161,7 +160,7 @@ namespace CEPluginLibrary
             if (lua.IsFunction(-1))
             {
                 lua.PCall(0, 1);
-                Handle = (IntPtr)lua.ToInteger(-1);                
+                Handle = (IntPtr)lua.ToInteger(-1);
             }
             else
                 MessageBox.Show("Failure getting the ProcessHandle");

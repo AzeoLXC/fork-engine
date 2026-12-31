@@ -9,8 +9,8 @@
 
 typedef struct
 {
-  //UINT64 PA; //Physical address
-  //Virtual address is known by the index in the array
+
+
   UINT64 BitMask;
 } PageAllocationInfo, *PPageAllocationInfo;
 
@@ -29,9 +29,6 @@ extern QWORD MAXPHYADDRMASKPB;
 extern PPDPTE_PAE pml4table;
 
 
-
-
-
 void InitializeMM(UINT64 FirstFreeVirtualAddress);
 QWORD getTotalFreeMemory(QWORD *FullPages);
 
@@ -43,7 +40,7 @@ PPTE_PAE mapAddressAtPML4(QWORD address);
 void unmapAddressAtPML4(PPTE_PAE base);
 
 void mapPhysicalAddressToVirtualAddress(QWORD PhysicalAddress, QWORD VirtualAddress);
-void* mapMemory(void *destination, void *source, int size);  //maps a virtual memory region with the specified virtual memory region
+void* mapMemory(void *destination, void *source, int size);
 
 int mmFindMapPositionForSize(pcpuinfo cpuinfo, int size);
 
@@ -89,6 +86,6 @@ typedef void(*MMENUMPAGESCALLBACK)(QWORD VirtualAddress, QWORD PhysicalAddress, 
 int mmIsFreePage(void* address);
 
 void mmEnumAllPageEntries(MMENUMPAGESCALLBACK callbackfunction, int skipmapped, void *context);
-//void wtftest(void); //test routine to figure out why some memory gets paged out
 
-#endif //MM_H_
+
+#endif

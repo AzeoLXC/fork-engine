@@ -1,9 +1,4 @@
-/*
- * ceserver.h
- *
- *  Created on: Jul 18, 2011
- *      Author: erich
- */
+
 
 #ifndef CESERVER_H_
 #define CESERVER_H_
@@ -49,7 +44,7 @@
 #define CMD_VIRTUALQUERYEXFULL      31
 #define CMD_GETREGIONINFO           32
 #define CMD_GETABI                  33
-//4
+
 #define CMD_SET_CONNECTION_NAME     34
 
 #define CMD_CREATETOOLHELP32SNAPSHOTEX 35
@@ -60,10 +55,10 @@
 #define CMD_GETOPTIONVALUE          38
 #define CMD_SETOPTIONVALUE          39
 
-//when injection won't work but ptrace does:
+
 #define CMD_PTRACE_MMAP             40
 
-//returns a fake filehandle to be used by CE (handled by the internal handle list)
+
 #define CMD_OPENNAMEDPIPE           41
 #define CMD_PIPEREAD                42
 #define CMD_PIPEWRITE               43
@@ -85,17 +80,15 @@
 
 #define CMD_AOBSCAN					200
 
-//just in case I ever get over 255 commands this value will be reserved for a secondary command list (FF 00 -  FF 01 - ... - FF FE - FF FF 01 - FF FF 02 - .....
+
 #define CMD_COMMANDLIST2            255
 
-
-//extern char *versionstring;
 
 #pragma pack(1)
 typedef struct {
 	int version;
 	unsigned char stringsize;
-	//append the versionstring
+
 } CeVersion, *PCeVersion;
 
 typedef struct {
@@ -107,7 +100,7 @@ typedef struct {
     int result;
     int pid;
     int processnamesize;
-    //processname
+
 } CeProcessEntry, *PCeProcessEntry;
 
 typedef struct {
@@ -222,7 +215,7 @@ typedef struct {
 
 
 typedef struct {
-  uint64_t address; //0=fail
+  uint64_t address;
 } CeAllocOutput, *PCeAllocOutput;
 
 typedef struct {
@@ -250,14 +243,14 @@ typedef struct {
 typedef struct {
   HANDLE hProcess;
   uint32_t modulepathlength;
-  //modulepath
+
 } CeLoadModuleInput, *PCeLoadModuleInput;
 
 typedef struct {
   HANDLE hProcess;
   uint64_t dlopenaddress;
   uint32_t modulepathlength;
-  //modulepath
+
 } CeLoadModuleInputEx, *PCeLoadModuleInputEx;
 
 
@@ -293,7 +286,7 @@ typedef struct {
   HANDLE hPipe;
   uint32_t size;
   uint32_t timeout;
-  //data[size]
+
 } CeWritePipe, *PCeWritePipe;
 
 
@@ -305,7 +298,6 @@ typedef struct {
 	int protection;
 	int scansize;
 } CeAobScanInput, * PCeAobScanInput;
-
 
 
 #pragma pack()
@@ -333,4 +325,4 @@ extern __thread char* threadname;
   #define SHARED_LIBRARY
 #endif
 
-#endif /* CESERVER_H_ */
+#endif

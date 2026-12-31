@@ -6,12 +6,11 @@
 #endif
 
 
-//#define CUSTOM_DEBUG
 #ifdef CUSTOM_DEBUG
 #define DEBUG_CONSOLE 1
-#endif // CUSTOM_DEBUG
+#endif
 
-                                //yyyymmdd  (update each time the protocol gets updated)
+
 #define MONO_DATACOLLECTORVERSION 20240511
 
 #define MONO_TYPE_NAME_FORMAT_IL  0
@@ -194,7 +193,7 @@ typedef void* (__cdecl *MONO_JIT_INFO_GET_CODE_START)(void *jitinfo);
 typedef int (__cdecl *MONO_JIT_INFO_GET_CODE_SIZE)(void *jitinfo);
 
 typedef int (__cdecl *MONO_JIT_EXEC)(void *domain, void *assembly, int argc, char *argv[]);
-	
+
 
 typedef uint32_t (__cdecl *MONO_METHOD_GET_FLAGS)(void *method, uint32_t *iflags);
 typedef void* (__cdecl *MONO_METHOD_GET_HEADER)(void *method);
@@ -259,8 +258,6 @@ typedef void* (__cdecl *MONO_CLASS_GET_NESTED_TYPES)(void *klass, void* iter);
 typedef int (__cdecl *MONO_RUNTIME_IS_SHUTTING_DOWN)(void);
 
 
-
-//il2cpp:
 typedef UINT_PTR* (__cdecl *IL2CPP_DOMAIN_GET_ASSEMBLIES)(void * domain, SIZE_T *size);
 
 typedef int(__cdecl *IL2CPP_IMAGE_GET_CLASS_COUNT)(void* image);
@@ -299,7 +296,7 @@ private:
 	MONO_CLASS_GET_NAME mono_class_get_name;
 	MONO_CLASS_GET_NAMESPACE mono_class_get_namespace;
 	MONO_CLASS_GET_PARENT mono_class_get_parent;
-	MONO_CLASS_GET_IMAGE mono_class_get_image;	
+	MONO_CLASS_GET_IMAGE mono_class_get_image;
 	MONO_CLASS_VTABLE mono_class_vtable;
 	MONO_CLASS_INSTANCE_SIZE mono_class_instance_size;
 	MONO_CLASS_FROM_MONO_TYPE mono_class_from_mono_type;
@@ -310,11 +307,11 @@ private:
 	MONO_DOMAIN_FOREACH mono_domain_foreach;
 	MONO_DOMAIN_SET mono_domain_set;
 	MONO_DOMAIN_GET mono_domain_get;
-	MONO_ASSEMBLY_FOREACH mono_assembly_foreach;	
+	MONO_ASSEMBLY_FOREACH mono_assembly_foreach;
 	MONO_ASSEMBLY_GET_IMAGE mono_assembly_get_image;
 	MONO_IMAGE_GET_ASSEMBLY mono_image_get_assembly;
 	MONO_ASSEMBLY_OPEN mono_assembly_open;
-		
+
 	MONO_IMAGE_GET_NAME mono_image_get_name;
 	MONO_IMAGE_GET_TABLE_INFO mono_image_get_table_info;
 	MONO_IMAGE_GET_FILENAME mono_image_get_filename;
@@ -351,12 +348,12 @@ private:
 	MONO_TYPE_GET_NAME mono_type_get_name;
 	MONO_TYPE_GET_TYPE mono_type_get_type;
 	MONO_TYPE_IS_BYREF mono_type_is_byref;
-	MONO_TYPE_GET_OBJECT mono_type_get_object; //return a ReflectionType* object
+	MONO_TYPE_GET_OBJECT mono_type_get_object;
 	IL2CPP_TYPE_GET_OBJECT il2cpp_type_get_object;
 	MONO_METHOD_GET_OBJECT mono_method_get_object;
 	IL2CPP_METHOD_GET_OBJECT il2cpp_method_get_object;
 	MONO_TYPE_IS_STRUCT mono_type_is_struct;
-	MONO_TYPE_GET_CLASS mono_type_get_class;													  
+	MONO_TYPE_GET_CLASS mono_type_get_class;
 	MONO_TYPE_GET_NAME_FULL mono_type_get_name_full;
 	MONO_FIELD_GET_FLAGS mono_field_get_flags;
 	MONO_FIELD_GET_VALUE_OBJECT mono_field_get_value_object;
@@ -385,7 +382,7 @@ private:
 	MONO_JIT_INFO_GET_CODE_START mono_jit_info_get_code_start;
 	MONO_JIT_INFO_GET_CODE_SIZE mono_jit_info_get_code_size;
 	MONO_JIT_EXEC mono_jit_exec;
-	
+
 	MONO_METHOD_HEADER_GET_CODE mono_method_header_get_code;
 	MONO_DISASM_CODE mono_disasm_code;
 
@@ -416,7 +413,6 @@ private:
 	MONO_CLASS_GET_NESTED_TYPES mono_class_get_nested_types;
 
 
-
 	MONO_METHOD_DESC_SEARCH_IN_IMAGE mono_method_desc_search_in_image;
 	MONO_RUNTIME_INVOKE mono_runtime_invoke;
 	MONO_RUNTIME_OBJECT_INIT mono_runtime_object_init;
@@ -427,7 +423,6 @@ private:
 	MONO_RUNTIME_IS_SHUTTING_DOWN mono_runtime_is_shutting_down;
 
 
-	//il2cpp
 	IL2CPP_FIELD_STATIC_GET_VALUE il2cpp_field_static_get_value;
 	IL2CPP_FIELD_STATIC_SET_VALUE il2cpp_field_static_set_value;
 
@@ -520,7 +515,7 @@ private:
 	void GetArrayElementSize();
 	void NewCSArray();
 	void IsIL2CPP();
-	void FillOptionalFunctionList(); //mainly for unixbased systems
+	void FillOptionalFunctionList();
 	void GetStaticFieldValue();
 	void SetStaticFieldValue();
 	void GetMonoDataCollectorVersion();
@@ -540,13 +535,5 @@ public:
 	void WriteString1(const char*);
 	void FreeString(char*);
 
-	//void *ReadObjectArray(void* domain);
-	//void FreeObjectArray(void *arr);
-	//int GetObjectArraySize(void *arr);
-	//void **GetObjectArrayArgs(void *arr);
 
-	//int GetObjectSize(int);
-	//void* ReadObject(void* domain, MonoTypeEnum type, void* addr);
-	//void WriteObject(void*);
-	//void WriteEmptyObject();
 };

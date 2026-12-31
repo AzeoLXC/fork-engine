@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #ifdef ANDROID
-//alternatively, registersymbol('_errno','__errno')
+
 int *__cdecl __errno(void);
 #undef errno
 #define errno (*__errno())
@@ -24,13 +24,13 @@ extern int errno;
 #ifdef _WIN32
 #include <windowslite.h>
 
-    
+
 #else
 typedef int HANDLE;
 #endif
 
 #ifndef _WIN32
-int unlink(const char *_Filename); 
+int unlink(const char *_Filename);
 #endif
 
 
@@ -64,13 +64,13 @@ typedef struct
 {
   unsigned char *buf;
   int size;
-  int pos;  
+  int pos;
 } MemoryStream, *PMemoryStream;
 
 typedef struct
 {
   char *pipename;
-  char *debugname;  
+  char *debugname;
   HANDLE handle;
 } PipeConnection, *PPipeConnection;
 
@@ -82,32 +82,32 @@ void ms_read(PMemoryStream this, void* buf, int count)
 {
   if (this->pos+count>this->size)
     count=this->size-this->pos;
-  
-  memcpy(buf, &this->buf[this->pos], count);  
+
+  memcpy(buf, &this->buf[this->pos], count);
 }
 
 void ms_write(PMemoryStream this, void* buf, int count)
 {
   if ((buf==NULL) || (count==0))
     return;
-  
+
   while (this->pos+count>this->size)
   {
-    
+
     debug_log("Realloc memorystream: Old size=%d", this->size);
-    
+
     if (this->size<1048576)
       this->size*=2;
     else
       this->size+=1048576;
-    
+
     debug_log("Realloc memorystream: New size=%d", this->size);
-    
+
     this->buf=(unsigned char*)realloc(this->buf, this->size);
   }
-  
+
   memcpy(&this->buf[this->pos], buf, count);
-  
+
   this->pos+=count;
 }
 
@@ -164,7 +164,7 @@ void ms_writeString(PMemoryStream this, char *str)
   int l=0;
   if (str)
     l=strlen(str);
-  
+
   ms_writeWord(this, l);
   ms_write(this, str,l);
 }
@@ -174,12 +174,12 @@ PMemoryStream ms_create(int initialsize)
   PMemoryStream r=(PMemoryStream)malloc(sizeof(MemoryStream));
   if (initialsize==0)
     initialsize=32;
-  
+
   r->buf=(unsigned char *)malloc(initialsize);
   r->size=initialsize;
   r->pos=0;
-  
-  return r;  
+
+  return r;
 }
 
 void ms_destroy(PMemoryStream this)
@@ -189,18 +189,17 @@ void ms_destroy(PMemoryStream this)
     free(this->buf);
     this->buf=NULL;
   }
-  
+
   free(this);
-  
+
 }
 
-//-----PipeConnection----
 
 void ps_setDebugName(PPipeConnection this, char *name)
 {
   if (this->debugname)
     free(this->debugname);
-  
+
   this->debugname=strdup(name);
 }
 
@@ -208,25 +207,24 @@ ssize_t recvall (HANDLE s, void *buf, size_t size, int flags)
 {
   ssize_t totalreceived=0;
   ssize_t sizeleft=size;
-  unsigned char *buffer=(unsigned char*)buf;  
-  
- 
-  
+  unsigned char *buffer=(unsigned char*)buf;
+
+
   while (sizeleft>0)
   {
 #ifdef _WIN32
-   
-    DWORD br=0;       
+
+    DWORD br=0;
 
     if (ReadFile(s, &buffer[totalreceived], sizeleft, &br, NULL) == FALSE)
     {
-      //debug_log("recvall: ReadFile returned FALSE.  br=%d", br);
+
       if (br==0)
         return totalreceived;
     }
     else
     {
-     // debug_log("successfully read %d bytes", br);
+
     }
 
     totalreceived += br;
@@ -243,7 +241,7 @@ ssize_t recvall (HANDLE s, void *buf, size_t size, int flags)
     if (i==-1)
     {
       debug_log("recv returned -1\n");
-      
+
       if (errno==EINTR)
       {
         debug_log("errno = EINTR\n");
@@ -252,17 +250,17 @@ ssize_t recvall (HANDLE s, void *buf, size_t size, int flags)
       else
       {
         debug_log("Error during recvall ( %s ) ", strerror(errno));
-        return i; //read error, or disconnected
+        return i;
       }
 
     }
 
     totalreceived+=i;
     sizeleft-=i;
-#endif    
+#endif
   }
 
-  //printf("leave recvall\n");
+
   return totalreceived;
 }
 
@@ -285,7 +283,7 @@ ssize_t sendall (HANDLE s, void *buf, size_t size, int flags)
 
     totalsent += bw;
     sizeleft-= bw;
-#else    
+#else
     ssize_t i=send(s, &buffer[totalsent], sizeleft, flags);
 
     if (i==0)
@@ -306,7 +304,7 @@ ssize_t sendall (HANDLE s, void *buf, size_t size, int flags)
 
     totalsent+=i;
     sizeleft-=i;
-#endif    
+#endif
   }
 
   return totalsent;
@@ -315,19 +313,19 @@ ssize_t sendall (HANDLE s, void *buf, size_t size, int flags)
 
 void ps_read(PPipeConnection this, void* buf, int count)
 {
-  
+
   if (this->handle)
   {
     int r=recvall(this->handle, buf,count,0);
     if (r!=count)
     {
       debug_log("ps_read: r(%d)!=count(%d)", r,count);
-#ifdef _WIN32   
+#ifdef _WIN32
       CloseHandle(this->handle);
 #else
       close(this->handle);
-#endif      
-      debug_log("closed the handle");   
+#endif
+      debug_log("closed the handle");
       this->handle=0;
     }
   }
@@ -343,7 +341,7 @@ void ps_write(PPipeConnection this, void* buf, int count)
     unsigned char *cbuf;
     if (max>20)
       max=20;
-    
+
     cbuf=(unsigned char *)buf;
 
     debug_log("ps_write:");
@@ -351,22 +349,20 @@ void ps_write(PPipeConnection this, void* buf, int count)
       debug_log("buf[%d]=%.2x", i, cbuf[i]);
 
 
-
     int r=sendall(this->handle, buf,count,0);
     if (r!=count)
-    { 
-      debug_log("ps_write: r!=count");      
-#ifdef _WIN32         
+    {
+      debug_log("ps_write: r!=count");
+#ifdef _WIN32
       CloseHandle(this->handle);
 #else
       close(this->handle);
 #endif
-      debug_log("closed the handle");    
+      debug_log("closed the handle");
       this->handle=0;
     }
   }
 }
-
 
 
 uint8_t ps_readByte(PPipeConnection this)
@@ -420,32 +416,32 @@ void ps_writeQword(PPipeConnection this, uint64_t v)
 void ps_writeMemStream(PPipeConnection this, PMemoryStream ms)
 {
   ps_writeDword(this, ms->pos);
-  ps_write(this, ms->buf, ms->pos);      
+  ps_write(this, ms->buf, ms->pos);
 }
 
 void ps_writeMemStreamRaw(PPipeConnection this, PMemoryStream ms)
 {
     debug_log("ps_writeMemStreamRaw: Writing %d bytes", ms->pos);
-    ps_write(this, ms->buf, ms->pos);      
+    ps_write(this, ms->buf, ms->pos);
 }
 
 int ps_isvalid(PPipeConnection this)
 {
-  return this->handle!=0;  
+  return this->handle!=0;
 }
 
 void ps_destroy(PPipeConnection this)
-{  
+{
   debug_log("ps_destroy called");
   if (this)
   {
-  
+
     if (this->pipename)
     {
       debug_log("Freeing pipename %s", this->pipename);
       free(this->pipename);
     }
-    
+
     if (this->debugname)
     {
       debug_log("Freeing debugname");
@@ -453,79 +449,72 @@ void ps_destroy(PPipeConnection this)
     }
     else
       debug_log("no debugname to free");
-    
+
 
     if (this->handle)
     {
-      
-      
-#ifdef _WIN32  
+
+
+#ifdef _WIN32
       DisconnectNamedPipe(this->handle);
-      CloseHandle(this->handle);      
+      CloseHandle(this->handle);
 #else
       close(this->handle);
 #endif
     }
     else
       debug_log("no handle to close");
-    
-    
+
+
     debug_log("Freeing this");
-    free(this);  
+    free(this);
   }
-  
+
   debug_log("returning from ps_destroy");
 }
 
 
-
-
-//correct: 1D 01 2F 74 6D 70 2F 63 65 70 69 70 65 5F 43 45 4C 55 41 53 45 52 56 45 52 34 30 33 30
-//mine:    1D 01 2F 74 6D 70 2F 63 65 70 69 70 65 5F 43 45 4C 55 41 53 45 52 56 45 52 34 30 33 30
-
-  
 PipeConnection *CreateClientPipeConnection(char *name)
 {
     HANDLE pipehandle;
     debug_log("CreateClientPipeConnection(\"%s\")", name);
-  
+
     char pipename[300];
     struct sockaddr_un address;
-      
+
 #ifdef _WIN32
-    snprintf(pipename, 300, "%s%s", "\\\\.\\pipe\\", name);  
+    snprintf(pipename, 300, "%s%s", "\\\\.\\pipe\\", name);
 #else
-    #ifdef __APPLE__ 
+    #ifdef __APPLE__
     snprintf(pipename, 300, "/tmp/cepipe_%s", name);
     #else
     snprintf(pipename, 300, "%s", name);
     #endif
 #endif
-  
+
   debug_log("Connecting to pipe %s", pipename);
-    
-#ifdef _WIN32       
-  pipehandle=CreateFileA(pipename,GENERIC_READ | GENERIC_WRITE, 0, NULL,  OPEN_EXISTING, 0, 0);   
+
+#ifdef _WIN32
+  pipehandle=CreateFileA(pipename,GENERIC_READ | GENERIC_WRITE, 0, NULL,  OPEN_EXISTING, 0, 0);
 #else
   {
       debug_log("using named sockets as pipe");
       int s;
 
 
-    
       #ifdef __APPLE__
       memset(&address, 0, sizeof(address));
       strcpy(&address.sun_path[0], pipename);
       address.sun_path[strlen(pipename)]=0;
-      
+
       #else
       strcpy(&address.sun_path[1], pipename);
-      address.sun_path[0]=0; //abstract pipe
-      
+      address.sun_path[0]=0;
+
       #endif
       address.sun_family=AF_UNIX;
-    
-      
+
+
       debug_log("address.sun_path=%s",address.sun_path);
 
     int al=(int)SUN_LEN(&address);
@@ -533,7 +522,7 @@ PipeConnection *CreateClientPipeConnection(char *name)
 #ifdef __APPLE__
     address.sun_len=al;
 #endif
-    
+
     s=socket(AF_UNIX, SOCK_STREAM,0);
     if (s)
     {
@@ -552,57 +541,57 @@ PipeConnection *CreateClientPipeConnection(char *name)
     }
     else
       debug_log("failed creating socket");
-      
-        
+
+
   }
 #endif
 
   debug_log("CreateFileA returned %x", pipehandle);
 
-  PPipeConnection t=malloc(sizeof(PipeConnection));                      
+  PPipeConnection t=malloc(sizeof(PipeConnection));
   t->pipename=strdup(name);
   t->debugname=NULL;
   t->handle=pipehandle;
   return t;
-  
+
 }
 
 #define CreatePipeServer CreatePipeConnection
 PipeConnection *CreatePipeConnection(char *name)
 {
-  //single connect system
+
   int s;
   debug_log("CreatePipeConnection(\"%s\")\n",name);
-  
+
 #ifdef _WIN32
-  //windows:
+
   HANDLE pipehandle;
-  
+
   char pipename[300];
   snprintf(pipename, 300, "%s%s", "\\\\.\\pipe\\", name);
 
-  
+
   debug_log("Calling CreateNamedPipeA with name %s", pipename);
   pipehandle = CreateNamedPipeA(pipename, PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT, 1, 256 * 1024, 16, INFINITE, NULL);
   debug_log("pipehandle=%p", pipehandle);
-  
-  if ((pipehandle==NULL) || (pipehandle==INVALID_HANDLE_VALUE)) 
+
+  if ((pipehandle==NULL) || (pipehandle==INVALID_HANDLE_VALUE))
   {
-    //todo: UWP shit with duplicatehandle etc...
+
     return (void*)0;
   }
-  
+
   debug_log("Calling ConnectNamedPipe");
   ConnectNamedPipe(pipehandle, NULL);
   debug_log("ConnectNamedPipe returned. So there was a connection");
 
-  PPipeConnection t=malloc(sizeof(PipeConnection));                      
+  PPipeConnection t=malloc(sizeof(PipeConnection));
   t->pipename=strdup(name);
   t->debugname=NULL;
   t->handle=pipehandle;
   return t;
 #else
-  //not windows:
+
   s=socket(AF_UNIX, SOCK_STREAM,0);
   if (s)
   {
@@ -620,8 +609,8 @@ PipeConnection *CreatePipeConnection(char *name)
       strcpy(address.sun_path, path);
 
       int al=(int)SUN_LEN(&address);
-      
-#ifndef __APPLE__      
+
+#ifndef __APPLE__
       debug_log("al=%d\n",al);
 #else
       address.sun_path[0]=0;
@@ -654,9 +643,9 @@ PipeConnection *CreatePipeConnection(char *name)
                 {
                     debug_log("Connection accepted");
                     debug_log("Closing the listener");
-                    close(s); //stop listening
-                    
-                    PPipeConnection t=malloc(sizeof(PipeConnection));                      
+                    close(s);
+
+                    PPipeConnection t=malloc(sizeof(PipeConnection));
                     t->pipename=strdup(name);
                     t->debugname=NULL;
                     t->handle=a;
@@ -664,7 +653,7 @@ PipeConnection *CreatePipeConnection(char *name)
                 }
                 else
                 {
-                  debug_log("accept returned %d (%d - %s )", a, errno, strerror(errno));                    
+                  debug_log("accept returned %d (%d - %s )", a, errno, strerror(errno));
                   close(s);
                   break;
                 }

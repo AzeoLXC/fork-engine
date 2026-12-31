@@ -1,8 +1,3 @@
-/*
- Parts of this code are completly copy/pasted from Toby Opferman driver development articles
- Other parts have been modified slightly
- */
-
 
 
 #include "ntifs.h"
@@ -15,7 +10,7 @@ KSPIN_LOCK SendLock;
 
 NTSTATUS TdiFuncs_OpenTransportAddress(PHANDLE pTdiHandle, PFILE_OBJECT *pFileObject)
 {
-		NTSTATUS ntStatus = STATUS_INSUFFICIENT_RESOURCES;	
+		NTSTATUS ntStatus = STATUS_INSUFFICIENT_RESOURCES;
 		UNICODE_STRING usTdiDriverNameString;
 		OBJECT_ATTRIBUTES oaTdiDriverNameAttributes;
 		char DataBlob[sizeof(FILE_FULL_EA_INFORMATION) + TDI_TRANSPORT_ADDRESS_LENGTH + 300] = {0};
@@ -28,7 +23,7 @@ NTSTATUS TdiFuncs_OpenTransportAddress(PHANDLE pTdiHandle, PFILE_OBJECT *pFileOb
 
 		RtlInitUnicodeString(&usTdiDriverNameString, L"\\Device\\TCP");
 		InitializeObjectAttributes(&oaTdiDriverNameAttributes,&usTdiDriverNameString,
-			OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE, 
+			OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE,
 			NULL,NULL);
 
 		RtlCopyMemory(&pExtendedAttributesInformation->EaName,TdiTransportAddress,TDI_TRANSPORT_ADDRESS_LENGTH);
@@ -47,19 +42,19 @@ NTSTATUS TdiFuncs_OpenTransportAddress(PHANDLE pTdiHandle, PFILE_OBJECT *pFileOb
 
 		dwEASize = sizeof(DataBlob);
 
-		ntStatus = ZwCreateFile(pTdiHandle, FILE_READ_EA | FILE_WRITE_EA | FILE_READ_DATA , 
-									&oaTdiDriverNameAttributes, 
-									&IoStatusBlock, NULL, FILE_ATTRIBUTE_NORMAL, 0, FILE_OPEN_IF, 0, 
+		ntStatus = ZwCreateFile(pTdiHandle, FILE_READ_EA | FILE_WRITE_EA | FILE_READ_DATA ,
+									&oaTdiDriverNameAttributes,
+									&IoStatusBlock, NULL, FILE_ATTRIBUTE_NORMAL, 0, FILE_OPEN_IF, 0,
 									pExtendedAttributesInformation, dwEASize);
 
 		if (NT_SUCCESS(ntStatus))
 		{
 
 			ntStatus = ObReferenceObjectByHandle(*pTdiHandle,
-                        GENERIC_READ | GENERIC_WRITE, 
-                        NULL, 
-                        KernelMode, 
-                        (PVOID *)pFileObject, NULL);  
+                        GENERIC_READ | GENERIC_WRITE,
+                        NULL,
+                        KernelMode,
+                        (PVOID *)pFileObject, NULL);
 			if (!NT_SUCCESS(ntStatus))
 				ZwClose(*pTdiHandle);
 		}
@@ -74,33 +69,33 @@ NTSTATUS TdiFuncs_OpenConnection(PHANDLE pTdiHandle, PFILE_OBJECT *pFileObject)
     UNICODE_STRING usTdiDriverNameString;
     OBJECT_ATTRIBUTES oaTdiDriverNameAttributes;
     IO_STATUS_BLOCK IoStatusBlock;
-    char DataBlob[sizeof(FILE_FULL_EA_INFORMATION) + 
+    char DataBlob[sizeof(FILE_FULL_EA_INFORMATION) +
               TDI_CONNECTION_CONTEXT_LENGTH + 300] = {0};
-    PFILE_FULL_EA_INFORMATION pExtendedAttributesInformation = 
+    PFILE_FULL_EA_INFORMATION pExtendedAttributesInformation =
                     (PFILE_FULL_EA_INFORMATION)&DataBlob;
     UINT dwEASize = 0;
-        
+
 	RtlInitUnicodeString(&usTdiDriverNameString, L"\\Device\\TCP");
-    InitializeObjectAttributes(&oaTdiDriverNameAttributes, 
-            &usTdiDriverNameString, 
-            OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE, 
+    InitializeObjectAttributes(&oaTdiDriverNameAttributes,
+            &usTdiDriverNameString,
+            OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE,
             NULL, NULL);
 
-	
-    RtlCopyMemory(&pExtendedAttributesInformation->EaName, 
+
+    RtlCopyMemory(&pExtendedAttributesInformation->EaName,
                         TdiConnectionContext, TDI_CONNECTION_CONTEXT_LENGTH);
 
-    pExtendedAttributesInformation->EaNameLength = 
+    pExtendedAttributesInformation->EaNameLength =
                                           TDI_CONNECTION_CONTEXT_LENGTH;
-    pExtendedAttributesInformation->EaValueLength = 
-                                       TDI_CONNECTION_CONTEXT_LENGTH; 
- 
+    pExtendedAttributesInformation->EaValueLength =
+                                       TDI_CONNECTION_CONTEXT_LENGTH;
+
     dwEASize = sizeof(DataBlob);
 
-	ntStatus = ZwCreateFile(pTdiHandle, 
+	ntStatus = ZwCreateFile(pTdiHandle,
         FILE_READ_DATA | FILE_READ_EA | FILE_WRITE_EA, &oaTdiDriverNameAttributes,
-         &IoStatusBlock, NULL, 
-         FILE_ATTRIBUTE_NORMAL, 0, FILE_OPEN_IF, 0, 
+         &IoStatusBlock, NULL,
+         FILE_ATTRIBUTE_NORMAL, 0, FILE_OPEN_IF, 0,
          pExtendedAttributesInformation, dwEASize);
 
 	DbgPrint("status= %x\n",ntStatus);
@@ -108,19 +103,19 @@ NTSTATUS TdiFuncs_OpenConnection(PHANDLE pTdiHandle, PFILE_OBJECT *pFileObject)
 
      if(NT_SUCCESS(ntStatus))
      {
-         ntStatus = ObReferenceObjectByHandle(*pTdiHandle, 
-                          GENERIC_READ | GENERIC_WRITE, 
-                          NULL, KernelMode, 
-                         (PVOID *)pFileObject, NULL);      
+         ntStatus = ObReferenceObjectByHandle(*pTdiHandle,
+                          GENERIC_READ | GENERIC_WRITE,
+                          NULL, KernelMode,
+                         (PVOID *)pFileObject, NULL);
 
-		  
+
          if(!NT_SUCCESS(ntStatus))
          {
              DbgPrint("ObReferenceObjectByHandle failed\n");
              ZwClose(*pTdiHandle);
          }
      }
-	 
+
      return ntStatus;
 }
 
@@ -141,8 +136,8 @@ NTSTATUS TdiFuncs_AssociateTransportAndConnection(HANDLE hTransportAddress, PFIL
     {
         TdiBuildAssociateAddress(pIrp, pTdiDevice, pfoConnection, NULL, NULL, hTransportAddress);
         ntStatus = IoCallDriver(pTdiDevice, pIrp);
-        
-        if(ntStatus == STATUS_PENDING) //no completion routine given so use the event to wait
+
+        if(ntStatus == STATUS_PENDING)
         {
             KeWaitForSingleObject(&TdiCompleteEvent, Executive, KernelMode, FALSE, NULL);
             ntStatus = IoStatusBlock.Status;
@@ -168,7 +163,7 @@ NTSTATUS TdiFuncs_DisAssociateTransportAndConnection(PFILE_OBJECT pfoConnection)
     {
         TdiBuildDisassociateAddress(pIrp, pTdiDevice, pfoConnection, NULL, NULL);
         ntStatus = IoCallDriver(pTdiDevice, pIrp);
-        
+
         if(ntStatus == STATUS_PENDING)
         {
             KeWaitForSingleObject(&TdiCompleteEvent, Executive, KernelMode, FALSE, NULL);
@@ -190,12 +185,12 @@ NTSTATUS TdiFuncs_SetEventHandler(PFILE_OBJECT pfoTdiFileObject, LONG InEventTyp
 	DbgPrint("SetEventHandler:\n");
     KeInitializeEvent(&TdiCompletionContext, NotificationEvent, FALSE);
 
-    pTdiDevice = IoGetRelatedDeviceObject(pfoTdiFileObject);    
+    pTdiDevice = IoGetRelatedDeviceObject(pfoTdiFileObject);
 	DbgPrint("pTdiDevice=%p\n",pTdiDevice);
     pIrp = TdiBuildInternalDeviceControlIrp(TDI_SET_EVENT_HANDLER, pTdiDevice, pfoConnection, &TdiCompletionContext, &IoStatusBlock);
 
     if(pIrp)
-    {        
+    {
         TdiBuildSetEventHandler(pIrp, pTdiDevice, pfoTdiFileObject, NULL, NULL, InEventType, InEventHandler, InEventContext);
 
 		DbgPrint("Calling IoCallDriver\n");
@@ -236,7 +231,7 @@ NTSTATUS TdiFuncs_Disconnect(PFILE_OBJECT pfoConnection)
 		RtlZeroMemory(&remotenoderequest,sizeof(TDI_CONNECTION_INFORMATION));
 		remotenoderequest.Options=0;
 		remotenoderequest.OptionsLength=sizeof(ULONG);
-	
+
         TdiBuildDisconnect(pIrp, pTdiDevice,pfoConnection, NULL,NULL,NULL,TDI_DISCONNECT_ABORT,NULL,NULL);
 
         ntStatus = IoCallDriver(pTdiDevice, pIrp);
@@ -270,7 +265,7 @@ NTSTATUS TdiFuncs_Listen(PFILE_OBJECT pfoConnection)
 		RtlZeroMemory(&remotenoderequest,sizeof(TDI_CONNECTION_INFORMATION));
 		remotenoderequest.Options=0;
 		remotenoderequest.OptionsLength=sizeof(ULONG);
-	
+
         TdiBuildListen(pIrp, pTdiDevice,pfoConnection, NULL, NULL,0,&remotenoderequest,NULL);
 
         ntStatus = IoCallDriver(pTdiDevice, pIrp);
@@ -280,7 +275,7 @@ NTSTATUS TdiFuncs_Listen(PFILE_OBJECT pfoConnection)
             ntStatus = IoStatusBlock.Status;
         }
 
-		DbgPrint("Done waiting:%x\n",ntStatus);		
+		DbgPrint("Done waiting:%x\n",ntStatus);
     }
 
     return ntStatus;
@@ -294,7 +289,7 @@ NTSTATUS TdiFuncs_Receive(PFILE_OBJECT pfoConnection, PVOID pBuffer, UINT uiRece
     IO_STATUS_BLOCK IoStatusBlock = {0};
     PDEVICE_OBJECT pTdiDevice;
     PMDL pReceiveMdl;
-	
+
     KeInitializeEvent(&TdiListenCompleteEvent, NotificationEvent, FALSE);
 
     pTdiDevice = IoGetRelatedDeviceObject(pfoConnection);
@@ -313,15 +308,15 @@ NTSTATUS TdiFuncs_Receive(PFILE_OBJECT pfoConnection, PVOID pBuffer, UINT uiRece
         };
 
         if(pReceiveMdl)
-        {    
+        {
             pIrp = TdiBuildInternalDeviceControlIrp(TDI_RECEIVE, pTdiDevice, pfoConnection,  &TdiListenCompleteEvent, &IoStatusBlock);
-        
+
             if(pIrp)
             {
                 TdiBuildReceive(pIrp, pTdiDevice, pfoConnection, NULL, NULL, pReceiveMdl, TDI_RECEIVE_NORMAL , uiReceiveLength);
 
                 ntStatus = IoCallDriver(pTdiDevice, pIrp);
-        
+
                 if(ntStatus == STATUS_PENDING)
                     KeWaitForSingleObject(&TdiListenCompleteEvent, Executive, KernelMode, FALSE, NULL);
 
@@ -350,26 +345,26 @@ NTSTATUS TdiFuncs_Send(PFILE_OBJECT pfoConnection, PVOID pData, UINT uiSendLengt
     pSendMdl = IoAllocateMdl((PCHAR )pData, uiSendLength, FALSE, FALSE, NULL);
 
     if(pSendMdl)
-    {		
-        __try 
+    {
+        __try
 		{
             MmProbeAndLockPages(pSendMdl, KernelMode, IoModifyAccess);
         }
-		__except (EXCEPTION_EXECUTE_HANDLER) 
+		__except (EXCEPTION_EXECUTE_HANDLER)
 		{
                 IoFreeMdl(pSendMdl);
                 pSendMdl = NULL;
         };
 
         if(pSendMdl)
-        {    
+        {
 			pIrp = TdiBuildInternalDeviceControlIrp(TDI_SEND, pTdiDevice, pfoConnection,  &TdiCompleteEvent, &IoStatusBlock);
-        
+
             if(pIrp)
             {
                 TdiBuildSend(pIrp, pTdiDevice, pfoConnection, NULL, NULL, pSendMdl, 0, uiSendLength);
                 ntStatus = IoCallDriver(pTdiDevice, pIrp);
-        
+
                 if(ntStatus == STATUS_PENDING)
                     KeWaitForSingleObject(&TdiCompleteEvent, Executive, KernelMode, FALSE, NULL);
 
@@ -413,11 +408,11 @@ void InitServer(void)
 			ntStatus=TdiFuncs_AssociateTransportAndConnection(TdiHandleTransport,FileObjectConnection);
 			if (NT_SUCCESS(ntStatus))
 			{
-				
+
 				DbgPrint("AssociateTransportAndConnection successfull:%d\n",KeGetCurrentIrql());
 				ntStatus=TdiFuncs_SetEventHandler(FileObjectTransport,TDI_EVENT_DISCONNECT,ClientEventDisconnect,NULL);
 				if (NT_SUCCESS(ntStatus))
-					DbgPrint("Registered Disconnect Event\n");				
+					DbgPrint("Registered Disconnect Event\n");
 			}
 			else
 				DbgPrint("AssociateTransportAndConnection failed!\n");
@@ -425,7 +420,7 @@ void InitServer(void)
 
 		}
 		else
-			DbgPrint("OpenConnection Failed\n");            
+			DbgPrint("OpenConnection Failed\n");
 
 
 	}
@@ -435,14 +430,14 @@ void InitServer(void)
 
 BOOLEAN Listen()
 {
-	connected=NT_SUCCESS(TdiFuncs_Listen(FileObjectConnection)); 	
+	connected=NT_SUCCESS(TdiFuncs_Listen(FileObjectConnection));
 	return connected;
 }
 
 
 BOOLEAN Send(PVOID Buffer,ULONG size)
 {
-	//only call with paged memory, do not point directly to a address in the memory of a process
+
 	ULONG DataSent=0,DataSent2=0;
 	PCHAR b=Buffer;
 	NTSTATUS ntStatus;
@@ -458,7 +453,7 @@ BOOLEAN Send(PVOID Buffer,ULONG size)
 	DbgPrint("ZwWaitForSingleObject:ntStatus=%x\n",ntStatus);
 
 	if (NT_SUCCESS(ntStatus))
-	{		
+	{
 		__try
 		{
 			__try
@@ -518,7 +513,7 @@ BOOLEAN Disconnect()
     NTSTATUS ntStatus;
 	ntStatus=TdiFuncs_Disconnect(FileObjectConnection);
 
-	//if NT_SUCCESS(ntStatus)
+
 		connected=FALSE;
 	return NT_SUCCESS(ntStatus);
 }

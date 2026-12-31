@@ -20,35 +20,28 @@ NTSYSAPI NTSTATUS NTAPI ZwQueryInformationThread(IN HANDLE ThreadHandle, IN THRE
 
 
 NTSTATUS LoadFile(PUNICODE_STRING filename, PVOID *buffer, DWORD *size)
-/*
-Loads the specified file into paged memory
-pre: filename must be valid
-post: 
-  buffer will get a pointer to the loaded file
-  Size will get the size of the file
 
-Caller is responsible for calling ExFreePool on the buffer
-*/
+
 {
 	HANDLE hFile;
 	OBJECT_ATTRIBUTES oa;
 	FILE_STANDARD_INFORMATION fsi;
 	IO_STATUS_BLOCK statusblock;
-	NTSTATUS s=STATUS_UNSUCCESSFUL;	
+	NTSTATUS s=STATUS_UNSUCCESSFUL;
 
 	InitializeObjectAttributes(&oa, filename, 0, NULL, NULL);
 	s=ZwCreateFile(&hFile,SYNCHRONIZE|STANDARD_RIGHTS_READ , &oa, &statusblock, NULL, FILE_SYNCHRONOUS_IO_NONALERT| FILE_ATTRIBUTE_NORMAL, 0, FILE_OPEN, 0, NULL, 0);
 
 	if (s==STATUS_SUCCESS)
-	{	
+	{
 		s=ZwQueryInformationFile(hFile, &statusblock, &fsi, sizeof(fsi),  FileStandardInformation);
 
 		if (fsi.EndOfFile.HighPart==0)
 		{
-			
+
 			*size=fsi.EndOfFile.LowPart;
-			*buffer=ExAllocatePool(PagedPool, fsi.EndOfFile.LowPart);	 //caller MUST free this
-			
+			*buffer=ExAllocatePool(PagedPool, fsi.EndOfFile.LowPart);
+
 
 			if (*buffer)
 			{
@@ -62,10 +55,10 @@ Caller is responsible for calling ExFreePool on the buffer
 				if (s==STATUS_SUCCESS)
 					s=statusblock.Status;
 
-				if (s!=STATUS_SUCCESS) //read error, free the buffer		
-					ExFreePool(*buffer); 
+				if (s!=STATUS_SUCCESS)
+					ExFreePool(*buffer);
 			}
-			
+
 		}
 
 		ZwClose(hFile);
@@ -75,14 +68,13 @@ Caller is responsible for calling ExFreePool on the buffer
 }
 
 NTSTATUS CheckSignature(PVOID buffer, DWORD buffersize, PVOID sig, DWORD sigsize)
-/*
-Calculates a hash from the buffer and then checks the signature
-*/
+
+
 {
 	NTSTATUS s=STATUS_UNSUCCESSFUL;
 	BCRYPT_ALG_HANDLE hashAlgoritm;
 
-	s=BCryptOpenAlgorithmProvider(&hashAlgoritm, BCRYPT_SHA512_ALGORITHM, NULL, 0); 
+	s=BCryptOpenAlgorithmProvider(&hashAlgoritm, BCRYPT_SHA512_ALGORITHM, NULL, 0);
 	if (s==STATUS_SUCCESS)
 	{
 		DbgPrint("Created a hash algoritm\n");
@@ -90,7 +82,7 @@ Calculates a hash from the buffer and then checks the signature
 		{
 			DWORD objectlength;
 			ULONG size;
-			s=BCryptGetProperty(hashAlgoritm, BCRYPT_OBJECT_LENGTH, (PUCHAR)&objectlength, sizeof(DWORD), &size, 0);  
+			s=BCryptGetProperty(hashAlgoritm, BCRYPT_OBJECT_LENGTH, (PUCHAR)&objectlength, sizeof(DWORD), &size, 0);
 			if (s==STATUS_SUCCESS)
 			{
 				BCRYPT_HASH_HANDLE hHash;
@@ -98,14 +90,14 @@ Calculates a hash from the buffer and then checks the signature
 
 				if (pbHashObject)
 				{
-					s=BCryptCreateHash(hashAlgoritm, &hHash, pbHashObject, objectlength, (PUCHAR)NULL, 0, 0); 
+					s=BCryptCreateHash(hashAlgoritm, &hHash, pbHashObject, objectlength, (PUCHAR)NULL, 0, 0);
 					if (s==STATUS_SUCCESS)
 					{
-						s=BCryptHashData(hHash, buffer, buffersize, 0);  
+						s=BCryptHashData(hHash, buffer, buffersize, 0);
 						if (s==STATUS_SUCCESS)
 						{
 							DWORD hashlength;
-							s=BCryptGetProperty(hashAlgoritm, BCRYPT_HASH_LENGTH, (PUCHAR)&hashlength, sizeof(DWORD), &size, 0); 
+							s=BCryptGetProperty(hashAlgoritm, BCRYPT_HASH_LENGTH, (PUCHAR)&hashlength, sizeof(DWORD), &size, 0);
 							if (s==STATUS_SUCCESS)
 							{
 								PUCHAR pbHashBuffer=ExAllocatePool(PagedPool, hashlength);
@@ -114,13 +106,13 @@ Calculates a hash from the buffer and then checks the signature
 									s=BCryptFinishHash(hHash, pbHashBuffer, hashlength, 0);
 									if (s==STATUS_SUCCESS)
 									{
-										BCRYPT_ALG_HANDLE SignAlgoritm;															
-										s=BCryptOpenAlgorithmProvider(&SignAlgoritm, BCRYPT_ECDSA_P521_ALGORITHM, NULL, 0);   
+										BCRYPT_ALG_HANDLE SignAlgoritm;
+										s=BCryptOpenAlgorithmProvider(&SignAlgoritm, BCRYPT_ECDSA_P521_ALGORITHM, NULL, 0);
 
 										if (s==STATUS_SUCCESS)
 										{
 											BCRYPT_KEY_HANDLE hKey;
-											s=BCryptImportKeyPair(SignAlgoritm, 0, BCRYPT_ECCPUBLIC_BLOB, &hKey, publicKey, 140, 0);   
+											s=BCryptImportKeyPair(SignAlgoritm, 0, BCRYPT_ECCPUBLIC_BLOB, &hKey, publicKey, 140, 0);
 											if (s==STATUS_SUCCESS)
 											{
 												s=BCryptVerifySignature(hKey, NULL, pbHashBuffer, hashlength, sig, sigsize, 0);
@@ -129,12 +121,12 @@ Calculates a hash from the buffer and then checks the signature
 													DbgPrint("Valid signature");
 												}
 												else
-												{													
-													//Invalid signature. Wait a bit before returning
+												{
+
 													LARGE_INTEGER timeout;
-													timeout.QuadPart=-(LONGLONG)2* 10 * 1000 * 1000; // WDF_REL_TIMEOUT_IN_SEC(2);
+													timeout.QuadPart=-(LONGLONG)2* 10 * 1000 * 1000;
 													KeDelayExecutionThread(UserMode, FALSE, &timeout);
-													DbgPrint("Signature failure: %x\n", s);																	
+													DbgPrint("Signature failure: %x\n", s);
 												}
 
 												BCryptDestroyKey(hKey);
@@ -163,7 +155,7 @@ Calculates a hash from the buffer and then checks the signature
 						else
 							DbgPrint("Failure hashing data\n");
 
-						BCryptDestroyHash(hHash); 
+						BCryptDestroyHash(hHash);
 					}
 					else
 						DbgPrint("CreateHash failed\n");
@@ -183,7 +175,7 @@ Calculates a hash from the buffer and then checks the signature
 	else
 		DbgPrint("Failed getting a hash algoritm\n");
 
-	//DbgPrint("returning %x\n", s);
+
 	return s;
 }
 
@@ -212,10 +204,10 @@ NTSTATUS TestProcess(PIMAGE_DOS_HEADER buf, DWORD size)
 			if (((UINT_PTR)buf + sections[i].PointerToRawData + sections[i].SizeOfRawData) >= maxAddress)
 				return STATUS_UNSUCCESSFUL;
 
-			//BSOD on purpose if this isn't a match
+
 			if (RtlCompareMemory((void*)(0x00400000 + sections[i].VirtualAddress), (void*)((UINT_PTR)buf + sections[i].PointerToRawData), sections[i].SizeOfRawData) == sections[i].SizeOfRawData)
 			{
-				//seems ok. Confirm the caller is from this .text section
+
 
 				UINT_PTR startaddress;
 				DWORD length;
@@ -242,7 +234,7 @@ NTSTATUS CheckSignatureOfFile(PUNICODE_STRING originalpath, BOOL isProcess)
 	NTSTATUS s=STATUS_UNSUCCESSFUL;
 	PVOID file=NULL;
 	DWORD filesize;
-	
+
 	PVOID sig=NULL;
 	DWORD sigsize;
 
@@ -251,7 +243,6 @@ NTSTATUS CheckSignatureOfFile(PUNICODE_STRING originalpath, BOOL isProcess)
 	PUNICODE_STRING path=&p;
 
 	DbgPrint("CheckSignatureOfFile: ");
-
 
 
 	p.Buffer=MyBuffer;
@@ -263,7 +254,6 @@ NTSTATUS CheckSignatureOfFile(PUNICODE_STRING originalpath, BOOL isProcess)
 		DbgPrint("Failure duplicating path: %x\n", s);
 		return s;
 	}
-	
 
 
 	s=LoadFile(path, &file, &filesize);
@@ -273,36 +263,33 @@ NTSTATUS CheckSignatureOfFile(PUNICODE_STRING originalpath, BOOL isProcess)
 		s=RtlAppendUnicodeToString(path, L".sig");
 		if (s==STATUS_SUCCESS)
 		{
-			s=LoadFile(path, &sig, &sigsize);	
+			s=LoadFile(path, &sig, &sigsize);
 
 			if (s==STATUS_SUCCESS)
 			{
-				s=CheckSignature(file,filesize,sig,sigsize);		
+				s=CheckSignature(file,filesize,sig,sigsize);
 				ExFreePool(sig);
 
-				if ((s == STATUS_SUCCESS) && isProcess) //one extra check to see if it's actually CE and not just something renamed afterwards
-					s=TestProcess((PIMAGE_DOS_HEADER)file, filesize);				
+				if ((s == STATUS_SUCCESS) && isProcess)
+					s=TestProcess((PIMAGE_DOS_HEADER)file, filesize);
 			}
 			else
 				DbgPrint("Failure loading %S\n", path->Buffer);
 		}
-	
+
 		ExFreePool(file);
 	}
 	else
 		DbgPrint("Failure loading %S\n", path->Buffer);
-		
 
-	//DbgPrint("returning %x\n", s);
+
 	return s;
 }
 
 
-
 NTSTATUS SecurityCheck(void)
-/*
-Checks the current process for a valid signature
-*/
+
+
 {
 
 	NTSTATUS s=STATUS_UNSUCCESSFUL;
@@ -314,14 +301,13 @@ Checks the current process for a valid signature
 		return STATUS_UNSUCCESSFUL;
 
 
-				
 	if (ZwQueryInformationProcess(ZwCurrentProcess(), ProcessImageFileName, buffer, MAX_PATH*2, &length)==STATUS_SUCCESS)
 	{
 		path->MaximumLength=MAX_PATH*2;
 		s=CheckSignatureOfFile(path,1);
-		//DbgPrint("returning %x\n", s);
+
 		return s;
 	}
 	else
-		return STATUS_UNSUCCESSFUL;	
+		return STATUS_UNSUCCESSFUL;
 }

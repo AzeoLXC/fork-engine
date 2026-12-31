@@ -30,25 +30,23 @@
 #include "lvm.h"
 
 
-
 const char lua_ident[] =
   "$LuaVersion: " LUA_COPYRIGHT " $"
   "$LuaAuthors: " LUA_AUTHORS " $";
 
 
-/* value at a non-valid index */
 #define NONVALIDVALUE		cast(TValue *, luaO_nilobject)
 
-/* corresponding test */
+
 #define isvalid(o)	((o) != luaO_nilobject)
 
-/* test for pseudo index */
+
 #define ispseudo(i)		((i) <= LUA_REGISTRYINDEX)
 
-/* test for upvalue */
+
 #define isupvalue(i)		((i) < LUA_REGISTRYINDEX)
 
-/* test for valid but not pseudo index */
+
 #define isstackindex(i, o)	(isvalid(o) && !ispseudo(i))
 
 #define api_checkvalidindex(l,o)  api_check(l, isvalid(o), "invalid index")
@@ -65,17 +63,17 @@ static TValue *index2addr (lua_State *L, int idx) {
     if (o >= L->top) return NONVALIDVALUE;
     else return o;
   }
-  else if (!ispseudo(idx)) {  /* negative index */
+  else if (!ispseudo(idx)) {
     api_check(L, idx != 0 && -idx <= L->top - (ci->func + 1), "invalid index");
     return L->top + idx;
   }
   else if (idx == LUA_REGISTRYINDEX)
     return &G(L)->l_registry;
-  else {  /* upvalues */
+  else {
     idx = LUA_REGISTRYINDEX - idx;
     api_check(L, idx <= MAXUPVAL + 1, "upvalue index too large");
-    if (ttislcf(ci->func))  /* light C function? */
-      return NONVALIDVALUE;  /* it has no upvalues */
+    if (ttislcf(ci->func))
+      return NONVALIDVALUE;
     else {
       CClosure *func = clCvalue(ci->func);
       return (idx <= func->nupvalues) ? &func->upvalue[idx-1] : NONVALIDVALUE;
@@ -84,10 +82,6 @@ static TValue *index2addr (lua_State *L, int idx) {
 }
 
 
-/*
-** to be called by 'lua_checkstack' in protected mode, to grow stack
-** capturing memory errors
-*/
 static void growstack (lua_State *L, void *ud) {
   int size = *(int *)ud;
   luaD_growstack(L, size);
@@ -99,17 +93,17 @@ LUA_API int lua_checkstack (lua_State *L, int n) {
   CallInfo *ci = L->ci;
   lua_lock(L);
   api_check(L, n >= 0, "negative 'n'");
-  if (L->stack_last - L->top > n)  /* stack large enough? */
-    res = 1;  /* yes; check is OK */
-  else {  /* no; need to grow stack */
+  if (L->stack_last - L->top > n)
+    res = 1;
+  else {
     int inuse = cast_int(L->top - L->stack) + EXTRA_STACK;
-    if (inuse > LUAI_MAXSTACK - n)  /* can grow without overflow? */
-      res = 0;  /* no */
-    else  /* try to grow stack */
+    if (inuse > LUAI_MAXSTACK - n)
+      res = 0;
+    else
       res = (luaD_rawrunprotected(L, &growstack, &n) == LUA_OK);
   }
   if (res && ci->top < L->top + n)
-    ci->top = L->top + n;  /* adjust frame top */
+    ci->top = L->top + n;
   lua_unlock(L);
   return res;
 }
@@ -125,7 +119,7 @@ LUA_API void lua_xmove (lua_State *from, lua_State *to, int n) {
   from->top -= n;
   for (i = 0; i < n; i++) {
     setobj2s(to, to->top, from->top + i);
-    to->top++;  /* stack already checked by previous 'api_check' */
+    to->top++;
   }
   lua_unlock(to);
 }
@@ -148,15 +142,6 @@ LUA_API const lua_Number *lua_version (lua_State *L) {
 }
 
 
-
-/*
-** basic stack manipulation
-*/
-
-
-/*
-** convert an acceptable stack index into an absolute index
-*/
 LUA_API int lua_absindex (lua_State *L, int idx) {
   return (idx > 0 || ispseudo(idx))
          ? idx
@@ -180,16 +165,12 @@ LUA_API void lua_settop (lua_State *L, int idx) {
   }
   else {
     api_check(L, -(idx+1) <= (L->top - (func + 1)), "invalid new top");
-    L->top += idx+1;  /* 'subtract' index (index is negative) */
+    L->top += idx+1;
   }
   lua_unlock(L);
 }
 
 
-/*
-** Reverse the stack segment from 'from' to 'to'
-** (auxiliary to 'lua_rotate')
-*/
 static void reverse (lua_State *L, StkId from, StkId to) {
   for (; from < to; from++, to--) {
     TValue temp;
@@ -200,21 +181,17 @@ static void reverse (lua_State *L, StkId from, StkId to) {
 }
 
 
-/*
-** Let x = AB, where A is a prefix of length 'n'. Then,
-** rotate x n == BA. But BA == (A^r . B^r)^r.
-*/
 LUA_API void lua_rotate (lua_State *L, int idx, int n) {
   StkId p, t, m;
   lua_lock(L);
-  t = L->top - 1;  /* end of stack segment being rotated */
-  p = index2addr(L, idx);  /* start of segment */
+  t = L->top - 1;
+  p = index2addr(L, idx);
   api_checkstackindex(L, idx, p);
   api_check(L, (n >= 0 ? n : -n) <= (t - p + 1), "invalid 'n'");
-  m = (n >= 0 ? t - n : p - n - 1);  /* end of prefix */
-  reverse(L, p, m);  /* reverse the prefix with length 'n' */
-  reverse(L, m + 1, t);  /* reverse the suffix */
-  reverse(L, p, t);  /* reverse the entire segment */
+  m = (n >= 0 ? t - n : p - n - 1);
+  reverse(L, p, m);
+  reverse(L, m + 1, t);
+  reverse(L, p, t);
   lua_unlock(L);
 }
 
@@ -226,10 +203,10 @@ LUA_API void lua_copy (lua_State *L, int fromidx, int toidx) {
   to = index2addr(L, toidx);
   api_checkvalidindex(L, to);
   setobj(L, to, fr);
-  if (isupvalue(toidx))  /* function upvalue? */
+  if (isupvalue(toidx))
     luaC_barrier(L, clCvalue(L->ci->func), fr);
-  /* LUA_REGISTRYINDEX does not need gc barrier
-     (collector revisits it before finishing collection) */
+
+
   lua_unlock(L);
 }
 
@@ -240,12 +217,6 @@ LUA_API void lua_pushvalue (lua_State *L, int idx) {
   api_incr_top(L);
   lua_unlock(L);
 }
-
-
-
-/*
-** access functions (stack -> C)
-*/
 
 
 LUA_API int lua_type (lua_State *L, int idx) {
@@ -302,15 +273,15 @@ LUA_API int lua_rawequal (lua_State *L, int index1, int index2) {
 LUA_API void lua_arith (lua_State *L, int op) {
   lua_lock(L);
   if (op != LUA_OPUNM && op != LUA_OPBNOT)
-    api_checknelems(L, 2);  /* all other operations expect two operands */
-  else {  /* for unary operations, add fake 2nd operand */
+    api_checknelems(L, 2);
+  else {
     api_checknelems(L, 1);
     setobjs2s(L, L->top, L->top - 1);
     api_incr_top(L);
   }
-  /* first operand at top - 2, second at top - 1; result go to top - 2 */
+
   luaO_arith(L, op, L->top - 2, L->top - 1, L->top - 2);
-  L->top--;  /* remove second operand */
+  L->top--;
   lua_unlock(L);
 }
 
@@ -318,7 +289,7 @@ LUA_API void lua_arith (lua_State *L, int op) {
 LUA_API int lua_compare (lua_State *L, int index1, int index2, int op) {
   StkId o1, o2;
   int i = 0;
-  lua_lock(L);  /* may call tag method */
+  lua_lock(L);
   o1 = index2addr(L, index1);
   o2 = index2addr(L, index2);
   if (isvalid(o1) && isvalid(o2)) {
@@ -347,7 +318,7 @@ LUA_API lua_Number lua_tonumberx (lua_State *L, int idx, int *pisnum) {
   const TValue *o = index2addr(L, idx);
   int isnum = tonumber(o, &n);
   if (!isnum)
-    n = 0;  /* call to 'tonumber' may change 'n' even if it fails */
+    n = 0;
   if (pisnum) *pisnum = isnum;
   return n;
 }
@@ -358,7 +329,7 @@ LUA_API lua_Integer lua_tointegerx (lua_State *L, int idx, int *pisnum) {
   const TValue *o = index2addr(L, idx);
   int isnum = tointeger(o, &res);
   if (!isnum)
-    res = 0;  /* call to 'tointeger' may change 'n' even if it fails */
+    res = 0;
   if (pisnum) *pisnum = isnum;
   return res;
 }
@@ -373,14 +344,14 @@ LUA_API int lua_toboolean (lua_State *L, int idx) {
 LUA_API const char *lua_tolstring (lua_State *L, int idx, size_t *len) {
   StkId o = index2addr(L, idx);
   if (!ttisstring(o)) {
-    if (!cvt2str(o)) {  /* not convertible? */
+    if (!cvt2str(o)) {
       if (len != NULL) *len = 0;
       return NULL;
     }
-    lua_lock(L);  /* 'luaO_tostring' may create a new string */
+    lua_lock(L);
     luaO_tostring(L, o);
     luaC_checkGC(L);
-    o = index2addr(L, idx);  /* previous call may reallocate the stack */
+    o = index2addr(L, idx);
     lua_unlock(L);
   }
   if (len != NULL)
@@ -406,7 +377,7 @@ LUA_API lua_CFunction lua_tocfunction (lua_State *L, int idx) {
   if (ttislcf(o)) return fvalue(o);
   else if (ttisCclosure(o))
     return clCvalue(o)->f;
-  else return NULL;  /* not a C function */
+  else return NULL;
 }
 
 
@@ -441,12 +412,6 @@ LUA_API const void *lua_topointer (lua_State *L, int idx) {
 }
 
 
-
-/*
-** push functions (C -> stack)
-*/
-
-
 LUA_API void lua_pushnil (lua_State *L) {
   lua_lock(L);
   setnilvalue(L->top);
@@ -471,11 +436,6 @@ LUA_API void lua_pushinteger (lua_State *L, lua_Integer n) {
 }
 
 
-/*
-** Pushes on the stack a string with given length. Avoid using 's' when
-** 'len' == 0 (as 's' can be NULL in that case), due to later use of
-** 'memcmp' and 'memcpy'.
-*/
 LUA_API const char *lua_pushlstring (lua_State *L, const char *s, size_t len) {
   TString *ts;
   lua_lock(L);
@@ -496,7 +456,7 @@ LUA_API const char *lua_pushstring (lua_State *L, const char *s) {
     TString *ts;
     ts = luaS_new(L, s);
     setsvalue2s(L, L->top, ts);
-    s = getstr(ts);  /* internal copy's address */
+    s = getstr(ts);
   }
   api_incr_top(L);
   luaC_checkGC(L);
@@ -544,7 +504,7 @@ LUA_API void lua_pushcclosure (lua_State *L, lua_CFunction fn, int n) {
     L->top -= n;
     while (n--) {
       setobj2n(L, &cl->upvalue[n], L->top + n);
-      /* does not need barrier because closure is white */
+
     }
     setclCvalue(L, L->top, cl);
     api_incr_top(L);
@@ -556,7 +516,7 @@ LUA_API void lua_pushcclosure (lua_State *L, lua_CFunction fn, int n) {
 
 LUA_API void lua_pushboolean (lua_State *L, int b) {
   lua_lock(L);
-  setbvalue(L->top, (b != 0));  /* ensure that true is 1 */
+  setbvalue(L->top, (b != 0));
   api_incr_top(L);
   lua_unlock(L);
 }
@@ -577,12 +537,6 @@ LUA_API int lua_pushthread (lua_State *L) {
   lua_unlock(L);
   return (G(L)->mainthread == L);
 }
-
-
-
-/*
-** get functions (Lua -> stack)
-*/
 
 
 static int auxgetstr (lua_State *L, const TValue *t, const char *k) {
@@ -733,32 +687,25 @@ LUA_API int lua_getuservalue (lua_State *L, int idx) {
 }
 
 
-/*
-** set functions (stack -> Lua)
-*/
-
-/*
-** t[k] = value at the top of the stack (where 'k' is a string)
-*/
 static void auxsetstr (lua_State *L, const TValue *t, const char *k) {
   const TValue *slot;
   TString *str = luaS_new(L, k);
   api_checknelems(L, 1);
   if (luaV_fastset(L, t, str, slot, luaH_getstr, L->top - 1))
-    L->top--;  /* pop value */
+    L->top--;
   else {
-    setsvalue2s(L, L->top, str);  /* push 'str' (to make it a TValue) */
+    setsvalue2s(L, L->top, str);
     api_incr_top(L);
     luaV_finishset(L, t, L->top - 1, L->top - 2, slot);
-    L->top -= 2;  /* pop value and key */
+    L->top -= 2;
   }
-  lua_unlock(L);  /* lock done by caller */
+  lua_unlock(L);
 }
 
 
 LUA_API void lua_setglobal (lua_State *L, const char *name) {
   Table *reg = hvalue(&G(L)->l_registry);
-  lua_lock(L);  /* unlock done in 'auxsetstr' */
+  lua_lock(L);
   auxsetstr(L, luaH_getint(reg, LUA_RIDX_GLOBALS), name);
 }
 
@@ -769,13 +716,13 @@ LUA_API void lua_settable (lua_State *L, int idx) {
   api_checknelems(L, 2);
   t = index2addr(L, idx);
   luaV_settable(L, t, L->top - 2, L->top - 1);
-  L->top -= 2;  /* pop index and value */
+  L->top -= 2;
   lua_unlock(L);
 }
 
 
 LUA_API void lua_setfield (lua_State *L, int idx, const char *k) {
-  lua_lock(L);  /* unlock done in 'auxsetstr' */
+  lua_lock(L);
   auxsetstr(L, index2addr(L, idx), k);
 }
 
@@ -787,12 +734,12 @@ LUA_API void lua_seti (lua_State *L, int idx, lua_Integer n) {
   api_checknelems(L, 1);
   t = index2addr(L, idx);
   if (luaV_fastset(L, t, n, slot, luaH_getint, L->top - 1))
-    L->top--;  /* pop value */
+    L->top--;
   else {
     setivalue(L->top, n);
     api_incr_top(L);
     luaV_finishset(L, t, L->top - 1, L->top - 2, slot);
-    L->top -= 2;  /* pop value and key */
+    L->top -= 2;
   }
   lua_unlock(L);
 }
@@ -896,11 +843,6 @@ LUA_API void lua_setuservalue (lua_State *L, int idx) {
 }
 
 
-/*
-** 'load' and 'call' functions (run Lua code)
-*/
-
-
 #define checkresults(L,na,nr) \
      api_check(L, (nr) == LUA_MULTRET || (L->ci->top - L->top >= (nr) - (na)), \
 	"results from function overflow current stack size")
@@ -916,23 +858,19 @@ LUA_API void lua_callk (lua_State *L, int nargs, int nresults,
   api_check(L, L->status == LUA_OK, "cannot do calls on non-normal thread");
   checkresults(L, nargs, nresults);
   func = L->top - (nargs+1);
-  if (k != NULL && L->nny == 0) {  /* need to prepare continuation? */
-    L->ci->u.c.k = k;  /* save continuation */
-    L->ci->u.c.ctx = ctx;  /* save context */
-    luaD_call(L, func, nresults);  /* do the call */
+  if (k != NULL && L->nny == 0) {
+    L->ci->u.c.k = k;
+    L->ci->u.c.ctx = ctx;
+    luaD_call(L, func, nresults);
   }
-  else  /* no continuation or no yieldable */
-    luaD_callnoyield(L, func, nresults);  /* just do the call */
+  else
+    luaD_callnoyield(L, func, nresults);
   adjustresults(L, nresults);
   lua_unlock(L);
 }
 
 
-
-/*
-** Execute a protected call.
-*/
-struct CallS {  /* data to 'f_call' */
+struct CallS {
   StkId func;
   int nresults;
 };
@@ -942,7 +880,6 @@ static void f_call (lua_State *L, void *ud) {
   struct CallS *c = cast(struct CallS *, ud);
   luaD_callnoyield(L, c->func, c->nresults);
 }
-
 
 
 LUA_API int lua_pcallk (lua_State *L, int nargs, int nresults, int errfunc,
@@ -963,25 +900,25 @@ LUA_API int lua_pcallk (lua_State *L, int nargs, int nresults, int errfunc,
     api_checkstackindex(L, errfunc, o);
     func = savestack(L, o);
   }
-  c.func = L->top - (nargs+1);  /* function to be called */
-  if (k == NULL || L->nny > 0) {  /* no continuation or no yieldable? */
-    c.nresults = nresults;  /* do a 'conventional' protected call */
+  c.func = L->top - (nargs+1);
+  if (k == NULL || L->nny > 0) {
+    c.nresults = nresults;
     status = luaD_pcall(L, f_call, &c, savestack(L, c.func), func);
   }
-  else {  /* prepare continuation (call is already protected by 'resume') */
+  else {
     CallInfo *ci = L->ci;
-    ci->u.c.k = k;  /* save continuation */
-    ci->u.c.ctx = ctx;  /* save context */
-    /* save information for error recovery */
+    ci->u.c.k = k;
+    ci->u.c.ctx = ctx;
+
     ci->extra = savestack(L, c.func);
     ci->u.c.old_errfunc = L->errfunc;
     L->errfunc = func;
-    setoah(ci->callstatus, L->allowhook);  /* save value of 'allowhook' */
-    ci->callstatus |= CIST_YPCALL;  /* function can do error recovery */
-    luaD_call(L, c.func, nresults);  /* do the call */
+    setoah(ci->callstatus, L->allowhook);
+    ci->callstatus |= CIST_YPCALL;
+    luaD_call(L, c.func, nresults);
     ci->callstatus &= ~CIST_YPCALL;
     L->errfunc = ci->u.c.old_errfunc;
-    status = LUA_OK;  /* if it is here, there were no errors */
+    status = LUA_OK;
   }
   adjustresults(L, nresults);
   lua_unlock(L);
@@ -997,13 +934,13 @@ LUA_API int lua_load (lua_State *L, lua_Reader reader, void *data,
   if (!chunkname) chunkname = "?";
   luaZ_init(L, &z, reader, data);
   status = luaD_protectedparser(L, &z, chunkname, mode);
-  if (status == LUA_OK) {  /* no errors? */
-    LClosure *f = clLvalue(L->top - 1);  /* get newly created function */
-    if (f->nupvalues >= 1) {  /* does it have an upvalue? */
-      /* get global table from registry */
+  if (status == LUA_OK) {
+    LClosure *f = clLvalue(L->top - 1);
+    if (f->nupvalues >= 1) {
+
       Table *reg = hvalue(&G(L)->l_registry);
       const TValue *gt = luaH_getint(reg, LUA_RIDX_GLOBALS);
-      /* set global table as 1st upvalue of 'f' (may be LUA_ENV) */
+
       setobj(L, f->upvals[0]->v, gt);
       luaC_upvalbarrier(L, f->upvals[0]);
     }
@@ -1033,10 +970,6 @@ LUA_API int lua_status (lua_State *L) {
 }
 
 
-/*
-** Garbage-collection function
-*/
-
 LUA_API int lua_gc (lua_State *L, int what, int data) {
   int res = 0;
   global_State *g;
@@ -1057,7 +990,7 @@ LUA_API int lua_gc (lua_State *L, int what, int data) {
       break;
     }
     case LUA_GCCOUNT: {
-      /* GC values are expressed in Kbytes: #bytes/2^10 */
+
       res = cast_int(gettotalbytes(g) >> 10);
       break;
     }
@@ -1066,21 +999,21 @@ LUA_API int lua_gc (lua_State *L, int what, int data) {
       break;
     }
     case LUA_GCSTEP: {
-      l_mem debt = 1;  /* =1 to signal that it did an actual step */
+      l_mem debt = 1;
       lu_byte oldrunning = g->gcrunning;
-      g->gcrunning = 1;  /* allow GC to run */
+      g->gcrunning = 1;
       if (data == 0) {
-        luaE_setdebt(g, -GCSTEPSIZE);  /* to do a "small" step */
+        luaE_setdebt(g, -GCSTEPSIZE);
         luaC_step(L);
       }
-      else {  /* add 'data' to total debt */
+      else {
         debt = cast(l_mem, data) * 1024 + g->GCdebt;
         luaE_setdebt(g, debt);
         luaC_checkGC(L);
       }
-      g->gcrunning = oldrunning;  /* restore previous state */
-      if (debt > 0 && g->gcstate == GCSpause)  /* end of cycle? */
-        res = 1;  /* signal it */
+      g->gcrunning = oldrunning;
+      if (debt > 0 && g->gcstate == GCSpause)
+        res = 1;
       break;
     }
     case LUA_GCSETPAUSE: {
@@ -1090,7 +1023,7 @@ LUA_API int lua_gc (lua_State *L, int what, int data) {
     }
     case LUA_GCSETSTEPMUL: {
       res = g->gcstepmul;
-      if (data < 40) data = 40;  /* avoid ridiculous low values (and 0) */
+      if (data < 40) data = 40;
       g->gcstepmul = data;
       break;
     }
@@ -1098,25 +1031,19 @@ LUA_API int lua_gc (lua_State *L, int what, int data) {
       res = g->gcrunning;
       break;
     }
-    default: res = -1;  /* invalid option */
+    default: res = -1;
   }
   lua_unlock(L);
   return res;
 }
 
 
-
-/*
-** miscellaneous functions
-*/
-
-
 LUA_API int lua_error (lua_State *L) {
   lua_lock(L);
   api_checknelems(L, 1);
   luaG_errormsg(L);
-  /* code unreachable; will unlock when control actually leaves the kernel */
-  return 0;  /* to avoid warnings */
+
+  return 0;
 }
 
 
@@ -1130,8 +1057,8 @@ LUA_API int lua_next (lua_State *L, int idx) {
   if (more) {
     api_incr_top(L);
   }
-  else  /* no more elements */
-    L->top -= 1;  /* remove key */
+  else
+    L->top -= 1;
   lua_unlock(L);
   return more;
 }
@@ -1143,11 +1070,11 @@ LUA_API void lua_concat (lua_State *L, int n) {
   if (n >= 2) {
     luaV_concat(L, n);
   }
-  else if (n == 0) {  /* push empty string */
+  else if (n == 0) {
     setsvalue2s(L, L->top, luaS_newlstr(L, "", 0));
     api_incr_top(L);
   }
-  /* else n == 1; nothing to do */
+
   luaC_checkGC(L);
   lua_unlock(L);
 }
@@ -1193,18 +1120,17 @@ LUA_API void *lua_newuserdata (lua_State *L, size_t size) {
 }
 
 
-
 static const char *aux_upvalue (StkId fi, int n, TValue **val,
                                 CClosure **owner, UpVal **uv) {
   switch (ttype(fi)) {
-    case LUA_TCCL: {  /* C closure */
+    case LUA_TCCL: {
       CClosure *f = clCvalue(fi);
       if (!(1 <= n && n <= f->nupvalues)) return NULL;
       *val = &f->upvalue[n-1];
       if (owner) *owner = f;
       return "";
     }
-    case LUA_TLCL: {  /* Lua closure */
+    case LUA_TLCL: {
       LClosure *f = clLvalue(fi);
       TString *name;
       Proto *p = f->p;
@@ -1214,14 +1140,14 @@ static const char *aux_upvalue (StkId fi, int n, TValue **val,
       name = p->upvalues[n-1].name;
       return (name == NULL) ? "(*no name)" : getstr(name);
     }
-    default: return NULL;  /* not a closure */
+    default: return NULL;
   }
 }
 
 
 LUA_API const char *lua_getupvalue (lua_State *L, int funcindex, int n) {
   const char *name;
-  TValue *val = NULL;  /* to avoid warnings */
+  TValue *val = NULL;
   lua_lock(L);
   name = aux_upvalue(index2addr(L, funcindex), n, &val, NULL, NULL);
   if (name) {
@@ -1235,7 +1161,7 @@ LUA_API const char *lua_getupvalue (lua_State *L, int funcindex, int n) {
 
 LUA_API const char *lua_setupvalue (lua_State *L, int funcindex, int n) {
   const char *name;
-  TValue *val = NULL;  /* to avoid warnings */
+  TValue *val = NULL;
   CClosure *owner = NULL;
   UpVal *uv = NULL;
   StkId fi;
@@ -1261,17 +1187,17 @@ static UpVal **getupvalref (lua_State *L, int fidx, int n, LClosure **pf) {
   f = clLvalue(fi);
   api_check(L, (1 <= n && n <= f->p->sizeupvalues), "invalid upvalue index");
   if (pf) *pf = f;
-  return &f->upvals[n - 1];  /* get its upvalue pointer */
+  return &f->upvals[n - 1];
 }
 
 
 LUA_API void *lua_upvalueid (lua_State *L, int fidx, int n) {
   StkId fi = index2addr(L, fidx);
   switch (ttype(fi)) {
-    case LUA_TLCL: {  /* lua closure */
+    case LUA_TLCL: {
       return *getupvalref(L, fidx, n, NULL);
     }
-    case LUA_TCCL: {  /* C closure */
+    case LUA_TCCL: {
       CClosure *f = clCvalue(fi);
       api_check(L, 1 <= n && n <= f->nupvalues, "invalid upvalue index");
       return &f->upvalue[n - 1];
@@ -1295,5 +1221,4 @@ LUA_API void lua_upvaluejoin (lua_State *L, int fidx1, int n1,
   if (upisopen(*up1)) (*up1)->u.open.touched = 1;
   luaC_upvalbarrier(L, *up1);
 }
-
 

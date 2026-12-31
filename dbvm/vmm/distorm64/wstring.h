@@ -11,7 +11,7 @@ This library is licensed under the BSD license. See the file COPYING.
 
 #include "../config.h"
 
-/* Make sure the buffer isn't overflowed. */
+
 #define MAX_TEXT_SIZE (60)
 
 typedef struct {
@@ -19,11 +19,7 @@ typedef struct {
 	int8_t p[MAX_TEXT_SIZE];
 } _WString;
 
-/*
-* Warning, this macro should be used only when the compiler knows the size of string in advance!
-* This macro is used in order to spare the call to strlen when the strings are known already.
-* Note: sizeof includes NULL terminated character.
-*/
+
 #define strcat_WSN(s, t) strcatlen_WS((s), (t), sizeof((t))-1)
 #define strcpy_WSN(s, t) strcpylen_WS((s), (t), sizeof((t))-1)
 
@@ -45,4 +41,4 @@ _INLINE_ void chrcat_WS(_WString* s, uint8_t ch)
 }
 
 
-#endif /* WSTRING_H */
+#endif

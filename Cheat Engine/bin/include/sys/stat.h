@@ -25,7 +25,7 @@ extern "C" {
 
 #include <sys/types.h>
 
-#ifndef __TINYC__ /* gr */
+#ifndef __TINYC__
 #ifdef _USE_32BIT_TIME_T
 #ifdef _WIN64
 #undef _USE_32BIT_TIME_T
@@ -231,7 +231,7 @@ extern "C" {
 #endif
 
 #ifndef	NO_OLDNAMES
-#define	_S_IFBLK	0x3000	/* Block: Is this ever set under w32? */
+#define	_S_IFBLK	0x3000
 
 #define S_IFMT _S_IFMT
 #define S_IFDIR _S_IFDIR

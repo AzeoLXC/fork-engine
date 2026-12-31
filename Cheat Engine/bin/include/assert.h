@@ -21,8 +21,8 @@
 #define _CRT_TERMINATE_DEFINED
   void __cdecl __MINGW_NOTHROW exit(int _Code) __MINGW_ATTRIB_NORETURN;
  _CRTIMP void __cdecl __MINGW_NOTHROW _exit(int _Code) __MINGW_ATTRIB_NORETURN;
-#if !defined __NO_ISOCEXT /* extern stub in static libmingwex.a */
-/* C99 function name */
+#if !defined __NO_ISOCEXT
+
 void __cdecl _Exit(int) __MINGW_ATTRIB_NORETURN;
 __CRT_INLINE __MINGW_ATTRIB_NORETURN void __cdecl _Exit(int status)
 {  _exit(status); }
@@ -48,7 +48,7 @@ extern void __cdecl _assert(const char *, const char *, unsigned);
 #endif
 
 #ifndef assert
-//#define assert(_Expression) (void)((!!(_Expression)) || (_wassert(_CRT_WIDE(#_Expression),_CRT_WIDE(__FILE__),__LINE__),0))
+
 #define assert(e) ((e) ? (void)0 : _assert(#e, __FILE__, __LINE__))
 #endif
 

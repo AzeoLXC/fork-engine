@@ -1,9 +1,4 @@
-/*
- * test.h
- *
- *  Created on: May 22, 2011
- *      Author: erich
- */
+
 
 #ifndef TEST_H_
 #define TEST_H_
@@ -68,8 +63,6 @@ typedef struct
 } __attribute__((__packed__)) BTS64,*PBTS64;
 
 
-//DBVM vmcall stuff
-
 int getDBVMVersion(void);
 void dbvm_watch_writes_test(void);
 void dbvm_watch_reads_test(void);
@@ -78,6 +71,4 @@ void dbvm_cloak_test(void);
 void dbvm_changeregonbp_test(void);
 
 
-
-
-#endif /* TEST_H_ */
+#endif

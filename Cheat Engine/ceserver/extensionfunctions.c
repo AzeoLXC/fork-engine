@@ -1,9 +1,3 @@
-/*
- * extensionfunctions.c
- *
- *  Created on: Aug 25, 2013
- *      Author: eric
- */
 
 
 #include <stdio.h>
@@ -17,7 +11,6 @@
 #include "extensionfunctions.h"
 #include "api.h"
 
-//todo: Make all of these fail if the debugger is waiting to continue from a debug event (or perhaps the pipe server thread can keep running)
 
 int ext_speedhack_setSpeed(HANDLE hProcess, float speed)
 {
@@ -354,7 +347,6 @@ int ext_changememoryprotection(HANDLE hProcess, uint64_t address, uint32_t size,
     pthread_mutex_unlock(&p->extensionMutex);
 
     debug_log("Returned from extension with result %llx\n", result);
-
 
 
   }

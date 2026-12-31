@@ -24,14 +24,7 @@ void apic_clearPerfmon()
 	}
 	else
 	{
-		//DbgPrint("Clear perfmon (APIC_BASE at %llx)\n", APIC_BASE);
-		//DbgPrint("APIC_BASE->LVT_Performance_Monitor.a at %p\n", &APIC_BASE->LVT_Performance_Monitor.a);
-		//DbgPrint("APIC_BASE->EOI.a at %p\n", &APIC_BASE->EOI.a);
 
-		//DbgPrint("APIC_BASE->LVT_Performance_Monitor.a had value %x\n", APIC_BASE->LVT_Performance_Monitor.a);
-		//DbgPrint("APIC_BASE->LVT_Performance_Monitor.b had value %x\n", APIC_BASE->LVT_Performance_Monitor.b);
-//		DbgPrint("APIC_BASE->LVT_Performance_Monitor.c had value %x\n", APIC_BASE->LVT_Performance_Monitor.c);
-	//	DbgPrint("APIC_BASE->LVT_Performance_Monitor.d had value %x\n", APIC_BASE->LVT_Performance_Monitor.d);
 
 		APIC_BASE->LVT_Performance_Monitor.a = APIC_BASE->LVT_Performance_Monitor.a & 0xff;
 		APIC_BASE->EOI.a = 0;

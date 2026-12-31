@@ -1,9 +1,4 @@
-/*
- * test.c
- *
- *  Created on: May 22, 2011
- *      Author: erich
- */
+
 
 #include "common.h"
 #include "main.h"
@@ -28,7 +23,6 @@ extern void* cloakTestFunctionInstruction;
 typedef int(*CLOAKTESTFUNCTION)(void);
 
 
-
 int testBranchPrediction(void)
 {
 
@@ -48,7 +42,6 @@ int testBranchPrediction(void)
 
   LVT_Perfmon_Counter_Register=*(volatile DWORD *)(IA32_APIC_BASE+0x340);
   LVT_Perfmon_Vector=LVT_Perfmon_Counter_Register & 0xff;
-
 
 
   displayline("[IA32_APIC_BASE+0x340]=%x  (perfmon)\n", LVT_Perfmon_Counter_Register);
@@ -75,8 +68,6 @@ int testBranchPrediction(void)
     displayline("and it is unmasked\n");
 
 
-
-
   displayline("IA32_DEBUGCTL_MSR=%6\n", readMSR(IA32_DEBUGCTL_MSR));
   {
     QWORD rax,rbx,rcx,rdx;
@@ -89,7 +80,6 @@ int testBranchPrediction(void)
       displayline("This cpu supports storing of branch messages\n");
     else
       displayline("This cpu DOES NOT support storing of branch messages\n");
-
 
 
     canstoreds=rcx & (1<<4);
@@ -106,15 +96,6 @@ int testBranchPrediction(void)
     displayline("Making sure LBR is enabled");
     writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1 << 0));
 
-    //displayline("Setting bts_off_os");
-    //writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1 << 9));
-
-
-    //displayline("setting bts");
-   // writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1 << 7));
-
-    //displayline("setting BTF");
- //   writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1 << 1));
 
     if (cpu_familyID==0x06)
     {
@@ -173,8 +154,6 @@ int testBranchPrediction(void)
       }
 
 
-
-
     }
 
 
@@ -193,7 +172,6 @@ int testBranchPrediction(void)
       displayline("The original IA32_DS_AREA=%x\n", readMSR(IA32_DS_AREA));
 
 
-
       DebugStore=malloc(4096);
 
       if (DebugStore)
@@ -203,7 +181,7 @@ int testBranchPrediction(void)
 
         displayline("sizeof(BTS64)=%d\n", sizeof(BTS64));
 
-        //now configure it
+
         DebugStore64=(PDS_AREA_MANAGEMENT64)DebugStore;
 
         DebugStore64->BTS_BufferBaseAddress=(QWORD)DebugStore64+sizeof(DS_AREA_MANAGEMENT64);
@@ -234,17 +212,13 @@ int testBranchPrediction(void)
     }
 
 
-
-
     writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | 1 );
 
 
-
-
     writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1<<7) );
-    writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1<<6) ); //start trace
+    writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1<<6) );
 
-    writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1<<8) ); //interrupt when full
+    writeMSR(IA32_DEBUGCTL_MSR, readMSR(IA32_DEBUGCTL_MSR) | (1<<8) );
 
     displayline("IA32_DEBUGCTL_MSR is now %x", readMSR(IA32_DEBUGCTL_MSR));
 
@@ -276,8 +250,7 @@ int handlePerformanceCounterInterrupt(void)
 
     apic_eoi();
     DebugStore64->BTS_IndexBaseAddress=DebugStore64->BTS_BufferBaseAddress;
-  //  writeMSR(IA32_DEBUGCTL_MSR, (1<<7) | (1<<0) | (1<<6) | (1<<8));
-   // sendstringf("IA32_DEBUGCTL_MSR is now %x\n", readMSR(IA32_DEBUGCTL_MSR));
+
 
     return 1;
 }
@@ -286,7 +259,7 @@ int getDBVMVersion(void)
 {
   int result;
   VMCALL_BASIC param;
-//  sendstringf("getDBVMVersion\n");
+
 
   param.command=VMCALL_GETVERSION;
   param.password2=Password2;
@@ -451,7 +424,7 @@ int dbvm_cloak_activate(QWORD physicalAddress, int mode)
   param.vmcall.size=sizeof(param);
 
   param.physicalAddress=physicalAddress;
-  param.mode=mode; //single step
+  param.mode=mode;
 
   int r;
   try
@@ -585,8 +558,6 @@ void dbvm_cloak_test(void)
     displayline("Unpatched result is %d\n", r);
 
 
-
-
     sendstring("Patching copy\n");
     unsigned char *funcindex=(unsigned char *)newtestfunction;
     sendstringf("Original:");
@@ -627,15 +598,13 @@ void dbvm_cloak_test(void)
     buf=(unsigned char *)newtestfunction;
     sendstringf("%6:", newtestfunction);
     for (i=0; i<size; i++)
-      sendstringf("%2 ",buf[i]); //when testing, should be all 0xce's
+      sendstringf("%2 ",buf[i]);
 
     sendstringf("\n");
 
 
-
     int aftercloak=generateCRC((unsigned char*)newtestfunction, size);
     displayline("After cloak crc is %x\n", aftercloak);
-
 
 
     sendstringf("Calling newtestfunction: (cloaked, unpatched)\n");
@@ -685,14 +654,10 @@ void dbvm_cloak_test(void)
     }
 
 
-
-
     r=dbvm_cloak_deactivate(PA);
     displayline("8: crc=%x\n", generateCRC((unsigned char*)newtestfunction, size));
     sendstringf("dbvm_cloak_deactivate(%6) returned %d\n", PA, r);
     sendstringf("\n");
-
-
 
 
   }
@@ -715,11 +680,10 @@ void dbvm_watch_execute_test(void)
     void *results=malloc(8192);
     zeromemory(results,8192);
 
-    writeMSR(EFER_MSR, readMSR(EFER_MSR) & ~(1<<11)); //this is the guest, disable no execute (test)
+    writeMSR(EFER_MSR, readMSR(EFER_MSR) & ~(1<<11));
 
 
     sendstringf("DBVM version is %x\n", DBVMVersion);
-
 
 
     PA=VirtualToPhysical((void *)testfunction);
@@ -780,8 +744,6 @@ void dbvm_watch_reads_test(void)
     int r;
 
 
-
-
     sendstringf("testvar has been allocated at %6 which is PA %6\n", testvar, PA);
 
     r=dbvm_watch_reads(PA,&watchid);
@@ -829,7 +791,6 @@ void dbvm_watch_reads_test(void)
 }
 
 
-
 void dbvm_watch_writes_test(void)
 {
   int DBVMVersion=getDBVMVersion();
@@ -856,8 +817,6 @@ void dbvm_watch_writes_test(void)
 
 
     int r;
-
-
 
 
     sendstringf("testvar has been allocated at %6 which is PA %6\n", testvar, PA);

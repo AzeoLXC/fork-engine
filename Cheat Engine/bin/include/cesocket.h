@@ -20,16 +20,16 @@ typedef __socklen_t socklen_t;
 #ifdef __APPLE__
 typedef unsigned char sa_family_t;
 struct  sockaddr_un {
-    unsigned char   sun_len;        /* sockaddr len including null */
-    sa_family_t     sun_family;     /* [XSI] AF_UNIX */
-    char            sun_path[108];  /* [XSI] path name (gag) */
+    unsigned char   sun_len;
+    sa_family_t     sun_family;
+    char            sun_path[108];
 };
 #else
 typedef unsigned short int sa_family_t;
 struct sockaddr_un
   {
     sa_family_t sun_family;
-    char sun_path[108];		/* Path name.  */
+    char sun_path[108];
   };
 #endif
 
@@ -42,7 +42,7 @@ struct sockaddr_un
 int socket(int domain, int type, int protocol);
 int getsockopt(int sockfd, int level, int optname, void *optval, socklen_t *optlen);
 int setsockopt(int sockfd, int level, int optname, const void *optval, socklen_t optlen);
-int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen);                  
+int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
 int listen(int sockfd, int backlog);
 int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);
 int close(int fd);

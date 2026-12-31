@@ -4,8 +4,6 @@
 #include "stdafx.h"
 
 
-
-
 extern PD3DHookShared shared;
 
 void GetAddresses(void);

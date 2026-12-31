@@ -1,12 +1,12 @@
 _TEXT SEGMENT 'CODE'
 
-PUBLIC _getAccessRights@8										
+PUBLIC _getAccessRights@8
 _getAccessRights@8:
   push ebp
   mov ebp,esp
-  
+
   push ecx
-  mov ecx,[ebp+8] ;0=old ebp, 4=return address, 8=param1
+  mov ecx,[ebp+8]
   lar eax,ecx
   jnz getAccessRights_invalid
 
@@ -15,7 +15,7 @@ _getAccessRights@8:
 
   jmp getAccessRights_exit
 
-  
+
   getAccessRights_invalid:
   mov eax,010000h
 
@@ -24,10 +24,10 @@ getAccessRights_exit:
   pop ebp
   ret
 
-PUBLIC _getSegmentLimit@8										
+PUBLIC _getSegmentLimit@8
 _getSegmentLimit@8:
   push ebp
-  mov ebp,esp  
+  mov ebp,esp
   push ecx
 
   mov ecx,[ebp+8]

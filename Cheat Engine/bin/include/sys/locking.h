@@ -10,7 +10,7 @@
 #error Only Win32 target is supported!
 #endif
 
-/* All the headers include this file. */
+
 #include <_mingw.h>
 
 #define _LK_UNLCK 0

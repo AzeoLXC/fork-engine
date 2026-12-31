@@ -4,11 +4,11 @@
 #include "vmmhelper.h"
 
 
-void *nonpagedEmulationPagedir; //nonpaged memory emulation pagedir (pml4)
+void *nonpagedEmulationPagedir;
 void *nonpagedEmulationPagedir32BitPAE;
 void *nonpagedEmulationPagedir32Bit;
 
-QWORD nonpagedEmulationPagedirPA; //nonpaged memory emulation pagedir (pml4)
+QWORD nonpagedEmulationPagedirPA;
 QWORD nonpagedEmulationPagedir32BitPAEPA;
 QWORD nonpagedEmulationPagedir32BitPA;
 
@@ -23,7 +23,7 @@ int handleVMPageException(pcpuinfo currentcpuinfo);
 int handleINVLPG(pcpuinfo currentcpuinfo);
 void handleFullTLB(pcpuinfo currentcpuinfo);
 int emulatePaging(pcpuinfo currentcpuinfo);
-//int setupA20maskedPaging(void);
+
 int setupNonPagedPaging(pcpuinfo currentcpuinfo);
 int setupRealModePaging(pcpuinfo currentcpuinfo);
 int setupNonPagedPaging_invalidstate_c0000(pcpuinfo currentcpuinfo, UINT64 cs_base);

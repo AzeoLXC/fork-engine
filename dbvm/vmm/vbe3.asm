@@ -1,26 +1,21 @@
 BITS 64
 
-;param passing in 64-bit (linux ABI, NOT windows)
-;1=rdi
-;2=rsi
-;3=rdx
-;4=rcx
 
 extern vbe_initptr
 extern stack16
 
 global doVBEINIT
-doVBEINIT: ;address 0 of the callsegment (0x138)
+doVBEINIT:
 push r15
 mov r15,rsp
 
-;first switch to a 32-bit code segment with the segment within 0x10000
+
 mov si,8
 mov ss,si
 mov ds,si
 mov es,si
 
-mov rsp,0xf000fff0 ;stack16
+mov rsp,0xf000fff0
 
 call far [doVBEINIT_32bitlimitedcodeaddress]
 
@@ -40,16 +35,14 @@ dw 0x138
 BITS 32
 doVBEINIT_32bitcode:
 
-;mov cx,0x26*8
-;mov ss,cx ;set up a 16-bit stack
+
 push 0x26*8
 pop ss
 and esp,0xffff
 
 db 0x66
 call far [vbe_initptr]
-;db 0x66 ;test
-;call far [doVBEINIT_16bitlimitedcodeaddress]
+
 
 mov si,8
 mov ss,si
@@ -59,10 +52,10 @@ retf
 
 
 BITS 64
-;doVBE Call this from vbe stubs
-doVBE: ;address 0 of the callsegment (0x138)
+
+doVBE:
 nop
-;db 0xf1
+
 nop
 
 mov rsi,0xf
@@ -73,12 +66,10 @@ mov r15,rsp
 
 mov si,8
 mov ss,si
-;mov ds,si
-;mov es,si
 
-;first switch to a 32-bit code segment with the segment within 0x10000
-mov rsp,0xf000fff0 ;stack16
-call far [doVBE_32bitlimitedcodeaddress] ;I could probably do it directly to 16 bit
+
+mov rsp,0xf000fff0
+call far [doVBE_32bitlimitedcodeaddress]
 mov si,8
 mov ss,si
 mov ds,si
@@ -123,21 +114,19 @@ bits 16
 
 doVBE_16bitcode:
 
-mov si,0x26*8;
+mov si,0x26*8
 mov ss,si
 nop
 nop
 push bp
 mov bp,sp
-pushf ;it's an interrupt call
+pushf
 call far [cs:vbe_entry-doVBEINIT]
 nop
 mov sp,bp
 pop bp
 retf
 
-;VBE functions:
-;VBEcall_GetControllerInfo(WORD dataselector)
 
 BITS 64
 global VBEcall_GetControllerInfo
@@ -150,7 +139,7 @@ mov si,8
 mov es,si
 ret
 
-;int VBEcall_GetModeInfo(WORD mode, WORD dataselector);
+
 global VBEcall_GetModeInfo
 VBEcall_GetModeInfo:
 mov ax,0x4f01
@@ -162,7 +151,7 @@ mov si,8
 mov es,si
 ret
 
-;int VBEcall_SetMode(WORD mode, WORD dataselector);
+
 global VBEcall_SetMode
 VBEcall_SetMode:
 push rbx
@@ -179,7 +168,6 @@ pop rbx
 ret
 
 
-;int VBEcall_SaveRestoreState(BYTE operationmode,WORD stateflags, WORD dataselector)
 global VBEcall_SaveRestoreState
 VBEcall_SaveRestoreState:
 push rbx

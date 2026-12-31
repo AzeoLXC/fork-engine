@@ -25,8 +25,6 @@ UNICODE_STRING  uszDeviceString;
 PVOID BufDeviceString=NULL;
 
 
-
-
 NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING RegistryPath)
 {
 	NTSTATUS        ntStatus;
@@ -37,9 +35,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
 	OBJECT_ATTRIBUTES oa;
 
 	UNICODE_STRING temp;
-	//char wbuf[100];
-	//WORD this_cs, this_ss, this_ds, this_es, this_fs, this_gs;
-	//ULONG cr4reg;
+
 
 	__try
 	{
@@ -51,11 +47,11 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
 	#endif
 		{
 			int r[4];
-			//DWORD a;
+
 
 			__cpuid(r, 0);
 			DbgPrint("cpuid.0: r[1]=%x", r[1]);
-			if (r[1] == 0x756e6547) //GenuineIntel
+			if (r[1] == 0x756e6547)
 			{
 				__cpuidex(r, 7,0);
 				DbgPrint("cpuid.7.0: r[0]=%x", r[0]);
@@ -144,7 +140,6 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
 		ntStatus = STATUS_SUCCESS;
 
 
-		// Create and initialize device object
 		ntStatus = IoCreateDevice(DriverObject,
 				0,
 				&uszDriverString,
@@ -165,15 +160,13 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
 			return ntStatus;
 		}
 
-		// Point uszDeviceString at the device name
 
-		// Create symbolic link to the user-visible name
 		ntStatus = IoCreateSymbolicLink(&uszDeviceString, &uszDriverString);
 
 		if (ntStatus != STATUS_SUCCESS)
 		{
 			DbgPrint("IoCreateSymbolicLink failed: %x\n", ntStatus);
-			// Delete device object if not successful
+
 			IoDeleteDevice(pDeviceObject);
 
 			ExFreePool(BufDriverString);
@@ -185,18 +178,16 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
 			return ntStatus;
 		}
 
-		//when loaded by dbvm driver object is 'valid' so store the function addresses
 
 		DbgPrint("DriverObject=%p\n", DriverObject);
 
-		// Load structure to point to IRP handlers...
+
 		DriverObject->DriverUnload = UnloadDriver;
 		DriverObject->MajorFunction[IRP_MJ_CREATE] = DispatchCreate;
 		DriverObject->MajorFunction[IRP_MJ_CLOSE] = DispatchClose;
 	 	DriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL] = DispatchIoctl;
 
 
-		// Return success (don't do the devicestring, I need it for unload)
 		DbgPrint("Cleaning up initialization buffers\n");
 		if (BufDriverString)
 		{
@@ -220,12 +211,12 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject, IN PUNICODE_STRING Registry
 		DbgPrint("Exception while loading the ultimap2 driver\n");
 		return STATUS_DRIVER_BLOCKED;
 	}
-	
+
 }
 
 NTSTATUS DispatchCreate(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 {
-	// Check for SeDebugPrivilege. (So only processes with admin rights can use it)
+
 
 	LUID sedebugprivUID;
 	sedebugprivUID.LowPart=SE_DEBUG_PRIVILEGE;
@@ -234,17 +225,16 @@ NTSTATUS DispatchCreate(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 	Irp->IoStatus.Status = STATUS_UNSUCCESSFUL;
 
 
-
 	if (SeSinglePrivilegeCheck(sedebugprivUID, UserMode))
 	{
 		Irp->IoStatus.Status = STATUS_SUCCESS;
 #ifdef AMD64
 #ifdef TOBESIGNED
 		{
-			NTSTATUS s=SecurityCheck();	
-			Irp->IoStatus.Status = s; 	
+			NTSTATUS s=SecurityCheck();
+			Irp->IoStatus.Status = s;
 		}
-	//	DbgPrint("Returning %x (and %x)\n", Irp->IoStatus.Status, s);
+
 #endif
 #endif
 

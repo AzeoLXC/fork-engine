@@ -39,9 +39,8 @@ NTSTATUS DispatchClose(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp);
 
 
 #ifndef AMD64
-//no api hooks for x64
 
-//-----NtUserSetWindowsHookEx----- //prevent global hooks
+
 typedef ULONG (NTUSERSETWINDOWSHOOKEX)(
     IN HANDLE hmod,
     IN PUNICODE_STRING pstrLib OPTIONAL,
@@ -52,12 +51,11 @@ typedef ULONG (NTUSERSETWINDOWSHOOKEX)(
 );
 NTUSERSETWINDOWSHOOKEX OldNtUserSetWindowsHookEx;
 ULONG NtUserSetWindowsHookEx_callnumber;
-//HHOOK NewNtUserSetWindowsHookEx(IN HANDLE hmod,IN PUNICODE_STRING pstrLib OPTIONAL,IN DWORD idThread,IN int nFilterType, IN PROC pfnFilterProc,IN DWORD dwFlags);
 
 
 typedef NTSTATUS (*ZWSUSPENDPROCESS)
 (
-    IN ULONG ProcessHandle  // Handle to the process
+    IN ULONG ProcessHandle
 );
 ZWSUSPENDPROCESS ZwSuspendProcess;
 
@@ -71,11 +69,8 @@ NTSTATUS ZwCreateThread(
 	IN PVOID  UserStack,
 	IN BOOLEAN  CreateSuspended);
 
-//PVOID GetApiEntry(ULONG FunctionNumber);
+
 #endif
-
-
-
 
 
 typedef NTSTATUS(*PSRCTNR)(__in PCREATE_THREAD_NOTIFY_ROUTINE NotifyRoutine);
@@ -88,11 +83,10 @@ UNICODE_STRING  uszDeviceString;
 PVOID BufDeviceString=NULL;
 
 
-
 void hideme(PDRIVER_OBJECT DriverObject)
 {
 #ifndef AMD64
-	
+
 	typedef struct _MODULE_ENTRY {
 	LIST_ENTRY le_mod;
 	DWORD  unknown[4];
@@ -105,7 +99,7 @@ void hideme(PDRIVER_OBJECT DriverObject)
 
 	PMODULE_ENTRY pm_current;
 
-	pm_current =  *((PMODULE_ENTRY*)((DWORD)DriverObject + 0x14)); //eeeeew
+	pm_current =  *((PMODULE_ENTRY*)((DWORD)DriverObject + 0x14));
 
 	*((PDWORD)pm_current->le_mod.Blink)        = (DWORD) pm_current->le_mod.Flink;
 	pm_current->le_mod.Flink->Blink            = pm_current->le_mod.Blink;
@@ -118,7 +112,6 @@ void hideme(PDRIVER_OBJECT DriverObject)
 int testfunction(int p1,int p2)
 {
 	DbgPrint("Hello\nParam1=%d\nParam2=%d\n",p1,p2);
-	
 
 
 	return 0x666;
@@ -139,7 +132,7 @@ VOID TestPassive(UINT_PTR param)
 VOID TestDPC(IN struct _KDPC *Dpc, IN PVOID  DeferredContext, IN PVOID  SystemArgument1, IN PVOID  SystemArgument2)
 {
 	EFLAGS e=getEflags();
-	
+
     DbgPrint("Defered cpu call for cpu %d (Dpc=%p  IF=%d IRQL=%d)\n", KeGetCurrentProcessorNumber(), Dpc, e.IF, KeGetCurrentIrql());
 }
 #endif
@@ -147,22 +140,8 @@ VOID TestDPC(IN struct _KDPC *Dpc, IN PVOID  DeferredContext, IN PVOID  SystemAr
 
 NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 	IN PUNICODE_STRING RegistryPath)
-	/*++
 
-	Routine Description:
 
-	This routine is called when the driver is loaded by NT.
-
-	Arguments:
-
-	DriverObject - Pointer to driver object created by system.
-	RegistryPath - Pointer to the name of the services node for this driver.
-
-	Return Value:
-
-	The function value is the final status from the initialization operation.
-
-	--*/
 {
 
 
@@ -182,7 +161,6 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 	ULONG cr4reg;
 
 
-
 	criticalSection csTest;
 
 	HANDLE Ultimap2Handle;
@@ -190,7 +168,6 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 
 	KernelCodeStepping = 0;
 	KernelWritesIgnoreWP = 0;
-
 
 
 	this_cs = getCS();
@@ -204,10 +181,10 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 	temp.Length = 0;
 	temp.MaximumLength = 100;
 
-	//DbgPrint("Loading driver\n");
+
 	if (RegistryPath)
 	{
-		//DbgPrint("Registry path = %S\n", RegistryPath->Buffer);
+
 
 		InitializeObjectAttributes(&oa, RegistryPath, OBJ_KERNEL_HANDLE, NULL, NULL);
 		ntStatus = ZwOpenKey(&reg, KEY_QUERY_VALUE, &oa);
@@ -217,7 +194,6 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 			PKEY_VALUE_PARTIAL_INFORMATION bufA, bufB, bufC, bufD;
 			ULONG ActualSize;
 
-			//DbgPrint("Opened the key\n");
 
 			BufDriverString = ExAllocatePool(PagedPool, sizeof(KEY_VALUE_PARTIAL_INFORMATION) + 100);
 			BufDeviceString = ExAllocatePool(PagedPool, sizeof(KEY_VALUE_PARTIAL_INFORMATION) + 100);
@@ -245,16 +221,13 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 
 			if (ntStatus == STATUS_SUCCESS)
 			{
-				//DbgPrint("Read ok\n");
+
 				RtlInitUnicodeString(&uszDriverString, (PCWSTR)bufA->Data);
 				RtlInitUnicodeString(&uszDeviceString, (PCWSTR)bufB->Data);
 				RtlInitUnicodeString(&uszProcessEventString, (PCWSTR)bufC->Data);
 				RtlInitUnicodeString(&uszThreadEventString, (PCWSTR)bufD->Data);
 
-				//DbgPrint("DriverString=%S\n", uszDriverString.Buffer);
-				//DbgPrint("DeviceString=%S\n", uszDeviceString.Buffer);
-				//DbgPrint("ProcessEventString=%S\n", uszProcessEventString.Buffer);
-				//DbgPrint("ThreadEventString=%S\n", uszThreadEventString.Buffer);
+
 			}
 			else
 			{
@@ -263,7 +236,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 				ExFreePool(bufC);
 				ExFreePool(bufD);
 
-				//DbgPrint("Failed reading the value\n");
+
 				ZwClose(reg);
 				return STATUS_UNSUCCESSFUL;;
 			}
@@ -271,7 +244,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 		}
 		else
 		{
-			//DbgPrint("Failed opening the key\n");
+
 			return STATUS_UNSUCCESSFUL;;
 		}
 	}
@@ -281,17 +254,13 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 	ntStatus = STATUS_SUCCESS;
 
 
-
-
-
 	if (!loadedbydbvm)
 	{
 
-		// Point uszDriverString at the driver name
+
 #ifndef CETC
 
 
-		// Create and initialize device object
 		ntStatus = IoCreateDevice(DriverObject,
 			0,
 			&uszDriverString,
@@ -302,7 +271,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 
 		if (ntStatus != STATUS_SUCCESS)
 		{
-			//DbgPrint("IoCreateDevice failed\n");
+
 			ExFreePool(BufDriverString);
 			ExFreePool(BufDeviceString);
 			ExFreePool(BufProcessEventString);
@@ -315,15 +284,13 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 			return ntStatus;
 		}
 
-		// Point uszDeviceString at the device name
 
-		// Create symbolic link to the user-visible name
 		ntStatus = IoCreateSymbolicLink(&uszDeviceString, &uszDriverString);
 
 		if (ntStatus != STATUS_SUCCESS)
 		{
-			//DbgPrint("IoCreateSymbolicLink failed: %x\n", ntStatus);
-			// Delete device object if not successful
+
+
 			IoDeleteDevice(pDeviceObject);
 
 			ExFreePool(BufDriverString);
@@ -341,12 +308,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 #endif
 	}
 
-	//when loaded by dbvm driver object is 'valid' so store the function addresses
 
-
-	//DbgPrint("DriverObject=%p\n", DriverObject);
-
-	// Load structure to point to IRP handlers...
 	DriverObject->DriverUnload = UnloadDriver;
 	DriverObject->MajorFunction[IRP_MJ_CREATE] = DispatchCreate;
 	DriverObject->MajorFunction[IRP_MJ_CLOSE] = DispatchClose;
@@ -357,8 +319,6 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 		DriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL] = DispatchIoctl;
 
 
-
-	//Processlist init
 #ifndef CETC
 	ProcessEventCount = 0;
 	ExInitializeResourceLite(&ProcesslistR);
@@ -366,18 +326,18 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 
 	CreateProcessNotifyRoutineEnabled = FALSE;
 
-	//threadlist init
+
 	ThreadEventCount = 0;
 
 	processlist = NULL;
 
 #ifndef AMD64
-	//determine if PAE is used
+
 	cr4reg=(ULONG)getCR4();
 
 	if ((cr4reg & 0x20)==0x20)
 	{
-		PTESize=8; //pae
+		PTESize=8;
 		PAGE_SIZE_LARGE=0x200000;
 		MAX_PDE_POS=0xC0604000;
 		MAX_PTE_POS=0xC07FFFF8;
@@ -392,15 +352,13 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 		MAX_PTE_POS=0xC03FFFFC;
 	}
 #else
-	PTESize = 8; //pae
+	PTESize = 8;
 	PAGE_SIZE_LARGE = 0x200000;
-	//base was 0xfffff68000000000ULL
 
-	//to 
-	MAX_PTE_POS = 0xFFFFF6FFFFFFFFF8ULL; // base + 0x7FFFFFFFF8
-	MAX_PDE_POS = 0xFFFFF6FB7FFFFFF8ULL; // base + 0x7B7FFFFFF8
+
+	MAX_PTE_POS = 0xFFFFF6FFFFFFFFF8ULL;
+	MAX_PDE_POS = 0xFFFFF6FB7FFFFFF8ULL;
 #endif
-
 
 
 #ifdef CETC
@@ -409,13 +367,10 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 #endif
 
 
-	//hideme(DriverObject); //ok, for those that see this, enabling this WILL fuck up try except routines, even in usermode you'll get a blue sreen
-
 	DbgPrint("Initializing debugger\n");
 	debugger_initialize();
 
 
-	// Return success (don't do the devicestring, I need it for unload)
 	DbgPrint("Cleaning up initialization buffers\n");
 	if (BufDriverString)
 	{
@@ -442,15 +397,13 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 	}
 
 
-
-	//fetch cpu info
 	{
 		DWORD r[4];
 		DWORD a;
 
 		__cpuid(r, 0);
 		DbgPrint("cpuid.0: r[1]=%x", r[1]);
-		if (r[1] == 0x756e6547) //GenuineIntel
+		if (r[1] == 0x756e6547)
 		{
 
 			__cpuid(r, 1);
@@ -468,7 +421,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 			cpu_familyID = cpu_familyID + (cpu_ext_familyID << 4);
 
 			vmx_init_dovmcall(1);
-			setup_APIC_BASE(); //for ultimap
+			setup_APIC_BASE();
 
 		}
 		else
@@ -481,7 +434,6 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 			}
 
 		}
-
 
 
 	}
@@ -513,7 +465,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 	{
 		int o = 45678;
 		int x = 0, r = 0;
-		//r=NoExceptions_CopyMemory(&x, &o, sizeof(x));
+
 
 		r = NoExceptions_CopyMemory(&x, (PVOID)0, sizeof(x));
 
@@ -531,8 +483,8 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 
 	RtlInitUnicodeString(&temp, L"PsResumeProcess");
 	PsResumeProcess = (PSSUSPENDPROCESS)MmGetSystemRoutineAddress(&temp);
-	
-	
+
+
     return STATUS_SUCCESS;
 }
 
@@ -540,7 +492,7 @@ NTSTATUS DriverEntry(IN PDRIVER_OBJECT DriverObject,
 NTSTATUS DispatchCreate(IN PDEVICE_OBJECT DeviceObject,
                        IN PIRP Irp)
 {
-	// Check for SeDebugPrivilege. (So only processes with admin rights can use it)
+
 
 	LUID sedebugprivUID;
 	sedebugprivUID.LowPart=SE_DEBUG_PRIVILEGE;
@@ -549,17 +501,16 @@ NTSTATUS DispatchCreate(IN PDEVICE_OBJECT DeviceObject,
 	Irp->IoStatus.Status = STATUS_UNSUCCESSFUL;
 
 
-
 	if (SeSinglePrivilegeCheck(sedebugprivUID, UserMode))
-	{		
+	{
 		Irp->IoStatus.Status = STATUS_SUCCESS;
 #ifdef AMD64
 #ifdef TOBESIGNED
 		{
-			NTSTATUS s=SecurityCheck();	
-			Irp->IoStatus.Status = s; 		
+			NTSTATUS s=SecurityCheck();
+			Irp->IoStatus.Status = s;
 		}
-	//	DbgPrint("Returning %x (and %x)\n", Irp->IoStatus.Status, s);
+
 #endif
 #endif
 
@@ -589,17 +540,14 @@ NTSTATUS DispatchClose(IN PDEVICE_OBJECT DeviceObject,
 }
 
 
-
-
-
 void UnloadDriver(PDRIVER_OBJECT DriverObject)
 {
 	cleanupDBVM();
-	
+
 	if (!debugger_stopDebugging())
 	{
 		DbgPrint("Can not unload the driver because of debugger\n");
-		return; //
+		return;
 	}
 
 	debugger_shutdown();
@@ -611,8 +559,8 @@ void UnloadDriver(PDRIVER_OBJECT DriverObject)
 	clean_APIC_BASE();
 
 	NoExceptions_Cleanup();
-	
-	if ((CreateProcessNotifyRoutineEnabled) || (ImageNotifyRoutineLoaded)) 
+
+	if ((CreateProcessNotifyRoutineEnabled) || (ImageNotifyRoutineLoaded))
 	{
 		PVOID x;
 		UNICODE_STRING temp;
@@ -622,12 +570,12 @@ void UnloadDriver(PDRIVER_OBJECT DriverObject)
 
 		RtlInitUnicodeString(&temp, L"PsRemoveCreateThreadNotifyRoutine");
 		PsRemoveLoadImageNotifyRoutine2 = (PSRLINR)MmGetSystemRoutineAddress(&temp);
-		
+
 		RtlInitUnicodeString(&temp, L"ObOpenObjectByName");
 		x=MmGetSystemRoutineAddress(&temp);
-		
+
 		DbgPrint("ObOpenObjectByName=%p\n",x);
-			
+
 
 		if ((PsRemoveCreateThreadNotifyRoutine2) && (PsRemoveLoadImageNotifyRoutine2))
 		{
@@ -642,7 +590,7 @@ void UnloadDriver(PDRIVER_OBJECT DriverObject)
 				PsSetCreateProcessNotifyRoutine(CreateProcessNotifyRoutine,TRUE);
 #endif
 
-				
+
 				DbgPrint("Removing thread watch");
 				PsRemoveCreateThreadNotifyRoutine2(CreateThreadNotifyRoutine);
 			}
@@ -650,7 +598,7 @@ void UnloadDriver(PDRIVER_OBJECT DriverObject)
 			if (ImageNotifyRoutineLoaded)
 				PsRemoveLoadImageNotifyRoutine2(LoadImageNotifyRoutine);
 		}
-		else return;  //leave now!!!!!		
+		else return;
 	}
 
 
@@ -660,7 +608,7 @@ void UnloadDriver(PDRIVER_OBJECT DriverObject)
 
 #ifdef CETC
 #ifndef CETC_RELEASE
-	UnloadCETC(); //not possible in the final build
+	UnloadCETC();
 #endif
 #endif
 

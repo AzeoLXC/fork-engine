@@ -1,10 +1,5 @@
 BITS 64
 
-;param passing in 64-bit (linux ABI, NOT windows)
-;1=rdi
-;2=rsi
-;3=rdx
-;4=rcx
 
 struc GDTDesc
  g_Limit resw 1
@@ -67,7 +62,6 @@ struc OState
 endstruc
 
 
-
 EXTERN NewGDTDescriptor
 EXTERN NewGDTDescriptorVA
 EXTERN DBVMPML4PA
@@ -105,7 +99,7 @@ pass1:
   cmp rax,0x402
   je pass2
 
-  ;fail test 2
+
   mov rax,2
   jmp doSystemTest_exit
 
@@ -124,10 +118,9 @@ doSystemTest_exit:
 GLOBAL enterVMM
 enterVMM:
 begin:
-  xchg bx,bx ;trigger bochs breakpoint
+  xchg bx,bx
 
 
-  ;setup the GDT
   nop
   nop
   nop
@@ -135,50 +128,23 @@ begin:
   nop
   nop
 
-  ;switch to identity mapped pagetable
- ; mov cr3,rdx
-  ;jmp short weee
-;weee:
 
-
-
-
-
-  ;now jump to the physical address (identity mapped to the same virtual address)
   lea rax,[rel secondentry]
   lea r8,[rel enterVMM]
   sub rax,r8
-  add rax,rsi ;add the physical address to the offset location
+  add rax,rsi
 
   jmp rax
 
 secondentry:
-  ;contrary to the 32-bit setup, we don't disable paging to make the switch to 64-bit, we're already there
-  ;we can just set the CR3 value
 
 
-;----------TEST----------
-; waitforready:
-; mov dx,0ec05h
-; in al,dx
-; and al,20h
-; cmp al,20h
-; jne waitforready
-;
-; mov dx,0ec00h
-; mov al,'1'
-; out dx,al
-;^^^^^^^^TEST^^^^^^^^
-
-
-  ;enable PAE and PSE (just to make sure)
   mov eax,30h
   mov cr4,rax
 
   mov cr3,rcx
   jmp short weee2
 weee2:
-
 
 
   mov rax,rdi
@@ -188,11 +154,11 @@ weee2:
   mov fs,bx
   mov gs,bx
   mov ss,bx
-  ;mov rsp,rax
+
 
   mov rax,cr0
   or eax,10000h
-  mov cr0,rax ;enable WP bit
+  mov cr0,rax
 
   nop
   nop
@@ -201,9 +167,6 @@ weee2:
   nop
 
   jmp far dword [rel vmmjump]
-
-  ;jmp fword ptr [vmmjump] ;one thing that I don't mind about x64, relative addressing, so no need to change it by me
- ;; jmp far [vmmjump]
 
 
 extrastorage:
@@ -231,7 +194,7 @@ detectionstring:
 
 GLOBAL enterVMMPrologue
 enterVMMPrologue:
-  cli ;goodbye interrupts
+  cli
 
   push rbx
   mov rbx,[rel originalstate]
@@ -258,21 +221,18 @@ enterVMMPrologue:
   lea rbx,[rel enterVMMEpilogue]
   mov [rax+OState.rip],rbx
 
-  ;jmp enterVMMEpilogue ;test to see if the loader is bugged
 
-  ;still here, loader didn't crash, start executing the move to the dbvm environment
-  xchg bx,bx ;bochs break
+  xchg bx,bx
 
   mov rbx,[rel NewGDTDescriptorVA]
   lgdt [rbx]
 
   mov rcx,[rel DBVMPML4PA]
-  ;mov rcx,[rel pagedirptrbasePA]
+
   mov rdx,[rel TemporaryPagingSetupPA]
   mov rsi,[rel enterVMM2PA]
-  ;mov rdi,[rel InitStackPA]
 
-  ;mov r8,enterVMM2
+
   jmp [rel enterVMM2]
 
 global enterVMMEpilogue
@@ -293,9 +253,6 @@ enterVMMEpilogue:
   nop
 
 
-
-
-
   mov r8,[rel originalstate]
 
   mov rbx,[r8+OState.ss]
@@ -310,7 +267,6 @@ enterVMMEpilogue:
   mov gs,bx
 
 
-
   mov rcx,0c0000100h
   mov rax,[r8+OState.fsbase]
   mov rdx,rax
@@ -322,9 +278,6 @@ enterVMMEpilogue:
   mov rdx,rax
   shr rdx,32
   wrmsr
-
-
-
 
 
   mov rax,[rel originalstate]
@@ -345,11 +298,7 @@ enterVMMEpilogue:
   mov r15,[rax+OState.r15]
   mov rax,[rax+OState.rax]
 
-  ;crashtest
-  ;mov rax,0deadh
-  ;mov [rax],rax
 
-  ;sti
   ret
   nop
   nop

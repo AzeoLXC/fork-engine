@@ -13,7 +13,6 @@ extern "C" {
 #include <ctype.h>
 #define ANYSIZE_ARRAY 1
 
-//gr #include <specstrings.h>
 
 #define RESTRICTED_POINTER
 
@@ -1049,7 +1048,7 @@ typedef DWORD LCID;
 	: : "r"(Value),"m"(*Destination) : "memory");
       return *Destination;
     }
-    //		$$$$
+
     __CRT_INLINE LONG64 InterlockedAnd64(LONG64 volatile *Destination,LONG64 Value) {
       __asm__ __volatile__("lock ; andq %0,%1"
 	: : "r"(Value),"m"(*Destination) : "memory");
@@ -1090,7 +1089,7 @@ typedef DWORD LCID;
 	: "memory");
       return Value;
     }
-    
+
 
     __CRT_INLINE LONG InterlockedCompareExchange(LONG volatile *Destination,LONG ExChange,LONG Comperand) {
       LONG prev;
@@ -1122,11 +1121,8 @@ typedef DWORD LCID;
 	: "memory");
       return Value;
     }
-    
-  
-      //LONG InterlockedExchangeAdd(LONG volatile *Addend,LONG Value);
-    
-    //cheat engine modification start
+
+
     LONG InterlockedExchangeAdd(LONG volatile *Addend,LONG Value)
     {
       LONG Old;
@@ -1137,14 +1133,13 @@ typedef DWORD LCID;
                                                 Old + Value,
                                                 Old) != Old);
 
-          return Old;      
+          return Old;
     };
 
 
 #ifndef _X86AMD64_
     __CRT_INLINE LONG InterlockedAdd(LONG volatile *Addend,LONG Value) { return InterlockedExchangeAdd(Addend,Value) + Value; }
 #endif
-    
 
 
     __CRT_INLINE LONG64 InterlockedCompareExchange64(LONG64 volatile *Destination,LONG64 ExChange,LONG64 Comperand) {
@@ -1164,8 +1159,8 @@ typedef DWORD LCID;
 	: "memory");
       return Value;
     }
-    
-    //cheat engine modification start
+
+
     LONG64 InterlockedExchangeAdd64(LONG64 volatile *Addend,LONG64 Value)
     {
       LONGLONG Old;
@@ -1176,13 +1171,13 @@ typedef DWORD LCID;
                                                 Old + Value,
                                                 Old) != Old);
 
-          return Old;      
+          return Old;
     };
 
 #ifndef _X86AMD64_
     __CRT_INLINE LONG64 InterlockedAdd64(LONG64 volatile *Addend,LONG64 Value) { return InterlockedExchangeAdd64(Addend,Value) + Value; }
-#endif 
-   //cheat engine modification stop
+#endif
+
 
 #define CacheLineFlush(Address) _mm_clflush(Address)
 
@@ -1196,7 +1191,6 @@ typedef DWORD LCID;
     VOID __faststorefence(VOID);
     VOID _m_prefetchw(volatile CONST VOID *Source);
 
-//!__TINYC__: #include <intrin.h>
 
 #define YieldProcessor _mm_pause
 #define MemoryBarrier __faststorefence
@@ -1274,7 +1268,7 @@ typedef DWORD LCID;
       return extractedProduct;
     }
 
-#endif //cheatengine  (Cheat Engine Modification)
+#endif
 
     __CRT_INLINE BYTE __readgsbyte(DWORD Offset) {
       BYTE ret;
@@ -2013,7 +2007,6 @@ typedef DWORD LCID;
     typedef EXCEPTION_ROUTINE *PEXCEPTION_ROUTINE;
 #endif
 
-    /* http://msdn.microsoft.com/en-us/library/ms680597(VS.85).aspx */
 
 #define UNWIND_HISTORY_TABLE_SIZE 12
 
@@ -2034,7 +2027,6 @@ typedef DWORD LCID;
     UNWIND_HISTORY_TABLE_ENTRY Entry[UNWIND_HISTORY_TABLE_SIZE];
   } UNWIND_HISTORY_TABLE, *PUNWIND_HISTORY_TABLE;
 
-  /* http://msdn.microsoft.com/en-us/library/b6sf5kbd(VS.80).aspx */
 
   struct _DISPATCHER_CONTEXT;
   typedef struct _DISPATCHER_CONTEXT DISPATCHER_CONTEXT;
@@ -2049,20 +2041,19 @@ typedef DWORD LCID;
     PCONTEXT ContextRecord;
     PEXCEPTION_ROUTINE LanguageHandler;
     PVOID HandlerData;
-    /* http://www.nynaeve.net/?p=99 */
+
     PUNWIND_HISTORY_TABLE HistoryTable;
     ULONG ScopeIndex;
     ULONG Fill0;
   };
 
-  /* http://msdn.microsoft.com/en-us/library/ms680617(VS.85).aspx */
 
   typedef struct _KNONVOLATILE_CONTEXT_POINTERS
   {
     PM128A FloatingContext[16];
     PULONG64 IntegerContext[16];
   } KNONVOLATILE_CONTEXT_POINTERS, *PKNONVOLATILE_CONTEXT_POINTERS;
-#endif /* defined(__x86_64) */
+#endif
 
     typedef PVOID PACCESS_TOKEN;
     typedef PVOID PSECURITY_DESCRIPTOR;
@@ -5093,15 +5084,14 @@ typedef DWORD LCID;
 
     __CRT_INLINE PVOID RtlSecureZeroMemory(PVOID ptr,SIZE_T cnt) {
       volatile char *vptr =(volatile char *)ptr;
-//#ifdef __x86_64  //cheat engine modification start
-//      __stosb((PBYTE)((DWORD64)vptr),0,cnt);
-//#else
+
+
       while(cnt) {
 	*vptr = 0;
 	vptr++;
 	cnt--;
       }
-//#endif  //cheat engine modification stop
+
       return ptr;
     }
 

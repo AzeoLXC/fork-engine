@@ -4,31 +4,23 @@
 #include <ntddk.h>
 #include "DBKFunc.h"
 
-/*
-#include "vmxhelper.h"
-#include "interruptHook.h"
-*/
 
 #ifdef TESTCOMPILE
-//small bypass to make test compiles function (this compiler doesn't have CLI/STI )
+
 void _enable() {}
 void _disable() {}
 #endif
 
 
 void forEachCpuPassive(PF f, UINT_PTR param)
-/*
-calls a specific function for each cpu that runs in passive mode
-*/
+
+
 {
 	CCHAR cpunr;
 	KAFFINITY cpus, original;
 	ULONG cpucount;
 
-	
-	//KeIpiGenericCall is not present in xp
-	
-	//count cpus first KeQueryActiveProcessorCount is not present in xp)
+
 	cpucount=0;
 	cpus=KeQueryActiveProcessors();
 	original=cpus;
@@ -37,7 +29,7 @@ calls a specific function for each cpu that runs in passive mode
 		if (cpus % 2)
 			cpucount++;
 
-		cpus=cpus / 2;		
+		cpus=cpus / 2;
 	}
 
 	cpus=KeQueryActiveProcessors();
@@ -46,35 +38,29 @@ calls a specific function for each cpu that runs in passive mode
 	{
 		if (cpus % 2)
 		{
-			//bit is set
+
 #if (NTDDI_VERSION >= NTDDI_VISTA)
 			KAFFINITY oldaffinity;
 #endif
 			KAFFINITY newaffinity;
 
 
-			
-			//DbgPrint("Calling passive function for cpunr %d\n", cpunr);
-			//set affinity
-
 			newaffinity=(KAFFINITY)(1 << cpunr);
 
 #if (NTDDI_VERSION >= NTDDI_VISTA)
 			oldaffinity=KeSetSystemAffinityThreadEx(newaffinity);
 #else
-			//XP and earlier (this routine is not called often, only when the user asks explicitly
+
 			{
 				LARGE_INTEGER delay;
-				delay.QuadPart=-50; //short wait just to be sure... (the docs do not say that a switch happens imeadiatly for the no Ex version)
-				
+				delay.QuadPart=-50;
+
 				KeSetSystemAffinityThread(newaffinity);
 				KeDelayExecutionThread(UserMode, FALSE, &delay);
 			}
 #endif
 
 
-
-			//call function
 			f(param);
 
 #if (NTDDI_VERSION >= NTDDI_VISTA)
@@ -96,9 +82,9 @@ void forOneCpu(CCHAR cpunr, PKDEFERRED_ROUTINE dpcfunction, PVOID DeferredContex
 {
 	PKDPC dpc;
 
-	if (preDPCCallback) //if preDPCCallback is set call it which may change the system arguments
+	if (preDPCCallback)
 		preDPCCallback(cpunr, dpcfunction, DeferredContext, &SystemArgument1, &SystemArgument2);
-	
+
 
 	dpc = ExAllocatePool(NonPagedPool, sizeof(KDPC));
 	KeInitializeDpc(dpc, dpcfunction, DeferredContext);
@@ -110,9 +96,8 @@ void forOneCpu(CCHAR cpunr, PKDEFERRED_ROUTINE dpcfunction, PVOID DeferredContex
 }
 
 void forEachCpu(PKDEFERRED_ROUTINE dpcfunction,  PVOID DeferredContext, PVOID  SystemArgument1, PVOID  SystemArgument2, OPTIONAL PPREDPC_CALLBACK preDPCCallback)
-/*
-calls a specified dpcfunction for each cpu on the system
-*/
+
+
 {
 	CCHAR cpunr;
 	KAFFINITY cpus;
@@ -121,9 +106,6 @@ calls a specified dpcfunction for each cpu on the system
 	int dpcnr;
 
 
-	//KeIpiGenericCall is not present in xp
-	
-	//count cpus first KeQueryActiveProcessorCount is not present in xp)
 	cpucount=0;
 	cpus=KeQueryActiveProcessors();
 	while (cpus)
@@ -131,12 +113,11 @@ calls a specified dpcfunction for each cpu on the system
 		if (cpus % 2)
 			cpucount++;
 
-		cpus=cpus / 2;		
+		cpus=cpus / 2;
 	}
 
 	dpc=ExAllocatePool(NonPagedPool, sizeof(KDPC)*cpucount);
 
-		
 
 	cpus=KeQueryActiveProcessors();
 	cpunr=0;
@@ -145,9 +126,7 @@ calls a specified dpcfunction for each cpu on the system
 	{
 		if (cpus % 2)
 		{
-			//bit is set
-			
-			//DbgPrint("Calling dpc routine for cpunr %d (dpc=%p)\n", cpunr, &dpc[dpcnr]);
+
 
 			if (preDPCCallback)
 				preDPCCallback(cpunr, dpcfunction, DeferredContext, &SystemArgument1, &SystemArgument2);
@@ -169,9 +148,8 @@ calls a specified dpcfunction for each cpu on the system
 
 
 void forEachCpuAsync(PKDEFERRED_ROUTINE dpcfunction, PVOID DeferredContext, PVOID  SystemArgument1, PVOID  SystemArgument2, OPTIONAL PPREDPC_CALLBACK preDPCCallback)
-/*
-calls a specified dpcfunction for each cpu on the system
-*/
+
+
 {
 	CCHAR cpunr;
 	KAFFINITY cpus;
@@ -180,10 +158,6 @@ calls a specified dpcfunction for each cpu on the system
 	int dpcnr;
 
 
-
-	//KeIpiGenericCall is not present in xp
-
-	//count cpus first KeQueryActiveProcessorCount is not present in xp)
 	cpucount = 0;
 	cpus = KeQueryActiveProcessors();
 	while (cpus)
@@ -203,15 +177,14 @@ calls a specified dpcfunction for each cpu on the system
 	{
 		if (cpus % 2)
 		{
-			//bit is set
 
-			//DbgPrint("Calling dpc routine for cpunr %d\n", cpunr);
-			if (preDPCCallback) //if preDPCCallback is set call it which may change the system arguments
+
+			if (preDPCCallback)
 				preDPCCallback(cpunr, dpcfunction, DeferredContext, &SystemArgument1, &SystemArgument2);
 
 			KeInitializeDpc(&dpc[dpcnr], dpcfunction, DeferredContext);
 			KeSetTargetProcessorDpc(&dpc[dpcnr], cpunr);
-			KeInsertQueueDpc(&dpc[dpcnr], SystemArgument1, SystemArgument2);			
+			KeInsertQueueDpc(&dpc[dpcnr], SystemArgument1, SystemArgument2);
 			dpcnr++;
 		}
 
@@ -226,17 +199,14 @@ calls a specified dpcfunction for each cpu on the system
 }
 
 
-
-//own critical section implementation for use when the os is pretty much useless (dbvm tech)
 void spinlock(volatile LONG *lockvar)
 {
 	while (1)
 	{
 
-		//it was 0, let's see if we can set it to 1
-		//race who can set it to 1:
+
 		if (_InterlockedExchange((volatile LONG *)lockvar, 1)==0)
-			return; //lock aquired, else continue loop
+			return;
 
 		_mm_pause();
 
@@ -245,23 +215,23 @@ void spinlock(volatile LONG *lockvar)
 }
 
 void csEnter(PcriticalSection CS)
-{ 
+{
 	EFLAGS oldstate=getEflags();
-	
-	if ((CS->locked) && (CS->cpunr==cpunr())) 
-	{
-	    //already locked but the locker is this cpu, so allow, just increase lockcount
-	    CS->lockcount++;
-	    return; 
-	} 
 
-	disableInterrupts(); //disable interrupts to prevent taskswitch in same cpu
-	
-	spinlock(&(CS->locked)); //sets CS->locked to 1
-  
-	//here so the lock is aquired and locked is 1
+	if ((CS->locked) && (CS->cpunr==cpunr()))
+	{
+
+	    CS->lockcount++;
+	    return;
+	}
+
+	disableInterrupts();
+
+	spinlock(&(CS->locked));
+
+
 	CS->lockcount=1;
-	CS->cpunr=cpunr();  
+	CS->cpunr=cpunr();
 	CS->oldIFstate=oldstate.IF;
 }
 
@@ -272,15 +242,15 @@ void csLeave(PcriticalSection CS)
 	    CS->lockcount--;
 	    if (CS->lockcount==0)
 	    {
-			//unlock    
-			if (CS->oldIFstate)
-				enableInterrupts();				
 
-			CS->cpunr=-1; //set to an cpunr
+			if (CS->oldIFstate)
+				enableInterrupts();
+
+			CS->cpunr=-1;
 			CS->locked=0;
-		} 
+		}
 	}
-	
+
 }
 
 
@@ -305,14 +275,14 @@ int isPrefix(unsigned char b)
 		case 0x26:
 		case 0x2e:
 		case 0x36:
-		case 0x3e:		
+		case 0x3e:
 		case 0x64:
 		case 0x65:
 		case 0x66:
 		case 0x67:
-		case 0xf0: //lock
-		case 0xf2: //repne
-		case 0xf3: //rep
+		case 0xf0:
+		case 0xf2:
+		case 0xf3:
 			return 1;
 
 		default:
@@ -329,10 +299,10 @@ UINT64 getDR7(void)
 }
 
 int cpunr(void)
-{	
+{
 	DWORD x[4];
 	__cpuid(&x[0],1);
-	
+
 	return (x[1] >> 24)+1;
 
 }
@@ -365,7 +335,6 @@ UINT64 getCR2(void)
 }
 
 
-
 void setCR3(UINT64 newCR3)
 {
 	__writecr3((UINT_PTR)newCR3);
@@ -375,7 +344,6 @@ UINT64 getCR3(void)
 {
 	return __readcr3();
 }
-
 
 
 void setCR4(UINT64 newcr4)
@@ -417,7 +385,7 @@ UINT64 getTSC(void)
 }
 
 #ifndef AMD64
-//function declarations that can be done inline without needing an .asm file
+
 _declspec( naked ) WORD getSS(void)
 {
 	__asm
@@ -473,12 +441,12 @@ _declspec( naked ) WORD getGS(void)
 }
 
 
-_declspec( naked ) ULONG getRSP(void) //...
+_declspec( naked ) ULONG getRSP(void)
 {
 	__asm
 	{
 		mov eax,esp
-		add eax,4 //don't add this call
+		add eax,4
 		ret
 	}
 }
@@ -546,7 +514,7 @@ _declspec( naked ) unsigned short GetTR(void)
 	__asm{
 		STR AX
 		ret
-	}	
+	}
 }
 
 
@@ -556,13 +524,13 @@ void GetGDT(PGDT pGdt)
     {
 		MOV EAX, [pGdt]
 	    SGDT [EAX]
-    }       
+    }
 }
 
 _declspec( naked )WORD GetLDT()
-{	
+{
 	__asm
-	{		
+	{
 		SLDT ax
 		ret
 	}

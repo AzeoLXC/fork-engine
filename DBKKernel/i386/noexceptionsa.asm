@@ -2,9 +2,8 @@ _TEXT SEGMENT 'CODE'
 
 PUBLIC _NoException14
 _NoException14:
-		add esp,4 ;undo errorcode
-		;xor ecx,ecx
-		;iretd
+		add esp,4
+
 
 		push eax
 		mov eax, ExceptionlessCopy_Exception
@@ -18,12 +17,7 @@ _ExceptionlessCopy_Internal:
 		push ebp
 		mov ebp, esp
 
-		; [ebp]=old ebp
-		; [ebp+4]=return address
-		; [ebp+8]=destination
-		; [ebp+0ch]=source
-		; [ebp+10h]=size
-		
+
 		push ecx
 		push edi
 		push esi
@@ -32,19 +26,18 @@ _ExceptionlessCopy_Internal:
 		mov edi, [ebp+08h]
 		mov ecx, [ebp+10h]
 
-		rep movsb ;todo: split this up into movsq, movsd, movsw, movsd, or some of those other string routines
+		rep movsb
 
 	ExceptionlessCopy_Exception:
 		sub [ebp+10h],ecx
-		mov eax, [ebp + 10h] ; decrease the number of bytes left from the total amount of bytes to get the total bytes written
+		mov eax, [ebp + 10h]
 		pop esi
 		pop edi
-		pop ecx		
+		pop ecx
 		pop ebp
-		ret ;cdecl 
+		ret
 
 _TEXT   ENDS
 
-        END	
-
+        END
 

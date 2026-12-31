@@ -29,27 +29,27 @@ static int auxresume (lua_State *L, lua_State *co, int narg) {
   int status;
   if (!lua_checkstack(co, narg)) {
     lua_pushliteral(L, "too many arguments to resume");
-    return -1;  /* error flag */
+    return -1;
   }
   if (lua_status(co) == LUA_OK && lua_gettop(co) == 0) {
     lua_pushliteral(L, "cannot resume dead coroutine");
-    return -1;  /* error flag */
+    return -1;
   }
   lua_xmove(L, co, narg);
   status = lua_resume(co, L, narg);
   if (status == LUA_OK || status == LUA_YIELD) {
     int nres = lua_gettop(co);
     if (!lua_checkstack(L, nres + 1)) {
-      lua_pop(co, nres);  /* remove results anyway */
+      lua_pop(co, nres);
       lua_pushliteral(L, "too many results to resume");
-      return -1;  /* error flag */
+      return -1;
     }
-    lua_xmove(co, L, nres);  /* move yielded values */
+    lua_xmove(co, L, nres);
     return nres;
   }
   else {
-    lua_xmove(co, L, 1);  /* move error message */
-    return -1;  /* error flag */
+    lua_xmove(co, L, 1);
+    return -1;
   }
 }
 
@@ -61,12 +61,12 @@ static int luaB_coresume (lua_State *L) {
   if (r < 0) {
     lua_pushboolean(L, 0);
     lua_insert(L, -2);
-    return 2;  /* return false + error message */
+    return 2;
   }
   else {
     lua_pushboolean(L, 1);
     lua_insert(L, -(r + 1));
-    return r + 1;  /* return true + 'resume' returns */
+    return r + 1;
   }
 }
 
@@ -75,12 +75,12 @@ static int luaB_auxwrap (lua_State *L) {
   lua_State *co = lua_tothread(L, lua_upvalueindex(1));
   int r = auxresume(L, co, lua_gettop(L));
   if (r < 0) {
-    if (lua_type(L, -1) == LUA_TSTRING) {  /* error object is a string? */
-      luaL_where(L, 1);  /* add extra info */
+    if (lua_type(L, -1) == LUA_TSTRING) {
+      luaL_where(L, 1);
       lua_insert(L, -2);
       lua_concat(L, 2);
     }
-    return lua_error(L);  /* propagate error */
+    return lua_error(L);
   }
   return r;
 }
@@ -90,8 +90,8 @@ static int luaB_cocreate (lua_State *L) {
   lua_State *NL;
   luaL_checktype(L, 1, LUA_TFUNCTION);
   NL = lua_newthread(L);
-  lua_pushvalue(L, 1);  /* move function to top */
-  lua_xmove(L, NL, 1);  /* move function from L to NL */
+  lua_pushvalue(L, 1);
+  lua_xmove(L, NL, 1);
   return 1;
 }
 
@@ -118,15 +118,15 @@ static int luaB_costatus (lua_State *L) {
         break;
       case LUA_OK: {
         lua_Debug ar;
-        if (lua_getstack(co, 0, &ar) > 0)  /* does it have frames? */
-          lua_pushliteral(L, "normal");  /* it is running */
+        if (lua_getstack(co, 0, &ar) > 0)
+          lua_pushliteral(L, "normal");
         else if (lua_gettop(co) == 0)
             lua_pushliteral(L, "dead");
         else
-          lua_pushliteral(L, "suspended");  /* initial state */
+          lua_pushliteral(L, "suspended");
         break;
       }
-      default:  /* some error occurred */
+      default:
         lua_pushliteral(L, "dead");
         break;
     }
@@ -158,7 +158,6 @@ static const luaL_Reg co_funcs[] = {
   {"isyieldable", luaB_yieldable},
   {NULL, NULL}
 };
-
 
 
 LUAMOD_API int luaopen_coroutine (lua_State *L) {

@@ -28,7 +28,7 @@ namespace CSCompiler
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         private delegate void delegateRelease();
 
-        
+
         CompilerParameters cp;
 
         string CoreAssembly;
@@ -36,7 +36,7 @@ namespace CSCompiler
 
         public void AddAssemblyReference(string path)
         {
-            cp.ReferencedAssemblies.Add(path);            
+            cp.ReferencedAssemblies.Add(path);
         }
 
         public void SetCoreAssembly(string path)
@@ -70,7 +70,7 @@ namespace CSCompiler
             else
             {
                 return true;
-            }            
+            }
         }
 
 
@@ -86,7 +86,7 @@ namespace CSCompiler
         [StructLayout(LayoutKind.Sequential)]
         public struct CompilerFunctions
         {
-            
+
             public IntPtr CompileCode;
             public IntPtr AddReference;
             public IntPtr SetCoreAssembly;
@@ -100,10 +100,9 @@ namespace CSCompiler
         }
 
 
-
         public static int NewCompiler(string parameters)
         {
-            //parameter is formatted as address,path
+
             UInt64 a;
 
             if (UInt64.TryParse(parameters, out a))

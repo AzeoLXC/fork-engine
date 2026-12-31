@@ -11,7 +11,7 @@ struct ThreadData
 	HANDLE ThreadID;
 	PETHREAD PEThread;
 	KAPC SuspendApc;
-	KSEMAPHORE SuspendSemaphore; //why not mutex?
+	KSEMAPHORE SuspendSemaphore;
 	int suspendcount;
 	struct ThreadData *previous;
 	struct ThreadData *next;
@@ -44,7 +44,7 @@ UINT64 PEProcess;
 ProcessEventdta ProcessEventdata[50];
 UCHAR ProcessEventCount;
 PKEVENT ProcessEvent;
-//HANDLE  ProcessEventHandle;
+
 
 BOOLEAN CreateProcessNotifyRoutineEnabled;
 ERESOURCE ProcesslistR;
@@ -60,7 +60,7 @@ UINT64 ThreadID;
 ThreadEventDta ThreadEventData[50];
 UCHAR ThreadEventCount;
 PKEVENT ThreadEvent;
-//HANDLE  ThreadEventHandle;
+
 
 extern HANDLE WatcherHandle;
 extern PEPROCESS WatcherProcess;

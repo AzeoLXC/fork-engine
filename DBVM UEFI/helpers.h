@@ -1,16 +1,11 @@
-/*
- * helpers.h
- *
- *  Created on: Nov 11, 2017
- *      Author: eric
- */
+
 
 #ifndef HELPERS_H_
 #define HELPERS_H_
 
 extern EFI_SYSTEM_TABLE *st;
 
-#pragma pack(2) //alignment of 2 bytes
+#pragma pack(2)
 typedef struct tagGDT
 {
   UINT16 wLimit;
@@ -18,7 +13,7 @@ typedef struct tagGDT
 } GDT, *PGDT;
 #pragma pack()
 
-#pragma pack(1) //alignment of 1 byte
+#pragma pack(1)
 typedef struct tagINT_VECTOR
 {
   UINT16  wLowOffset;
@@ -26,13 +21,7 @@ typedef struct tagINT_VECTOR
   UINT8  bUnused;
   UINT8    bAccessFlags;
 
-  /*
-  unsigned gatetype  : 3; //101=Task, 110=interrupt, 111=trap
-  unsigned gatesize  : 1; //1=32bit, 0=16bit
-  unsigned zero      : 1;
-  unsigned DPL       : 2;
-  unsigned P         : 1;
-  */
+
   UINT16  wHighOffset;
   UINT32 TopOffset;
   UINT32 Reserved;
@@ -40,7 +29,7 @@ typedef struct tagINT_VECTOR
 } INT_VECTOR, *PINT_VECTOR;
 #pragma pack()
 
-#pragma pack(2) //allignemnt of 2 byte
+#pragma pack(2)
 typedef struct tagIDT
 {
   UINT16 wLimit;
@@ -50,28 +39,28 @@ typedef struct tagIDT
 
 typedef struct
 {
-  unsigned CF     :1; // 0
-  unsigned reserved1  :1; // 1
-  unsigned PF     :1; // 2
-  unsigned reserved2  :1; // 3
-  unsigned AF     :1; // 4
-  unsigned reserved3  :1; // 5
-  unsigned ZF     :1; // 6
-  unsigned SF     :1; // 7
-  unsigned TF     :1; // 8
-  unsigned IF     :1; // 9
-  unsigned DF     :1; // 10
-  unsigned OF     :1; // 11
-  unsigned IOPL   :2; // 12+13
-  unsigned NT     :1; // 14
-  unsigned reserved4  :1; // 15
-  unsigned RF     :1; // 16
-  unsigned VM     :1; // 17
-  unsigned AC     :1; // 18
-  unsigned VIF    :1; // 19
-  unsigned VIP    :1; // 20
-  unsigned ID     :1; // 21
-  unsigned reserved5  :10; // 22-31
+  unsigned CF     :1;
+  unsigned reserved1  :1;
+  unsigned PF     :1;
+  unsigned reserved2  :1;
+  unsigned AF     :1;
+  unsigned reserved3  :1;
+  unsigned ZF     :1;
+  unsigned SF     :1;
+  unsigned TF     :1;
+  unsigned IF     :1;
+  unsigned DF     :1;
+  unsigned OF     :1;
+  unsigned IOPL   :2;
+  unsigned NT     :1;
+  unsigned reserved4  :1;
+  unsigned RF     :1;
+  unsigned VM     :1;
+  unsigned AC     :1;
+  unsigned VIF    :1;
+  unsigned VIP    :1;
+  unsigned ID     :1;
+  unsigned reserved5  :10;
   unsigned reserved6  :8;
   unsigned reserved7  :8;
   unsigned reserved8  :8;
@@ -147,4 +136,4 @@ extern void timeCheck(UINT64 *arr);
 
 extern UINTN cpucount;
 
-#endif /* HELPERS_H_ */
+#endif

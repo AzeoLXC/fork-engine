@@ -1,7 +1,6 @@
 #pragma warning( disable: 4103)
 
 
-//Ultimap iopl dispatcher
 #include <ntifs.h>
 #include <ntddk.h>
 #include "IOPLDispatcher.h"
@@ -18,15 +17,15 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 
 	irpStack = IoGetCurrentIrpStackLocation(Irp);
 	IoControlCode = irpStack->Parameters.DeviceIoControl.IoControlCode;
-		
+
     switch(IoControlCode)
     {
-		
+
 		case IOCTL_CE_ULTIMAP2:
 			{
 				struct input
 				{
-					UINT32 PID;	
+					UINT32 PID;
 					UINT32 Size;
 					UINT32 RangeCount;
 					UINT32 NoPMI;
@@ -48,7 +47,7 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 			}
 
 		case IOCTL_CE_ULTIMAP2_WAITFORDATA:
-		{			
+		{
 			ULONG timeout = *(ULONG *)Irp->AssociatedIrp.SystemBuffer;
 			PULTIMAP2DATAEVENT output = Irp->AssociatedIrp.SystemBuffer;
 			DbgPrint("IOCTL_CE_ULTIMAP2_WAITFORDATA\n");
@@ -61,7 +60,7 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 
 		case IOCTL_CE_ULTIMAP2_LOCKFILE:
 		{
-			
+
 			int cpunr = *(int *)Irp->AssociatedIrp.SystemBuffer;
 			DbgPrint("IOCTL_CE_ULTIMAP2_LOCKFILE\n");
 			ultimap2_LockFile(cpunr);
@@ -71,12 +70,12 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 		}
 
 		case IOCTL_CE_ULTIMAP2_RELEASEFILE:
-		{			
+		{
 			int cpunr = *(int *)Irp->AssociatedIrp.SystemBuffer;
 			DbgPrint("IOCTL_CE_ULTIMAP2_RELEASEFILE\n");
 			ultimap2_ReleaseFile(cpunr);
 
-			ntStatus = STATUS_SUCCESS;				
+			ntStatus = STATUS_SUCCESS;
 			break;
 		}
 
@@ -98,7 +97,7 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 
 
 		case IOCTL_CE_ULTIMAP2_CONTINUE:
-		{			
+		{
 			int cpunr=*(int*)Irp->AssociatedIrp.SystemBuffer;
 			DbgPrint("IOCTL_CE_ULTIMAP2_CONTINUE\n");
 			ntStatus = ultimap2_continue(cpunr);
@@ -107,7 +106,7 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 		}
 
 		case IOCTL_CE_ULTIMAP2_FLUSH:
-		{			
+		{
 			DbgPrint("IOCTL_CE_ULTIMAP2_FLUSH\n");
 			ntStatus = ultimap2_flushBuffers();
 			break;
@@ -135,15 +134,15 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 		}
 
         default:
-			DbgPrint("Ultimap driver: Unhandled IO request: %x\n", IoControlCode);			
+			DbgPrint("Ultimap driver: Unhandled IO request: %x\n", IoControlCode);
             break;
     }
 
-	
+
     Irp->IoStatus.Status = ntStatus;
-    
-    // Set # of bytes to copy back to user-mode...
-	if (irpStack) //only NULL when loaded by dbvm
+
+
+	if (irpStack)
 	{
 		if (ntStatus == STATUS_SUCCESS)
 			Irp->IoStatus.Information = irpStack->Parameters.DeviceIoControl.OutputBufferLength;
@@ -153,6 +152,6 @@ NTSTATUS DispatchIoctl(IN PDEVICE_OBJECT DeviceObject, IN PIRP Irp)
 		IoCompleteRequest(Irp, IO_NO_INCREMENT);
 	}
 
-    
+
     return ntStatus;
 }

@@ -9,13 +9,13 @@ nop
 nop
 pushfq
 pop rax
-or eax,0x100 ;set TF flag
+or eax,0x100
 push rax
-popfq ;Normal state this will cause a break
+popfq
 nop
 nop
 nop
-jmp testBranch_1 ;branch state this will cause a break
+jmp testBranch_1
 nop
 nop
 nop

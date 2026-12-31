@@ -1,37 +1,25 @@
 BITS 64
 
-;param passing in 64-bit
-;1=rdi
-;2=rsi
-;3=rdx
-;4=rcx
 
 extern loadedOS
 extern textmemory
 
-;
-;getcpunr
-;
+
 global getcpunr
 getcpunr:
 mov eax, dword [fs:0x14]
 ret
 
 
-;
-;getcpuinfo
-;e
 global getcpuinfo
 getcpuinfo:
 mov rax, qword [fs:0]
 ret
 
-;
-;
-;
+
 global clearScreen
 %if DISPLAYDEBUG == 1
-extern linessincelastkey;
+extern linessincelastkey
 %endif
 
 clearScreen:
@@ -48,26 +36,20 @@ mov byte [linessincelastkey],0
 clearScreenExit:
 ret
 
-;------------------;
-;ULONG getRSP(void);
-;------------------;
+
 global getRSP
 getRSP:
 mov rax,rsp
-add rax,8 ;for the push of the call
+add rax,8
 ret
 
-;------------------;
-;ULONG getRBP(void);
-;------------------;
+
 global getRBP
 getRBP:
 mov rax,rbp
 ret
 
-;--------------------------------------------------------------;
-;void cpuid(UINT64 *rax, UINT64 *rbx, UINT64 *rcx, UINT64 *rdx);
-;--------------------------------------------------------------;
+
 global _cpuid
 _cpuid:
 push rax
@@ -77,10 +59,9 @@ push rdx
 push r8
 push r9
 
-;rdi ;param 1 (address of eax)
-;rsi ;param 2 (address of ebx)
-mov r8,rdx ;param 3 (address of ecx)
-mov r9,rcx ;param 4 (address of edx)
+
+mov r8,rdx
+mov r9,rcx
 
 mov rax,[rdi]
 mov rbx,[rsi]
@@ -105,16 +86,12 @@ ret
 mrewlock:
 
 
-;------------------------------------------------------------------;
-;void lockedQwordIncrement(volatile QWORD *address, QWORD inccount);
-;------------------------------------------------------------------;
 global lockedQwordIncrement
 lockedQwordIncrement:
 lock add qword [rdi],rsi
 ret
 
 
-;qword getTSC
 getTSC:
 push rdx
 rdtsc
@@ -133,15 +110,11 @@ extern spinlocktimeout
 %endif
 
 
-;---------------------------;
-;int spinlock(int *lockvar);
-;---------------------------;
-
 global spinlock
 spinlock:
 %ifdef SERIALPORT
 %if SERIALPORT != 0
-sub rsp,8 ;[rsp=starttime]
+sub rsp,8
 call getTSC
 mov [rsp],rax
 %endif
@@ -149,10 +122,10 @@ mov [rsp],rax
 
 spinlock_afterinit:
 
-lock bts dword [rdi],0 ;put the value of bit nr 0 into CF, and then set it to 1
+lock bts dword [rdi],0
 jc spinlock_wait
 
-xor rax,rax ;return 0:lock obtained
+xor rax,rax
 %ifdef SERIALPORT
 %if SERIALPORT != 0
 add rsp,8
@@ -166,7 +139,7 @@ spinlock_wait:
 cmp qword [spinlocktimeout],0
 je spinlock_aftertimeoutcheck
 
-;check the time
+
 call getTSC
 sub rax,[rsp]
 cmp rax,[spinlocktimeout]
@@ -191,38 +164,36 @@ ret
 %endif
 
 
-
 global _enableserial
 _enableserial:
 %ifdef SERIALPORT
 %if SERIALPORT != 0
 push rdx
 pushfq
-mov dx,SERIALPORT+1 ;3f9h
+mov dx,SERIALPORT+1
 mov al,0h
 out dx,al
 
-mov dx,SERIALPORT+3 ;3fbh
+mov dx,SERIALPORT+3
 mov al,80h
-out dx ,al ;access baud rate generator
+out dx ,al
 
-mov dx,SERIALPORT ;3f8h
-mov al,1h  ;(1152000/divisor)
-out dx,al ;
+mov dx,SERIALPORT
+mov al,1h
+out dx,al
 
-mov dx,SERIALPORT+1 ;3f9h
-mov al,0h ;high part of devisor
-out dx,al ;
+mov dx,SERIALPORT+1
+mov al,0h
+out dx,al
 
-mov dx,SERIALPORT+3 ;3fbh
+mov dx,SERIALPORT+3
 mov al,3h
-out dx,al ;8 bits, no parity, one stop
+out dx,al
 popfq
 pop rdx
 %endif
 %endif
 ret
-
 
 
 global debugbreak
@@ -235,12 +206,12 @@ popcnt_support:
 popcnt rax,rdi
 ret
 
-;int setjmp(jmp_buf env);
+
 global setjmp
 setjmp:
-;save RBX, RBP, and R12–R15, the rest can be changed by function calls
+
 mov rax,[rsp]
-mov [rdi+0x00],rax ;RIP return
+mov [rdi+0x00],rax
 mov [rdi+0x08],rbp
 mov [rdi+0x10],rbx
 mov [rdi+0x18],r12
@@ -251,7 +222,7 @@ pushfq
 pop rax
 mov [rdi+0x38],rax
 mov [rdi+0x40],rsp
-xor rax,rax ;set return 0
+xor rax,rax
 setjmpreturn:
 
 mov rsi,[rdi+0x00]
@@ -270,9 +241,7 @@ ret
 
 global call32bita
 call32bita:
-;switch to a 32-bit code segment, call the given function, and return back to 64-bit
-;rdi=address
-;rsi=temp stack address
+
 
 mov qword [rsi],rsp
 sub rsi,8
@@ -321,25 +290,18 @@ mov rsp,rdx
 ret
 
 
-
-;void longjmp(jmp_buf env, int val);
 global longjmp
 longjmp:
-;iretq works:
-;tempRIP ← Pop();
-;tempCS ← Pop();
-;tempEFLAGS ← Pop();
-;tempRSP ← Pop();
-;tempSS ← Pop();
+
 
 sub rsp,5*8
 
 mov rax,setjmpreturn
-mov [rsp+0x00],rax ;rip=setjmpreturn
-mov qword [rsp+0x08],0x50 ;cs
-mov qword [rsp+0x10],2 ;eflags
+mov [rsp+0x00],rax
+mov qword [rsp+0x08],0x50
+mov qword [rsp+0x10],2
 mov rax,[rdi+0x40]
-mov [rsp+0x18],rax ;rsp
-mov qword [rsp+0x20],8 ;ss
-mov rax,rsi ;set the new return
-iretq ;using iret so nmi's can go again as well
+mov [rsp+0x18],rax
+mov qword [rsp+0x20],8
+mov rax,rsi
+iretq

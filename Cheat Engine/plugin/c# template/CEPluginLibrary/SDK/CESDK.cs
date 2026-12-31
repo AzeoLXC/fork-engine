@@ -7,11 +7,9 @@ using System.Threading.Tasks;
 using System.Reflection;
 
 
-//CE SDK wrapper.  You usually don't need to be here, so close your eyes and walk away
-
 namespace CESDK
 {
- 
+
     public abstract class CESDKPluginClass
     {
         public CESDK sdk;
@@ -35,13 +33,11 @@ namespace CESDK
     {
         public static CESDKPluginClass currentPlugin;
         public CESDKLua lua;
-        private const int PLUGINVERSION = 6; //CE SDK plugin version it expects to work with (needed in case newer ce versions change things)
+        private const int PLUGINVERSION = 6;
         static IntPtr PluginNamePtr;
 
         [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern IntPtr LoadLibrary(string libname);
-
-
 
 
         [StructLayout(LayoutKind.Sequential)]
@@ -77,7 +73,7 @@ namespace CESDK
         private delegate bool delegateCheckSynchronize(int timeout);
 
 
-        private static CESDK mainself; //prevents garbage collection
+        private static CESDK mainself;
 
         private delegateGetVersion delGetVersion;
         private delegateEnablePlugin delEnablePlugin;
@@ -88,39 +84,32 @@ namespace CESDK
         public UInt32 pluginid;
         public TExportedFunctions pluginexports;
 
-        /// <summary>
-        /// Call this to handle all waiting window messages in the CE main thread. Handy when doing something slow inside the main thread and you don't want the user to think CE has frozen
-        /// </summary>
+
         public void ProcessMessages()
         {
             delProcessMessages();
         }
 
-        /// <summary>
-        /// Call this when have the main thread frozen but may be waiting for a thread to handle it's synchronize event (handy when you have frozen the main thread and have a thread running that's first syncing with CE's gui)
-        /// </summary>
-        /// <param name="timeout">Timeout in milliseconds to wait</param>
-        /// <returns></returns>
 
         public bool CheckSynchronize(int timeout)
         {
             return delCheckSynchronize(timeout);
         }
 
-        
+
         private Boolean GetVersion([MarshalAs(UnmanagedType.Struct)] ref TPluginVersion PluginVersion, int TPluginVersionSize)
         {
             PluginVersion.name = PluginNamePtr;
             PluginVersion.version = PLUGINVERSION;
-            return true;            
+            return true;
         }
 
         private Boolean EnablePlugin([MarshalAs(UnmanagedType.Struct)] ref TExportedFunctions ExportedFunctions, UInt32 pluginid)
-        {            
-            this.pluginid = pluginid; 
+        {
+            this.pluginid = pluginid;
             pluginexports = ExportedFunctions;
 
-            //setup the delegates
+
             if (delProcessMessages == null)
                 delProcessMessages = Marshal.GetDelegateForFunctionPointer<delegateProcessMessages>(pluginexports.ProcessMessages);
 
@@ -136,7 +125,7 @@ namespace CESDK
 
         private Boolean DisablePlugin()
         {
-            return currentPlugin.DisablePlugin();            
+            return currentPlugin.DisablePlugin();
         }
 
         CESDK()
@@ -154,8 +143,8 @@ namespace CESDK
 
             if ((Int64)PluginNamePtr == 0)
             {
-                Type[] x=typeof(CESDKPluginClass).Assembly.GetTypes();                
-           
+                Type[] x=typeof(CESDKPluginClass).Assembly.GetTypes();
+
                 for (int i=0; i<x.Count(); i++)
                 {
                     if (x[i].IsSubclassOf(typeof(CESDKPluginClass)))
@@ -172,7 +161,6 @@ namespace CESDK
             }
 
 
-
             UInt64 a = UInt64.Parse(parameters);
 
 
@@ -187,5 +175,5 @@ namespace CESDK
             return 1;
         }
 
-    }   
+    }
 }
