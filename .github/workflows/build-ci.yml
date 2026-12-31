@@ -465,7 +465,10 @@ jobs:
           'user' | Out-File "$installDir\mytrainer.CETRAINER" -Encoding ascii
           'local customScript = true' | Out-File "$installDir\autorun\myscript.lua" -Encoding ascii
           'user' | Out-File "$installDir\notes.txt" -Encoding ascii
-          $setup = Start-Process $env:SETUP_FILE -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$installDir" -Wait -PassThru
+          $setup = Start-Process $env:SETUP_FILE -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$installDir", "/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          Write-Host "Silent install exit code: $($setup.ExitCode)"
+          Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 40 -ErrorAction SilentlyContinue | Write-Host
+          Get-ChildItem $installDir -Recurse -File | ForEach-Object { Write-Host $_.FullName }
           if ($setup.ExitCode -ne 0) { throw "Silent install failed with exit code $($setup.ExitCode)" }
           foreach ($stale in @('autorun\ceshare.lua', 'cheatengine-i386.exe', 'clibs32\stale.dll')) {
             if (Test-Path "$installDir\$stale") { throw "Stale file survived upgrade: $stale" }
