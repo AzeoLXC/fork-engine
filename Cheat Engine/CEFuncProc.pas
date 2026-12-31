@@ -697,7 +697,7 @@ begin
 
 
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,processid);
-  if ths<>0 then
+  if ths<>INVALID_HANDLE_VALUE then
   begin
     te.dwSize:=sizeof(te);
     if Thread32First(ths,te) then
@@ -715,7 +715,8 @@ begin
     end;
   end;
 
-  closehandle(ths);
+  if ths<>INVALID_HANDLE_VALUE then
+    closehandle(ths);
 end;
 
 procedure DetachIfPossible;
@@ -2202,7 +2203,9 @@ begin
   cleanModuleList(modulelist);
 
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32,processid);
-  if ths<>0 then
+  if (ths=INVALID_HANDLE_VALUE) and (GetLastError=ERROR_BAD_LENGTH) then
+    ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32,processid);
+  if ths<>INVALID_HANDLE_VALUE then
   begin
     try
       zeromemory(@me32,sizeof(me32));
@@ -2263,14 +2266,15 @@ begin
   threadlist.clear;
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,processid);
   te32.dwSize:=sizeof(te32);
-  if Thread32First(ths,te32) then
+  if (ths<>INVALID_HANDLE_VALUE) and Thread32First(ths,te32) then
   repeat
     if te32.th32OwnerProcessID=processid then
       threadlist.AddObject(inttohex(te32.th32ThreadID,1), tobject(te32.th32ThreadID));
 
   until Thread32next(ths,te32)=false;
 
-  closehandle(ths);
+  if ths<>INVALID_HANDLE_VALUE then
+    closehandle(ths);
 end;
 
 function getBaseParentFromWindowHandle(winhandle: HWnd): HWND;
@@ -2361,7 +2365,7 @@ begin
   zeromemory(@lppe,sizeof(lppe));
   lppe.dwSize:=sizeof(lppe);
   SNAPHandle:=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
-  if Process32First(snaphandle, lppe) then
+  if (snaphandle<>INVALID_HANDLE_VALUE) and Process32First(snaphandle, lppe) then
   repeat
     pl[plpos].pid:=lppe.th32ProcessID;
     inc(plpos);
@@ -3349,7 +3353,9 @@ begin
   result:='';
   me32.dwSize:=sizeof(MODULEENTRY32);
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32,pid);
-  if ths<>0 then
+  if (ths=INVALID_HANDLE_VALUE) and (GetLastError=ERROR_BAD_LENGTH) then
+    ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32,pid);
+  if ths<>INVALID_HANDLE_VALUE then
   begin
     if Module32First(ths,me32) then
     begin
@@ -3372,7 +3378,9 @@ begin
   result:='???';
   me32.dwSize:=sizeof(MODULEENTRY32);
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32,pid);
-  if ths<>0 then
+  if (ths=INVALID_HANDLE_VALUE) and (GetLastError=ERROR_BAD_LENGTH) then
+    ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32,pid);
+  if ths<>INVALID_HANDLE_VALUE then
   begin
     if Module32First(ths,me32) then
       result:=me32.szModule;
@@ -3451,11 +3459,12 @@ begin
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, pid);
 
   te.dwsize:=sizeof(te);;
-  if Thread32First(ths, te) then repeat
+  if (ths<>INVALID_HANDLE_VALUE) and Thread32First(ths, te) then repeat
     if te.th32OwnerProcessID=pid then inc(result);
   until Thread32Next(ths,te)=false;
 
-  closehandle(ths);
+  if ths<>INVALID_HANDLE_VALUE then
+    closehandle(ths);
 end;
 
 var
