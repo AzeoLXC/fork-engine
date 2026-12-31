@@ -371,6 +371,46 @@ jobs:
           }
           Write-Host "Payload inventory OK: $($required.Count) required files present"
 
+      - name: Smoke test 32-bit and 64-bit executables
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
+            $exe = Join-Path (Resolve-Path "$env:PROJECT_DIR\bin").Path $exeName
+            $process = Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru
+            try {
+              $deadline = (Get-Date).AddSeconds(60)
+              while ((Get-Date) -lt $deadline) {
+                $process.Refresh()
+                if ($process.HasExited) {
+                  throw "$exeName exited during startup with exit code $($process.ExitCode)"
+                }
+                if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle) { break }
+                Start-Sleep -Milliseconds 500
+              }
+              $process.Refresh()
+              if ($process.HasExited) {
+                throw "$exeName exited during startup with exit code $($process.ExitCode)"
+              }
+              if ($process.MainWindowHandle -eq 0 -or -not $process.MainWindowTitle) {
+                throw "$exeName did not show a main window within 60 seconds"
+              }
+              Write-Host "$exeName main window: $($process.MainWindowTitle)"
+              Start-Sleep -Seconds 5
+              $process.Refresh()
+              if ($process.HasExited) {
+                throw "$exeName exited after showing its main window with exit code $($process.ExitCode)"
+              }
+              Write-Host "$exeName stayed running after startup"
+            }
+            finally {
+              if (-not $process.HasExited) {
+                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                $process.WaitForExit(10000) | Out-Null
+              }
+            }
+          }
+
       - name: Build Inno Setup installer
         shell: pwsh
         env:
