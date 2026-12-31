@@ -450,6 +450,56 @@ jobs:
           $setupHash = (Get-FileHash $setupFile -Algorithm SHA256).Hash.ToLowerInvariant()
           "$setupHash  $outputName.exe" | Out-File (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ascii
 
+      - name: Verify installer upgrade cleanup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installDir = Join-Path $env:RUNNER_TEMP 'fork-engine-upgrade-test'
+          New-Item -ItemType Directory -Force "$installDir\autorun" | Out-Null
+          New-Item -ItemType Directory -Force "$installDir\clibs32" | Out-Null
+          'stale' | Out-File "$installDir\autorun\ceshare.lua" -Encoding ascii
+          'stale' | Out-File "$installDir\cheatengine-i386.exe" -Encoding ascii
+          'stale' | Out-File "$installDir\lua53-32.dll" -Encoding ascii
+          'stale' | Out-File "$installDir\clibs32\stale.dll" -Encoding ascii
+          'user' | Out-File "$installDir\mytable.CT" -Encoding ascii
+          'user' | Out-File "$installDir\mytrainer.CETRAINER" -Encoding ascii
+          'user' | Out-File "$installDir\autorun\myscript.lua" -Encoding ascii
+          'user' | Out-File "$installDir\notes.txt" -Encoding ascii
+          $setup = Start-Process $env:SETUP_FILE -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$installDir" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Silent install failed with exit code $($setup.ExitCode)" }
+          foreach ($stale in @('autorun\ceshare.lua', 'cheatengine-i386.exe', 'clibs32\stale.dll')) {
+            if (Test-Path "$installDir\$stale") { throw "Stale file survived upgrade: $stale" }
+          }
+          if ((Get-Item "$installDir\lua53-32.dll").Length -le 10) { throw 'lua53-32.dll was not replaced' }
+          foreach ($kept in @('mytable.CT', 'mytrainer.CETRAINER', 'autorun\myscript.lua', 'notes.txt')) {
+            if (-not (Test-Path "$installDir\$kept")) { throw "User file was deleted: $kept" }
+          }
+          foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
+            $exe = Join-Path $installDir $exeName
+            $process = Start-Process $exe -WorkingDirectory $installDir -PassThru
+            try {
+              $deadline = (Get-Date).AddSeconds(60)
+              while ((Get-Date) -lt $deadline) {
+                $process.Refresh()
+                if ($process.HasExited) { throw "$exeName exited during startup with exit code $($process.ExitCode)" }
+                if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle) { break }
+                Start-Sleep -Milliseconds 500
+              }
+              $process.Refresh()
+              if ($process.MainWindowHandle -eq 0 -or -not $process.MainWindowTitle) {
+                throw "$exeName did not show a main window within 60 seconds after upgrade install"
+              }
+              Write-Host "$exeName main window after upgrade install: $($process.MainWindowTitle)"
+            }
+            finally {
+              if (-not $process.HasExited) {
+                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                $process.WaitForExit(10000) | Out-Null
+              }
+            }
+          }
+          Write-Host 'Installer upgrade cleanup OK: stale files removed, user files kept'
+
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
