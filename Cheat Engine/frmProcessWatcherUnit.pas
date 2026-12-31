@@ -500,7 +500,7 @@ begin
       data.Lines.add(rsConventionalIDs);
 
       ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,0);
-      if ths<>0 then
+      if ths<>INVALID_HANDLE_VALUE then
       begin
         te.dwSize:=sizeof(te);
         if Thread32First(ths,te) then
