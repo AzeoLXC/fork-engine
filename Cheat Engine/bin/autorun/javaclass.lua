@@ -4,10 +4,7 @@ end
 
 require([[autorun\javaClassEditor]])
 
---parser for .class files and java bytecode
---http://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html
 
---constant type values
 java_CONSTANT_Class=7
 java_CONSTANT_Fieldref=9
 java_CONSTANT_Methodref=10
@@ -187,10 +184,6 @@ function java_parseConstantPool_InvokeDynamic(stream)
 end
 
 
-
-
-
-
 java_parseConstantPoolTag={}
 java_parseConstantPoolTag[java_CONSTANT_Class]=java_parseConstantPool_Class
 java_parseConstantPoolTag[java_CONSTANT_Fieldref]=java_parseConstantPool_Fieldref
@@ -216,7 +209,6 @@ function java_parseConstantPool(s, count)
   for i=1,count-1 do
     local tag=java_read_u1(s)
 
-  --print(tag.." "..string.format("%x",s.index))
 
   if java_parseConstantPoolTag[tag]~=nil then
     result[i]=java_parseConstantPoolTag[tag](s)
@@ -230,7 +222,7 @@ function java_parseConstantPool(s, count)
 end
 
 function java_parseAttribute_ConstantValue(cp, a)
-  --create a local stream for parsing the info bytes of the attribute
+
   local s={}
   s.data=a.info
   s.index=1
@@ -247,7 +239,7 @@ function java_parseBytecode(cp, s, code_length)
   local result={}
   local bytes={string.byte(s.data, s.index, s.index+code_length-1)}
 
-  --parse the bytes into an array of programcounter and interpreted bytecode command
+
   result=bytecodeDisassembler(bytes)
 
 
@@ -297,15 +289,11 @@ function java_parseAttribute_Exceptions(cp, a)
 end
 
 
-
 java_parseAttribute={}
 java_parseAttribute["ConstantValue"]=java_parseAttribute_ConstantValue
 java_parseAttribute["Code"]=java_parseAttribute_Code
 java_parseAttribute["Exceptions"]=java_parseAttribute_Exceptions
 
-
-
---add more yourself...
 
 function java_parseAttributes(cp, s, count)
   local i
@@ -317,12 +305,11 @@ function java_parseAttributes(cp, s, count)
   result[i].info=string.sub(s.data, s.index, s.index+result[i].attribute_length-1)
   s.index=s.index+result[i].attribute_length
 
-  --fill in some extra data (not required for rebuilding)
+
   result[i].attribute_name=cp[result[i].attribute_name_index].utf8
 
 
-
-  if java_parseAttribute[result[i].attribute_name]~=nil then --extra data for this attribute is available
+  if java_parseAttribute[result[i].attribute_name]~=nil then
     java_parseAttribute[result[i].attribute_name](cp, result[i])
   end
 
@@ -349,7 +336,6 @@ function java_parseFields(cp, s, count)
 end
 
 
-
 function java_parseMethods(cp, s, count)
   local i
   local result={}
@@ -367,9 +353,6 @@ function java_parseMethods(cp, s, count)
 
   return result
 end
-
-
-
 
 
 function java_parseClass(data)
@@ -415,8 +398,6 @@ function java_parseClass(data)
   return result
 end
 
-----------------------------------------Write class---------------------------------------
-
 
 function java_write_u4(stream, value)
   assert(value)
@@ -441,7 +422,6 @@ function java_write_u1(stream, value)
   stream.data=stream.data..string.char(value)
   stream.index=stream.index+1
 end
-
 
 
 function java_writeConstantPool_Class(s, cpitem)
@@ -581,9 +561,6 @@ function java_writeMethods(s, methods, method_count)
 end
 
 
-
-
-
 function java_writeClass(class)
   local s={}
   local i
@@ -619,8 +596,6 @@ function java_writeClass(class)
 end
 
 
-----------------------------------------runtime helpers----------------------------------------
-
 function javaclass_getMethodName(class, method)
   return class.constant_pool[method.name_index].utf8
 end
@@ -629,7 +604,7 @@ function javaclass_getExceptionTable(class, method)
 end
 
 function javaclass_findMethod(class, methodname)
-  --returns the method table for the requested method
+
   local i
 
   for i=1, class.methods_count do
@@ -657,26 +632,3 @@ function javaclass_method_findCodeAttribute(method)
   return nil
 end
 
-
---teststuff
-
---function trace(event, line)
---  print(line)
---end
-
-
---f=io.open([[c:\Users\DB\workspace\guitest\bin\Test.class]],"rb")
---data=f:read("*all")
---f:close()
-
---x=java_parseClass(data)
-
---debug.sethook(trace, "l")
-
---newdata=java_writeClass(x)
-
---f2=io.open([[c:\Users\DB\workspace\guitest\bin\bla\Test.class]],"wb")
---f2:write(newdata)
---f2:close()
-
---x2=java_parseClass(newdata)

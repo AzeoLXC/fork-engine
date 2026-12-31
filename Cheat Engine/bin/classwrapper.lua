@@ -1,7 +1,5 @@
---Include(require) this lua script and you'll be able to 
 
 
---------------OBJECT--------------
 Object=class(function(a,ceobject)
   a.o=ceobject
 end)
@@ -15,7 +13,6 @@ function Object:Destroy()
 end
 
 
---------------COMPONENT--------------
 Component=class(Object, function(c, ceobject)
   Object.init(c, ceobject)
 end)
@@ -48,7 +45,7 @@ function Component:GetOwner()
   return component_getOwner(self.o)
 end
 
---------------CONTROL--------------
+
 Control=class(Component, function(c, ceobject)
   Component.init(c, ceobject)
 end)
@@ -122,7 +119,7 @@ function Control:OnClick(f)
   control_onClick(self.o, f)
 end
 
---------------WINCONTROL--------------
+
 WinControl=class(Control, function(c,ceobject)
   Control.init(c,ceobject)
 end)
@@ -155,7 +152,7 @@ function WinControl:OnExit(f)
   return wincontrol_onExit(self.o,f)
 end
 
---------------STRINGS--------------
+
 Strings=class(Object, function(c,ceobject)
   Object.init(c,ceobject)
 end)
@@ -171,7 +168,6 @@ end
 function Strings:Count()
   return strings_getCount(self.o)
 end
-
 
 
 function Strings:Add(string)
@@ -214,7 +210,7 @@ function Strings:SetString(index, string)
   return strings_setString(self.o, index)
 end
 
---------------Stringlist--------------
+
 StringList=class(Strings, function(c,ceobject)
   Strings.init(c,ceobject)
 end)
@@ -244,22 +240,16 @@ function StringList:SetCaseSensitive(d)
 end
 
 
---------------CUSTOMCONTROL--------------
 CustomControl=class(WinControl, function(c,ceobject)
   WinControl.init(c,ceobject)
 end)
 
---no functions exported for now
 
---------------SCROLLINGWINCONTROL--------------
 ScrollingWinControl=class(CustomControl, function(c,ceobject)
   CustomControl.init(c,ceobject)
 end)
 
---no functions exported for now
 
-
---------------FORM--------------
 Form=class(ScrollingWinControl, function(c,ceobject)
   ScrollingWinControl.init(c,ceobject)
 end)
@@ -288,22 +278,22 @@ function Form:OnClose(f)
   return form_onClose(self.o, f)
 end
 
---------------GRAPHICCONTROL--------------
+
 GraphicControl=class(Control, function(c,ceobject)
   Control.init(c,ceobject)
 end)
 
---------------LABEL--------------
+
 Label=class(GraphicControl, function(c,ceobject)
   GraphicControl.init(c,ceobject)
 end)
 
---------------SPLITTER--------------
+
 Splitter=class(CustomControl, function(c,ceobject)
   CustomControl.init(c,ceobject)
 end)
 
---------------PANEL--------------
+
 Panel=class(CustomControl, function(c,ceobject)
   CustomControl.init(c,ceobject)
 end)
@@ -348,7 +338,7 @@ function Panel:SetFullRepaint(b)
          panel_setFullRepaint(self.o, b)
 end
 
---------------IMAGE--------------
+
 Image=class(GraphicControl, function(c,ceobject)
   GraphicControl.init(c,ceobject)
 end)
@@ -365,7 +355,7 @@ function Image:Transparent(b)
          image_transparent(self.o, b)
 end
 
---------------EDIT--------------
+
 Edit=class(WinControl, function(c,ceobject)
   WinControl.init(c,ceobject)
 end)
@@ -398,7 +388,7 @@ function Edit:OnChange(f)
          edit_onChange(self.o,f)
 end
 
---------------MEMO--------------
+
 Memo=class(Edit, function(c,ceobject)
   Memo.init(c,ceobject)
 end)
@@ -442,6 +432,4 @@ end
 function Memo:SetScrollbars(b)
          memo_setScrollbars(self.o, b)
 end
-
-
 

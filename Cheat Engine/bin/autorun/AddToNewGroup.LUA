@@ -46,7 +46,6 @@ pmAddToNewGroup.OnClick=function(s)
   end
 
 
-  --create a new group and add all selected records to the list
   local header=AddressList.createMemoryRecord()
   header.IsGroupHeader=true
   header.IsAddressGroupHeader=withAddress

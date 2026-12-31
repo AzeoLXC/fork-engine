@@ -1,7 +1,3 @@
-; Fork Engine installer (Inno Setup 7)
-; CI passes AppVersion, VersionInfoVersion and SourceDir as /D defines.
-; SourceDir must contain forkengine-i386.exe and forkengine-x86_64.exe
-; plus the runtime files from "Cheat Engine/bin".
 
 #ifndef AppVersion
   #define AppVersion "0.0.9"

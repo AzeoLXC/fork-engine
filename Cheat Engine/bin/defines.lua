@@ -1,12 +1,10 @@
---Defines:
 
---checkbox state defines
+
 cbUnchecked=0
 cbChecked=1
 cbGrayed=2
 
 
---onMouseEvent button defines:
 mbLeft=0
 mbRight=1
 mbMiddle=2
@@ -14,7 +12,6 @@ mbExtra1=3
 mbExtra2=4
 
 
---memo scrollbar defines
 ssNone=0
 ssHorizontal=1
 ssVertical=2
@@ -32,18 +29,16 @@ bsToolWindow=4
 bsSizeToolWin=5
 
 
-
---scan types: (fast scan methods)
 fsmNotAligned=0
 fsmAligned=1
 fsmLastDigits=2
 
---rounding types
+
 rtRounded=0
 rtExtremerounded=1
 rtTruncated=2
 
---scan options
+
 soUnknownValue=0
 soExactValue=1
 soValueBetween=2
@@ -57,30 +52,27 @@ soChanged=9
 soUnchanged=10
 
 
---debug variables
---Breakpoint methods:
 bpmInt3=0
 bpmDebugRegister=1
 bpmException=2
 
 
---Breakpoint triggers:
 bptExecute=0
 bptAccess=1
 bptWrite=2
 
---breakpoint continue methods:
+
 co_run=0
 co_stepinto=1
 co_stepover=2
 
---CloseAction types
+
 caNone=0;
 caHide=1;
 caFree=2;
 caMinimize=3;
 
---alignment types
+
 alNone=0
 alTop=1
 alBottom=2
@@ -88,13 +80,13 @@ alLeft=3
 alRight=4
 alClient=5
 
---message dialog types
+
 mtWarning=0
 mtError=1
 mtInformation=2
 mtConfirmation=3
 
---message dialog button types
+
 mbYes=0
 mbNo=1
 mbOK=2
@@ -109,7 +101,6 @@ mbHelp=10
 mbClose=11
 
 
---message dialog results:
 mrNone = 0;
 mrOK = mrNone + 1
 mrCancel = mrNone + 2
@@ -123,13 +114,12 @@ mrNoToAll = mrNone + 9
 mrYesToAll = mrNone + 10
 mrLast = mrYesToAll
 
---duplicate enum
+
 dupIgnore = 0
 dupAccept = 1
 dupError = 2
 
 
---Variable types
 vtByte=0
 vtWord=1
 vtDword=2
@@ -137,17 +127,17 @@ vtQword=3
 vtSingle=4
 vtDouble=5
 vtString=6
-vtUnicodeString=7 --Only used by autoguess
+vtUnicodeString=7
 vtWideString=7
 vtByteArray=8
 vtBinary=9
 vtAll=10
 vtAutoAssembler=11
-vtPointer=12 --Only used by autoguess and structures
+vtPointer=12
 vtCustom=13
 vtGrouped=14
 
---Key codes
+
 VK_LBUTTON = 1
 VK_RBUTTON = 2
 VK_CANCEL = 3
@@ -266,13 +256,12 @@ VK_LCONTROL = 162
 VK_LMENU = 164
 VK_RSHIFT = 161
 VK_RCONTROL = 163
-VK_RMENU = 165    
+VK_RMENU = 165
 VK_OEM1=0xBA
 VK_OEM2=0xBF
 VK_OEM3=0xc0
 
 
---shellExecute show defines:
 SW_HIDE = 0;
 SW_MAXIMIZE = 3;
 SW_MINIMIZE = 6;
@@ -288,7 +277,6 @@ SW_SHOWNOACTIVATE = 4;
 SW_SHOWNORMAL = 1;
 
 
---Pixelformat
 pfDevice = 0
 pf1bit = 1
 pf4bit = 2
@@ -299,24 +287,24 @@ pf24bit = 6
 pf32bit = 7
 pfCustom = 8
 
---Disassembler value type
+
 dvtNone = 0
 dvtAddress = 1
 dvtValue = 2
 
---Dissectcode
+
 jtCall = 0
 jtUnconditional = 1
 jtConditional = 2
 jtMemory = 3
 
---RegisterSymbolLookupCallback
-slStart = 0 --The very start of a symbol lookup. Before tokenization
-slNotInt = 1 --Called when it has been determined it's not a hexadecimal only string. Before tokenization
-slNotModule = 2 --Called when it has been determined the current token is not a modulename
-slNotUserdefinedSymbol = 3 --Called when it has been determined it's not a userdefined symbol
-slNotSymbol = 4 --Called when it has been determined it's not a symbol in the symbollist
-slFailure = 5 --Called when it has no clue what the given string is  
+
+slStart = 0
+slNotInt = 1
+slNotModule = 2
+slNotUserdefinedSymbol = 3
+slNotSymbol = 4
+slFailure = 5
 
 poDesigned = 0
 poDefault = 1
@@ -372,17 +360,17 @@ MOUSEEVENTF_WHEEL     =0x0800
 MOUSEEVENTF_HWHEEL    =0x1000
 MOUSEEVENTF_ABSOLUTE  =0x8000
 
---text to speech "Speak" params
+
 SPF_DEFAULT	= 0
-SPF_ASYNC	= ( 1 << 0 ) 
-SPF_PURGEBEFORESPEAK	= ( 1 << 1 ) 
-SPF_IS_FILENAME	= ( 1 << 2 ) 
-SPF_IS_XML	= ( 1 << 3 ) 
-SPF_IS_NOT_XML	= ( 1 << 4 ) 
-SPF_PERSIST_XML	= ( 1 << 5 ) 
-SPF_NLP_SPEAK_PUNC	= ( 1 << 6 ) 
-SPF_PARSE_SAPI	= ( 1 << 7 ) 
-SPF_PARSE_SSML	= ( 1 << 8 ) 
+SPF_ASYNC	= ( 1 << 0 )
+SPF_PURGEBEFORESPEAK	= ( 1 << 1 )
+SPF_IS_FILENAME	= ( 1 << 2 )
+SPF_IS_XML	= ( 1 << 3 )
+SPF_IS_NOT_XML	= ( 1 << 4 )
+SPF_PERSIST_XML	= ( 1 << 5 )
+SPF_NLP_SPEAK_PUNC	= ( 1 << 6 )
+SPF_PARSE_SAPI	= ( 1 << 7 )
+SPF_PARSE_SSML	= ( 1 << 8 )
 SPF_PARSE_AUTODETECT	= 0
 
 wrSignaled=0
@@ -430,7 +418,7 @@ crArrow       = -2
 crCross       = -3
 crIBeam       = -4
 crSize        = -22
-crSizeNESW    = -6 
+crSizeNESW    = -6
 crSizeNS      = -7
 crSizeNWSE    = -8
 crSizeWE      = -9
@@ -454,9 +442,9 @@ crNo          = -18
 crAppStart    = -19
 crHelp        = -20
 crHandPoint   = -21
-crSizeAll     = -22   
+crSizeAll     = -22
 
---colors
+
   CLR_NONE = 0xFFFFFFFF
   CLR_DEFAULT = 0xFF000000
   CLR_INVALID = 0xFFFFFFFF
@@ -522,23 +510,23 @@ crSizeAll     = -22
   clBlue    = 0xFF0000
   clFuchsia = 0xFF00FF
   clAqua    = 0xFFFF00
-  clLtGray  = 0xC0C0C0 -- clSilver alias
-  clDkGray  = 0x808080 -- clGray alias
+  clLtGray  = 0xC0C0C0
+  clDkGray  = 0x808080
   clWhite   = 0xFFFFFF
   StandardColorsCount = 16
 
-  -- extended colors
+
   clMoneyGreen = 0xC0DCC0
   clSkyBlue    = 0xF0CAA6
   clCream      = 0xF0FBFF
   clMedGray    = 0xA4A0A0
   ExtendedColorCount = 4
 
-  -- special colors
+
   clNone    = 0x1FFFFFFF
   clDefault = 0x20000000
 
-  -- system colors
+
   clScrollBar               = SYS_COLOR_BASE|COLOR_SCROLLBAR
   clBackground              = SYS_COLOR_BASE|COLOR_BACKGROUND
   clActiveCaption           = SYS_COLOR_BASE|COLOR_ACTIVECAPTION
@@ -572,7 +560,7 @@ if not clWindowText then clWindowText = SYS_COLOR_BASE|COLOR_WINDOWTEXT end
   clMenuBar                 = SYS_COLOR_BASE|COLOR_MENUBAR
   clForm                    = SYS_COLOR_BASE|COLOR_FORM
 
-  -- synonyms: do not show them in color lists
+
   clColorDesktop            = SYS_COLOR_BASE|COLOR_DESKTOP
   cl3DFace                  = SYS_COLOR_BASE|COLOR_3DFACE
   cl3DShadow                = SYS_COLOR_BASE|COLOR_3DSHADOW
@@ -585,7 +573,6 @@ if not clWindowText then clWindowText = SYS_COLOR_BASE|COLOR_WINDOWTEXT end
   clDontMask = clBlack
 
 
---pen mode
 pmBlack=0
 pmWhite=1
 pmNop=2

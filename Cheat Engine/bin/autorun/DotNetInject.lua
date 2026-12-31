@@ -1,11 +1,4 @@
---[[
-You have a d:\bla.dll with namespace ClassLibraryX, with a class named "MyClass"
-That class contains a function defined as:
-public static int MyInitFunctionName(string parameters)
 
-then you do: injectDotNetDLL('d:\\bla.dll','ClassLibraryX.MyClass','MyInitFunctionName','Something')
-
---]]
 
 local DotNetCoreInjectScript=[[
 [enable]
@@ -108,8 +101,6 @@ dealloc(errorvalue)
 
 ]]
 
-
-----------------------dot net---------------------------------------
 
 local DotNetStandardInjectScript=[[
 [enable]
@@ -347,17 +338,17 @@ dealloc(dllpath)
 
 function injectDotNetDLL(path, classname, methodname, parameter, timeout)
   if monopipe then
-    --inject the dll using mono
+
     local assembly=mono_loadAssemblyFromFile(path)
-    
+
     if (classname==nil) and (method==nil) then return assembly end
-    
+
     if assembly and classname and methodname then
       local image=mono_getImageFromAssembly(assembly)
       if image then
-        --find class
+
         local c=mono_image_enumClasses(image)
-        for i=1,#c do        
+        for i=1,#c do
           if c[i].classname==classname then
             local m=mono_class_enumMethods(c[i].class)
             if m.name==methodname then
@@ -366,24 +357,24 @@ function injectDotNetDLL(path, classname, methodname, parameter, timeout)
                 local args={}
                 args[1]={}
                 args[1].type=vtString
-                args[1].value=parameter               
-                
+                args[1].value=parameter
+
                 result=mono_invoke_method(nil,m,nil,{})
               else
                 result=mono_invoke_method(nil,m,nil,nil)
               end
-            
+
               return result
             end
           end
         end
       end
-      
+
     end
-    
+
     return
   end
-  
+
 
   local m=enumModules()
   local isDotNetCore=false
@@ -409,7 +400,7 @@ function injectDotNetDLL(path, classname, methodname, parameter, timeout)
   elseif isDotNetStandard then
     script=DotNetStandardInjectScript
   else
-    return nil,-4 --no dotnet architecture detected. Todo: Create a .net host in the target?
+    return nil,-4
   end
 
 
@@ -422,14 +413,14 @@ function injectDotNetDLL(path, classname, methodname, parameter, timeout)
     autoAssemble(script, disableInfo)
 
     if errorValue==nil then
-      return nil,-3   --target crashed...
+      return nil,-3
     end
 
-    if errorValue~=0 then --not a successful load
+    if errorValue~=0 then
       if errorValue==0xffffffff then
-        return nil, -2 --failed getting to the execute part
+        return nil, -2
       else
-        return nil, errorValue --execution gave this error (ntstatus)
+        return nil, errorValue
       end
     end
 

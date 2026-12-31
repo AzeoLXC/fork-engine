@@ -1,16 +1,14 @@
---saves the current scan
---creates a new tab
---loads the scan into this tab
+
 
 function splitScanIntoNewTab()
   if MainForm.miAddTab.enabled then
-    local filename=getCurrentMemscan().ScanresultFolder..'.splitscan.savestate' --files starting with a . do not get copied so this is safe
- 
+    local filename=getCurrentMemscan().ScanresultFolder..'.splitscan.savestate'
+
     saveMemoryScan_internal(filename)
-  
+
     MainForm.miAddTab.doClick()
-  
-    loadMemoryScan_internal(filename)  
+
+    loadMemoryScan_internal(filename)
   end
 end
 
