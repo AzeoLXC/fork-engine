@@ -292,7 +292,7 @@ jobs:
         if ($actual -ne $expected) { throw "D3DX NuGet SHA-256 mismatch: expected $expected, got $actual" }
         $d3dx = Join-Path $env:TEMP 'microsoft.dxsdk.d3dx'
         Expand-Archive -Path $nupkg -DestinationPath $d3dx -Force
-        $hooks = @(['ced3d9hook.dll', 'CED3D10Hook.dll', 'CED3D11Hook.dll', 'd3dhook.dll'])
+        $hooks = @('ced3d9hook.dll', 'CED3D10Hook.dll', 'CED3D11Hook.dll', 'd3dhook.dll')
         foreach ($hook in $hooks) { Remove-Item "Cheat Engine\bin\$hook" -ErrorAction SilentlyContinue }
         $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
         $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
@@ -523,7 +523,7 @@ jobs:
         if ($actual -ne $expected) { throw "D3DX NuGet SHA-256 mismatch: expected $expected, got $actual" }
         $d3dx = Join-Path $env:TEMP 'microsoft.dxsdk.d3dx'
         Expand-Archive -Path $nupkg -DestinationPath $d3dx -Force
-        $hooks = @(['ced3d9hook64.dll', 'CED3D10Hook64.dll', 'CED3D11Hook64.dll', 'd3dhook64.dll'])
+        $hooks = @('ced3d9hook64.dll', 'CED3D10Hook64.dll', 'CED3D11Hook64.dll', 'd3dhook64.dll')
         foreach ($hook in $hooks) { Remove-Item "Cheat Engine\bin\$hook" -ErrorAction SilentlyContinue }
         $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
         $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
