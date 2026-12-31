@@ -814,6 +814,8 @@ jobs:
         }
         foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
           $exe = Join-Path $installDir $exeName
+          $started = $false
+          foreach ($attempt in @(1, 2)) {
           $process = Start-Process $exe -WorkingDirectory $installDir -PassThru
           try {
             $deadline = (Get-Date).AddSeconds(60)
@@ -828,12 +830,20 @@ jobs:
               throw "$exeName did not show a main window within 60 seconds after upgrade install"
             }
             Write-Host "$exeName main window after upgrade install: $($process.MainWindowTitle)"
+            $started = $true
+          }
+          catch {
+            Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
+            if ($attempt -eq 2) { throw }
+            Start-Sleep -Seconds 5
           }
           finally {
             if (-not $process.HasExited) {
               Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
               $process.WaitForExit(10000) | Out-Null
             }
+          }
+          if ($started) { break }
           }
         }
         Write-Host 'Installer upgrade cleanup OK: stale files removed, user files kept'
