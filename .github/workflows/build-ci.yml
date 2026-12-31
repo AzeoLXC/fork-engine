@@ -1,5 +1,5 @@
 name: Build CI
-true:
+on:
   push:
     branches:
     - main
