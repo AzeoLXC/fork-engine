@@ -634,7 +634,6 @@ begin
   result:=result or (rd shl 12);
 
 
-  }
 
   while parserpos<length(instruction) do
   begin
