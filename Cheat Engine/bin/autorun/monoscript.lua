@@ -4225,21 +4225,20 @@ function mono_checkifmonoanyhow(t)
 end
 
 
-function mono_OpenProcessMT()
+function mono_OpenProcessMT(t, pid)
 
 
   local usesmono=false
   local usesdotnet=false
-  local m=enumModules()
+  local m=enumModules(pid) or {}
   local i
   for i=1, #m do
-
-    if (m[i].Name=='mono.dll') or (string.sub(m[i].Name,1,5)=='mono-') or (string.sub(m[i].Name,1,7)=='libmono') or (string.sub(m[i].Name,1,9)=='libil2cpp') or (m[i].Name=='GameAssembly.dll') or (m[i].Name=='UnityPlayer.dll')  then
+    local name=m[i] and m[i].Name
+    if name and ((name=='mono.dll') or (string.sub(name,1,5)=='mono-') or (string.sub(name,1,7)=='libmono') or (string.sub(name,1,9)=='libil2cpp') or (name=='GameAssembly.dll') or (name=='UnityPlayer.dll')) then
       usesmono=true
     end
 
-
-    if (m[i].Name=='clr.dll') or (m[i].Name=='coreclr.dll') or (m[i].Name=='clrjit.dll') then
+    if name and ((name=='clr.dll') or (name=='coreclr.dll') or (name=='clrjit.dll')) then
       usesdotnet=true
     end
   end
@@ -4253,7 +4252,7 @@ function mono_OpenProcessMT()
   end
 
 
-  if (monopipe~=nil) and (monopipe.ProcessID~=getOpenedProcessID()) then
+  if (monopipe~=nil) and (monopipe.ProcessID~=pid) then
 
     synchronize(function()
       monopipe.destroy()
@@ -4291,10 +4290,11 @@ function mono_OnProcessOpened(processid, processhandle, caption)
   end
 
   if mono_OpenProcessMTThread==nil then
+    local openedpid=processid
     mono_OpenProcessMTThread=createThread(function(t)
       t.Name='mono_OpenProcessMT'
 
-      mono_OpenProcessMT(t)
+      mono_OpenProcessMT(t, openedpid)
       mono_OpenProcessMTThread=nil
 
     end)
