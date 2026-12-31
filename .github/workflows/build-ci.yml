@@ -788,6 +788,7 @@ jobs:
       shell: pwsh
       run: |
         $ErrorActionPreference = 'Stop'
+        trap { Write-Host "::error::$($_.Exception.Message)"; throw }
         $installDir = Join-Path $env:RUNNER_TEMP 'fork-engine-upgrade-test'
         New-Item -ItemType Directory -Force "$installDir\autorun" | Out-Null
         New-Item -ItemType Directory -Force "$installDir\clibs32" | Out-Null
