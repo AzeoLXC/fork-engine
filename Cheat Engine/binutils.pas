@@ -1002,19 +1002,6 @@ initialization
   binutilslist:=Tlist.create;
 
 
-  armconfig.Name="ARM" --set the name if there are multiple binutils for whatever reason
-  armconfig.Description="BinUtils for ARM" -- ^
-  armconfig.Architecture="arm" --used by the objdump -m<architecture>
-  armconfig.OnDisassemble=function(address)
-    if (address & 1)==1 then
-      return "-Mforce-thumb"
-    end
-  end
-  armconfig.Path=getCheatEngineDir()..[[binutils\arm\bin]]
-  armconfig.Prefix="arm-linux-androideabi-"
-
-  registerBinUtil(armconfig)
-  }
 
 finalization
   if binutilslist <> nil then
