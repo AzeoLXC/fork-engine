@@ -322,7 +322,7 @@ begin
   end;
 
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE,processid);
-  if ths<>0 then
+  if ths<>INVALID_HANDLE_VALUE then
   begin
     try
       first:=true;
