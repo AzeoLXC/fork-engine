@@ -37,7 +37,7 @@ jobs:
       LAZARUS_CROSS_SHA256: 83e4c0d0ab1517d83c41879114cccc797651b2adf587204e69b6ea022154acf4
     steps:
       - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: recursive
           persist-credentials: false
@@ -143,7 +143,7 @@ jobs:
           }
 
       - name: Upload scan benchmark artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: scan-benchmark-${{ github.sha }}
           path: ${{ env.BENCHMARK_DIR }}\*.exe
@@ -375,7 +375,7 @@ jobs:
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-          
+
         run: |
           $ErrorActionPreference = 'Stop'
           $version = $env:RELEASE_VERSION -replace '^v', ''
@@ -411,7 +411,7 @@ jobs:
           "$setupHash  $outputName.exe" | Out-File (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ascii
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: fork-engine-${{ github.sha }}
           path: ${{ env.PACKAGE_DIR }}\*
