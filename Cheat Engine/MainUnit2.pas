@@ -19,8 +19,8 @@ uses
      debuggertypedefinitions, commonTypeDefs, betterControls;
 
 const
-  ceversion=0.09;
-  strVersionPart='0.0.9';
+  ceversion=0.10;
+  strVersionPart='0.0.10';
 {$ifdef altname}
   strCheatEngine='Runtime Modifier';
   strCheatTable='Code Table';
