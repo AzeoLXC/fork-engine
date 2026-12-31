@@ -140,7 +140,10 @@ begin
 
   UpdateDBVMStatus;
 
-  rs := TResourceStream.Create(HInstance, 'IMAGES_FORKLOGO', RT_RCDATA);
+  if ShouldAppsUseDarkMode then
+    rs := TResourceStream.Create(HInstance, 'IMAGES_FORKLOGO', RT_RCDATA)
+  else
+    rs := TResourceStream.Create(HInstance, 'IMAGES_FORKLOGO_DARK', RT_RCDATA);
   logopic:=TPicture.Create;
   logopic.LoadFromStreamWithFileExt(rs,'.PNG');
   image1.Picture:=logopic;
