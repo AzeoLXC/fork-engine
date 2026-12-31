@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="Cheat%20Engine/images/forklogo.png" alt="Fork Engine logo" width="220">
+  <img src=".github/assets/readme-hero.png" alt="Fork Engine" width="100%">
 </p>
-
-# Fork Engine
 
 Fork Engine lets you look inside a running Windows program, find values
 like health, score, or item counts, and watch or change them while the
