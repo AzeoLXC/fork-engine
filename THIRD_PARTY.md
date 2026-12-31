@@ -75,8 +75,10 @@ built in CI from the sources above are not in that manifest.
 
 ## License not yet proven from repository contents
 
-These are kept as-is with attribution to their original authors
-where known, and are not claimed under any license:
+License and copyright headers, and attribution required by a
+license, are kept. Explanatory comments and non-license
+attribution comments in the project's own code have been removed.
+These files are not claimed under any license:
 `xmlSimple.lua`, `class.lua`, `custombase85.pas`, `xinput.pas`,
 uFMOD (`xmplayer/libufmod.o`, binary without source), and the
 Pascal bindings for mikmod, libipt, bCrypt, cvconst, and winsapi.
