@@ -463,7 +463,7 @@ jobs:
           'stale' | Out-File "$installDir\clibs32\stale.dll" -Encoding ascii
           'user' | Out-File "$installDir\mytable.CT" -Encoding ascii
           'user' | Out-File "$installDir\mytrainer.CETRAINER" -Encoding ascii
-          'user' | Out-File "$installDir\autorun\myscript.lua" -Encoding ascii
+          'local customScript = true' | Out-File "$installDir\autorun\myscript.lua" -Encoding ascii
           'user' | Out-File "$installDir\notes.txt" -Encoding ascii
           $setup = Start-Process $env:SETUP_FILE -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$installDir" -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Silent install failed with exit code $($setup.ExitCode)" }
