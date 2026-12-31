@@ -5767,10 +5767,10 @@ begin
       newmodulelistpos:=0;
       setlength(newmodulelist, length(modulelist));
 
-      if ths<>0 then
+      if ths<>INVALID_HANDLE_VALUE then
       begin
         me32.dwSize:=sizeof(MODULEENTRY32);
-        if ths<>0 then
+        if ths<>INVALID_HANDLE_VALUE then
         begin
           try
             if module32first(ths,me32) then
