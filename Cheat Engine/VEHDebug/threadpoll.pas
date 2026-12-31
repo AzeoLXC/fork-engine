@@ -1,7 +1,5 @@
 unit threadpoll;
-{
-Keeps a list of all the threads and notifies the debugger when a change has happened
-}
+
 
 {$mode delphi}
 
@@ -22,14 +20,11 @@ type TThreadPoller=class(TSimpleThread)
     procedure execute; override;
 end;
 
-//var ThreadPoller: TThreadPoller;
 
 implementation
 
 uses DebugHandler;
 
-
-//var debug_oldcontext, debug_newcontext: TContext;
 
 procedure TThreadPoller.CreateThreadEvent(threadid: dword);
 var
@@ -72,7 +67,6 @@ begin
         OutputDebugString(pchar(Format('Failure getting context th=%d @c=%p', [th, @c])));
       end;
 
-     // debug_oldcontext:=c;
 
     end;
 
@@ -100,9 +94,6 @@ begin
     if (th<>0) and (hasValidContext) then
     begin
 
-      //OutputDebugString(pchar(Format('old context=%p new context=%p', [@debug_oldcontext, @debug_newcontext])));
-
-      //debug_newcontext:=c;
 
       c.ContextFlags:=CONTEXT_ALL {$ifdef cpu32} or CONTEXT_EXTENDED{$endif};
       SetThreadContext(th, cp^);
@@ -123,7 +114,7 @@ begin
   ep.ExceptionRecord:=@er;
   er.NumberParameters:=0;
 
-  er.ExceptionCode:=$ce000002; //destroythread
+  er.ExceptionCode:=$ce000002;
   InternalHandler(@ep,threadid);
 end;
 
@@ -163,19 +154,16 @@ begin
   newlist:=tlist.create;
   GetCurrentList(newlist);
 
-  //now try to find the differences
 
-
-  //is there a threadid that's not in the current threadlist?
   for i:=0 to newlist.Count-1 do
-    if threadlist.IndexOf(newlist[i])=-1 then //not found
+    if threadlist.IndexOf(newlist[i])=-1 then
       CreateThreadEvent(Dword(newlist[i]));
 
   for i:=0 to threadlist.count-1 do
-    if newlist.IndexOf(threadlist[i])=-1 then //the new list doesn't contain this threadid
+    if newlist.IndexOf(threadlist[i])=-1 then
       DestroyThreadEvent(Dword(threadlist[i]));
 
-  //free the old list and make the new list the current list
+
   threadlist.free;
   threadlist:=newlist;
 end;
@@ -196,8 +184,6 @@ begin
     threadlist.free;
   end;
 end;
-
-
 
 
 end.

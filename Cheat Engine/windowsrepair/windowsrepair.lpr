@@ -11,7 +11,7 @@ var
   r: tregistry;
   i: integer;
 begin
-  //log.Add('deleting '+k);
+
   r:=tregistry.create;
   try
     r.RootKey := HKEY_LOCAL_MACHINE;

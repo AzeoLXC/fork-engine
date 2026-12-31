@@ -2,9 +2,6 @@ unit forkscancore;
 
 {$MODE Delphi}
 
-// GUI-free scan predicates shared by memscan and the FPCUnit test suite.
-// Keep this unit free of LCL and application units so tests can build
-// it with plain fpc on any platform.
 
 interface
 
@@ -13,17 +10,13 @@ function ByteInRange(value, lowValue, highValue: byte;
 function WordInRange(value, lowValue, highValue: word;
   signedRange: boolean): boolean; inline;
 
-// expectedUpper must already be uppercase; buf is never modified.
+
 function AnsiTextMatchesUpper(buf, expectedUpper: PChar;
   length: integer): boolean;
 function WideTextMatchesUpper(buf, expectedUpper: PWideChar;
   length: integer): boolean;
 
-// Whole-buffer scans with the same per-position semantics memscan uses:
-// exact/AOB/string test every byte offset, float range tests aligned
-// 4-byte positions. pattern entries are byte values, -1 is a wildcard,
-// matching TScanner.ArrayOfBytesExact. These are the loops the native
-// benchmark measures and the first place scan optimizations land.
+
 function ScanExactDword(buf: PByte; size: PtrInt; value: cardinal): PtrInt;
 function ScanAOBWildcard(buf: PByte; size: PtrInt;
   const pattern: array of integer): PtrInt;
@@ -33,11 +26,8 @@ function ScanAnsiStringCI(buf: PByte; size: PtrInt;
   expectedUpper: PChar; length: integer): PtrInt;
 
 type
-  // Anchored iterators emit every hit offset in ascending order,
-  // overlaps included, and never modify buf. Return false from the
-  // callback to stop early. Pattern entries are -1 (wildcard) or
-  // 0..255; nibble wildcards are not supported here. For a
-  // case-insensitive string scan expected must already be uppercase.
+
+
   TScanHitCallback = function(offset: PtrInt): boolean of object;
 
 procedure ForEachExactDwordHit(buf: PByte; size: PtrInt; value: cardinal;
@@ -100,8 +90,8 @@ var
 begin
   result := 0;
   if size < 4 then exit;
-  // Prefilter on the first byte: most positions die on one compare
-  // instead of an unaligned cardinal load.
+
+
   firstByte := byte(value);
   last := size - 4;
   for i := 0 to last do
@@ -119,8 +109,8 @@ var
 begin
   result := 0;
   if (Length(pattern) = 0) or (size < Length(pattern)) then exit;
-  // Anchor on the first fixed byte and only verify the full pattern
-  // at positions where that byte occurs.
+
+
   anchor := -1;
   for j := 0 to High(pattern) do
     if pattern[j] <> -1 then
@@ -130,7 +120,7 @@ begin
     end;
   last := size - Length(pattern);
   if anchor < 0 then
-    exit(last + 1); // all wildcards: every position matches
+    exit(last + 1);
   anchorByte := byte(pattern[anchor]);
   for i := 0 to last do
   begin
@@ -160,8 +150,8 @@ begin
   while i <= size - 4 do
   begin
     v := PSingle(buf + i)^;
-    // Skip NaN bit patterns: comparing them can raise EInvalidOp
-    // when FPU exceptions are unmasked, and NaN is never in range.
+
+
     if ((PCardinal(buf + i)^ and $7F800000) <> $7F800000) and
       (v >= lowValue) and (v <= highValue) then
       inc(result);
@@ -177,9 +167,8 @@ var
 begin
   result := 0;
   if (length <= 0) or (size < length) then exit;
-  // Anchor on the first character in either case with a tight byte
-  // loop; the full case-insensitive verify runs only at candidates.
-  // This avoids an UpCase call at every buffer position.
+
+
   firstUpper := byte(expectedUpper[0]);
   if (firstUpper >= byte('A')) and (firstUpper <= byte('Z')) then
     firstLower := firstUpper + 32
@@ -226,7 +215,7 @@ begin
   last := size - Length(pattern);
   if anchor < 0 then
   begin
-    // all wildcards: every start offset matches
+
     for i := 0 to last do
       if not callback(i) then exit;
     exit;

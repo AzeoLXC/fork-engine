@@ -2,7 +2,6 @@ unit networkInterface;
 
 {$mode objfpc}{$H+}
 
-//playing arround with the objfpc notation. The pointer based arrays look interesting
 
 interface
 
@@ -23,7 +22,6 @@ uses
   {$endif}
 
 
-
 {$ifdef jni}
 const networkcompression=0;
 {$endif}
@@ -35,7 +33,7 @@ type
     signal: integer;
     threadid: qword;
     case integer of
-      -2: (//create process
+      -2: (
       createProcess: packed record
         maxBreakpointCount: uint8;
         maxWatchpointCount: uint8;
@@ -49,15 +47,15 @@ type
   TVQEMapCmp = specialize TLess<PtrUInt>;
   TVQEMap = specialize TMap<PtrUInt, TVirtualQueryExCache, TVQEMapCmp>;
 
-  TCEServerOptionType=(netParent=0, //just a piece of text with child options under it
+  TCEServerOptionType=(netParent=0,
                        netBoolean=1, netInteger=2, netFloat=3, netDouble=4, netText=5);
 
   TCEServerOption=record
-    optname: string;  //this is the internal name of the option
-    parentoptname: string; //if this is a sibling, this holds the parent optname, else empty
-    optdescription: string; //text shown to the user
-    acceptablevalues: string; //allowed values (when set)
-    currentvalue: string; //the current value (1 for true in boolean)
+    optname: string;
+    parentoptname: string;
+    optdescription: string;
+    acceptablevalues: string;
+    currentvalue: string;
     optiontype: TCEServerOptionType;
   end;
 
@@ -71,16 +69,16 @@ type
 
     version: integer;
 
-    executesInsideTarget: boolean; //if true, ptrace won't work.  Use sigtrap for debugging
+    executesInsideTarget: boolean;
 
-    //todo: change rpmcache to a map
-    rpmcache: array [0..15] of record //every connection is thread specific, so each thread has it's own rpmcache
-        lastupdate: TLargeInteger; //contains the last time this page was updated
+
+    rpmcache: array [0..15] of record
+        lastupdate: TLargeInteger;
         baseaddress: PtrUInt;
         memory: array [0..4095] of byte;
       end;
 
-    WriteProcessMemoryBufferCount: integer; //to deal with recursive calls
+    WriteProcessMemoryBufferCount: integer;
     WriteProcessMemoryBuffer: array of record
         processhandle: thandle;
         baseaddress: PtrUInt;
@@ -93,14 +91,13 @@ type
     VirtualQueryExCacheMapCS: TCriticalSection;
 
 
-    function receiveString16: string; //read a string that is preceded by a 16 bit length indicator
+    function receiveString16: string;
 
     function receive(buffer: pointer; size: integer): integer;
     function send(buffer: pointer; size: integer): integer;
 
     function CReadProcessMemory(hProcess: THandle; lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesRead: PTRUINT): BOOL;
     function NReadProcessMemory(hProcess: THandle; lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesRead: PTRUINT): BOOL;
-
 
 
   public
@@ -229,12 +226,12 @@ const
   CMD_LOADMODULE=29;
   CMD_SPEEDHACK_SETSPEED=30;
 
-  //
-  CMD_VIRTUALQUERYEXFULL=31;
-  CMD_GETREGIONINFO=32; //extended version of VirtualQueryEx which also get the full string
-  CMD_GETABI=33;  //for c-code compilation
 
-  //4
+  CMD_VIRTUALQUERYEXFULL=31;
+  CMD_GETREGIONINFO=32;
+  CMD_GETABI=33;
+
+
   CMD_SET_CONNECTION_NAME=34;
   CMD_CREATETOOLHELP32SNAPSHOTEX =35;
 
@@ -266,8 +263,6 @@ const
   CMD_DELETEFILE=55;
 
 
-
-
 type
   TLocalModuleListEntry=class
     baseaddress: ptruint;
@@ -282,10 +277,6 @@ type
     ownerprocessid: dword;
   end;
 
-
-{  TLocalProcessListEntry=class
-
-  end;}
 
   TToolhelp32SnapshotInfo=class
     handle: dword;
@@ -327,8 +318,6 @@ begin
 end;
 
 
-
-
 function TCEConnection.CloseHandle(handle: THandle):WINBOOL;
 var CloseHandleCommand: packed record
     command: byte;
@@ -338,7 +327,7 @@ var CloseHandleCommand: packed record
   r: integer;
   ths: TToolhelp32SnapshotInfo;
 begin
-  if ((handle shr 24) and $ff)= $cd then  //local fake handle
+  if ((handle shr 24) and $ff)= $cd then
   begin
     try
       LocalToolhelpSnapshotsCS.enter;
@@ -373,7 +362,7 @@ begin
     result:=true;
   end
   {$ifdef windows}
-  else //not a network handle
+  else
     result:=windows.CloseHandle(handle)
   {$endif};
 end;
@@ -404,7 +393,7 @@ begin
 
   if ((hSnapshot shr 24) and $ff)= $cd then
   begin
-    //local snapshot
+
     LocalToolhelpSnapshotsCS.Enter;
     try
       ths:=LocalToolhelpSnapshots[hSnapshot and $ffffff];
@@ -450,7 +439,6 @@ begin
     lpme.szModule[MAX_MODULE_NAME32-1]:=#0;
 
 
-
     inc(lpme.th32ModuleID);
     exit(true);
   end;
@@ -472,7 +460,7 @@ begin
         result:=r.result<>0;
 
         if result then
-        begin //it has a string
+        begin
           getmem(mname, r.stringlength+1);
           receive(mname, r.stringlength);
           mname[r.stringlength]:=#0;
@@ -528,7 +516,7 @@ begin
 
   if ((hSnapshot shr 24) and $ff)= $cd then
   begin
-    //local snapshot
+
     LocalToolhelpSnapshotsCS.Enter;
     try
       ths:=LocalToolhelpSnapshots[hSnapshot and $ffffff];
@@ -546,7 +534,7 @@ begin
 
 
     if isfirst then
-      lpte.dwFlags:=0;  //use dwFlags as counter
+      lpte.dwFlags:=0;
 
     if lpte.dwFlags>=ths.list.Count then exit(false);
 
@@ -559,7 +547,7 @@ begin
     inc(lpte.dwFlags);
     exit(true);
   end;
-  //else unhandled.
+
 
 end;
 
@@ -586,10 +574,10 @@ var ProcesslistCommand: packed record
 begin
   result:=false;
 
-  //OutputDebugString('TCEConnection.Process32Next');
+
   if ((hSnapshot shr 24) and $ff)= $ce then
   begin
-    //OutputDebugString('Valid network handle');
+
 
     if isfirst then
       ProcesslistCommand.command:=CMD_PROCESS32FIRST
@@ -604,7 +592,7 @@ begin
         result:=r.result<>0;
 
         if result then
-        begin //it has a string
+        begin
           getmem(pname, r.stringlength+1);
           receive(pname, r.stringlength);
           pname[r.stringlength]:=#0;
@@ -672,7 +660,7 @@ begin
   begin
     if (dwFlags and TH32CS_SNAPTHREAD)=TH32CS_SNAPTHREAD then
     begin
-      //it'll send a list of threadid's now
+
       ths:=TToolhelp32SnapshotInfo.create;
       ths.handle:=0;
       ths.snapshottype:=TH32CS_SNAPTHREAD;
@@ -723,8 +711,6 @@ begin
     else
     if (dwFlags and TH32CS_SNAPMODULE)=TH32CS_SNAPMODULE then
     begin
-      //it'll send me a list of modules now
-
 
 
       ths:=TToolhelp32SnapshotInfo.create;
@@ -764,7 +750,7 @@ begin
       begin
         if receive(@r2, sizeof(r2))>0 then
         begin
-          if r2.stringlength>mnamesize then //needs more memory
+          if r2.stringlength>mnamesize then
           begin
             freemem(mname);
             mnamesize:=r2.stringlength;
@@ -792,7 +778,7 @@ begin
 
       end;
     end
-    else //not handled yet
+    else
     if receive(@r, sizeof(r))>0 then
     begin
       if (r>0) then
@@ -804,7 +790,7 @@ begin
 end;
 
 function TCEConnection.CReadProcessMemory(hProcess: THandle; lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesRead: PTRUINT): BOOL;
-//cached read process memory. Split up into pagechunks and check which pages need to be cached, and then read from the caches
+
 type TPageInfo=record
     startaddress: ptruint;
     memory: pbyte;
@@ -826,14 +812,13 @@ var pages: array of TPageInfo;
 
   m: PByte;
 begin
-  //log(format('TCEConnection.CReadProcessMemory: Read %d bytes from %p into %p',[nsize, lpBaseAddress, lpBuffer]));
 
 
   result:=false;
   lpNumberOfBytesRead:=0;
 
   currenttarget:=ptruint(lpBaseAddress)+nsize-1;
-  if currenttarget<ptruint(lpBaseAddress) then //overflow
+  if currenttarget<ptruint(lpBaseAddress) then
   begin
     pagecount:=2+(currenttarget shr 12);
   end
@@ -849,29 +834,25 @@ begin
   currenttime:=gettickcount64;
   {$endif}
 
-  //if ptruint(lpBaseAddress)=$40000c then
-
 
   for i:=0 to pagecount-1 do
   begin
     pages[i].startaddress:=(ptruint(lpBaseAddress) and ptruint(not $fff)) + (i*4096);
     pages[i].memory:=nil;
-    //find the mapped page, if not found, map it
+
 
     oldest:=0;
-
-
 
 
     for j:=0 to 15 do
     begin
       if rpmcache[j].baseaddress=pages[i].startaddress then
       begin
-        //check if the page is too old
 
-        if ((currenttime-rpmcache[j].lastupdate) {$ifdef windows}/ freq{$endif}) > networkRPMCacheTimeout then //too old, refetch
-          oldest:=i //so it gets reused
-        else //not too old, can still be used
+
+        if ((currenttime-rpmcache[j].lastupdate) {$ifdef windows}/ freq{$endif}) > networkRPMCacheTimeout then
+          oldest:=i
+        else
           pages[i].memory:=@rpmcache[j].memory[0];
 
         break;
@@ -883,51 +864,50 @@ begin
 
     if pages[i].memory=nil then
     begin
-      //map this page to the oldest entry
+
       pages[i].memory:=@(rpmcache[oldest].memory[0]);
       if not NReadProcessMemory(hProcess, pointer(pages[i].startaddress), pages[i].memory, 4096, x) then
       begin
-        if i=0 then exit; //no need to continue, the start is unreadable
-        pages[i].memory:=nil; //mark as unreadable, perhaps a few bytes can still be read
+        if i=0 then exit;
+        pages[i].memory:=nil;
       end
       else
       begin
-        rpmcache[oldest].lastupdate:=currenttime; //successful read
+        rpmcache[oldest].lastupdate:=currenttime;
         rpmcache[oldest].baseaddress:=pages[i].startaddress;
       end;
     end;
   end;
 
-  //all pages should be mapped now, so start copying till the end or till a nil map is encountered
 
   currentbase:=ptruint(lpbaseaddress);
   currenttarget:=ptruint(lpBuffer);
   for i:=0 to pagecount-1 do
   begin
-    if pages[i].memory=nil then exit; //done
+    if pages[i].memory=nil then exit;
 
     m:=pbyte(pages[i].memory);
 
-    //check what part of this page can be copied
-    blockoffset:=currentbase and $fff; //start in this block
+
+    blockoffset:=currentbase and $fff;
     blocksize:=min(nsize, 4096-blockoffset);
 
     CopyMemory(pointer(currenttarget), @m[blockoffset], blocksize);
 
-    currentbase:=currentbase+blocksize; //next page
+    currentbase:=currentbase+blocksize;
     currenttarget:=currenttarget+blocksize;
     lpNumberOfBytesRead:=lpNumberOfBytesRead+blocksize;
 
     nsize:=nsize-blocksize;
   end;
 
-  result:=true; //everything got copied
+  result:=true;
 
 
 end;
 
 function TCEConnection.NReadProcessMemory(hProcess: THandle; lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesRead: PTRUINT): BOOL;
-//Network read process memory
+
 var
   input: packed record
     command: byte;
@@ -939,7 +919,7 @@ var
 
   output: packed record
     bytesread: integer;
-    //followed by the bytes
+
   end;
 
   compressedresult: packed record
@@ -953,7 +933,7 @@ begin
   result:=false;
   lpNumberOfBytesRead:=0;
 
-  //still here so not everything was cached
+
   input.command:=CMD_READPROCESSMEMORY;
   input.handle:=hProcess;
   input.baseaddress:=ptruint(lpBaseAddress);
@@ -974,7 +954,7 @@ begin
           compressedbuffer.Size:=compressedresult.compressedsize;
           if receive(compressedbuffer.Memory, compressedresult.compressedsize)>0 then
           begin
-            //decompress this
+
             d:=Tdecompressionstream.create(compressedbuffer, false);
             try
               d.ReadBuffer(lpbuffer^, compressedresult.uncompressedsize);
@@ -994,7 +974,7 @@ begin
     end
     else
     begin
-      //not compressed
+
       if receive(@output, sizeof(output))>0 then
       begin
         if output.bytesread>0 then
@@ -1006,19 +986,18 @@ begin
           end;
 
         end;
-      end;//else connection error
+      end;
     end;
   end;
 end;
 
 function TCEConnection.ReadProcessMemory(hProcess: THandle; lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesRead: PTRUINT): BOOL;
 begin
- // log(format('TCEConnection.ReadProcessMemory: Read %d bytes from %p into %p',[nsize, lpBaseAddress, lpBuffer]));
 
 
   if ((hProcess shr 24) and $ff)= $ce then
   begin
-   // Log('hProcess is valid');
+
 
     result:=false;
     lpNumberOfBytesRead:=0;
@@ -1029,15 +1008,14 @@ begin
 
     if (nsize<=8192) then
     begin
-      //log('nsize<=8192. Calling CReadProcessMemory');
+
       result:=CReadProcessMemory(hProcess, lpBaseAddress, lpBuffer, nsize, lpNumberOfBytesRead);
     end
-    else //just fetch it all from the net , ce usually does not fetch more than 8KB for random accesses, so would be a waste of time
+    else
     begin
-     // log('nsize>8192. Calling NReadProcessMemory');
+
       result:=NReadProcessMemory(hProcess, lpBaseaddress, lpbuffer, nsize, lpNumberOfBytesRead);
     end;
-
 
 
   end
@@ -1053,7 +1031,7 @@ type TWPMrecord=packed record
       handle: integer;
       baseaddress: qword;
       size: integer;
-      //buffer
+
     end;
     PWPMRecord=^TWPMRecord;
 var
@@ -1062,7 +1040,7 @@ var
 
   output: packed record
     byteswritten: integer;
-    //followed by the bytes
+
   end;
 
   j,k: integer;
@@ -1099,14 +1077,14 @@ begin
               result:=true;
               lpNumberOfBytesWritten:=output.byteswritten;
 
-              if (lpNumberOfBytesWritten>0) then //for 1 byte changes
+              if (lpNumberOfBytesWritten>0) then
               begin
-                //clear rpm cache for this entry if there is one
+
 
                 b:=ptruint(lpBaseAddress) and (not $fff);
                 for j:=0 to 15 do
                   if rpmcache[j].baseaddress=b then
-                    rpmcache[j].lastupdate:=0; //set to outdated
+                    rpmcache[j].lastupdate:=0;
               end;
             end;
           end;
@@ -1122,7 +1100,7 @@ begin
     end
     else
     begin
-      //add it to the buffer
+
       result:=true;
       lpNumberOfBytesWritten:=nsize;
 
@@ -1145,7 +1123,7 @@ begin
   WriteProcessMemoryBufferCS.Enter;
   inc(WriteProcessMemoryBufferCount);
 
-  //todo: Change the network interface to actually send ALL writes in one command
+
 end;
 
 function TCEConnection.endWriteProcessMemory: boolean;
@@ -1160,13 +1138,13 @@ begin
 
   if WriteProcessMemoryBufferCount=0 then
   begin
-    //group the blocks
+
     i:=0;
 
     while i<length(WriteProcessMemoryBuffer)-1 do
     begin
       grouped:=false;
-      //find a block that overlaps
+
 
       j:=i+1;
 
@@ -1184,19 +1162,19 @@ begin
             WriteProcessMemoryBuffer[i].baseaddress:=WriteProcessMemoryBuffer[j].baseaddress;
           end;
 
-          //set the end
-          k:=(WriteProcessMemoryBuffer[j].baseaddress+length(WriteProcessMemoryBuffer[j].memory))-(WriteProcessMemoryBuffer[i].baseaddress+length(WriteProcessMemoryBuffer[i].memory));  //get rhe bytes that need to be added
-          if k>0 then //increase the size
+
+          k:=(WriteProcessMemoryBuffer[j].baseaddress+length(WriteProcessMemoryBuffer[j].memory))-(WriteProcessMemoryBuffer[i].baseaddress+length(WriteProcessMemoryBuffer[i].memory));
+          if k>0 then
             setlength(WriteProcessMemoryBuffer[i].memory, length(WriteProcessMemoryBuffer[i].memory)+k);
 
-          //copy the bytes
+
           k:=WriteProcessMemoryBuffer[j].baseaddress-WriteProcessMemoryBuffer[i].baseaddress;
           copymemory(@WriteProcessMemoryBuffer[i].memory[k], @WriteProcessMemoryBuffer[j].memory[0], length(WriteProcessMemoryBuffer[j].memory));
 
 
           grouped:=true;
 
-          //delete this from the list
+
           for k:=j to length(WriteProcessMemoryBuffer)-2 do
             WriteProcessMemoryBuffer[k]:=WriteProcessMemoryBuffer[k+1];
 
@@ -1206,11 +1184,11 @@ begin
           inc(j);
       end;
 
-      if not grouped then //next one
+      if not grouped then
         inc(i);
     end;
 
-    //write
+
     for i:=0 to length(WriteProcessMemoryBuffer)-1 do
     begin
       if not WriteProcessMemory(WriteProcessMemoryBuffer[i].processhandle, pointer(WriteProcessMemoryBuffer[i].baseaddress), @WriteProcessMemoryBuffer[i].memory[0], length(WriteProcessMemoryBuffer[i].memory), x) then
@@ -1247,10 +1225,10 @@ begin
       receive(@output, sizeof(output));
       result:=output;
 
-      if (result>0) then //mark it as a network handle
+      if (result>0) then
         result:=result or $ce000000;
 
-      lpThreadId:=result; //for now
+      lpThreadId:=result;
     end;
 
   end
@@ -1356,14 +1334,13 @@ var
 begin
   result:=false;
 
-  //check if this processhandle is already cached, and if so, first call endcache on it
-  VirtualQueryEx_EndCache(hProcess); //clean up if there is already one
+
+  VirtualQueryEx_EndCache(hProcess);
 
   if isNetworkHandle(hProcess) then
   begin
     vqec:=TVirtualQueryExCache.create(hProcess);
 
-    //fill it
 
     input.command:=CMD_VIRTUALQUERYEXFULL;
     input.handle:=hProcess and $ffffff;
@@ -1371,8 +1348,8 @@ begin
 
     if send(@input, sizeof(input))>0 then
     begin
-      //
-      //ceserver will now send the number of entries followed by the entries themself
+
+
       nextAddress:=0;
 
       receive(@count, sizeof(count));
@@ -1418,28 +1395,28 @@ begin
 
     end
     else
-      exit; //fail to cache
+      exit;
 
-    //and add it to the map
+
     VirtualQueryExCacheMapCS.enter;
     try
       VirtualQueryExCacheMap.insert(hProcess, vqec);
     finally
       VirtualQueryExCacheMapCS.Leave;
     end;
-  end; //don't do anything
+  end;
 
 end;
 
 procedure TCEConnection.VirtualQueryEx_EndCache(hProcess: THandle);
 var vqecache: TVirtualQueryExCache;
 begin
-  //find the current cache of this hProcess
+
   VirtualQueryExCacheMapCS.enter;
   try
     if VirtualQueryExCacheMap.TryGetValue(hProcess, vqecache) then
     begin
-      //cleanup
+
       VirtualQueryExCacheMap.Delete(hProcess);
       vqecache.free;
     end;
@@ -1469,9 +1446,9 @@ var
 begin
   result:=0;
 
-  if VirtualQueryExCacheMap.TryGetValue(hProcess, vqecache) then  //check if there is a cache going on for this handle
+  if VirtualQueryExCacheMap.TryGetValue(hProcess, vqecache) then
   begin
-    //yes, get it from the cache
+
     if vqecache.getRegion(ptruint(lpAddress), lpBuffer) then
       result:=sizeof(lpBuffer)
     else
@@ -1479,7 +1456,7 @@ begin
   end
   else
   begin
-    //no, use the slow method instead
+
     if isNetworkHandle(hProcess) then
     begin
       result:=0;
@@ -1507,7 +1484,6 @@ begin
               lpbuffer.State:=MEM_COMMIT;
               lpbuffer._Type:=output._type;
             end;
-
 
 
             lpbuffer.RegionSize:=output.size;
@@ -1632,7 +1608,6 @@ begin
           end;
 
 
-
           lpbuffer.RegionSize:=output.size;
 
           result:=dwlength;
@@ -1641,7 +1616,7 @@ begin
           result:=0;
       end;
 
-      //extended part of CMD_GETREGIONINFO;
+
       log('receiving extended state');
       if receive(@mapslinesize, sizeof(mapslinesize))>0 then
       begin
@@ -1740,7 +1715,6 @@ begin
   end;
 
 
-
 end;
 
 function TCEConnection.WaitForDebugEvent(hProcess: THandle; timeout: integer; var devent: TNetworkDebugEvent):BOOL;
@@ -1772,11 +1746,8 @@ begin
       end;
 
 
-
     end;
   end;
-
-
 
 
 end;
@@ -1882,7 +1853,7 @@ begin
 end;
 
 function TCEConnection.AllocateAndGetContext(hProcess: Thandle; threadid: integer): pointer;
-//get he context and save it in an allocated memory block of variable size. The caller is responsible for freeing this block
+
 
 var
   Input: packed record
@@ -1981,11 +1952,6 @@ end;
 function ShortenLinuxModuleName(modulename: string): string;
 var i: integer;
 begin
-  //build the shortenedmodulename
-  //parse the modulepath and strip the version and .so part and everything after it
-  //formats: libxxx-#.#.so.#.#.#
-  //keep in mind names like :libdbusmenu-gtk.so.4.0.12 and libdbusmenu-glib.so.4.0.12 should become libdbusmenu-gtk and libdbusmenu-glib respectively
-
 
 
   for i:=1 to length(modulename)-1 do
@@ -1993,7 +1959,7 @@ begin
     case modulename[i] of
       '-':
       begin
-        //check if modulename[i+1] is a number, if so, cut from here
+
         if (length(modulename)>=i+1) and (modulename[i+1] in ['0'..'9']) then
         begin
           result:=copy(modulename, 1, i-1);
@@ -2005,7 +1971,7 @@ begin
 
       '.':
       begin
-        //check if it is .so
+
         if (length(modulename)>=i+2) and (uppercase(modulename[i+1])='S') and (uppercase(modulename[i+2])='O') then
         begin
           result:=copy(modulename, 1, i-1);
@@ -2015,7 +1981,7 @@ begin
     end;
   end;
 
-  //still here
+
   result:=modulename;
 
 
@@ -2042,7 +2008,6 @@ type
   PNetworkSymbolInfo=^TNetworkSymbolInfo;
 
 
-
 var
   msg: PCeGetSymbolList;
   msgsize: integer;
@@ -2065,18 +2030,17 @@ var
   maxsymname: integer;
 
   isexe: uint32;
-  shortenedmodulename: string=''; //the name of the module with nothing after .so
+  shortenedmodulename: string='';
   i: integer;
 begin
   result:=true;
 
   if modulepath='[vdso]' then
   begin
-    //special module with no clear filepath
+
     result:=EnumElfSymbols('vdso', modulebase, callback);
     exit;
   end;
-
 
 
   msgsize:=1+4+4+length(modulepath);
@@ -2107,13 +2071,12 @@ begin
 
             if receive(compressedbuffer.Memory, compressedbuffer.size)>0 then
             begin
-              //decompress it
+
               d:=Tdecompressionstream.Create(compressedbuffer, false);
               getmem(decompressed, decompressedsize);
               d.ReadBuffer(decompressed^, decompressedsize);
               d.free;
 
-              //parse through the decompressed block and fill in the results
 
               if copy(modulepath,1,1)<>'[' then
               begin
@@ -2138,7 +2101,7 @@ begin
 
                 if currentsymbol^.namelength>=maxsymname then
                 begin
-                  //need more memory
+
                   maxsymname:=currentsymbol^.namelength+1;
 
                   FreeMemAndNil(symname);
@@ -2244,7 +2207,7 @@ begin
     input^.command:=CMD_LOADMODULE;
     input^.handle:=hProcess and $ffffff;
     input^.modulepathlength:=Length(modulepath)+1;
-    CopyMemory(@input^.modulename, @modulepath[1], length(modulepath)+1); //also include 0 terminator
+    CopyMemory(@input^.modulename, @modulepath[1], length(modulepath)+1);
 
     if send(input,  sizeof(TInput)+length(modulepath)+1)>0 then
     begin
@@ -2438,7 +2401,7 @@ begin
     receive(@actualsize, sizeof(actualsize));
     if actualsize>size then
     begin
-      //oh no....
+
       fConnected:=false;
       if socket<>0 then
         CloseSocket(socket);
@@ -2590,7 +2553,7 @@ end;
 function TCEConnection.getFile(path: string; s: tstream): boolean;
 var
   buf: tmemorystream;
-  filelength: uint32; //do not bother with 4GB+ files...
+  filelength: uint32;
   f: pointer;
 begin
   buf:=tmemorystream.create;
@@ -2682,7 +2645,7 @@ begin
         CloseSocket(socket);
 
       socket:=0;
-      result:=i; //error
+      result:=i;
       exit;
     end;
 
@@ -2694,8 +2657,7 @@ function TCEConnection.receive(buffer: pointer; size: integer): integer;
 var
   i: integer;
 begin
-  //{$ifdef windows}
-    //xp doesn't support MSG_WAITALL
+
 
     result:=0;
     while (result<size) do
@@ -2708,7 +2670,7 @@ begin
           CloseSocket(socket);
 
         socket:=0;
-        result:=i; //error
+        result:=i;
 
         OutputDebugString('Error during receive');
         exit;
@@ -2718,9 +2680,7 @@ begin
 
     end;
 
- // {$else}
-  //  result:=fprecv(socket, buffer, size, MSG_WAITALL);
-  //{$endif}
+
 end;
 
 function TCEConnection.receiveString16: string;
@@ -2753,14 +2713,13 @@ begin
 
   if (host.s_addr=0) or (port=0) then exit;
 
-  //connect
+
   socket:=FPSocket(AF_INET, SOCK_STREAM, 0);
   if (socket=cint(INVALID_SOCKET)) then
   begin
     OutputDebugString('Socket creation failed. Check permissions');
     exit;
   end;
-
 
 
   OutputDebugString('socket='+inttostr(socket));
@@ -2779,13 +2738,13 @@ begin
     if fpconnect(socket, @SockAddr, sizeof(SockAddr)) >=0 then
     begin
       b:=TRUE;
-      fpsetsockopt(socket, IPPROTO_TCP, TCP_NODELAY, @B, sizeof(B)); //just to be sure
+      fpsetsockopt(socket, IPPROTO_TCP, TCP_NODELAY, @B, sizeof(B));
       fConnected:=true;
     end
     else
     begin
       inc(retry);
-     // OutputDebugString('fail '+inttostr(retry));
+
     end;
   end;
 

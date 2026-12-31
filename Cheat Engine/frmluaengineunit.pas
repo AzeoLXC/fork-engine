@@ -20,7 +20,6 @@ uses
 
 type
 
-  { TfrmLuaEngine }
 
   TfrmLuaEngine = class(TForm)
     btnExecute: TButton;
@@ -122,7 +121,7 @@ type
     procedure tbStopDebugClick(Sender: TObject);
     procedure tShowHintTimer(Sender: TObject);
   private
-    { private declarations }
+
     CompleterInvokedByDot: boolean;
     loadedFormPosition: boolean;
     hintwindow:THintWindow;
@@ -132,7 +131,7 @@ type
     procedure ContinueAutoComplete;
     procedure ContinueAutoComplete2(Sender: TObject);
   public
-    { public declarations }
+
     synhighlighter: TSynLuaSyn;
     procedure reloadHighlighterSettings;
   end;
@@ -144,7 +143,6 @@ var
 
 implementation
 
-{ TfrmLuaEngine }
 
 uses LuaClass, SynPluginMultiCaret, SynEditTypes, globals, DPIHelper, frmSyntaxHighlighterEditor,
   frmautoinjectunit, mainunit2, TypInfo;
@@ -209,7 +207,7 @@ begin
   begin
     value:=value+'.';
 
-//    TThread.Queue(nil, ContinueAutoComplete);
+
     t:=TTimer.Create(self);
     t.interval:=1;
     t.OnTimer:=ContinueAutoComplete2;
@@ -218,7 +216,7 @@ begin
   else
   if keychar='(' then
   begin
-    //keep the sourcevalue as well
+
     SourceEnd.x:=SourceStart.x+length(value);
     value:=value+'(';
 
@@ -296,7 +294,6 @@ begin
   L:=luavm;
 
 
-  //parse the symbol the cursor is at
   s:=mscript.LineText;
   if CompleterInvokedByDot then
   begin
@@ -318,7 +315,7 @@ begin
       try
         if lua.lua_pcall(L, 0,1,0)=0 then
         begin
-          //figure out what it returned
+
 
           properties:=tstringlist.create;
           properties.CaseSensitive:=false;
@@ -349,9 +346,9 @@ begin
                       j:=methods.IndexOf(s);
                       if j<>-1 then
                       begin
-                        //prefer the lowercase version
+
                         if s[1] in ['a'..'z'] then
-                          methods[j]:=s; //swap
+                          methods[j]:=s;
                         end
                         else
                           methods.add(s);
@@ -361,9 +358,9 @@ begin
                       j:=properties.IndexOf(s);
                       if j<>-1 then
                       begin
-                        //prefer the uppercase version
+
                         if s[1] in ['A'..'Z'] then
-                          properties[j]:=s; //swap
+                          properties[j]:=s;
                       end
                       else
                         properties.add(s);
@@ -414,16 +411,16 @@ begin
                   begin
                     if lua_isfunction(L,-1) then
                     begin
-                      if lua_iscfunction(L,-1) then  //should be the case, but some people don't use the designated functions
+                      if lua_iscfunction(L,-1) then
                       begin
                         s2:=s;
                         s2[1]:=lowercase(s2[1]);
                         if s2[1]<>s[1] then
                         begin
-                          //check if it does have a duplicate
+
                           lua_pushstring(L,s2);
                           lua_gettable(L,i);
-                          if lua_isnil(L,-1)=false then //has duplicate
+                          if lua_isnil(L,-1)=false then
                             s[1]:=lowercase(s[1]);
 
                           lua_pop(L,1);
@@ -449,7 +446,7 @@ begin
           methods.Sort;
           properties.Sort;
 
-          scLuaCompleter.ItemList.Assign(properties); //first properties
+          scLuaCompleter.ItemList.Assign(properties);
           scLuaCompleter.ItemList.AddStrings(methods);
 
 
@@ -466,8 +463,8 @@ begin
 
     scLuaCompleter.CurrentString:=extra;
   except
-    //on e:exception do
-   //   messagedlg(e.message,mtError,[mbok],0);
+
+
   end;
 end;
 
@@ -487,7 +484,7 @@ var
   i,p: integer;
   start: integer;
 begin
-  //get the text from the end till the first .
+
 
   s:=uppercase(scLuaCompleter.CurrentString);
 
@@ -501,8 +498,6 @@ begin
     s:=uppercase(copy(s,2,length(s)))
   else
     s:=uppercase(s);
-
-  //outputdebugstring(pchar(s));
 
 
   for i:=0 to scLuaCompleter.ItemList.count-1 do
@@ -569,7 +564,6 @@ begin
 end;
 
 
-
 function findToken(s: string; var start: integer):string;
 var i: integer;
 begin
@@ -603,15 +597,14 @@ var
   i: integer;
 begin
   result:=false;
-  //parse through the string's tokens.
 
-  //first find the first token and look it up in the local and global tables
+
   index:=1;
   nextArray:=false;
   token:=findToken(s, index);
 
   i:=1;
-  repeat     //lookup in the local's
+  repeat
     name:=lua_getlocal(Luavm, LuaDebugInfo, i);
     if name<>nil then
     begin
@@ -625,7 +618,7 @@ begin
         end;
 
         result:=true;
-        break;   //leave the value on the stack
+        break;
       end
       else
       begin
@@ -636,35 +629,34 @@ begin
   until name=nil;
 
 
-
   if result=false then
   begin
-    //try global
+
     lua_getglobal(luavm, pchar(token));
     if lua_isnil(LuaVM,-1) then
       lua_pop(luavm, 1)
     else
-      result:=true; //keep this object in the stack
+      result:=true;
   end;
 
-  if not result then exit; //nothing found
+  if not result then exit;
 
 
   while index<length(s) do
   begin
     if s[index]='[' then
     begin
-      //handle an array element access. Not implemented right now.  Stuff that should work if implemented: x.y[123+bla[12+x[67]]].xxx
-      lua_pop(luavm,1); //remove the last object
+
+      lua_pop(luavm,1);
       result:=false;
-      exit; //fail
+      exit;
     end;
 
     if s[index]='.' then
       inc(index);
 
     token:=findToken(s,index);
-    //query the current object at the top of the stack for this field
+
 
     i:=lua_gettop(Luavm);
     lua_pushstring(luavm, token);
@@ -672,14 +664,13 @@ begin
 
     if lua_isnil(Luavm,-1) then
     begin
-      result:=false; //nil
-      lua_pop(luavm,2); //pop of this nil value, and the previous object
+      result:=false;
+      lua_pop(luavm,2);
       exit;
     end;
 
-    //still here so an object has been pushed on the stack
-    lua_remove(luavm, i); //not needed anymore
 
+    lua_remove(luavm, i);
 
 
   end;
@@ -698,17 +689,17 @@ var r: trect;
   line: string;
   s: string;
   found: boolean;
-  foundcount: integer; //the number of pops needed to balance the stack
+  foundcount: integer;
 
 
 begin
   if (LuaDebugForm=self) and (GetForegroundWindow=handle) then
   begin
-    //figure out what is currently focused by the mouse
+
     p:=mouse.cursorpos;
 
     p2:=mScript.ScreenToClient(p);
-    if p2.x<mscript.Gutter.Width then exit; //gutter stuff
+    if p2.x<mscript.Gutter.Width then exit;
 
     p3:=mscript.PixelsToLogicalPos(p2);
 
@@ -720,9 +711,7 @@ begin
       line:=mscript.lines[p3.y-1];
       mscript.GetWordBoundsAtRowCol(p3, start, stop);
 
-     // token:=mscript.GetWordAtRowCol(p3);
 
-      //find the actual start
       for i:=p3.x downto 1 do
       begin
         if i=1 then
@@ -744,7 +733,7 @@ begin
         end;
       end;
 
-      //and stop           (else bla~= will be seen as bla~)
+
       while (stop>start) do
         if line[stop-1] in ['a'..'z','A'..'Z','0'..'9','_','[',']','''','"','.'] then
           break
@@ -761,158 +750,9 @@ begin
         description:='nil';
 
 
-      //parse the first word and find out if it's a global or local start
-      //token:=findToken(line, start);
-
-     {
-      if length(token)>1 then
-      begin
-        if token[length(token)] = '~' then //~ is not part of the token...
-          token:=copy(token, 1, length(token)+1);
-      end;
-
-
-      mscript.GetWordBoundsAtRowCol(p3, start, stop);
-      if (start>1) and (line[start-1]='.') then //check if it starts with a . and if so, do table lookups using the parent(s)
-      begin
-
-        last:=start-2;
-
-        for i:=start-2 downto 1 do       //trace back till you find the start of the line or a seperator
-        begin
-          if i=1 then
-          begin
-            s:=copy(line, 1, last);
-            path.Insert(0, s);
-          end;
-
-          if line[i] in ['a'..'z','A'..'Z','0'..'9','_'] then
-            continue;
-
-          if line[i]='.' then
-          begin
-            s:=copy(line, i+1, last-i);
-            path.Insert(0, s);
-            last:=i-1;
-          end
-          else
-          if line[i]=']' then
-          begin
-            //array element encounterd
-          end
-          else
-            break; //seperator encountered
-        end;
-      end;
-
-
-
-
-
-      token:='';
-      description:='nil';
-      foundcount:=0;
-
-      for i:=0 to path.Count-1 do
-      begin
-        if token='' then
-          token:=path[i]
-        else
-          token:=token+'.'+path[i];
-
-        found:=false;
-
-        if i=0 then //get it from global or local
-        begin
-          repeat
-            name:=lua_getlocal(L, ar, i);
-            if name<>nil then
-            begin
-              if (name=path[0]) then
-              begin
-                found:=true;
-                break;
-              end
-              else
-              begin
-                lua_pop(L, 1);
-                inc(i);
-              end;
-            end;
-          until name=nil;
-
-          if not found then
-          begin
-            //try global
-            lua_getfield(LuaVM, LUA_GLOBALSINDEX, pchar(path[0]));
-            if lua_isnil(LuaVM,-1) then
-              lua_pop(luavm, 1)
-            else
-              found:=true; //keep this object in the stack
-
-            if not found then
-              break;
-          end;
-
-          if found then
-            inc(foundcount);
-
-        end;
-
-        if foundcount>0 then
-        begin
-          if i=path.count-1 then
-          begin
-            //last one
-            description:=LuaValueToDescription(LuaVM, -1);
-          end
-          else
-          begin
-            //get more paths
-            lua_getfield();
-
-          end;
-        end;
-
-
-
-
-
-        //description:=LuaDebugVariables[token];
-
-        if description='' then //check if it's a global
-        begin
-          //look up
-          LuaCS.Enter;
-          try
-            lua_getfield(LuaVM, LUA_GLOBALSINDEX, pchar(token));
-            if lua_isnil(LuaVM,-1) then
-              description:='nil'
-            else
-              description:=LuaValueToDescription(LuaVM, -1)+' (global)';
-
-            lua_pop(luavm, 1);
-          finally
-            luacs.Leave;
-          end;
-
-          if description='' then
-          begin
-            description:=' ';
-            LuaDebugVariables.Add(token, description); //could not be found
-          end;
-        end;
-
-
-      end;
-
-
-
-      path.free;  }
-
       if description=' ' then
       begin
-        //means nothing was found
+
         exit;
       end;
 
@@ -933,7 +773,7 @@ begin
     end;
   end;
 
-//  mScript.ShowHint:=;
+
 end;
 
 function onerror(L: PLua_State): integer; cdecl;
@@ -942,27 +782,8 @@ var ld: lua_Debug;
   r: integer;
   t: integer;
 begin
-  //todo: Try to get this to work (might be a lua bug)
-  {
-
-  result:=0;
-  frm:=luaclass_getClassObject(L);
 
 
-  t:=lua_gettop(L);
-
-  ZeroMemory(@ld, sizeof(ld));
-
-
-  r:=lua_getstack(L, 1, @ld);
-  if r=1 then
-  begin
-    lua_getinfo(L, '>l', @ld);
-    lua_pushstring(L, rsLEErrorInLine+inttostr(ld.currentline));
-  end
-  else
-    lua_pushstring(L, rsLEUndefinedError);
-             }
   result:=1;
 
 
@@ -988,7 +809,7 @@ begin
 
   if MainThreadID<>GetCurrentThreadId then
   begin
-    //Only the main thread can be debugged for now
+
     exit;
   end;
 
@@ -1001,10 +822,7 @@ begin
 
       if (ar.source=LuaDebugSource) and (hasLuaBreakpoint(ar.currentline)) then
       begin
-        //break
-       // frmLuaEngine.visible:=false;
-       // frmLuaEngine.ShowModal;
-       // frmLuaEngine.show;
+
 
         LuaDebugForm.show;
         LuaDebugForm.SetFocus;
@@ -1012,7 +830,7 @@ begin
 
         if LuaDebugForm.mScript.Marks.Line[ar.currentline]<>nil then
         begin
-          //update the icon for the current line
+
           if LuaDebugForm.mScript.Marks.Line[ar.currentline][0].ImageIndex = 0 then
             LuaDebugForm.mScript.Marks.Line[ar.currentline][0].ImageIndex:=2;
         end
@@ -1027,9 +845,8 @@ begin
         end;
 
 
-
         LuaDebugForm.show;
-        //activate the debug gui
+
         LuaDebugForm.tbDebug.Visible:=true;
         LuaDebugForm.tbDebug.enabled:=true;
         LuaDebugForm.tbRun.enabled:=true;
@@ -1052,7 +869,7 @@ begin
           name:=lua_getlocal(L, ar, i);
           if name<>nil then
           begin
-            if copy(name,1,1)<>'(' then  //(*temporary)
+            if copy(name,1,1)<>'(' then
             begin
               value:=LuaValueToDescription(L, -1)+' (local)';
               LuaDebugVariables.Add(name, value);
@@ -1064,8 +881,6 @@ begin
           end;
 
         until name=nil;
-
-
 
 
         while LuaDebugForm.continuemethod=0 do
@@ -1087,7 +902,7 @@ begin
         if application.Terminated then
         begin
           {$ifdef windows}
-          ExitProcess(UINT(-1)); //there's nothing to return to...
+          ExitProcess(UINT(-1));
           {$endif}
           {$ifdef darwin}
           KillThread(GetCurrentThreadId);
@@ -1097,13 +912,12 @@ begin
         LuaDebugForm.mScript.ReadOnly:=false;
 
 
-        //clear the current instruction pointer
         if LuaDebugForm.mScript.Marks.Line[ar.currentline]<>nil then
         begin
-          if LuaDebugForm.mScript.Marks.Line[ar.currentline][0].ImageIndex = 2 then  //bp with the current bp set
-            LuaDebugForm.mScript.Marks.Line[ar.currentline][0].ImageIndex:=0  //set back to normal bp
+          if LuaDebugForm.mScript.Marks.Line[ar.currentline][0].ImageIndex = 2 then
+            LuaDebugForm.mScript.Marks.Line[ar.currentline][0].ImageIndex:=0
           else
-            LuaDebugForm.mScript.Marks.Line[ar.currentline][0].Free; //clear bp
+            LuaDebugForm.mScript.Marks.Line[ar.currentline][0].Free;
 
 
         end;
@@ -1111,14 +925,12 @@ begin
         LuaDebugSingleStepping:=false;
 
 
-
-
       end;
-  //    frmLuaEngine.moutput.lines.add('called:'+ar.what+' ('+inttostr(ar.currentline)+')');
+
 
     end;
   except
-    on e:exception do //e.g accessing a local variable to a ce object that got freed
+    on e:exception do
       outputdebugstring(pchar('LineHook_Handler exception:'+e.message));
   end;
 
@@ -1129,11 +941,11 @@ begin
   LineHook_Handler(L, ar);
 
   case LuaDebugForm.continuemethod of
-    1: ;//continue (normal bp's only)
-    2: LuaDebugSingleStepping:=true;  //single step next instruction
+    1: ;
+    2: LuaDebugSingleStepping:=true;
     3:
     begin
-      //lua_sethook(L, linehook, 0, 0);
+
       lua_pushstring(L, rsLEUserClickedStop);
       lua_error(L);
     end;
@@ -1180,7 +992,7 @@ begin
       for i:=0 to mScript.Marks.Count-1 do
         if mscript.Marks[i].ImageIndex=0 then
         begin
-          //this script wishes to get debugged
+
           dodebug:=true;
 
           LuaDebugForm:=self;
@@ -1218,14 +1030,7 @@ begin
     lua_setPrintOutput(mOutput.lines);
 
     i:=0;
-{    luaclass_newClass(Luavm, self);
-    lua_pushcclosure(Luavm, onerror,1);
-    err:=lua_gettop(Luavm);
 
-    if luaL_loadstring(Luavm, pchar(mScript.text))=0 then
-      i := lua_pcall(Luavm, 0, LUA_MULTRET, err);
-
-     lua_remove(luavm, err); }
 
     if dodebug then
       lua_sethook(luavm, linehook, LUA_MASKLINE, 0);
@@ -1267,7 +1072,7 @@ begin
       if i>oldstack then
       begin
 
-        //is currently shown inside the pcall function
+
         pc:=lua_tolstring(luavm, -1,nil);
         if pc<>nil then
         begin
@@ -1305,7 +1110,6 @@ begin
 end;
 
 
-
 procedure TfrmLuaEngine.cbShowOnPrintClick(Sender: TObject);
 begin
 
@@ -1333,8 +1137,6 @@ begin
   if (frWholeWord in dlgReplace.Options) then
     so:=so+[ssoWholeWord];
 
-  {if mscript.SelAvail then     todo: Try to get this to work in all cases
-    so:=so+[ssoSelectedOnly];  }
 
   mscript.SearchReplace(TFindDialog(sender).FindText,'',so);
 end;
@@ -1392,7 +1194,7 @@ begin
   multicaret.DefaultMode:=mcmMoveAllCarets;
   multicaret.DefaultColumnSelectMode:=mcmCancelOnCaretMove;
 
-  //set the default colors
+
   mscript.Color:=colorset.TextBackground;
   mscript.Font.color:=colorset.FontColor;
   mscript.Gutter.Color:=clBtnFace;
@@ -1455,7 +1257,6 @@ begin
   MenuItem2.ShortCut:=TextToShortCut('Meta+O');
   MenuItem3.ShortCut:=TextToShortCut('Meta+S');
   miSaveCurrentScriptAs.ShortCut:=TextToShortCut('Meta+Alt+S');
-
 
 
    {$endif}
@@ -1550,7 +1351,7 @@ begin
   if frmHighlighterEditor.showmodal=mrok then
   begin
     synhighlighter.SaveToRegistry(HKEY_CURRENT_USER, '\Software\'+strCheatEngine+'\Lua Highlighter'+darkmodestring);
-    ReloadAllAutoInjectHighlighters; //AA uses lua too
+    ReloadAllAutoInjectHighlighters;
     ReloadAllLuaEngineHighlighters;
   end;
 
@@ -1611,13 +1412,13 @@ begin
     groupbox1.align:=alTop;
     panel1.align:=alClient;
     splitter1.Align:=alTop;
-//    splitter1.ResizeControl:=groupbox1;
+
   end
   else
   begin
     panel1.align:=alBottom;
     groupbox1.align:=alClient;
-    //splitter1.ResizeControl:=panel1;
+
     splitter1.Align:=alBottom;
   end;
 end;
@@ -1666,11 +1467,11 @@ begin
 
     if hasbp then
     begin
-      //clear it
+
       i:=0;
       while i<ml.count do
       begin
-        if ml[i].imageindex in [0,2] then //bp set or bp set and current line
+        if ml[i].imageindex in [0,2] then
         begin
           ml[i].Free;
           ml:=mscript.Marks.Line[line];
@@ -1684,7 +1485,7 @@ begin
 
   if not hasbp then
   begin
-    //set it
+
     mark:=TSynEditMark.Create(mscript);
     mark.line:=line;
     mark.ImageList:=ilSyneditDebug;
@@ -1702,25 +1503,8 @@ begin
     btnExecute.click;
     mScript.ClearAll;
   end;
-    {
-  if (key=VK_TAB) and (not mscript.ReadOnly) then
-  begin
-    if shift=[] then
-    begin
-      //right
-      mscript.BlockTabIndent:=;
-      mscript.SelStart
 
 
-
-    end
-    else
-    if Shift=[ssShift] then
-    begin
-      //left
-
-    end;
-  end; }
 end;
 
 procedure TfrmLuaEngine.mScriptKeyPress(Sender: TObject; var Key: char);
@@ -1730,18 +1514,12 @@ begin
   begin
     if key='.' then
     begin
-      {$ifdef windows} //perhaps fixed in laz 2.0.6 which I use for mac , or just a cocoa thing where the char is inserted first
-      //mscript.InsertTextAtCaret('.');
-
-
-
-
+      {$ifdef windows}
 
 
       {$endif}
       p:=mscript.RowColumnToPixels(point(mscript.CaretX,mscript.CaretY+1));
       p2:=mscript.ClientToScreen(point(0,0));
-
 
 
       scLuaCompleter.Editor:=mscript;

@@ -1,10 +1,4 @@
 unit frmFindDialogUnit;
-{
-The lazarus finddialog window has too many options I never use, AND when you
-remove them, the up/down direction disappears as well, and overal shoddy look
-
-Thus this version instead
-}
 
 
 {$mode delphi}
@@ -17,7 +11,7 @@ uses
 
 type
 
-  { TfrmFindDialog }
+
   TFindDirection=(fdUp, fdDown);
 
   TfrmFindDialog = class(TForm)
@@ -31,7 +25,7 @@ type
     rbDirectionUp: TRadioButton;
     rbDirectionDown: TRadioButton;
   private
-    { private declarations }
+
     function getFindText: string;
     procedure setFindText(s: string);
     function getDirection: TFindDirection;
@@ -47,7 +41,7 @@ type
     function getDescription: string;
     procedure setDescription(s: string);
   public
-    { public declarations }
+
     function execute:boolean;
     property FindText: string read getFindText write setFindText;
     property Description: string read getDescription write setDescription;

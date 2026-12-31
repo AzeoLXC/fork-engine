@@ -6,9 +6,9 @@ uses
   {$IFDEF UNIX}{$IFDEF UseCThreads}
   cthreads,
   {$ENDIF}{$ENDIF}
-  Interfaces, // this includes the LCL widgetset
+  Interfaces,
   Forms, Unit1, luaclientfunctions
-  { you can add units after this };
+  ;
 
 {$R *.res}
 

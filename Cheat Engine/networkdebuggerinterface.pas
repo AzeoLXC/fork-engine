@@ -50,8 +50,6 @@ function GetThreadContextArm64(hThread: THandle; var lpContext: TArm64Context): 
 function SetThreadContextArm64(hThread: THandle; const lpContext: TArm64Context):  BOOL;
 
 
-
-
 implementation
 
 uses debuggertypedefinitions, ProcessHandlerUnit;
@@ -153,18 +151,18 @@ type
       PSTATE: QWORD;
 
       fp: record
-        vregs: array [0..31] of m128a; //  __uint128_t vregs[32];
-        fpsr: UINT32; // __u32 fpsr;
-        fpcr: UINT32; // __u32 fpcr;
-        reserved: array [0..1] of UINT32; //             __u32 __reserved[2];
+        vregs: array [0..31] of m128a;
+        fpsr: UINT32;
+        fpcr: UINT32;
+        reserved: array [0..1] of UINT32;
       end;
   end;
 
 
   TNetworkContext=packed record
     contextsize: uint32;
-    contexttype: uint32; //0=x86, 1=x86_64, 2=arm, 3=arm64
-    case integer of  //contexttype
+    contexttype: uint32;
+    case integer of
       0: (contextx86:    TNetworkX86_32Context);
       1: (contextx86_64: TNetworkX86_64Context);
       2: (contextarm32:  TNetworkARM_32Context);
@@ -186,7 +184,7 @@ begin
     if processhandler.is64Bit then
     begin
       context.contextsize:=sizeof(TNetworkX86_64Context)+8;
-      context.contexttype:=1; //x86_64
+      context.contexttype:=1;
 
       context.contextx86_64.r15:=lpcontext.r15;
       context.contextx86_64.r14:=lpcontext.r14;
@@ -222,7 +220,7 @@ begin
     {$endif}
     begin
       context.contextsize:=sizeof(TNetworkX86_64Context)+8;
-      context.contexttype:=0; // x86
+      context.contexttype:=0;
 
       context.contextx86.ebx:=lpcontext.{$ifdef cpu64}rbx{$else}ebx{$endif};
       context.contextx86.ecx:=lpcontext.{$ifdef cpu64}rcx{$else}ecx{$endif};
@@ -331,7 +329,7 @@ begin
           lpcontext.segss:=context^.contextx86.ss;
           lpcontext.{$ifdef cpu64}FltSave{$else}ext{$endif}:=context^.contextx86.fp;
         end;
-      end; //you should use GetThreadContextArm
+      end;
     finally
       if context<>nil then
         FreeMemAndNil(context);
@@ -351,8 +349,7 @@ begin
   if c<>nil then
   begin
     carm.contextsize:=sizeof(TNetworkARM_32Context)+8;
-    carm.contexttype:=2; //arm 32
-
+    carm.contexttype:=2;
 
 
     carm.contextarm32.R0:=lpContext.R0;
@@ -397,7 +394,7 @@ begin
       begin
         if processhandler.is64Bit then
         begin
-          lpContext.PC:=$64646464; //holder for 64 bit for now
+          lpContext.PC:=$64646464;
         end
         else
         begin
@@ -426,8 +423,8 @@ begin
           lpContext.CPSR:=carm^.contextarm32.CPSR;
           lpContext.ORIG_R0:=carm^.contextarm32.ORIG_R0;
 
-          if (lpContext.CPSR and (1 shl 5))<>0 then //Thumb bit
-            lpContext.PC:=lpContext.PC or 1; //quick hack to identify that thumb is used
+          if (lpContext.CPSR and (1 shl 5))<>0 then
+            lpContext.PC:=lpContext.PC or 1;
 
 
           CopyMemory(@lpContext.fpu[0], @carm^.contextarm32.fpu.regs[0], 32*sizeof(qword) );
@@ -436,7 +433,7 @@ begin
 
           result:=true;
         end;
-      end; //else use GetThreadContext
+      end;
     finally
       if (carm<>nil) then
         FreeMemAndNil(carm);
@@ -482,8 +479,8 @@ begin
 
 
           result:=true;
-        end; //else use GetThreadContextArm()
-      end; //else use GetThreadContext
+        end;
+      end;
     finally
       if (carm64<>nil) then
         FreeMemAndNil(carm64);
@@ -501,7 +498,7 @@ begin
   if c<>nil then
   begin
     carm64.contextsize:=sizeof(TNetworkARM_64Context)+8;
-    carm64.contexttype:=3; //arm64
+    carm64.contexttype:=3;
 
     carm64.contextarm64.regs:=lpcontext.regs;
     carm64.contextarm64.SP:=lpcontext.SP;
@@ -520,8 +517,6 @@ begin
 end;
 
 
-
-
 function TNetworkDebuggerInterface.WaitForDebugEvent(var lpDebugEvent: TDebugEvent; dwMilliseconds: DWORD): BOOL;
 var
   c: TCEConnection;
@@ -537,30 +532,30 @@ begin
 
     if result then
     begin
-      //convert it to 'something' useful
+
       lpDebugEvent.dwThreadId:=lastevent.threadid;
       lpDebugEvent.dwProcessId:=processid;
 
       case lastevent.signal of
-        -1 : //create thread
+        -1 :
         begin
           lpDebugEvent.dwDebugEventCode:=CREATE_THREAD_DEBUG_EVENT;
           lpDebugEvent.CreateThread.hThread:=lastevent.threadid;
         end;
 
-        -2 : //create process
+        -2 :
         begin
           lpDebugEvent.dwDebugEventCode:=CREATE_PROCESS_DEBUG_EVENT;
           lpDebugEvent.CreateProcessInfo.hProcess:=handle;
           lpDebugEvent.CreateProcessInfo.hThread:=lastevent.threadid;
 
-          //set the breakpoint capability
+
           fmaxInstructionBreakpointCount:=lastevent.createProcess.maxBreakpointCount;
           fmaxWatchpointBreakpointCount:=lastevent.createProcess.maxWatchpointCount;
           fmaxSharedBreakpointCount:=lastevent.createProcess.maxSharedBreakpoints;
         end;
 
-        5: //SIGTRAP
+        5:
         begin
           lpDebugEvent.dwDebugEventCode:=EXCEPTION_DEBUG_EVENT;
           lpDebugEvent.Exception.dwFirstChance:=1;
@@ -571,18 +566,17 @@ begin
 
         end;
 
-        19: //sigstop
+        19:
         begin
-          //just ignore. continue and return that no stop happened (timeout)
+
           ContinueDebugEvent(handle, lastevent.threadid, DBG_CONTINUE);
           result:=false;
         end;
 
 
-
         else
         begin
-          //no idea
+
 
           ContinueDebugEvent(handle, lastevent.threadid, DBG_EXCEPTION_NOT_HANDLED);
           result:=false;
@@ -605,9 +599,9 @@ begin
     if dwContinueStatus=DBG_CONTINUE then
     begin
       if fSingleStepNextContinue then
-        result:=c.ContinueDebugEvent(handle, dwThreadID, 2)  //ignore this signal and enter a single step mode
+        result:=c.ContinueDebugEvent(handle, dwThreadID, 2)
       else
-        result:=c.ContinueDebugEvent(handle, dwThreadID, 1);  //ignore this signal
+        result:=c.ContinueDebugEvent(handle, dwThreadID, 1);
 
       fSingleStepNextContinue:=false;
     end
@@ -636,7 +630,6 @@ function TNetworkDebuggerInterface.GetThreadContextArm(hThread: THandle; var lpC
 begin
   exit(NetworkDebuggerInterface.GetThreadContextArm(hthread, lpcontext));
 end;
-
 
 
 function TNetworkDebuggerInterface.SetThreadContext(hThread: THandle; const lpContext: TContext; isFrozenThread: Boolean=false): BOOL;
@@ -682,10 +675,7 @@ end;
 destructor TNetworkDebuggerInterface.destroy;
 begin
 
-  {
-  if (handle)
-    networkStopDebug();
-    }
+
   inherited destroy;
 end;
 
@@ -693,7 +683,7 @@ constructor TNetworkDebuggerInterface.create;
 begin
   inherited create;
 
-  //no software breakpoint for now
+
   fDebuggerCapabilities:=[dbcHardwareBreakpoint];
 
   if processhandler.SystemArchitecture=archX86 then

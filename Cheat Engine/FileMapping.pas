@@ -2,12 +2,6 @@ unit FileMapping;
 
 {$MODE Delphi}
 
-{
-Wrapper class for filemapping
-version 0.1: Only supports opening of exisiting files and no appending
-version 0.2: copy on write, you can now write to it without actually messing up the file
-
-}
 
 interface
 
@@ -38,7 +32,6 @@ end;
 
 implementation
 
-//function GetFileSize(hFile:HANDLE; lpFileSizeHigh:LPDWORD):DWORD; external 'kernel32' name 'GetFileSize';
 
 resourcestring
   rsDoesNotExist = '%s does not exist';
@@ -47,7 +40,7 @@ resourcestring
 
 destructor TFileMapping.destroy;
 begin
-  //clean up the mapping
+
   if FFileContent<>nil then
     UnmapViewOfFile(FFileContent);
 
@@ -65,7 +58,7 @@ begin
   inherited create;
 
   try
-    //open file
+
     FileHandle := CreateFile(PChar(filename), GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (FileHandle = 0) or (FileHandle=INVALID_HANDLE_VALUE) then
       FileHandle := CreateFile(PChar(filename), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -81,12 +74,11 @@ begin
       raise EFileMapError.create('Can not map an empty file');
 
 
-    //still here, so create filemapping
     FileMapping := CreateFileMapping(FileHandle, nil, PAGE_WRITECOPY	, 0, 0, nil);
     if (FileMapping = 0) or (FileMapping=INVALID_HANDLE_VALUE) then
       raise EFileMapError.create(rsMappingFailed);
 
-    //map it completely
+
     FFileContent:= MapViewOfFile(FileMapping, FILE_MAP_COPY , 0, 0, 0);
     if FFileContent=nil then raise EFileMapError.Create(rsFailedCreatingAProperView);
 
@@ -107,5 +99,4 @@ begin
 end;
 
 end.
-
 

@@ -5,7 +5,6 @@ unit addresslist;
 {$mode DELPHI}
 
 
-
 interface
 
 uses
@@ -28,7 +27,6 @@ type
   TMemRecChangeEvent=function(sender: TObject; memrec: TMemoryRecord):boolean of object;
 
 
-
   TAddresslist=class(TPanel)
   private
     lastSelected: integer;
@@ -36,10 +34,10 @@ type
     header: THeaderControl;
     headerpopup: TPopupMenu;
     miSortOnClick: TMenuItem;
-    Treeview: TTreeviewWithScroll; //TTreeview;//WithScroll;
+    Treeview: TTreeviewWithScroll;
     CurrentlyDraggedOverNode: TTreenode;
-    CurrentlyDraggedOverBefore: boolean; //set to true if inserting before
-    CurrentlyDraggedOverAfter: boolean; //set to true if inserting after
+    CurrentlyDraggedOverBefore: boolean;
+    CurrentlyDraggedOverAfter: boolean;
     fOnDropByListview: TDropByListviewEvent;
     fOnAutoAssemblerEdit: TMemRecChangeEvent;
 
@@ -79,9 +77,9 @@ type
     function getTreeNodes: TTreenodes;
     procedure setTreeNodes(t: TTreenodes);
 
-    //Rendering happens here...
+
     procedure AdvancedCustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode; State: TCustomDrawState; Stage: TCustomDrawStage; var PaintImages, DefaultDraw: Boolean);
-    //^^^
+
 
     procedure SelectionUpdate(sender: TObject);
     procedure sectiontrack(HeaderControl: TCustomHeaderControl; Section: THeaderSection; Width: Integer; State: TSectionTrackState);
@@ -95,9 +93,8 @@ type
     procedure TreeviewDblClick(Sender: TObject);
     procedure TreeviewMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 
-   // procedure TreeviewKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 
-    procedure EditorDoubleclick(sender: tobject); //callback
+    procedure EditorDoubleclick(sender: tobject);
     procedure MultiEdit(memrec: Tmemoryrecord);
 
     procedure descriptiondblclick(node: TTreenode);
@@ -110,21 +107,21 @@ type
     function GetMemRecItemByIndex(i: integer): TMemoryRecord;
     procedure setPopupMenu(menu: TPopupMenu);
     {$warn 3057 off}
-    function getPopupMenu: TPopupMenu; //on purpose
+    function getPopupMenu: TPopupMenu;
     function getSelectedRecord: TMemoryRecord;
     procedure setSelectedRecord(memrec: TMemoryrecord);
 
     function hasSelectedParent(memrec: TMemoryRecord): boolean;
 
-    function CheatTableNodeHasOnlyAutoAssemblerScripts(CheatTable: TDOMNode): boolean; //helperfunction
-    procedure CheatTableNodeCheckForRelativeAddress(CheatTable: TDOMNode; var hasRelative, allRelative: boolean); //helperprocedure
+    function CheatTableNodeHasOnlyAutoAssemblerScripts(CheatTable: TDOMNode): boolean;
+    procedure CheatTableNodeCheckForRelativeAddress(CheatTable: TDOMNode; var hasRelative, allRelative: boolean);
 
 
     procedure sort(firstnode: ttreenode; compareRoutine: TTreeNodeCompare; direction: boolean);
     procedure SymbolsLoaded(sender: TObject);
     procedure miSortOnClickClick(sender: TObject);
   public
-    //needsToReinterpret: boolean;
+
     procedure rebuildDescriptionCache;
     procedure MemrecDescriptionChange(memrec: TMemoryRecord; olddescription, newdescription: string);
     procedure getAddressList(list: Tstrings);
@@ -153,7 +150,7 @@ type
     function GetTableXMLAsText(selectedonly: boolean): string;
     procedure AddTableXMLAsText(xml: string; simpleCopyPaste: boolean=true);
     procedure DeleteSelected(ask: boolean=true);
-    procedure ActivateSelected(FreezeType: TFreezeType=ftFrozen); //activates all selected entries in the addresslist
+    procedure ActivateSelected(FreezeType: TFreezeType=ftFrozen);
     procedure DeactivateSelected;
     procedure CreateGroup(groupname: string; withAddress: boolean=false);
     procedure addAutoAssembleScript(script: string);
@@ -249,12 +246,12 @@ procedure TTreeviewWithScroll.MouseDown(Button: TMouseButton; Shift: TShiftState
 var
   n: TTreenode;
 begin
-  //retarded solution for dealing with the expand click
+
   n:=GetNodeAt(X, Y);
   if n<>nil then
   begin
-    if (x<n.DisplayTextLeft) then //before the text
-      x:=x+n.DisplayTextLeft+4; //click on the text instead
+    if (x<n.DisplayTextLeft) then
+      x:=x+n.DisplayTextLeft+4;
 
   end;
 
@@ -272,13 +269,13 @@ var
   i: integer;
   item: TMemoryRecord;
 begin
-  //first check if it's being edited/or busy
+
   if self=nil then exit;
 
   for i:=0 to count-1 do
     if (MemRecItems[i].isBeingEdited) or (memrecitems[i].AsyncProcessing) then exit;
 
-  //still here so nothing is being edited, so, delete
+
   descriptionhashlist.clear;
 
   while count>0 do
@@ -302,11 +299,11 @@ procedure TAddresslist.ReinterpretAddresses;
 var i: integer;
   tn: TTreeNode;
 begin
- // if symhandler.isloaded and (needsToReinterpret) then
+
   begin
     RefreshCustomTypes;
 
-    //update 12/31/2011. Reinterpretaddress now also calls it automatically for it's children. So only call for the level 1 entries
+
     tn:=treeview.Items.GetFirstNode;
     while tn<>nil do
     begin
@@ -314,11 +311,10 @@ begin
       tn:=tn.GetNextSibling;
     end;
 
-    //needsToReinterpret:=false;
+
   end;
 
-  //if symhandler.isloaded=false then
-  //  needsToReinterpret:=true;
+
 end;
 
 procedure TAddresslist.setPopupMenu(menu: TPopupMenu);
@@ -402,7 +398,7 @@ var
   allowinc: boolean;
   allowdec: boolean;
 begin
-  //note, I should upgrade the memoryrecord class with this type instead of two booleans
+
   for i:=0 to count-1 do
     if memrecitems[i].isSelected then
     begin
@@ -419,13 +415,10 @@ begin
   while i<count do
   begin
     if memrecitems[i].isSelected then
-      memrecitems[i].active:=false;    //this will also reset the allow* booleans
+      memrecitems[i].active:=false;
     i:=i+1
   end;
 end;
-
-
-
 
 
 procedure TAddresslist.SelectAll;
@@ -457,7 +450,7 @@ begin
     while i<count do
     begin
       if MemRecItems[i].isSelected and (MemRecItems[i].isBeingEdited=false) and (MemRecItems[i].AsyncProcessing=false) then
-        MemRecItems[i].Free //Free also cleans up it's associated treenode, and all it's children
+        MemRecItems[i].Free
       else
         inc(i);
     end;
@@ -472,7 +465,7 @@ begin
 end;
 
 procedure TAddresslist.ApplyFreeze;
-{Freeze all the records that are active}
+
 var
   i: integer;
   oldlogWrites: boolean;
@@ -481,7 +474,7 @@ begin
   begin
     oldlogWrites:=logwrites;
     logwrites:=false;
-    //oldlogWrites:=false;
+
     blockfilehandlerpopup:=true;
   end;
 
@@ -507,7 +500,7 @@ begin
   begin
     TMemoryRecord(tn.data).getXMLNode(CheatEntries,selectedonly);
 
-    if selectedonly then //go through all entries, not just the main
+    if selectedonly then
       tn:=tn.GetNext
     else
       tn:=tn.GetNextSibling;
@@ -525,11 +518,11 @@ begin
   begin
     if tdomelement(currententry).TagName='CheatEntry' then
     begin
-      //create a blank entry
+
       memrec:=TMemoryRecord.create(self);
       memrec.treenode:=Treeview.Items.AddObject(nil,'',memrec);
 
-      //fill the entry with the node info
+
       memrec.setXMLnode(currentEntry);
     end;
     currentEntry:=currentEntry.NextSibling;
@@ -565,7 +558,7 @@ begin
 
     ms.Position:=0;
 
-    result:=pchar(ms.Memory); //s.UnicodeDataString;
+    result:=pchar(ms.Memory);
   finally
     doc.free;
     ms.free;
@@ -573,15 +566,13 @@ begin
 end;
 
 function TAddresslist.CheatTableNodeHasOnlyAutoAssemblerScripts(CheatTable: TDOMNode): boolean;
-{
-private
-checks if the given xml document contains cheatentries that aren't aa scripts
-}
+
+
 var CheatEntries, currentEntry: TDOMNode;
   vtnode: TDOMNode;
 begin
   result:=true;
-  //go through the list untill one is found that has the custom type
+
   CheatEntries:=CheatTable.FindNode('CheatEntries');
   if cheatentries<>nil then
   begin
@@ -604,7 +595,7 @@ var CheatEntries, currentEntry: TDOMNode;
   addrnode: TDOMNode;
   s: string;
 begin
-  
+
   CheatEntries:=CheatTable.FindNode('CheatEntries');
   if cheatentries<>nil then
   begin
@@ -632,10 +623,8 @@ begin
 end;
 
 procedure TAddresslist.CheatTableNodeCheckForRelativeAddress(CheatTable: TDOMNode; var hasRelative, allRelative: boolean);
-{
-private
-checks if the given xml document contains cheatentries without relative Address
-}
+
+
 begin
   hasRelative:=false;
   allRelative:=true;
@@ -689,13 +678,13 @@ begin
         if CheatEntries<>nil then
         begin
           currentEntry:=CheatEntries.FirstChild;
-          if currententry<>nil then //valid
+          if currententry<>nil then
           begin
             frmPasteTableentry:=TfrmPasteTableentry.create(self);
             try
               if not simplecopypaste then
               begin
-                //check if it's needed (is at least one address not an auto assembler script ?
+
                 if not CheatTableNodeHasOnlyAutoAssemblerScripts(CheatTable) then
                   if frmpastetableentry.showmodal=mrcancel then exit;
               end;
@@ -729,7 +718,7 @@ begin
             if tdomelement(currententry).TagName='CheatEntry' then
             begin
 
-              //create a blank entry
+
               memrec:=TMemoryRecord.create(self);
               memrec.treenode:=Treeview.Items.AddObject(nil,'',memrec);
               if insertAfter<>nil then
@@ -737,7 +726,7 @@ begin
 
               insertAfter:=memrec.treenode;
 
-              //fill the entry with the node info
+
               memrec.setXMLnode(currentEntry);
 
 
@@ -758,10 +747,10 @@ begin
         s.free;
     end;
   except
-    //don't complain
+
   end;
 
-  //update id's if necessary
+
   for i:=0 to count-1 do
     if MemRecItems[i].ID=-1 then
       MemRecItems[i].ID:=GetUniqueMemrecId;
@@ -872,7 +861,6 @@ begin
   Treeview.EndUpdate;
 
 
-  //changevalue, if cancel, delete
   with TFormaddresschange.Create(self) do
   begin
     caption:=rsALAddAddress;
@@ -882,7 +870,7 @@ begin
 
     if showmodal<>mrok then
     begin
-      mr.free; //not ok, delete
+      mr.free;
       mr:=nil;
       mainform.editedsincelastsave:=edited;
     end
@@ -895,8 +883,6 @@ begin
 
     free;
   end;
-
-  //treeview.EndUpdate;
 
 
   result:=mr;
@@ -952,7 +938,7 @@ begin
 
     vtByteArray:
     begin
-      memrec.showAsHex:=true; //aob's are hex by default
+      memrec.showAsHex:=true;
       memrec.Extra.byteData.bytelength:=length;
     end;
 
@@ -1058,13 +1044,11 @@ begin
         MemRecItems[i].description:=description;
 
 
-
-//    tmemoryrecord(node.data).description:=description;
   end;
 
 
   treeview.Update;
-//  node.update;
+
 end;
 
 procedure TAddresslist.addressdblclick(node: TTreenode);
@@ -1098,7 +1082,6 @@ begin
   memrec:=TMemoryRecord(node.data);
 
   if assigned(fOnTypeChange) and fOnTypeChange(self,memrec) then exit;
-
 
 
   if memrec.isGroupHeader then exit;
@@ -1210,10 +1193,8 @@ begin
 end;
 
 procedure TAddresslist.valuedblclick(node: TTreenode);
-{
-Doubeclcik on the value
-This results in showing the value editor mode
-}
+
+
 var
   value: string;
   memrec: TMemoryRecord;
@@ -1229,7 +1210,7 @@ begin
 
   if (selcount=1) and (selectedRecord.VarType=vtAutoAssembler) then
   begin
-    //if it's an autoassemblerscript then spawn the autoassembler script editor that the owner might want to use
+
     if assigned(fOnAutoAssemblerEdit) then
       fOnAutoAssemblerEdit(self, self.selectedRecord);
 
@@ -1239,16 +1220,13 @@ begin
 
   if (not memrec.isGroupHeader) and (not memrec.IsReadableAddress) then
   begin
-    beep; //my favourite sound
+    beep;
     exit;
   end;
 
 
-  //multiple selections, use an input box for this
-
-
   multiedit(memrec);
- // end;
+
 end;
 
 procedure TAddresslist.ValueClick(node: TTreenode);
@@ -1256,7 +1234,6 @@ var memrec: TMemoryrecord;
 begin
   memrec:=TMemoryRecord(node.data);
   if assigned(fOnValueChange) and fOnValueChange(self,memrec) then exit;
-
 
 
   if (memrec.VarType<>vtAutoAssembler) and (selcount<=1) and (memrec.DropDownCount=0) then
@@ -1279,7 +1256,7 @@ begin
   AllowExpansion:=true;
 
   r:=TMemoryRecord(node.data);
-  if ((moHideChildren in r.options) and (not r.active)) and (not (moAllowManualCollapseAndExpand in r.options)) then //if not active then don't allow expanding
+  if ((moHideChildren in r.options) and (not r.active)) and (not (moAllowManualCollapseAndExpand in r.options)) then
     AllowExpansion:=false;
 end;
 
@@ -1288,7 +1265,7 @@ var r: TMemoryRecord;
 begin
   AllowCollapse:=false;
   r:=TMemoryRecord(node.data);
-  if ((moHideChildren in r.options) and (not r.active)) or  (moManualExpandCollapse in r.options) or (moAllowManualCollapseAndExpand in r.options) or (moAlwaysHideChildren in r.options)  then //if not active then allow collapse, or if it's allowed to collapse
+  if ((moHideChildren in r.options) and (not r.active)) or  (moManualExpandCollapse in r.options) or (moAllowManualCollapseAndExpand in r.options) or (moAlwaysHideChildren in r.options)  then
     AllowCollapse:=true;
 end;
 
@@ -1304,7 +1281,7 @@ begin
   node:=treeview.GetNodeAt(p.x,p.y);
   if node<>nil then
   begin
-    //at least something was clicked
+
 
     textrect:=node.DisplayRect(true);
     linerect:=node.DisplayRect(false);
@@ -1317,40 +1294,39 @@ begin
       n:=n.parent;
     end;
 
-    // compare x with arrowEnd (arrowEnd = checkboxEnd+9 = ...; see TreeviewMouseDown)
-    // prevents double click
+
     if p.x<=textrect.left+(linerect.bottom-linerect.top)+8 then exit;
 
     for i:=0 to header.Sections.count-1 do
       if inrange(p.x,header.Sections[i].Left,header.Sections[i].right) then
       begin
-        //if GroupHeaderWithAddress do the description, address, value dblclick
+
         if TMemoryRecord(node.data).isAddressGroupHeader then
         begin
           case i of
-            0: ; //frozen doubleclick
+            0: ;
             1: descriptiondblclick(node);
             2: addressdblclick(node);
-            3: ; //typedblclick(node);
+            3: ;
             4: valuedblclick(node);
           end;
         end
         else
-        //if it's a auto assemble script only do the description and value
+
         if (TMemoryRecord(node.data).VarType=vtAutoAssembler) or (TMemoryRecord(node.data).isGroupHeader) then
         begin
           case i of
-            0: ; //frozen doubleclick
+            0: ;
             1: descriptiondblclick(node);
-            2: ; //addressdblclick(node);
-            3: ; //typedblclick(node);
+            2: ;
+            3: ;
             4: valuedblclick(node);
           end;
         end
         else
         begin
           case i of
-            0: ; //frozen doubleclick
+            0: ;
             1: descriptiondblclick(node);
             2: addressdblclick(node);
             3: typedblclick(node);
@@ -1379,8 +1355,6 @@ var
   i: integer;
   p: tpoint;
 begin
-//  self.Parent;
-
 
 
   p:=treeview.ScreenToClient(mouse.cursorpos);
@@ -1396,7 +1370,7 @@ begin
 
     textrect:=node.DisplayRect(true);
     linerect:=node.DisplayRect(false);
-    //check if the checkbox is clicked
+
 
     n:=node.parent;
     while n<>nil do
@@ -1411,7 +1385,7 @@ begin
 
     if moManualExpandCollapse in mr.options then
     begin
-      //check for expand/collapse sign click
+
       if inrange(x, textrect.left, textrect.left+expandsignsize) then
       begin
         treeview.OnCollapsing:=nil;
@@ -1430,24 +1404,17 @@ begin
     checkboxend:=checkboxstart+(linerect.bottom-linerect.top)-2;
     if inrange(x, checkboxstart, checkboxend ) then
     begin
-      //checkbox click
-      //oldstate:=TMemoryRecord(node.data).Active;
 
-     // SelectionUpdate(nil);
 
       TMemoryRecord(node.data).Active:=not TMemoryRecord(node.data).Active;
-     {
-      if oldstate then
-        DeActivateSelected
-      else
-        ActivateSelected;}
+
 
     end;
 
     if TMemoryRecord(node.data).Active then
     begin
-      //arrow spot is clicked
-      //nothing->increased->decreased->nothing->...
+
+
       if inrange(x, checkboxend+1, checkboxend+9) then
       begin
         if TMemoryRecord(node.data).allowIncrease then TMemoryRecord(node.data).allowDecrease:=true
@@ -1460,22 +1427,6 @@ begin
     end;
 
 
-
-    //todo: Add setting to enable/disable this
-    {
-    if (button=mbLeft) and (inrange(x,header.Sections[4].Left,header.Sections[4].right)) then
-    begin
-      //check if text of the value is clicked
-
-      if mr.IsReadableAddress then
-      begin
-        SelectionUpdate(Treeview);
-        if (x<header.Sections[4].Left+treeview.canvas.TextWidth(mr.DisplayValue)) and (SelCount<=1) then
-          valueclick(node); //initiate the value change routine
-
-      end;
-    end;
-    }
   end
   else
   begin
@@ -1490,19 +1441,10 @@ begin
   end;
 end;
 
-{
-procedure TAddresslist.TreeviewKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
-  if key=VK_DELETE then
-    deleteSelected;
-end;   }
-
-
 
 procedure TAddresslist.sort(firstnode: ttreenode; compareRoutine: TTreeNodeCompare; direction: boolean );
-{
-  sort from the first node till there is no more sibling
-}
+
+
 var
   currentnode: ttreenode;
   i: integer;
@@ -1522,9 +1464,8 @@ begin
     begin
       sortlevel0only:=true;
       treeview.CustomSort(compareroutine);
-      //treeview.items.SortTopLevelNodes(compareroutine); //broken right now
-    end;
 
+    end;
 
 
   finally
@@ -1577,7 +1518,7 @@ begin
 
   a:=TMemoryRecord(_a.data);
   b:=TMemoryRecord(_b.data);
-  result:=0; //equal
+  result:=0;
   if b.description>a.description then
     result:=1;
   if b.description<a.description then
@@ -1595,7 +1536,7 @@ begin
 
   a:=TMemoryRecord(_a.data);
   b:=TMemoryRecord(_b.data);
-  result:=0; //equal
+  result:=0;
   if uppercase(b.description)>uppercase(a.description) then
     result:=1;
   if uppercase(b.description)<uppercase(a.description) then
@@ -1719,7 +1660,7 @@ procedure TAddresslist.sectionClick(HeaderControl: TCustomHeaderControl; Section
 begin
   if miSortOnClick.checked then
   begin
-    //sort the addresslist based on the clicked section
+
     case section.Index of
       0: sortByActive;
       1: sortByDescription;
@@ -1753,15 +1694,15 @@ begin
   CurrentlyDraggedOverAfter:=false;
 
 
-  if (CurrentlyDraggedOverNode<>nil) then //if something focused AND not a groupheader
+  if (CurrentlyDraggedOverNode<>nil) then
   begin
 
     t:=treeview.ScrolledTop+y;
 
-   // outputdebugstring(inttostr(t-(CurrentlyDraggedOverNode.top)));
-    CurrentlyDraggedOverBefore:=(t-CurrentlyDraggedOverNode.top)<(CurrentlyDraggedOverNode.height div 3); //it's before if the offset into the node is smaller than half the height - 2
+
+    CurrentlyDraggedOverBefore:=(t-CurrentlyDraggedOverNode.top)<(CurrentlyDraggedOverNode.height div 3);
     CurrentlyDraggedOverAfter:=(t-CurrentlyDraggedOverNode.top)>(CurrentlyDraggedOverNode.height div 3)*2;
-  end; //groupheaders are always perfect targets
+  end;
 
 
   accept:=true;
@@ -1779,7 +1720,7 @@ begin
   for i:=0 to treeview.items.count-1 do
     if TMemoryRecord(treeview.items[i].data).isSelected then
     begin
-      //only move it if it has no parent that is selected
+
       if hasSelectedParent(TMemoryRecord(treeview.items[i].data))=false then
       begin
         setlength(selectednodelist,length(selectednodelist)+1);
@@ -1790,15 +1731,13 @@ begin
   node:=TreeView.GetNodeAt(x,y);
 
 
-
-
   if node<>nil then
   begin
-    if not (CurrentlyDraggedOverBefore or CurrentlyDraggedOverAfter) then //add it
+    if not (CurrentlyDraggedOverBefore or CurrentlyDraggedOverAfter) then
     begin
-      //add it to this entry at the end
 
-      if source=treeview then //just be sure
+
+      if source=treeview then
         for i:=0 to length(selectednodelist)-1 do
           selectednodelist[i].MoveTo(node,naAddChild);
 
@@ -1809,12 +1748,12 @@ begin
     end
     else
     begin
-      //else place it before or after this object   depending on the x,y pos
-      if CurrentlyDraggedOverBefore then //before
+
+      if CurrentlyDraggedOverBefore then
       begin
         if source=treeview then
           for i:=0 to length(selectednodelist)-1 do
-            selectednodelist[i].MoveTo(node, naInsert); //in front of destination
+            selectednodelist[i].MoveTo(node, naInsert);
 
 
         if source is TListView then
@@ -1822,14 +1761,14 @@ begin
             fOnDropByListview(self, node, naInsert);
       end
       else
-      begin  //after
+      begin
         if source=treeview then
           for i:=length(selectednodelist)-1 downto 0 do
-            selectednodelist[i].MoveTo(node, naInsertBehind); //after
+            selectednodelist[i].MoveTo(node, naInsertBehind);
 
         if source is Tlistview then
         begin
-          //just insert it before the next node if possible
+
           if node.GetNextSibling<>nil then
           begin
             node:=node.GetNextSibling;
@@ -1844,11 +1783,11 @@ begin
     end;
   end else
   begin
-    //place it at the very end
+
 
     if source=treeview then
       for i:=length(selectednodelist)-1 downto 0 do
-        selectednodelist[i].MoveTo(nil, naAdd); //last sibling
+        selectednodelist[i].MoveTo(nil, naAdd);
 
 
     if source is Tlistview then
@@ -1867,7 +1806,7 @@ begin
     result:=false
   else
   begin
-    result:=parent.Expanded=false; //becomes true if not expanded
+    result:=parent.Expanded=false;
     if not result then
       result:=hasNonExpandedParent(parent.parent);
   end;
@@ -1876,9 +1815,9 @@ end;
 procedure TAddresslist.SelectionUpdate(sender: TObject);
 var shift:TShiftState;
     i: integer;
-   // firstnode, lastNode: TTreenode;
+
 begin
-  //Because the multiselect of lazarus is horribly broken in the build I use, I've just implemented it myself
+
 
   shift:=GetKeyShiftState;
 
@@ -1889,23 +1828,22 @@ begin
   begin
     if ssShift in shift then
     begin
-      //if shift is held then unselect the old selection and select everything between the last selection and the current selection as selected , and don't update the last selection
-      //deselect everything
+
+
       for i:=0 to Count-1 do
         MemRecItems[i].isSelected:=false;
 
-      //select verything inbetween (assuming it's visible)
 
       for i:=min(lastselected,treeview.selected.absoluteIndex) to max(lastselected,treeview.selected.absoluteIndex) do
       begin
-        //check if any parent is not expanded, if so, isselected should be false
+
         MemRecItems[i].isSelected:=not hasNonExpandedParent(memrecitems[i].treenode.parent);
       end;
     end
     else
-    if (ssCtrl in shift)  then //ctrl only works when used with left mouse
+    if (ssCtrl in shift)  then
     begin
-      //if control is held then leave everything selected and add the current item to the selected list
+
       TMemoryRecord(Treeview.Selected.data).isSelected:=not TMemoryRecord(Treeview.Selected.data).isSelected;
 
       lastSelected:=Treeview.Selected.AbsoluteIndex;
@@ -1916,8 +1854,8 @@ begin
     end
     else
     begin
-      //else unselect all old selections (and select the current item)
-      //unless it's a rightclick on something that is already selected
+
+
       if not ((ssRight in shift) and (TMemoryRecord(Treeview.Selected.data).isSelected) ) then
       begin
         for i:=0 to Count-1 do
@@ -1941,17 +1879,6 @@ begin
   start:=0;
   stop:=treeview.Items.Count-1;
 
-   {
-
-  if treeview.TopItem<>nil then
-    start:=treeview.TopItem.Index
-  else
-    start:=0;
-
-  if treeview.BottomItem<>nil then
-    stop:=treeview.BottomItem.Index
-  else
-    stop:=count-1; }
 
   for i:=start to stop do
   begin
@@ -1999,10 +1926,6 @@ var
 
   c: Tcolor;
 begin
-  //multiselect implementation
-
-
-
 
 
   DefaultDraw:=true;
@@ -2021,11 +1944,10 @@ begin
 
     sender.Canvas.Brush.color:=sender.Color;
     fulltextline.left:=0;
-    sender.Canvas.FillRect(fulltextline); //whipe the original text
+    sender.Canvas.FillRect(fulltextline);
 
-    //exit;
 
-    if not memrec.visible then //don't render it
+    if not memrec.visible then
       exit;
 
 
@@ -2035,20 +1957,19 @@ begin
     begin
       expandsignsize:=treeview.indent div 2;
       if expandsignsize mod 2=0 then
-        dec(expandsignsize);    //has to be uneven
+        dec(expandsignsize);
 
       if expandsignsize<9 then
         expandsignsize:=9;
     end;
 
 
-
     if memrec.isSelected then
     begin
       if node.Selected then
-        sender.Canvas.Brush.Color:=ColorToRGB(SelectedBackgroundColor)  //SelectedBackgroundColor //clHighlight
+        sender.Canvas.Brush.Color:=ColorToRGB(SelectedBackgroundColor)
       else
-        sender.Canvas.Brush.Color:=ColorToRGB(SelectedSecondaryBackgroundColor); //clActiveCaption;
+        sender.Canvas.Brush.Color:=ColorToRGB(SelectedSecondaryBackgroundColor);
 
       oldpenmode:=sender.Canvas.Pen.Mode;
       sender.Canvas.Pen.Mode:=pmMask;
@@ -2062,7 +1983,7 @@ begin
     if memrec.isSelected then
     begin
       sender.canvas.pen.color:=clWindowtext;
-      sender.Canvas.Font.Color:=INVERTCOLOR(ColorToRGB(SelectedBackgroundColor));//  InvertColor(memrec.Color)
+      sender.Canvas.Font.Color:=INVERTCOLOR(ColorToRGB(SelectedBackgroundColor));
     end
     else
     begin
@@ -2086,29 +2007,28 @@ begin
 
     if moManualExpandCollapse in memrec.Options then
     begin
-      //draw the expand sign (+/-)  (taken and modified from treeview.inc)
+
       oldpencolor:=sender.canvas.pen.color;
       sender.canvas.pen.color:=expandSignColor;
 
 
-
       expandsignlineborderspace:=expandsignsize div 4;
 
-      if expandsignsize mod 4>2 then //round up
+      if expandsignsize mod 4>2 then
         inc(expandsignlineborderspace);
 
 
       expandsign:=Rect(textrect.left, textrect.top+((textrect.bottom-textrect.top) div 2-(expandsignsize div 2)), textrect.left+expandsignsize, textrect.top+((textrect.bottom-textrect.top) div 2+(expandsignsize div 2))+1);
       sender.canvas.Rectangle(expandsign);
 
-      //horizontal line
+
       sender.canvas.MoveTo(expandsign.Left + expandsignlineborderspace, textrect.top+(textrect.bottom-textrect.top) div 2);
       sender.canvas.LineTo(expandsign.Right - expandsignlineborderspace, textrect.top+(textrect.bottom-textrect.top) div 2);
 
 
       if memrec.treenode.Expanded then
       begin
-        //vertical line
+
         sender.canvas.MoveTo(expandsign.left+expandsignsize div 2, expandsign.Top + expandsignlineborderspace);
         sender.canvas.LineTo(expandsign.left+expandsignsize div 2, expandsign.Bottom - expandsignlineborderspace);
       end;
@@ -2121,24 +2041,20 @@ begin
     sender.canvas.pen.EndCap:=pecFlat;
 
 
-    //draw checkbox
     oldpencolor:=sender.canvas.pen.color;
-    checkbox.Left:=textrect.left+1; //(header.Sections[0].Width div 2)-((linerect.bottom-linerect.top) div 2)+1;
-    checkbox.Right:=checkbox.left+(linerect.bottom-linerect.top)-2; //(header.Sections[0].Width div 2)+((linerect.bottom-linerect.top) div 2)-1;
+    checkbox.Left:=textrect.left+1;
+    checkbox.Right:=checkbox.left+(linerect.bottom-linerect.top)-2;
     checkbox.Top:=linerect.top+1;
     checkbox.Bottom:=linerect.bottom-1;
-
 
 
     if not memrec.AsyncProcessing then
     begin
 
 
-
-
       sender.canvas.pen.color:=oldpencolor;
 
-      if memrec.Active then //draw a check
+      if memrec.Active then
       begin
         oldpencolor:=sender.canvas.pen.color;
 
@@ -2148,13 +2064,6 @@ begin
           sender.canvas.pen.color:=checkboxActiveColor;
 
 
-
-
-   {
-        //default: this is good
-        sender.canvas.Line(checkbox.left+1,checkbox.Top+1, checkbox.Right-1,checkbox.bottom-1);
-        sender.canvas.line(checkbox.left+1,checkbox.bottom-2, checkbox.right-1,checkbox.top);  }
-
         sender.canvas.Line(checkbox.left,checkbox.Top, checkbox.Right-1,checkbox.bottom-1);
         sender.canvas.line(checkbox.left,checkbox.bottom-1, checkbox.right-1,checkbox.top);
 
@@ -2163,10 +2072,10 @@ begin
 
         if (not memrec.isGroupHeader) and (memrec.VarType<>vtAutoAssembler) then
         begin
-          //draw the arrow up/down, unless it's a group or auto assembler type
+
           if memrec.allowIncrease then
           begin
-            sender.Canvas.Pen.Color:=increaseArrowColor; //clGreen
+            sender.Canvas.Pen.Color:=increaseArrowColor;
             sender.canvas.line(checkbox.right+5, checkbox.bottom-1, checkbox.right+5,checkbox.top+1);
             sender.canvas.line(checkbox.right+5,checkbox.top+1,checkbox.Right+5-4,checkbox.top+1+4);
             sender.canvas.line(checkbox.right+5,checkbox.top+1,checkbox.Right+5+4,checkbox.top+1+4);
@@ -2175,7 +2084,7 @@ begin
 
           if memrec.allowDecrease then
           begin
-            sender.Canvas.Pen.Color:=decreaseArrowColor; //clRed;
+            sender.Canvas.Pen.Color:=decreaseArrowColor;
             sender.canvas.line(checkbox.right+5, checkbox.bottom-1, checkbox.right+5,checkbox.top+1);
             sender.canvas.line(checkbox.right+5,checkbox.bottom-1,checkbox.Right+5-4,checkbox.bottom-1-4);
             sender.canvas.line(checkbox.right+5,checkbox.bottom-1,checkbox.Right+5+4,checkbox.bottom-1-4);
@@ -2185,7 +2094,7 @@ begin
 
       end;
 
-      //draw the rectangle over the cross
+
       if memrec.isSelected then
         sender.canvas.pen.color:=checkboxSelectedColor
       else
@@ -2199,7 +2108,7 @@ begin
     end
     else
     begin
-      //draw a clock
+
       if memrec.isSelected then
         sender.canvas.pen.color:=checkboxSelectedColor
       else
@@ -2211,8 +2120,8 @@ begin
       cx:=trunc(checkbox.left+r);
       cy:=trunc(checkbox.top+r);
 
-      t:=memrec.AsyncProcessingTime mod 1000; //every time t=0 the line should be up (value 0)
-      t:=trunc(t*0.36); //every second is a full rotation
+      t:=memrec.AsyncProcessingTime mod 1000;
+      t:=trunc(t*0.36);
 
       x:=cx+cos(pi*(270+t mod 360)/180)*r*ifthen(memrec.Active,-1,1);
       y:=cy+sin(pi*(270+t mod 360)/180)*r;
@@ -2225,7 +2134,7 @@ begin
       else
         sender.canvas.pen.color:=DecreaseArrowColor;
 
-      t:=(memrec.AsyncProcessingTime div 1000) mod 60; //every 60 seconds (t=0) the second handle should be up
+      t:=(memrec.AsyncProcessingTime div 1000) mod 60;
       t:=t*6;
 
       x:=cx+cos(pi*(270+t mod 360)/180)*r*ifthen(memrec.Active,-1,1);
@@ -2248,26 +2157,23 @@ begin
     descriptionstart:=max(checkbox.right+10,header.Sections[1].Left);
 
 
+    linetop:=textrect.Top+1; ;
 
 
-    linetop:=textrect.Top+1; ;//+((textrect.Bottom-textrect.Top) div 2)-(sender.canvas.TextHeight('DDDD') div 2);
-
-
-    if (not memrec.isGroupHeader or memrec.isAddressGroupHeader) and (memrec.VarType<>vtAutoAssembler) then //if it's not a groupheader of auto assemble script then show the extra data
+    if (not memrec.isGroupHeader or memrec.isAddressGroupHeader) and (memrec.VarType<>vtAutoAssembler) then
     begin
-      //limit how far the texts go depending on the sections
+
       sender.Canvas.TextRect(rect(descriptionstart, textrect.Top, header.Sections[1].right, textrect.bottom), descriptionstart, linetop, memrec.description);
 
-      //if this is not the currently dragged over node
-      //or if it is and either CurrentlyDraggedOverBefore or CurrentlyDraggedOverAfter is set then draw the rest
-      if not ((node=CurrentlyDraggedOverNode) and (not (CurrentlyDraggedOverBefore or CurrentlyDraggedOverAfter))) then //don't draw the rest on insert drag/drop
+
+      if not ((node=CurrentlyDraggedOverNode) and (not (CurrentlyDraggedOverBefore or CurrentlyDraggedOverAfter))) then
       begin
-        //address
+
         sender.Canvas.TextRect(rect(header.Sections[2].left, textrect.Top, header.Sections[2].right, textrect.bottom),header.Sections[2].Left, linetop, ansitoutf8(memrec.addressString));
 
         if not memrec.isGroupHeader then
         begin
-          //type
+
           case memrec.vartype of
             vtCustom: sender.Canvas.TextRect(rect(header.Sections[3].left, textrect.Top, header.Sections[3].right, textrect.bottom),header.sections[3].left, linetop, memrec.CustomTypeName);
             vtString:
@@ -2294,22 +2200,21 @@ begin
           end;
 
 
-          //value
           sender.Canvas.TextRect(rect(header.Sections[4].left, textrect.top, header.Sections[4].right, textrect.bottom),header.sections[4].left, linetop, memrec.DisplayValue);
         end;
       end;
     end
     else
     begin
-      sender.Canvas.TextOut(descriptionstart, linetop, memrec.description); //no limit on how far
+      sender.Canvas.TextOut(descriptionstart, linetop, memrec.description);
 
-      if (memrec.VarType=vtAutoAssembler) then //give it the <script> text for value
+      if (memrec.VarType=vtAutoAssembler) then
       begin
         tempstring:=rsScript;
         if assigned(memrec.OnGetDisplayValue) then
         begin
           if memrec.OnGetDisplayValue(memrec, tempstring) = false then
-            tempstring:=rsscript; //undo, it returned false
+            tempstring:=rsscript;
         end;
 
         sender.Canvas.TextRect(rect(header.Sections[4].left, textrect.Top, header.Sections[4].right, textrect.bottom), header.sections[4].left, linetop, tempstring);
@@ -2319,12 +2224,12 @@ begin
 
     if node=CurrentlyDraggedOverNode then
     begin
-      if CurrentlyDraggedOverBefore then //draw before
+      if CurrentlyDraggedOverBefore then
         sender.Canvas.Line(0,max(0,linerect.top-1),linerect.right,max(0,linerect.top-1))
       else
-      if CurrentlyDraggedOverAfter then //raw after
+      if CurrentlyDraggedOverAfter then
         sender.Canvas.Line(0,linerect.bottom-1,linerect.right,linerect.bottom-1)
-      else  //draw inside
+      else
         sender.Canvas.Line(descriptionstart+sender.canvas.textwidth(memrec.description)+1,(linerect.top+linerect.Bottom) div 2,linerect.right,(linerect.top+linerect.Bottom) div 2)
     end;
 
@@ -2357,10 +2262,8 @@ begin
 end;
 
 procedure TAddresslist.getAddressList(list: Tstrings);
-{
-Gets the addresslist in lines formatted :  address=description
-main usage: pointerscan and scandata.addresslist files
-}
+
+
 var i: integer;
 begin
   for i:=0 to Count-1 do
@@ -2375,7 +2278,7 @@ begin
   DisableAutoSizing;
   header.Height:=header.canvas.GetTextHeight('D')+4;
 
-  treeview.Indent:=Treeview.DefaultItemHeight; //checkbox.Bottom-checkbox.Top;
+  treeview.Indent:=Treeview.DefaultItemHeight;
 
   EnableAutoSizing;
 
@@ -2391,11 +2294,10 @@ constructor TAddresslist.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
 
- // ShowHint:=true;
 
   descriptionhashlist:=TStringHashList.Create(false);
 
-  treeview:=TTreeviewWithScroll.create(self); //TTreeview.create(self);
+  treeview:=TTreeviewWithScroll.create(self);
   treeview.name:='List';
 
   treeview.BorderStyle:=bsNone;
@@ -2404,16 +2306,13 @@ begin
   treeview.RowSelect:=true;
   treeview.ReadOnly:=true;
   treeview.ShowRoot:=false;
- // treeview.multiselect:=true;  bad
+
   Treeview.RightClickSelect:=true;
 
   treeview.DragMode:=dmAutomatic;
   treeview.HideSelection:=false;
 
   treeview.ShowButtons:=true;
- // treeview.ShowHint:=true;
-
-
 
 
   treeview.AutoExpand:=true;
@@ -2428,8 +2327,7 @@ begin
   treeview.OnDragOver:=TVDragOver;
   treeview.OnDragDrop:=TVDragDrop;
   treeview.OnEndDrag:=TVDragEnd;
- // treeview.OnKeyDown:=treeviewkeydown;
-//  treeview.Indent:=32;
+
 
   treeview.OnCollapsing:=TreeviewOnCollapse;
   treeview.OnExpanding:=TreeviewOnExpand;
@@ -2437,14 +2335,11 @@ begin
   treeview.OnMouseDown:=TreeviewMouseDown;
   treeview.OnDblClick:=TreeviewDblClick;
 
-  //treeview.Options:=treeview.Options+[tvoAllowMultiselect];    Horribly broken
 
   treeview.parent:=self;
 
   treeview.Options:=treeview.options-[tvoAutoItemHeight];
   treeview.Options:=treeview.options+[tvoAutoItemHeight];
-
-
 
 
   header:=THeaderControl.Create(self);
@@ -2512,7 +2407,6 @@ begin
   symhandler.AddFinishedLoadingSymbolsNotification(SymbolsLoaded);
 
 
-
   checkboxActiveSelectedColor:=clRed;
   CheckboxActiveColor:=clRed;
   CheckboxSelectedColor:=clWindowtext;
@@ -2535,7 +2429,7 @@ begin
 end;
 
 initialization
-  registerclass(TAddresslist);       //yes...
+  registerclass(TAddresslist);
 
   ForbiddenSearchDescriptions:=TStringHashList.Create(false);
   ForbiddenSearchDescriptions.Add('BYTE',pointer(-1));

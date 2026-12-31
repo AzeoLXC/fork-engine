@@ -8,8 +8,7 @@ uses
   Classes, SysUtils, lua, lualib, lauxlib, LuaHandler, LuaCaller, symbolhandler,
   cefuncproc, newkernelhandler, Dialogs, LuaClass, LuaClassArray, commonTypeDefs,
   Forms, StructuresFrm2, LuaStructure, betterControls;
-  
-  
+
 
 procedure initializeLuaStructureFrm;
 procedure structureFrm_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
@@ -86,7 +85,7 @@ begin
         if CompareText(struct.Name,structname) = 0 then
         begin
           form.mainStruct:=struct;
-          //form.onFullStructChange(struct);
+
           break;
         end;
       end;
@@ -161,12 +160,12 @@ begin
         luaclass_newClass(L, element);
 
         lua_newtable(L);
-        //build a parent structure list
+
         node:=node.parent;
         while node.parent<>nil do
         begin
           struct:=TDissectedStruct(node.parent.data);
-          if node.Index>=struct.count then exit(0); //corrupt
+          if node.Index>=struct.count then exit(0);
 
           element:=struct.element[node.Index];
           lua_pushinteger(L, node.Level);
@@ -234,8 +233,6 @@ begin
 end;
 
 
-
-
 function structColumn_focus(L: PLua_State): integer; cdecl;
 var
   column: TStructColumn;
@@ -298,7 +295,7 @@ procedure structureFrm_addMetaData(L: PLua_state; metatable: integer; userdata: 
 var i: integer;
 begin
   customForm_addMetaData(L, metatable, userdata);
-  
+
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'addColumn', structureForm_addColumn);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'addGroup', structureForm_addGroup);
 

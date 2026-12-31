@@ -33,13 +33,13 @@ begin
 
     lua_pushstring(L, 'DomainHandle');
     lua_pushinteger(L, domains[i].hDomain);
-    lua_settable(L,-3); //entry
+    lua_settable(L,-3);
 
     lua_pushstring(L, 'Name');
     lua_pushstring(L, domains[i].Name);
-    lua_settable(L,-3); //entry
+    lua_settable(L,-3);
 
-    lua_settable(L,-3); //array
+    lua_settable(L,-3);
   end;
 
   result:=1;
@@ -158,7 +158,7 @@ begin
 
     for i:=0 to length(methods)-1 do
     begin
-      //MethodToken, Name, Attributes, ImplementationFlags, ILCode, NativeCode, SecondaryNativeCode[]
+
 
       lua_pushinteger(L,i+1);
       lua_createtable(L,0,7);
@@ -195,12 +195,12 @@ begin
       begin
         lua_pushinteger(L,j+1);
         lua_pushinteger(L,methods[i].SecondaryNativeCode[j].address);
-        lua_settable(L,-3); //methods[i].SecondaryNativeCode[j+1]=address
+        lua_settable(L,-3);
       end;
-      lua_settable(L,-3); //methods[i].SecondaryNativeCode={}
+      lua_settable(L,-3);
 
 
-      lua_settable(L,-3); //methods[i]={}
+      lua_settable(L,-3);
     end;
 
     result:=1;
@@ -362,7 +362,6 @@ begin
     lua_settable(L,-3);
 
 
-
     result:=1;
 
   end;
@@ -452,7 +451,6 @@ begin
     lua_settable(L,-3);
 
 
-
     result:=1;
   end;
 end;
@@ -518,7 +516,7 @@ begin
 
       lua_pushinteger(L,i);
       lua_createtable(L,4,0);
-      //entry table
+
 
       lua_pushstring(L,'StartAddress');
       lua_pushinteger(L,dno^.startaddress);
@@ -530,7 +528,7 @@ begin
 
       lua_pushstring(L,'TypeID');
       lua_createtable(L,0,2);
-      //-1=typeid table
+
 
       lua_pushstring(L,'token1');
       lua_pushinteger(L,dno^.typeid.token1);
@@ -540,20 +538,20 @@ begin
       lua_pushinteger(L,dno^.typeid.token2);
       lua_settable(L,-3);
 
-      lua_settable(L,-3); //typeid table
+      lua_settable(L,-3);
 
 
       lua_pushstring(L,'ClassName');
       lua_pushstring(L,dno^.classname);
       lua_settable(L,-3);
 
-      lua_settable(L,-3); //set entry to index
+      lua_settable(L,-3);
 
       mi.Next;
       inc(i);
     end;
 
-    result:=1;  //return the table
+    result:=1;
   finally
     mi.free;
     dnp.freeNETObjectList(map);

@@ -69,7 +69,7 @@ begin
       lua_pushinteger(L,i+1);
       lua_createtable(L,0,6);
 
-      //optname, parentoptname, optdescription, acceptablevalue, currentvalue, optiontype(0=not an option, just a label, 1=bool, 2=int, 3=float, 4=double, 5=text)
+
       lua_pushstring(L,'optname');
       lua_pushstring(L,o[i].optname);
       lua_settable(L,-3);
@@ -100,7 +100,6 @@ begin
   end;
 
 end;
-
 
 
 function ceconnection_setCurrentPath(L: PLua_State): integer; cdecl;

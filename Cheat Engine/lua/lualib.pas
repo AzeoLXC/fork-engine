@@ -1,24 +1,11 @@
-(******************************************************************************
- *                                                                            *
- *  File:        lualib.pas                                                   *
- *  Authors:     TeCGraf           (C headers + actual Lua libraries)         *
- *               Lavergne Thomas   (original translation to Pascal)           *
- *               Bram Kuijvenhoven (update to Lua 5.1.1 for FreePascal)       *
- *  Description: Standard Lua libraries                                       *
- *                                                                            *
- ******************************************************************************)
- 
+
+
 (*
 ** $Id: lualib.h,v 1.28 2003/03/18 12:24:26 roberto Exp $
 ** Lua standard libraries
 ** See Copyright Notice in lua.h
 *)
-(*
-** Translated to pascal by Lavergne Thomas
-** Bug reports :
-**    - thomas.lavergne@laposte.net
-**   In french or in english
-*)
+
 
 {$IFDEF FPC}{$MODE OBJFPC}{$H+}{$ENDIF}
 
@@ -47,10 +34,9 @@ function luaopen_math(L: Plua_State): LongBool; cdecl;
 function luaopen_debug(L: Plua_State): LongBool; cdecl;
 function luaopen_package(L: Plua_State): LongBool; cdecl;
 
-(* open all previous libraries *)
+
 procedure luaL_openlibs(L: Plua_State); cdecl;
 
-(* compatibility code *)
 
 function lua_baselibopen(L: Plua_State): LongBool;
 function lua_tablibopen(L: Plua_State): LongBool;

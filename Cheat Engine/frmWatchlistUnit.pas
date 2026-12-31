@@ -12,7 +12,6 @@ uses
 
 type
 
-  { TfrmWatchlist }
 
   TfrmWatchlist = class(TForm)
     wlImageList: TImageList;
@@ -43,10 +42,10 @@ type
     procedure miEditItemClick(Sender: TObject);
     procedure pmWatchlistPopup(Sender: TObject);
   private
-    { private declarations }
+
     context: PContext;
   public
-    { public declarations }
+
     procedure UpdateContext(c: PContext);
     procedure RefreshValues;
   end;
@@ -60,7 +59,6 @@ implementation
 
 uses frmWatchListAddEntryUnit, CEFuncProc, symbolhandler, MemoryBrowserFormUnit;
 
-{ TfrmWatchlist }
 
 resourcestring
   rsUnparsable = '<Unparsable>';
@@ -89,7 +87,7 @@ var
 begin
   for i:=0 to lvWatchlist.Items.Count-1 do
   begin
-    //evaluate the expression
+
     a:=symhandler.getAddressFromName(lvWatchlist.items[i].caption, false, e, context);
 
     if e then
@@ -278,7 +276,6 @@ begin
   lvWatchlist.Column[0].AutoSize:=true;
   lvWatchlist.Column[0].AutoSize:=false;
 end;
-
 
 
 procedure TfrmWatchlist.pmWatchlistPopup(Sender: TObject);

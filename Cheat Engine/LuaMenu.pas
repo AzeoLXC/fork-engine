@@ -23,8 +23,6 @@ begin
 end;
 
 
-
-
 function createMainMenu(L: Plua_State): integer; cdecl;
 var parameters: integer;
   f: TComponent;
@@ -254,7 +252,7 @@ begin
   result:=1;
 end;
 
-function menuitem_setOnClick(L: PLua_State): integer; cdecl; //for some reason the menuitem has it's own fonclick variable
+function menuitem_setOnClick(L: PLua_State): integer; cdecl;
 var
   control: Tmenuitem;
   f: integer;

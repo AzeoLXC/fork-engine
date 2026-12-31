@@ -11,7 +11,7 @@ uses
 
 
 type
-  { TfrmBreakpointlist }
+
 
   TfrmBreakpointlist = class(TForm)
     bplImageList: TImageList;
@@ -36,9 +36,9 @@ type
     procedure pmBreakpointPopup(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     procedure updatebplist;
   end;
 
@@ -62,7 +62,7 @@ resourcestring
 
 
 function getDBVMInfo(s: string): tdbvmbpinfo;
-//s is formatted as 'DBVM VirtualAddress (PhysicalAddress)'
+
 var
   sva: string;
   spa: string;
@@ -95,7 +95,7 @@ var
   li: TListItem;
   str: string;
 begin
-  //store the selected item
+
   if listview1.Selected<>nil then
   begin
     s:=listview1.selected.data;
@@ -129,7 +129,7 @@ begin
     l.free;
   end;
 
-  if s<>nil then //if something was selected then try to find it back
+  if s<>nil then
   begin
     for i:=0 to listview1.Items.count-1 do
     begin
@@ -171,11 +171,11 @@ var
   dbvmbpinfo: tdbvmbpinfo;
 begin
   if (listview1.selected=nil) then exit;
-  
+
   bp:=listview1.selected.data;
   if bp=pointer(-1) then
   begin
-    //dbvm bp
+
     dbvmbpinfo:=getDBVMInfo(listview1.selected.caption);
 
     if dbvmbpinfo.virtualAddress<>0 then
@@ -200,12 +200,12 @@ begin
         address:=bp.address;
         if bp.breakpointTrigger=bptExecute then
         begin
-          //show in disassembler
+
           memorybrowser.disassemblerview.SelectedAddress:=address;
         end
         else
         begin
-          //show in hexview
+
           memorybrowser.hexview.history.Push(pointer(memorybrowser.hexview.address));
           memorybrowser.hexview.address:=address;
         end;
@@ -225,7 +225,7 @@ begin
   begin
     if debuggerthread<>nil then
     begin
-      debuggerthread.lockbplist; //prevent the list from updating/deleting bp's
+      debuggerthread.lockbplist;
       try
         if listview1.Selected<>nil then
         begin
@@ -290,13 +290,12 @@ begin
     begin
       if debuggerthread<>nil then
       begin
-        debuggerthread.lockbplist; //prevent the list from updating/deleting bp's
+        debuggerthread.lockbplist;
         try
           if listview1.Selected<>nil then
           begin
             bp:=listview1.Selected.Data;
 
-            //bp.active:=false;
 
             if not bp.markedfordeletion then
               debuggerthread.RemoveBreakpoint(bp);
@@ -321,16 +320,16 @@ begin
       if listview1.selected<>nil then
         bp:=listview1.Selected.Data;
 
-      if bp.markedfordeletion then exit; //useless breakpoint
+      if bp.markedfordeletion then exit;
 
-      //still here so use this breakpoint
+
       inc(bp.referencecount);
 
     finally
       debuggerthread.unlockbplist;
     end;
 
-    //still here so bp isn't about to be deleted.
+
     try
       with TfrmBreakpointCondition.create(self) do
       begin
@@ -403,7 +402,7 @@ end;
 
 procedure TfrmBreakpointlist.Timer1Timer(Sender: TObject);
 begin
-  updatebplist; //every 5 seconds
+  updatebplist;
 end;
 
 initialization

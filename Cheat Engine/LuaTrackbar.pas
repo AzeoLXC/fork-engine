@@ -13,7 +13,7 @@ implementation
 
 uses luahandler, luaclass, luacaller, LuaWinControl;
 
-//trackbar
+
 function createTrackBar(L: Plua_State): integer; cdecl;
 var
   TrackBar: TTrackBar;

@@ -40,7 +40,6 @@ type
     ct: TCustomtype;
 
 
-
   public
     procedure lock;
     procedure unlock;
@@ -57,7 +56,6 @@ type
     size:integer;
   end;
 
-  { TfrmMemoryViewEx }
 
   TfrmMemoryViewEx = class(TForm)
     btnMEMMAP: TButton;
@@ -143,13 +141,12 @@ uses MemoryBrowserFormUnit, MainUnit, ProcessHandlerUnit;
 
 {$R *.lfm}
 
-{ TMemoryDataSource }
 
 constructor TMemoryDataSource.create(suspended: boolean);
 begin
   cs:=tcriticalsection.create;
 
-  getmem(temppagebuf, 4096);  //so it doesn't need to be allocated/freed each fetchmem call
+  getmem(temppagebuf, 4096);
 
   inherited create(suspended);
 end;
@@ -183,7 +180,7 @@ procedure TMemoryDataSource.setaddresslist(state: boolean; listname: string);
 begin
   if state then
   begin
-    //Open a "PreviousValue object for the current memscan results.
+
 
     cs.Enter;
 
@@ -205,7 +202,7 @@ begin
 
   faddresslistonly:=state;
 
-  fetchmem; //update now
+  fetchmem;
 end;
 
 procedure TMemoryDataSource.fetchmem;
@@ -224,34 +221,32 @@ var x: ptrUint;
 begin
   lock;
 
-  if buf<>nil then  //not yet initialized
+  if buf<>nil then
   begin
 
     a:=address;
     i:=qword(-1);
     if faddresslistonly then
-      i:=addresslist.FindClosestAddress(address-fvarsize+1); //all following accesses will be sequential
+      i:=addresslist.FindClosestAddress(address-fvarsize+1);
 
 
     toread:=bufsize;
 
 
-    //while a<address+bufsize do
-
     while toread>0 do
     begin
-      s:=minX((address+bufsize)-a, 4096-(a mod 4096)); //the number of bytes left in this page or for this buffer
+      s:=minX((address+bufsize)-a, 4096-(a mod 4096));
 
       x:=0;
       if faddresslistonly then
       begin
-        //check if this page has any addresses.
+
         zeromemory(@buf[a-address], s);
 
         if int64(i)<>-1 then
         begin
           a2:=addresslist.GetAddress(i);
-          //get the first addresses that belong to this page (or has bytes in it)
+
           while (i<addresslist.count-1) and (a2<a-fvarsize+1) do
           begin
             inc(i);
@@ -260,15 +255,15 @@ begin
 
           while (i<addresslist.count-1) and (a2<a+s) do
           begin
-            //render to the buffer
+
             s2:=fvarsize;
-            if integer(a2-a)<0 then //cut off if it falls before the region
+            if integer(a2-a)<0 then
             begin
               dec(s2, integer(a2-a));
               inc(a2, integer(a2-a));
             end;
 
-            if (a2-a+s2)>s then //cut off if it falls after the region
+            if (a2-a+s2)>s then
             begin
               s2:=s-(a2-a);
             end;
@@ -280,7 +275,7 @@ begin
 
               if fcompareagainstsavedscan and (previousvaluelist<>nil) then
               begin
-                //get the saved scan
+
                 p:=previousvaluelist.getpointertoaddress(a2, fvartype, ct);
                 if p<>nil then
                 begin
@@ -306,13 +301,13 @@ begin
       else
       begin
         ReadProcessMemory(processhandle, pointer(a), @buf[a-address], s, x);
-        if x<s then //zero the unread bytes
+        if x<s then
           zeromemory(@buf[a-address], s-x);
       end;
 
       dec(toread,s);
 
-      a:=a+s; //next page
+      a:=a+s;
     end;
 
   end;
@@ -352,7 +347,7 @@ begin
 
 end;
 
-{ TfrmMemoryViewEx }
+
 function TfrmMemoryViewEx.ondata(newAddress: ptruint; PreferedMinimumSize: integer; var newbase: pointer; var newsize: integer): boolean;
 begin
   datasource.lock;
@@ -375,15 +370,15 @@ begin
 
   newbase:=buf;
   newsize:=bufsize;
-  result:=newsize>=PreferedMinimumSize; //allow the move if allocated enough memory
+  result:=newsize>=PreferedMinimumSize;
 end;
 
 procedure TfrmMemoryViewEx.FormCreate(Sender: TObject);
 begin
-  //create a datasource thread
+
   mem_map:=Tlist.Create;
 
-  datasource:=TMemoryDataSource.create(true); //possible to add multiple readers in the future
+  datasource:=TMemoryDataSource.create(true);
 
   md:=TMemDisplay.Create(self);
   md.onData:=ondata;
@@ -786,7 +781,7 @@ begin
 end;
 
 function TfrmMemoryViewEx.getCompareMethod: TMVCompareMethod;
-//returns the compare method currently selected
+
 begin
   result:=cmOr;
   if rbxor.checked then
@@ -817,13 +812,8 @@ end;
 
 procedure TfrmMemoryViewEx.cbColorChange(Sender: TObject);
 begin
-  {
-  Dithered (1 Byte/pixel)
-  RGB (3 Bytes/Pixel)
-  BGR (3 Bytes/Pixel)
-  RGBA (4 Bytes/Pixel)
-  BGRA (4 Bytes/Pixel)
-  }
+
+
   case cbcolor.itemindex of
     0: md.setFormat(GL_COLOR_INDEX);
     1: md.setFormat(GL_RGB);
@@ -836,27 +826,6 @@ end;
 procedure TfrmMemoryViewEx.cbTypeChange(Sender: TObject);
 begin
 
-
-  {
-  Byte
-  Unsigned Short
-  Short
-  Unsigned Int
-  Int
-  Float
-  3-3-2
-  2-3-3 R
-  5-6-5
-  5-6-5 R
-  4-4-4-4
-  4-4-4-4 R
-  5-5-5-1
-  1-5-5-5 R
-  8-8-8-8
-  8-8-8-8 R
-  10-10-10-2
-  2-10-10-10 R
-  }
 
   case cbtype.ItemIndex of
     0: md.setType(GL_UNSIGNED_BYTE);
@@ -1051,14 +1020,14 @@ begin
     begin
       if(dragaddress)then
       begin
-        //move the address by the difference in X position
+
         a:=addressOrigin-trunc((PosOrigin.x-(DragOrigin.x-x))/zoom)*fPixelByteSize;
         if assigned(fOnData) and fOnData(a,size,newp,newsize) then
         begin
           address:=a;
           p:=newp;
           size:=newsize;
-          LimitCoordinates; //recheck with the new ypos. (in case of size change (end of buf?))
+          LimitCoordinates;
         end;
         render;
       end
@@ -1076,7 +1045,6 @@ begin
   if button=mbleft then
     md.isDragging:=false;
 
-  //todo: Add a pixel click event handler
 
   md.render;
 end;
@@ -1100,8 +1068,7 @@ begin
     begin
       if(fzoom<=32)then
       begin
-        //zoom in
-        //get the pixel at center of the screen
+
 
         if ssShift in Shift then
           fZoom:=fZoom * 1.2
@@ -1116,7 +1083,7 @@ begin
     begin
       if(fZoom>0.2)then
       begin
-        //zoom out
+
         if ssShift in Shift then
           fZoom:=fZoom / 1.2
         else

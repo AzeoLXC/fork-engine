@@ -1,4 +1,4 @@
-unit init; 
+unit init;
 
 {$mode DELPHI}
 
@@ -43,7 +43,7 @@ var ep: TEXCEPTIONPOINTERS;
 
     bpc: TContext;
 begin
-  //OutputDebugString('EmulateInitializeEvents');
+
   cpid:=GetCurrentProcessId;
   ep.ContextRecord:=nil;
   ep.ExceptionRecord:=@er;
@@ -65,14 +65,14 @@ begin
       begin
         if isfirst then
         begin
-          //create process
-          er.ExceptionCode:=$ce000000; // $ce000000=create process (just made up)
 
-          InternalHandler(@ep,lpte.th32ThreadID); //I don't care what the return value is
+          er.ExceptionCode:=$ce000000;
+
+          InternalHandler(@ep,lpte.th32ThreadID);
           isfirst:=false;
         end else
         begin
-          //create thread
+
           er.ExceptionCode:=$ce000001;
           InternalHandler(@ep,lpte.th32ThreadID);
         end;
@@ -84,19 +84,13 @@ begin
     CloseHandle(ths);
   end;
 
-  //if VEHSharedMem.ThreadWatchMethod=0 then
-  //  ThreadPoller:=TThreadPoller.create(false);
-
-  //tell ce that the debugger has been attached
-//  ep.ContextRecord:=@VEHSharedMem.CurrentContext[0]; //just some memory properly aligned that can be used as scratchspace
-//  GetThreadContext(GetCurrentThread, ep.ContextRecord);
 
   er.ExceptionCode:=EXCEPTION_BREAKPOINT;
   ep.ContextRecord:=@bpc;
   zeromemory(@bpc,sizeof(bpc));
   bpc.{$ifdef cpu64}rip{$else}eip{$endif}:=$ffffffce;
 
-  Handler(@ep); //don't really cause a breakpoint (while I could just do a int3 myself I think it's safer to just emulate the event)
+  Handler(@ep);
 
 
   HandlerCS.Leave;
@@ -117,28 +111,17 @@ begin
   UnloadVEH;
 
 
-
   testandfixcs_start;
 
   OutputDebugString('VEHDebug init');
 
 
-  {if ThreadPoller<>nil then
-  begin
-    ThreadPoller.Terminate;
-    ThreadPoller.WaitFor;
-    ThreadPoller.free;
-    ThreadPoller:=nil;
-  end;  }
-
   testandfixcs_final;
 
 
-  //get the shared memory object
   m:=pchar(@ConfigName[0]);
   outputDebugstring(pchar('ConfigName='+m));
 
-//  fm:=CreateFileMapping(INVALID_HANDLE_VALUE,nil,PAGE_READWRITE,0,sizeof(TVEHDebugSharedMem),@ConfigName[0]);
 
   if fm=0 then
     fm:=OpenFileMapping(FILE_MAP_ALL_ACCESS,false,m);
@@ -173,8 +156,6 @@ begin
 
   if assigned(AddVectoredExceptionHandler) then
   begin
-    //if oldExceptionHandler<>nil then
-   //   outputdebugstring('Old exception handler should have been deleted. If not, this will crash');
 
 
     OutputDebugString('Testing if it handles normal debug events');
@@ -185,7 +166,7 @@ begin
     OutputDebugString('Calling EmulateInitializeEvents');
 
     handlerlock:=GetCurrentThreadId;
-    HandlerCS.enter; //do not handle any external exception while the threadlist is sent to ce
+    HandlerCS.enter;
 
     OutputDebugString('Registering exception handler');
     vehdebugactive:=true;
@@ -208,7 +189,6 @@ begin
     OutputDebugString('returned from EmulateInitializeEvents');
 
 
-
     if oldExceptionHandler<>nil then
       OutPutDebugString(pchar('Created exception handler:'+inttohex(ptrUint(oldExceptionHandler),8)))
     else
@@ -222,16 +202,8 @@ end;
 procedure UnloadVEH;
 begin
   vehdebugactive:=false;
-  {
-  if assigned(RemoveVectoredExceptionHandler) then
-  begin
-    if oldExceptionHandler<>nil then
-    begin
-      RemoveVectoredExceptionHandler(oldExceptionHandler);
-      oldExceptionHandler:=nil;
-    end;
-  end;
-  }
+
+
 end;
 
 end.

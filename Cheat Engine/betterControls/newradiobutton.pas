@@ -25,9 +25,8 @@ type
   public
     procedure GetPreferredSize(var PreferredWidth, PreferredHeight: integer; Raw: boolean=false; WithThemeSpace: boolean=true); override;
   published
-   { property CustomDraw: boolean read fCustomDraw write fCustomDraw;
-    property OnPaint: TNotifyEvent read fOnPaint write fOnPaint;
-    property Canvas: TCanvas read fCanvas; }
+
+
   end;
 
 
@@ -49,7 +48,7 @@ begin
     fcanvas.font.size:=font.size;
     r:=rect(trunc(dpiscale)-1,trunc(3*dpiscale),(trunc(dpiscale)-1)*2+PreferredHeight-trunc((3*dpiscale)*2),(trunc(dpiscale)-1)+PreferredHeight-trunc((3*dpiscale)));
     x:=r.right+trunc(3*dpiscale);
-   // x:=x+fcanvas.TextWidth(caption);
+
 
     MeasureTextForWnd(Handle, Text, w,h);
     x:=x+w;
@@ -176,7 +175,7 @@ begin
     ts:=fcanvas.TextStyle;
     ts.Alignment:=taLeftJustify;
     x:=r.right+trunc(3*dpiscale);
-    //fcanvas.TextRect(rect(0,0,width-4,height),x,(height div 2)-(fcanvas.TextHeight(caption) div 2),'bla', ts);
+
     fcanvas.TextRect(rect(0,0,width-4,height),x,(height div 2)-(fcanvas.TextHeight(caption) div 2),caption, ts);
 
     if self.Focused then

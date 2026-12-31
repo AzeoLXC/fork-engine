@@ -27,7 +27,6 @@ begin
   inherited ChildHandlesCreated;
 
 
-
   if ShouldAppsUseDarkMode() then
   begin
     AllowDarkModeForWindow(handle,1);

@@ -1,4 +1,4 @@
-unit cepluginsdk;        //more an api than sdk
+unit cepluginsdk;
 
 {$MODE Delphi}
 
@@ -11,7 +11,7 @@ type
   PColor=^TColor;
 
 {$ifndef fpc}
-//if old delphi then define the ptruint type
+
 type ptruint=dword;
 type pptruint=^ptruint'
 {$endif}
@@ -39,7 +39,7 @@ type
 
 type
   tregistermodificationBP32 = record
-    address: uint_ptr; //addres to break on
+    address: uint_ptr;
     change_eax: BOOL;
     change_ebx: BOOL;
     change_ecx: BOOL;
@@ -77,7 +77,7 @@ type
 
 type
   tregistermodificationBP64 = record
-    address: uint_ptr; //addres to break on
+    address: uint_ptr;
     change_eax: BOOL;
     change_ebx: BOOL;
     change_ecx: BOOL;
@@ -145,28 +145,27 @@ type
 
 
  type TSelectedRecord=record
-   interpretedaddress: pchar; //pointer to a 255 bytes long string (0 terminated)
-   address: ptruint; //this is a read-only representaion of the address. Change interpretedaddress if you want to change this
+   interpretedaddress: pchar;
+   address: ptruint;
    ispointer: boolean;
    countoffsets: integer;
-   offsets: PDWordArray; //pointer to a array of dwords randing from 0 to countoffsets-1
-   description: pchar; //pointer to a 255 bytes long string
+   offsets: PDWordArray;
+   description: pchar;
    valuetype: byte;
-   size: byte; //stringlenth or bitlength (max 255);
+   size: byte;
  end;
  type PSelectedRecord=^TSelectedRecord;
 
 
- //callback function declarations:
  type TPlugin0_SelectedRecord=record
-   interpretedaddress: pchar; //pointer to a 255 bytes long string (0 terminated)
-   address: dword; //this is a read-only representaion of the address. Change interpretedaddress if you want to change this
-   ispointer: BOOL; //readonly
-   countoffsets: integer; //readonly
-   offsets: PDWordArray; //pointer to a array of dwords randing from 0 to countoffsets-1 (readonly)
-   description: pchar; //pointer to a 255 bytes long string
+   interpretedaddress: pchar;
+   address: dword;
+   ispointer: BOOL;
+   countoffsets: integer;
+   offsets: PDWordArray;
+   description: pchar;
    valuetype: byte;
-   size: byte; //stringlenth or bitlength (max 255);
+   size: byte;
  end;
  type PPlugin0_SelectedRecord=^TPlugin0_SelectedRecord;
  type TPluginfunction0=function(selectedrecord: PPlugin0_SelectedRecord):bool; stdcall;
@@ -234,7 +233,7 @@ type Tce_InjectDLL=function(dllname: pchar; functiontocall: pchar):BOOL; stdcall
 
 type Tce_freezemem= function (address: ptruint; size: integer):integer; stdcall;
 type Tce_unfreezemem =function (id: integer):BOOL; stdcall;
-//type Tce_fixmem=function:BOOL; stdcall; //obsolete, don't use it
+
 type Tce_processlist=function(listbuffer: pchar; listsize: integer):BOOL; stdcall;
 type Tce_reloadsettings=function:BOOL; stdcall;
 type Tce_getaddressfrompointer=function(baseaddress: ptruint; offsetcount: integer; offsets: PDwordArray):dword; stdcall;
@@ -267,8 +266,6 @@ type Taa_AddExtraCommand=procedure(command:pchar);
 type Taa_RemoveExtraCommand=procedure(command:pchar);
 
 
-
-//version 4 functiontype declarations
 type TcreateTableEntry=function: pointer; stdcall;
 type TgetTableEntry=function(description: pchar): pointer; stdcall;
 type Tmemrec_setDescription=function(memrec: pointer; description: pchar): BOOL; stdcall;
@@ -340,14 +337,13 @@ type TExecuteKernelCode=function(address: system.qword; parameters: system.qword
 type TGetLoadedState=function: BOOLEAN; stdcall;
 type TGetLuaState=function: pointer; stdcall;
 
-type TPluginFunc=function(parameters: pointer): pointer; //note, no stdcall. It's a "pascal" calling convention
+type TPluginFunc=function(parameters: pointer): pointer;
 type TMainThreadCall=function(func: TPluginFunc; parameters: pointer): pointer; stdcall;
 
 type TPluginVersion =record
-  version : integer; //write here the minimum version this dll is compatible with
-  pluginname: pchar;  //make this point to a 0-terminated string (allocated memory, not stack)
+  version : integer;
+  pluginname: pchar;
 end;
-
 
 
 type TExportedFunctions = record
@@ -360,7 +356,7 @@ type TExportedFunctions = record
 
   GetMainWindowHandle: pointer;
   AutoAssemble: Tce_AutoAssembler;
-  //this is just an example plugin, fill theswe missing function pointers in yourself ok...
+
   assembler: Tce_assembler;
   disassembler: Tce_disassembler;
   ChangeRegistersAtAddress: Tce_ChangeRegistersAtAddress;
@@ -372,7 +368,7 @@ type TExportedFunctions = record
   reloadsettings: Tce_reloadsettings;
   getaddressfrompointer: Tce_getaddressfrompointer;
 
-  //pointers to the address that contains the pointers to the functions
+
   ReadProcessMemory     :ppointer;
   WriteProcessMemory    :ppointer;
   GetThreadContext      :ppointer;
@@ -438,16 +434,16 @@ type TExportedFunctions = record
   Heap32ListFirst         :ppointer;
   Heap32ListNext          :ppointer;
 
-  //advanced for delphi 7 enterprise dll programmers only
+
   mainform                :pointer;
   memorybrowser           :pointer;
 
-  //version 2 extension:
+
   sym_nameToAddress         : Tce_sym_NameToAddress;
   sym_addressToName         : Tce_sym_addressToName;
   ce_generateAPIHookScript  : Tce_generateAPIHookScript;
 
-  //version 3
+
   loadDBK32         : TLoadDBK32;
   loaddbvmifneeded  : TLoadDBVMifneeded;
   previousOpcode    : TPreviousOpcode;
@@ -458,7 +454,7 @@ type TExportedFunctions = record
   aa_AddExtraCommand: Taa_AddExtraCommand;
   aa_RemoveExtraCommand:Taa_RemoveExtraCommand;
 
-  //version 4 extension
+
   createTableEntry: TcreateTableEntry;
   getTableEntry: TgetTableEntry;
   memrec_setDescription: Tmemrec_setDescription;
@@ -526,7 +522,7 @@ type TExportedFunctions = record
   messageDialog: TmessageDialog;
   speedhack_setSpeed: Tspeedhack_setSpeed;
 
-  //version 5
+
   ExecuteKernelCode: TExecuteKernelCode;
   UserdefinedInterruptHook: TUserdefinedInterruptHook;
   GetLuaState: TGetLuaState;

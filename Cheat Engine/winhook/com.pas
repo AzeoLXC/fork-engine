@@ -9,7 +9,7 @@ uses
 
 
 type
-  TServer=class(TThread) //server pipe for dealing with initialization
+  TServer=class(TThread)
   private
     pipe: THandle;
   protected
@@ -54,21 +54,21 @@ begin
 
     if ConnectNamedPipe(pipe, nil) or (GetLastError = ERROR_PIPE_CONNECTED) then
     begin
-      //connected
-      //send this pipe of to the handler and create a new pipe
+
+
       while not terminated do
       begin
         command:=0;
         readfile(pipe, command, sizeof(command), x, nil);
         case command of
-          1: //get WNDPROC of hWND
+          1:
           begin
             readfile(pipe, hwnd, sizeof(hwnd), x,nil);
             pa:=GetWindowLongPtr(hwnd, GWL_WNDPROC);
             writeFile(pipe, pa, sizeof(pa), x, nil);
           end;
 
-          2: //set WNDPROC of hWND
+          2:
           begin
             readfile(pipe, hwnd, sizeof(hwnd), x,nil);
             SetWindowLongPtrA(hwnd, GWL_WNDPROC, qword(@wp));
@@ -76,7 +76,7 @@ begin
             WriteFile(pipe, pa,1,x,nil);
           end;
 
-          3: //set specifically (usually restore)
+          3:
           begin
             readfile(pipe, hwnd, sizeof(hwnd), x,nil);
             readfile(pipe, pa, sizeof(pa), x,nil);
@@ -85,7 +85,7 @@ begin
             WriteFile(pipe, pa,1,x,nil);
           end;
 
-          4: //set async state
+          4:
           begin
             async:=false;
             readfile(pipe, async, 1,x,nil);
@@ -95,7 +95,7 @@ begin
           else
           begin
             closeHandle(pipe);
-            break; //invalid command
+            break;
           end;
         end;
       end;
@@ -103,7 +103,7 @@ begin
     end
     else
     begin
-      CloseHandle(pipe); //failure, try again
+      CloseHandle(pipe);
     end;
   end;
 end;
@@ -113,7 +113,6 @@ begin
   execute2(nil);
 end;
 
-//connection
 
 constructor TCEConnection.create;
 var
@@ -129,7 +128,7 @@ begin
     if (pipe<>INVALID_HANDLE_VALUE) then
     begin
       Connected:=true;
-      break; //open
+      break;
     end
     else sleep(100);
   end;
@@ -151,7 +150,7 @@ begin
   if not connected then exit;
 
   m:=TMemoryStream.Create;
-  m.writebyte(2); //execute lua function, with a variable paramcount and returncount
+  m.writebyte(2);
   m.writebyte(ifthen(async,1,0));
   m.WriteDWord(length(s));
   m.WriteBuffer(s[1],length(s));
@@ -178,7 +177,7 @@ begin
   if not connected then exit(0);
 
   m:=TMemoryStream.Create;
-  m.writebyte(1); //execute lua script
+  m.writebyte(1);
   m.WriteDWord(length(s));
   m.WriteBuffer(s[1],length(s));
   m.writeQword(0);
@@ -193,7 +192,7 @@ begin
 end;
 
 finalization
-//  MessageBoxA(0,'BYE','BYE',0);
+
   terminated:=true;
 
 end.

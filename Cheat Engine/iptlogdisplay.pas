@@ -1,6 +1,5 @@
 unit iptlogdisplay;
 
-//todo: virtualtreeview this
 
 {$mode ObjFPC}{$H+}
 
@@ -13,12 +12,11 @@ uses
 
 type
 
-  { TfrmIPTLogDisplay }
 
 {$ifdef windows}
 
   TIPList=record
-    list: pqword;   //max 64MB(8388608 entries) / block
+    list: pqword;
     listpos: dword;
     listsize: integer;
   end;
@@ -42,7 +40,7 @@ type
     fOnDataReady: TIPTLogDataReadyEvent;
     pagemap: TPageMap;
 
-    rangelist: TFPList; //contains offsets of syncpoints
+    rangelist: TFPList;
     currentrange: integer;
 
     data: PPIPList;
@@ -116,7 +114,7 @@ type
 
     totalcount: qword;
 
-    ripseen: TMap; //counter for each address seen (counter/totalresults*100 is percentage cpu)
+    ripseen: TMap;
     fetchingData: boolean;
     stopIP: ptruint;
     procedure cleardata;
@@ -161,7 +159,7 @@ begin
 
   if b=nil then exit(0);
 
-  //send bytes from data
+
   if (ip and $fff)+size>$1000 then
   begin
     result:=$1000-(ip and $fff);
@@ -185,7 +183,7 @@ begin
   if assigned(fOnDataReady) then
     fOnDataReady(self, data,datapos+1);
 
-  data:=nil; //eaten by the handler
+  data:=nil;
 end;
 
 procedure TIPTLogLoader.cleardata;
@@ -217,7 +215,7 @@ var
 begin
   if data=nil then
   begin
-    //init a new list
+
     datasize:=4;
     getmem(data, 4*sizeof(PIPList));
     datapos:=0;
@@ -254,7 +252,7 @@ begin
       inc(data[di]^.listpos);
       if data[di]^.listpos=data[di]^.listsize then
       begin
-        //new block
+
         inc(datapos);
         if datapos>=datasize then
         begin
@@ -279,7 +277,6 @@ begin
       end;
     end;
   until pt_insn_sync_forward(decoder)<0;
-
 
 
   if (not terminated) and (not skipdonenotification) then
@@ -378,7 +375,7 @@ var
   o: qword;
   i: integer;
 begin
-  //setup the ipt tracer
+
   callbackImage:=pt_image_alloc(pchar(logname));
   try
     pt_image_set_callback(callbackImage,@iptReadMemory,self);
@@ -407,7 +404,7 @@ begin
 
         currentrange:=rangelist.count-1;
 
-        //now wait for commands
+
         while not terminated do
         begin
           hascommand.WaitFor(10000);
@@ -517,7 +514,7 @@ end;
 
 procedure TfrmIPTLogDisplay.loadlog(logname: string; iptlog: pointer; size:dword; endAtIP: ptruint=0);
 begin
-  //reset to default
+
   {$ifdef windows}
   if logloader<>nil then
   begin
@@ -625,7 +622,7 @@ var oldtop: integer;
 
   delcount: integer;
 begin
-  //logloader data ready. yay
+
   fetchingdata:=false;
 
   if log=nil then exit;
@@ -645,12 +642,11 @@ begin
     found:=false;
 
 
-    //delete from the end until the address is eip , if not found, go to an earlier list
     while count>0 do
     begin
       while log[count-1]^.listpos>0 do
       begin
-        if InRangeX(log[count-1]^.list[log[count-1]^.listpos-1], stopip-32, stopip+32) then //range as previous opcode could be buggy, and it's scanned from newest to oldest anyhow. So anything near is actually what we want
+        if InRangeX(log[count-1]^.list[log[count-1]^.listpos-1], stopip-32, stopip+32) then
         begin
           found:=true;
           break;
@@ -673,8 +669,6 @@ begin
       end;
     end;
   end;
-
-
 
 
   newentrycount:=0;
@@ -720,13 +714,12 @@ begin
 
   if wasempty then
   begin
-    //go to the last item in the list
+
     lvResults.Items[lvResults.items.count-1].MakeVisible(false);
     lvResults.itemindex:=lvResults.items.count-1;
   end;
 
   lblCount.caption:=lvResults.items.Count.ToString;
-  //adjust the listview size and position as well
 
 
   btnFetchMore.enabled:=true;
@@ -806,12 +799,11 @@ begin
   c:=item.Index;
 
 
-
   for i:=0 to iptracedatacount-1 do
   begin
     if current+iptracedata[i]^.listpos>c then
     begin
-      //found the list that holds this entry
+
 
       address:=iptracedata[i]^.list[c-current];
 
@@ -856,7 +848,7 @@ begin
     begin
       if current+iptracedata[i]^.listpos>c then
       begin
-        //found the list that holds this entry
+
         memorybrowser.disassemblerview.SelectedAddress:=iptracedata[i]^.list[c-current];
 
         memorybrowser.show;

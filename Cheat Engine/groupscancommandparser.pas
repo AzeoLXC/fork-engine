@@ -1,14 +1,9 @@
 unit groupscancommandparser;
 
-{
-This unit contains the class that reads a groupscan command and parses it. The results can be looked at afterwards
-}
 
 {$mode delphi}
 
 interface
-
-
 
 
 {$ifdef jni}
@@ -35,7 +30,7 @@ type
     FloatSettings: TFormatSettings;
 
     elements: array of record
-      wildcard: boolean; //for vtPointer means it has to be a valid pointer, so not nil
+      wildcard: boolean;
       offset: integer;
       vartype: TVariabletype;
       uservalue, uservalue2: string;
@@ -47,7 +42,7 @@ type
       picked: boolean;
       range: boolean;
       signed: boolean;
-      pointertypes: TPointerTypes; // for vtPointer this restricts whether the pointer is static, dynamic, executable
+      pointertypes: TPointerTypes;
     end;
 
     blocksize: integer;
@@ -112,7 +107,7 @@ var i,j,k: integer;
   tempd: double;
 begin
 
-  //deal with custom types with a ':' and don't mess up strings
+
   bracketcount:=0;
   j:=0;
   for i:=1 to length(s) do
@@ -121,7 +116,7 @@ begin
       ':': if bracketcount=0 then
       begin
         j:=i;
-        break; //found it
+        break;
       end;
       '(': inc(bracketcount);
       ')': dec(bracketcount);
@@ -132,7 +127,6 @@ begin
 
   command:=uppercase(copy(s,1,j-1));
   value:=copy(s,j+1, length(s));
-
 
 
   if command='BA' then
@@ -152,7 +146,7 @@ begin
     j:=length(elements);
     setlength(elements, j+1);
 
-    //init the element to 0
+
     elements[j].wildcard:=false;
     elements[j].vartype:=vtByte;
     elements[j].uservalue:='';
@@ -198,7 +192,7 @@ begin
         elements[j].bytesize:=8;
       end;
 
-      'P':   //pointer
+      'P':
       begin
         elements[j].vartype:=vtPointer;
         elements[j].bytesize:=processhandler.pointersize;
@@ -218,7 +212,7 @@ begin
 
       'C':
       begin
-        //custom type
+
         elements[j].vartype:=vtCustom;
         i:=pos('(', command);
 
@@ -239,7 +233,7 @@ begin
 
       'S':
       begin
-        //remove quote part from value
+
         if (value<>'') and (value[1]='''') and (value[length(value)]='''') then
           value:=copy(value, 2, length(value)-2);
 
@@ -258,11 +252,11 @@ begin
 
       end;
 
-      'W': //wildcard of random size (implemented as a string of specific size with wildcard value)
+      'W':
       begin
         elements[j].vartype:=vtString;
         elements[j].bytesize:=strtoint(value);
-        value:=''; //set as a wildcard
+        value:='';
       end;
 
       else
@@ -274,7 +268,7 @@ begin
     while length(command)>=nextchar do
     begin
       case command[nextchar] of
-        'P': elements[j].picked:=true; //elements marked picked will be added when doubleclicked in the addresslist
+        'P': elements[j].picked:=true;
         'R':
         begin
           if elements[j].wildcard then raise exception.create(rsARangeCantBeAWildcard+'');
@@ -296,8 +290,6 @@ begin
     end;
 
 
-
-
     inc(calculatedBlocksize, elements[j].bytesize);
 
     elements[j].wildcard:=(value='') or ((not (elements[j].vartype in [vtString, vtUnicodeString])) and (value = '*'));
@@ -313,7 +305,7 @@ begin
             elements[j].valueint2:=StrToQwordEx(values[1]);
 
             if (elements[j].signed and (int64(elements[j].valueint2)<int64(elements[j].valueint))) or
-               (not elements[j].signed and (elements[j].valueint2<elements[j].valueint)) //swap
+               (not elements[j].signed and (elements[j].valueint2<elements[j].valueint))
             then
             begin
               tempq:=elements[j].valueint;
@@ -344,7 +336,7 @@ begin
           end
           else
           begin
-            //convert it to a normal type
+
             if processhandler.is64Bit then
               elements[j].vartype:=vtQword
             else
@@ -361,7 +353,7 @@ begin
             elements[j].valuefloat:=parsefloat(values[0]);
             elements[j].valuefloat2:=parsefloat(values[1]);
 
-            if (elements[j].valuefloat2<elements[j].valuefloat) //swap
+            if (elements[j].valuefloat2<elements[j].valuefloat)
             then
             begin
               tempd:=elements[j].valuefloat;
@@ -386,8 +378,8 @@ var start, i: integer;
   inbraces: boolean;
   haspick: boolean;
 begin
-  //reset/init
-  blockalignment:=4; //default
+
+  blockalignment:=4;
   blocksize:=-1;
 
   calculatedBlocksize:=0;
@@ -406,14 +398,14 @@ begin
       begin
         inquote:=not inquote;
 
-        if i<length(command) then //there's more, first check that (it's wrong, whatever comes after here if it's not a space though)
+        if i<length(command) then
           continue;
       end;
 
       if inquote then continue;
 
-      //not inside a quote
-      if command[i]='(' then //check if custom type name
+
+      if command[i]='(' then
       begin
         inbraces:=true;
         continue;
@@ -426,7 +418,7 @@ begin
       end;
 
       if inbraces then continue;
-      //not inside braces or a quote, handle the token
+
 
       s:=trim(copy(command, start, i+1-start));
 
@@ -435,7 +427,7 @@ begin
       parseToken(s);
     end;
 
-  if blocksize=-1 then  //check if set by the user, if not (or the user is a complete retard that sets size to -1)
+  if blocksize=-1 then
     blocksize:=calculatedBlocksize;
 
   if outOfOrder then
@@ -454,7 +446,7 @@ begin
 
   if haspick=false then
   begin
-    //mark ALL elements as picked
+
     for i:=0 to length(elements)-1 do
       elements[i].picked:=true;
   end;

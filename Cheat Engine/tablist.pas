@@ -34,7 +34,7 @@ type
     fOnTabCreate: TTabCreateDestroyEvent;
     fOnTabDestroy: TTabCreateDestroyEvent;
 
-    offset: integer; //defines how many tabs must be shifted to the left
+    offset: integer;
     controlWithArrows: TControlWithArrows;
 
     function getTabWidth(i: integer): integer;
@@ -152,10 +152,8 @@ begin
 end;
 
 function TTablist.GetTabIndexAt(x,y: integer): integer;
-{
-Returns the index of the tab at position x,y
-If no tab, return -1
-}
+
+
 var
   i: integer;
   startx, stopx: integer;
@@ -226,9 +224,8 @@ end;
 
 
 procedure TTablist.RemoveTab(i: integer);
-{
-Assuming that the tabdata is already freed
-}
+
+
 var j: integer;
 begin
   if assigned(fOnTabDestroy) then
@@ -236,8 +233,8 @@ begin
 
   ftabs.Delete(i);
 
-  //do a tabswitch without calling the onchange
-  if fselectedTab=i then //if for some reason the current tab was deleted
+
+  if fselectedTab=i then
     fselectedtab:=-1
   else
   begin
@@ -297,7 +294,6 @@ begin
   canvas.FillRect(ClientRect);
 
 
-  //create a total of 'fTabs.count' tabs
   for j:=offset to fTabs.count-1 do
   begin
     i:=j-offset;
@@ -342,17 +338,17 @@ begin
   if fselectedTab>=offset then Canvas.Line(selectedx,height-1,selectedx+getTabWidth(fselectedTab),height-1);
 
 
-  if (offset>0) or (lastx>width) then //if there are more tabs than visible
+  if (offset>0) or (lastx>width) then
   begin
 
-    if controlWithArrows.Parent<>self.Parent then // ensure parent is the same
-    begin                                         // (in case user decides to move tablist control)
+    if controlWithArrows.Parent<>self.Parent then
+    begin
       controlWithArrows.Parent:=self.Parent;
       controlWithArrows.arrowWidth:=(height div 6) * 5;
       controlWithArrows.Width:=controlWithArrows.arrowWidth*2+2;
       controlWithArrows.Height:=height;
 
-      if self.Top<height then // check if there is room for it
+      if self.Top<height then
       begin
         controlWithArrows.AnchorSideBottom.Side:=asrBottom;
         controlWithArrows.BorderSpacing.Right:=0;
@@ -368,7 +364,7 @@ begin
     else
       controlWithArrows.rightArrowActive:=false;
 
-    if (offset>0) then //can you scroll to the left
+    if (offset>0) then
       controlWithArrows.leftArrowActive:=true
     else
       controlWithArrows.leftArrowActive:=false;
@@ -383,7 +379,7 @@ end;
 procedure TTablist.goLeft();
 var i: integer;
 begin
-  //check if you can go left
+
   i:=ftabs.count-1;
 
   if getTabXPos(i-offset)+getTabWidth(i)>width then
@@ -464,7 +460,7 @@ end;
 
 procedure TControlWithArrows.MouseDown(Button: TMouseButton; Shift:TShiftState; X,Y:Integer);
 begin
-  //clicked on an arrow
+
   if x>Width-arrowWidth-1 then
     tablist.goLeft()
   else

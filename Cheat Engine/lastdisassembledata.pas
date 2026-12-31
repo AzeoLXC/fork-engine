@@ -23,15 +23,15 @@ type
     commentsoverride: string;
     Bytes: array of byte;
     SeperatorCount: integer;
-    Seperators: Array [0..5] of integer; //an index in the byte array describing the seperators (prefix/instruction/modrm/sib/extra)
+    Seperators: Array [0..5] of integer;
     modrmValueType: TDisAssemblerValueType;
     modrmValue: ptrUint;
     parameterValueType: TDisAssemblerValueType;
     parameterValue: ptrUint;
-  //  ValueType: TValueType; //if it's not unknown the value type will say what type of value it is (e.g for the FP types)
+
 
     datasize: integer;
-    isfloat: boolean; //True if the data it reads/writes is a float (only when sure)
+    isfloat: boolean;
     isfloat64: boolean;
     iscloaked: boolean;
 
@@ -39,19 +39,18 @@ type
     sibIndex: integer;
     sibScaler: integer;
 
-    isjump: boolean; //set for anything that can change eip/rip
-    iscall: boolean; //set if it's a call
-    isret: boolean; //set if it's a ret
+    isjump: boolean;
+    iscall: boolean;
+    isret: boolean;
     isrep: boolean;
-    isconditionaljump: boolean; //set if it's only effective when an conditon is met
-    willJumpAccordingToContext: boolean; //only valid if a context was provided with the disassembler and isconditionaljump is true
+    isconditionaljump: boolean;
+    willJumpAccordingToContext: boolean;
 
-    riprelative: integer; //0 or contains the offset where the rip relative part of the code is
+    riprelative: integer;
 
     Disassembler: TDisassemblerClass;
 
-    //todo: add an isreader/iswriter
-    //and what registers/flags it could potentially access/modify
+
   end;
 
   PLastDisassembleData=^TLastDisassembleData;

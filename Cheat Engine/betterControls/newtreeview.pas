@@ -1,4 +1,4 @@
-unit newTreeView; //for some reason parentfont does not work
+unit newTreeView;
 
 {$mode objfpc}{$H+}
 

@@ -50,9 +50,9 @@ type
     procedure Find1Click(Sender: TObject);
     procedure GotoSTDaddress1Click(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var
@@ -104,7 +104,7 @@ var sdtstruct: tsdtstruct;
     i: integer;
     s: string;
 begin
-//open own process in case kernelmode openprocess wasn't used
+
   {$ifdef windows}
   p:=dbk32functions.OP(PROCESS_ALL_ACCESS,true,getcurrentprocessid);
 
@@ -168,7 +168,7 @@ begin
   begin
     if (buf[0]=$b8) and (buf[3]=$00) and (buf[4]=$00) and (buf[5]=$ba) and (buf[10]=$ff) and (buf[11]=$12) and (buf[12]=$c2) and (buf[14]=$00) then
     begin
-      //b8 xx xx 00 00 ba xx xx xx xx ff 12 c2 xx 00
+
       tenummodules(UserContext).symbolname:=SymName;
       tenummodules(UserContext).callnumber:=pdword(@buf[1])^;
       tenummodules(UserContext).synchronize(tenummodules(UserContext).foundone);
@@ -183,7 +183,6 @@ begin
   result:=not canceled;
   SymEnumerateSymbols(processhandle,BaseOfDLL,@ES,usercontext);
 end;
-
 
 
 procedure tenummodules.foundone;
@@ -286,7 +285,7 @@ begin
       s:=copy(s,pos(' - ',s)+3,length(s));
       writeln(f,s);
     end;
-    
+
     closefile(f);
   end;
 end;
@@ -374,7 +373,6 @@ begin
   showmessage(rsNothingFound);
 
 
-  //finddialog1.FindText
 end;
 
 procedure TfrmServiceDescriptorTables.Find1Click(Sender: TObject);

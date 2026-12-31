@@ -2,13 +2,6 @@ unit pointervaluelist;
 
 {$MODE Delphi}
 
-{
-The pointerlist will hold a map of all possible pointer values, and the addresses that link to them
-it also contains some extra information like if it's static just so the pointerscan can save some calls doing it itself eachtime
-
-todo: Try a tree/map thing.
-result: tree/map was slower than my own non threadsafe implementation. After initialization reads don't need to be safe since nothing adds to it, so a default implementation with locks is a slowdown
-}
 
 interface
 
@@ -29,13 +22,13 @@ const scandataversion=1;
 type
   PStaticData=^TStaticData;
   TStaticData=record
-    moduleindex: dword; //for searching the saved modulelist
-    offset: PtrInt; //converted from integer to ptrint as static addresses can point to high values as well.(Interpret as unsigned when moduleindex=-1)
+    moduleindex: dword;
+    offset: PtrInt;
   end;
 
   TPointerDataArray=array [0..0] of record
     address: ptrUint;
-    staticdata: PStaticData; //is set to not nil if it is a static address
+    staticdata: PStaticData;
   end;
 
   PPointerDataArray=^TPointerDataArray;
@@ -56,7 +49,7 @@ type
     pos: integer;
     list: PPointerDataArray;
 
-    //Linked list
+
     PointerValue: ptrUint;
     Previous: PPointerList;
     Next: PPointerList;
@@ -66,21 +59,19 @@ type
   PReversePointerListArray=^TReversePointerListArray;
   TReversePointerTable=record
     case integer of
-      1: (pointerlist: PPointerList); //if this is the last level (maxlevel) this is an PPointerList
-      2: (ReversePointerlistArray: PReversePointerListArray);   //else it's a PReversePointerListArray
+      1: (pointerlist: PPointerList);
+      2: (ReversePointerlistArray: PReversePointerListArray);
   end;
   TReversePointerListArray=array [0..15] of TReversePointerTable;
 
 
-
-  //-
   TMemrectablearraylist = array [0..15] of record
      arr:PReversePointerListArray;
      entrynr: ValUInt;
   end;
 
   PMemrectablearraylist=^TMemrectablearraylist;
-  //^
+
 
   TReversePointerListHandler=class
   private
@@ -132,7 +123,7 @@ type
     function findoraddpointervalue(pointervalue: ptrUint): PPointerList;
     procedure DeletePath(addresslist: PReversePointerListArray; level: integer);
 
-    //--
+
     function findMaxOfPath(lvl: PMemrectablearraylist; a: PReversePointerListArray; level: ValUInt):PPointerList;
     function findprevious(lvl: PMemrectablearraylist; level: ValUInt):PPointerList;
     function findClosestPointer(addresslist: PReversePointerListArray; entrynr: integer; level: integer; maxvalue: ptrUint): PPointerList;
@@ -206,27 +197,27 @@ var
   Pivot: integer;
 begin
 
-  First  := 0; //Sets the first item of the range
-  Last   := length(memoryregion)-1; //Sets the last item of the range
-  Found  := False; //Initializes the Found flag (Not found yet)
-  Result := -1; //Initializes the Result
+  First  := 0;
+  Last   := length(memoryregion)-1;
+  Found  := False;
+  Result := -1;
 
   while (First <= Last) and (not Found) do
   begin
 
-    //Gets the middle of the selected range
+
     Pivot := (First + Last) div 2;
-    //Compares the String in the middle with the searched one
+
     if (address>=memoryregion[Pivot].BaseAddress ) and (address<memoryregion[Pivot].BaseAddress+memoryregion[Pivot].MemorySize) then
     begin
       Found  := True;
       Result := Pivot;
     end
-    //If the Item in the middle has a bigger value than
-    //the searched item, then select the first half
+
+
     else if memoryregion[Pivot].BaseAddress > address then
       Last := Pivot - 1
-        //else select the second half
+
     else
       First := Pivot + 1;
   end;
@@ -240,9 +231,8 @@ begin
 end;
 
 function TReversePointerListHandler.ispointer(address: ptrUint): boolean;
-{
-Check the memoryregion array for this address. If it's in, return true
-}
+
+
 var
   i: integer;
   pfn: ptruint;
@@ -299,7 +289,7 @@ begin
     begin
       if InRangeQ(address, stacklist[i]-stacksize, stacklist[i]) then
       begin
-        mi.baseaddress:=stacklist[i];    //fills mi.baseaddress
+        mi.baseaddress:=stacklist[i];
         result:=true;
       end;
     end;
@@ -307,7 +297,7 @@ begin
   {$endif}
 
   if (result=false) and (stacksAsStaticOnly=false) then
-    result:=symhandler.getmodulebyaddress(address, mi);  //fills mi.baseaddress
+    result:=symhandler.getmodulebyaddress(address, mi);
 
   if result then
   begin
@@ -315,7 +305,7 @@ begin
     begin
       if ptruint(modulelist.Objects[i])=mi.baseaddress then
       begin
-        moduleindex:=i;    //fills moduleindex
+        moduleindex:=i;
         exit;
       end;
     end;
@@ -329,11 +319,11 @@ begin
     result:=(address>=basestart) and (address<=basestop);
     if result then
     begin
-      //setup as a direct address
+
       moduleindex:=-1;
       mi.baseaddress:=0;
 
-      //now lookup if it's actually a static
+
       isStatic2(address, mi, moduleindex);
     end;
   end
@@ -356,9 +346,9 @@ begin
 
   while level<maxlevel do
   begin
-    //add the path if needed
+
     entrynr:=pointervalue shr ((maxlevel-level)*4) and $f;
-    if currentarray[entrynr].ReversePointerlistArray=nil then //allocate
+    if currentarray[entrynr].ReversePointerlistArray=nil then
     begin
       size:=sizeof(TReversePointerListArray);
 
@@ -371,12 +361,11 @@ begin
     inc(level);
   end;
 
-  //got till level (maxlevel)
 
   entrynr:=pointervalue shr ((maxlevel-level)*4) and $f;
   plist:=currentarray[entrynr].pointerlist;
 
-  if plist=nil then //allocate one
+  if plist=nil then
   begin
     currentarray[entrynr].pointerlist:=bigalloc.alloc(sizeof(TPointerlist));
     plist:=currentarray[entrynr].pointerlist;
@@ -386,7 +375,6 @@ begin
     plist.pos:=0;
     plist.maxsize:=0;
 
-    //guess the number of pointers there will be with this exact value
 
     plist.expectedsize:=1;
 
@@ -429,8 +417,8 @@ begin
     inc(plist.expectedsize)
   else
   begin
-    //actually add a pointer address for this value
-    if plist.list=nil then //create the list
+
+    if plist.list=nil then
     begin
       plist.list:=bigalloc.alloc(plist.expectedsize*sizeof(TPointerDataArray));
       ZeroMemory(plist.list, plist.expectedsize*sizeof(TPointerDataArray));
@@ -438,9 +426,9 @@ begin
       plist.maxsize:=plist.expectedsize;
     end;
 
-    if plist.pos>=plist.maxsize then  //the new entry will be over the maximum. Reallocate
+    if plist.pos>=plist.maxsize then
     begin
-      //quadrupple the storage
+
       plist.list:=bigalloc.realloc(plist.list, plist.maxsize*sizeof(TPointerDataArray), plist.maxsize*sizeof(TPointerDataArray)*4);
       plist.maxsize:=plist.maxsize*4;
     end;
@@ -449,7 +437,7 @@ begin
 
     if isStatic(pointerwiththisvalue, mi, moduleindex) then
     begin
-      //it's a static, so create and fill in the static data
+
       plist^.list[plist.pos].staticdata:=bigalloc.alloc(sizeof(TStaticData));
       plist^.list[plist.pos].staticdata.moduleindex:=moduleindex;
       plist^.list[plist.pos].staticdata.offset:=pointerwiththisvalue-mi.baseaddress;
@@ -464,25 +452,22 @@ end;
 procedure TReversePointerListHandler.saveModuleListToResults(s: TStream);
 var i: integer;
 begin
-  //save the number of modules
+
   s.WriteDWord(modulelist.Count);
 
   for i:=0 to modulelist.Count-1 do
   begin
-    //for each module
-    //save the length
+
+
     s.WriteDWord(length(modulelist[i]));
 
-    //and the name
+
     s.Write(modulelist[i][1],length(modulelist[i]));
 
-    //and the module base (in case of rescans that only use this info)
+
     s.WriteQWord(qword(modulelist.Objects[i]));
   end;
 end;
-
-
-
 
 
 function TReversePointerListHandler.findMaxOfPath(lvl: PMemrectablearraylist; a: PReversePointerListArray; level: ValUInt):PPointerList;
@@ -506,7 +491,7 @@ begin
   end
   else
   begin
-    //end reached
+
     for i:=$F downto 0 do
     begin
       if a[i].pointerlist<>nil then
@@ -543,7 +528,7 @@ begin
   end
   else
   begin
-    //max level reached
+
     currentarray:=lvl[level].arr;
     for i:=lvl[level].entrynr-1 downto 0 do
     begin
@@ -556,7 +541,7 @@ begin
     end;
   end;
 
-  //still here, so try a higher level
+
   if level>0 then
   begin
     lvl[level].entrynr:=$f;
@@ -566,12 +551,11 @@ end;
 
 
 function TReversePointerListHandler.findClosestPointer(addresslist: PReversePointerListArray; entrynr: integer; level: integer; maxvalue: ptrUint): PPointerList;
-{
-The pointer was not found exactly, but we are in an addresslist that has been allocated, so something is filled in at least
-}
+
+
 var i: integer;
 begin
-  //first try the top
+
   result:=nil;
 
   for i:=entrynr+1 to $F do
@@ -581,7 +565,7 @@ begin
       if level=maxlevel then
       begin
         result:=addresslist[i].pointerlist;
-        while (result<>nil) and (result.pointervalue>maxvalue) do //should only run one time
+        while (result<>nil) and (result.pointervalue>maxvalue) do
           result:=result.previous;
 
         if result=nil then
@@ -589,16 +573,15 @@ begin
 
         exit;
       end
-      else //dig deeper
+      else
       begin
-        result:=findClosestPointer(addresslist[i].ReversePointerlistArray, -1, level+1, maxvalue); //so it will be found by the next top scan
+        result:=findClosestPointer(addresslist[i].ReversePointerlistArray, -1, level+1, maxvalue);
         if result<>nil then exit;
       end;
     end;
   end;
 
 
-  //nothing at the top, try the bottom
   for i:=entrynr-1 downto 0 do
   begin
     if addresslist[i].ReversePointerlistArray<>nil then
@@ -606,7 +589,7 @@ begin
       if level=maxlevel then
       begin
         result:=addresslist[i].pointerlist;
-        while (result<>nil) and (result.pointervalue>maxvalue) do //should never happen
+        while (result<>nil) and (result.pointervalue>maxvalue) do
           result:=result.previous;
 
         if result=nil then
@@ -614,9 +597,9 @@ begin
 
         exit;
       end
-      else //dig deeper
+      else
       begin
-        result:=findClosestPointer(addresslist[i].ReversePointerlistArray, $10, level+1, maxvalue); //F downto 0
+        result:=findClosestPointer(addresslist[i].ReversePointerlistArray, $10, level+1, maxvalue);
         if result<>nil then exit;
       end;
     end;
@@ -634,7 +617,7 @@ var
 begin
   result:=nil;
 
-  //find a node that falls in the region of stopvalue and startvalue
+
   _maxlevel:=maxlevel;
   _stopvalue:=stopvalue;
   currentarray:=level0list;
@@ -643,7 +626,7 @@ begin
   for level:=0 to _maxlevel do
   begin
     entrynr:=_stopvalue shr ((maxlevel-level)*4) and $f;
-    if currentarray[entrynr].ReversePointerlistArray=nil then //not found
+    if currentarray[entrynr].ReversePointerlistArray=nil then
     begin
       result:=findClosestPointer(currentarray, entrynr, level, _stopvalue);
       break;
@@ -668,48 +651,17 @@ begin
 
   stopvalue:=result.pointervalue;
 
-  //clean up bad results
+
   if (result.pointerValue<startvalue) then
     result:=nil
 end;
 
 procedure TReversePointerListHandler.DeletePath(addresslist: PReversePointerListArray; level: integer);
-//var
-//  i,j: integer;
+
+
 begin
-  //obsolete, freeing the bigmem alloc handler frees this now
 
-  {
-  if level=maxlevel then
-  begin
-    for i:=0 to $F do
-    begin
-      if addresslist[i].pointerlist<>nil then
-      begin
-        for j:=0 to addresslist[i].pointerlist.pos-1 do
-          freemem(addresslist[i].pointerlist.list[j].staticdata);
 
-        freemem(addresslist[i].pointerlist.list);
-
-        freemem(addresslist[i].pointerlist);
-        addresslist[i].pointerlist:=nil;
-      end;
-    end;
-  end
-  else
-  begin
-    for i:=0 to $F do
-    begin
-      if addresslist[i].ReversePointerlistArray<>nil then
-      begin
-        deletepath(addresslist[i].ReversePointerlistArray,level+1);
-        freemem(addresslist[i].ReversePointerlistArray);
-        addresslist[i].ReversePointerlistArray:=nil;
-      end;
-    end;
-  end;
-
-  }
 end;
 
 destructor TReversePointerListHandler.destroy;
@@ -779,7 +731,7 @@ begin
   s.WriteByte(ScanDataVersion);
 
 
-  saveModuleListToResults(s); //save the module list (not important for worker threads/systems, but used for saving the main .ptr file)
+  saveModuleListToResults(s);
 
   if specificBaseAsStaticOnly then
   begin
@@ -869,15 +821,12 @@ end;
 
 function TReversePointerListHandler.LoadHeader(s: TStream) : qword;
 begin
-  //check the header
+
   if s.ReadByte<>$ce then
     raise exception.create(rsPVInvalidScandataFile);
 
   if s.Readbyte<>ScanDataVersion then
     raise exception.create(rsPVInvalidScandataVersion);
-
-
-  //first read the modulelist. Not used for the scan itself, but needed when saving as the base maintainer
 
 
   LoadModuleList(s);
@@ -901,7 +850,7 @@ end;
 
 constructor TReversePointerListHandler.createFromStreamHeaderOnly(s: TStream);
 begin
-  //only loads the header part
+
   LoadHeader(s);
 end;
 
@@ -912,13 +861,10 @@ var
   plist: PPointerList;
   address: ptruint;
 
- // mlistlength: integer;
 
-  //x: integer;
-  //mname: pchar;
   lastcountupdate: qword;
 
-  //mbase: qword;
+
   pvalue: qword;
   totalcount: qword;
 begin
@@ -947,8 +893,7 @@ begin
     plist:=findoraddpointervalue(pvalue);
 
 
-
-    if plist<>nil then //should always be the case
+    if plist<>nil then
     begin
       numberofpointers:=s.ReadDWord;
 
@@ -958,7 +903,7 @@ begin
       for i:=0 to numberofpointers-1 do
       begin
         plist.list[i].address:=s.ReadQWord;
-        if s.ReadByte=1 then //has staticdata
+        if s.ReadByte=1 then
         begin
           plist.list[i].staticdata:=bigalloc.alloc(sizeof(TStaticData));
           plist.list[i].staticdata.moduleindex:=s.ReadDWord;
@@ -978,7 +923,6 @@ begin
   end;
 
 
-  //finally when done, fill in the linked list
   fillLinkedList;
 
 end;
@@ -1024,7 +968,7 @@ begin
     e.address:=ptruint(mbi.BaseAddress);
     e.size:=mbi.RegionSize;
 
-    if (mbi.State=mem_commit) and (includeSystemModules or (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) ) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then  //look if it is commited
+    if (mbi.State=mem_commit) and (includeSystemModules or (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) ) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then
     begin
       if (Skip_PAGE_NOCACHE and ((mbi.AllocationProtect and PAGE_NOCACHE)=PAGE_NOCACHE)) or
          {$ifdef windows}(Skip_PAGE_WRITECOMBINE and ((mbi.AllocationProtect and PAGE_WRITECOMBINE)=PAGE_WRITECOMBINE)) or{$endif}
@@ -1063,7 +1007,7 @@ var bytepointer: PByte;
 
     buffer: pointer;
 
- //   memoryregion2: array of TMemoryRegion2;
+
     lastaddress: ptrUint;
 
     inmodule: boolean;
@@ -1108,7 +1052,7 @@ begin
     self.includeSystemModules:=includeSystemModules;
     self.noreadonly:=noreadonly;
 
-    //fill the stacklist
+
     {$ifdef windows}
     if useStacks then
     begin
@@ -1131,16 +1075,15 @@ begin
     if processhandler.is64Bit then
     begin
       maxlevel:=15;
-     // pointermask:=7; //AND the value/address with this value. If the result=0 it's aligned
+
     end
     else
     begin
       maxlevel:=7;
-     // pointermask:=3;
+
     end;
 
     count:=0;
-
 
 
     size:=sizeof(TReversePointerListArray);
@@ -1152,13 +1095,13 @@ begin
 
     if regionfilename<>'' then
     begin
-      //load this file and map every single page
+
       regionfile:=tfilestream.create(regionfilename, fmOpenRead);
       setlength(prangelist, regionfile.Size div sizeof(TPRange));
       regionfile.ReadBuffer(prangelist[0], regionfile.Size);
       regionfile.free;
 
-      //go through the list and add every page to a map
+
       valid:=true;
       ScannablePages:=TMap.Create(ituPtrSize,0);
 
@@ -1189,7 +1132,7 @@ begin
         if GetLastError<>ERROR_BAD_LENGTH then
           raise exception.create('Failure querying present memory: unexpected error');
 
-        wsisize:=(wsi^.NumberOfEntries+(wsi^.NumberOfEntries shr 1))*sizeof(ptruint);  //add a little bit extra
+        wsisize:=(wsi^.NumberOfEntries+(wsi^.NumberOfEntries shr 1))*sizeof(ptruint);
         freemem(wsi);
         if wsisize=0 then raise exception.create('Failure querying present memory: invalid size');
         getmem(wsi, wsisize);
@@ -1200,7 +1143,7 @@ begin
       begin
         if (not valid) or ((wsi^.WorkingSetInfo[i-1] and $fff)<>(wsi^.WorkingSetInfo[i] and $fff)) or ((wsi^.WorkingSetInfo[i-1] shr 12)+1<>(wsi^.WorkingSetInfo[i-1] shr 12)) then
         begin
-          //new section or became valid ?
+
           if isValidRegion(wsi^.WorkingSetInfo[i] and qword($fffffffffffff000)) then
           begin
             j:=length(memoryregion);
@@ -1218,7 +1161,7 @@ begin
         end
         else
         begin
-          if valid then //append to the current section
+          if valid then
             inc(memoryregion[length(memoryregion)-1].MemorySize,4096);
         end;
       end;
@@ -1230,7 +1173,7 @@ begin
     {$endif}
     while (Virtualqueryex(processhandle,pointer(address),mbi,sizeof(mbi))<>0) and (address<stop) and ((address+mbi.RegionSize)>address) do
     begin
-      if (includeSystemModules or (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) ) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then  //look if it is commited
+      if (includeSystemModules or (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) ) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then
       begin
         if (Skip_PAGE_NOCACHE and ((mbi.AllocationProtect and PAGE_NOCACHE)=PAGE_NOCACHE)) or
            {$ifdef windows}(Skip_PAGE_WRITECOMBINE and ((mbi.AllocationProtect and PAGE_WRITECOMBINE)=PAGE_WRITECOMBINE)) or{$endif}
@@ -1242,13 +1185,13 @@ begin
         i:=length(memoryregion);
         setlength(memoryregion,length(memoryregion)+1);
 
-        memoryregion[i].BaseAddress:=ptrUint(mbi.baseaddress);  //just remember this location
+        memoryregion[i].BaseAddress:=ptrUint(mbi.baseaddress);
         memoryregion[i].MemorySize:=mbi.RegionSize;
         memoryregion[i].InModule:=symhandler.inModule(ptrUint(mbi.baseaddress));
 
         memoryregion[i].ValidPointerRange:=valid;
 
-       // outputdebugstring(inttohex(ptrUint(mbi.baseaddress),8));
+
       end;
 
 
@@ -1262,19 +1205,16 @@ begin
       raise exception.create(rsNoMemoryFoundInTheSpecifiedRegion);
     end;
 
-    //lets search really at the start of the location the user specified
+
     if (memoryregion[0].BaseAddress<start) and (memoryregion[0].MemorySize-(start-memoryregion[0].BaseAddress)>0) then
     begin
       memoryregion[0].MemorySize:=memoryregion[0].MemorySize-(start-memoryregion[0].BaseAddress);
       memoryregion[0].BaseAddress:=start;
     end;
 
-    //also the right end
+
     if (memoryregion[length(memoryregion)-1].BaseAddress+memoryregion[length(memoryregion)-1].MemorySize)>stop then
       dec(memoryregion[length(memoryregion)-1].MemorySize,(memoryregion[length(memoryregion)-1].BaseAddress+memoryregion[length(memoryregion)-1].MemorySize)-stop-1);
-
-    //if everything went ok memoryregions should now contain all the addresses and sizes
-    //to speed it up combine the regions that are attached to eachother.
 
 
     j:=0;
@@ -1285,7 +1225,7 @@ begin
 
     for i:=1 to length(memoryregion)-1 do
     begin
-      //only concatenate if classpointers is false, or the same type of executable field is used
+
       if (memoryregion[i].BaseAddress=address+size) and (memoryregion[i].ValidPointerRange=valid) and ((mustbeclasspointers=false) or (memoryregion[i].InModule=InModule)) then
         inc(size,memoryregion[i].MemorySize)
       else
@@ -1310,26 +1250,25 @@ begin
     setlength(memoryregion,j+1);
 
 
-    //split up the memory regions into small chunks of max 512KB (so don't allocate a fucking 1GB region)
     i:=0;
     while i<length(memoryregion) do
     begin
       if memoryregion[i].MemorySize>512*1024 then
       begin
-        //too big, so cut into pieces
-        //create new entry with 512KB less
+
+
         setlength(memoryregion,length(memoryregion)+1);
         memoryregion[length(memoryregion)-1].BaseAddress:=memoryregion[i].BaseAddress+512*1024;
         memoryregion[length(memoryregion)-1].MemorySize:=memoryregion[i].MemorySize-512*1024;
         memoryregion[length(memoryregion)-1].InModule:=memoryregion[i].InModule;
         memoryregion[length(memoryregion)-1].ValidPointerRange:=memoryregion[i].ValidPointerRange;
-        memoryregion[i].MemorySize:=512*1024; //set the current region to be 512KB
+        memoryregion[i].MemorySize:=512*1024;
 
       end;
-      inc(i); //next item. Eventually the new items will be handled, and they will also be split untill the list is finally cut into small enough chunks
+      inc(i);
     end;
 
-    //sort memoryregions from small to high
+
     OutputDebugString('After split:');
     quicksortmemoryregions(0,length(memoryregion)-1);
 
@@ -1371,7 +1310,6 @@ begin
 
     try
 
-      //initial scan to fetch the counts of memory
 
       outputdebugstring('Initial scan to determine the memory needed');
 
@@ -1382,7 +1320,6 @@ begin
         if Memoryregion[i].ValidPointerRange and readprocessmemory(processhandle,pointer(Memoryregion[i].BaseAddress),buffer,Memoryregion[i].MemorySize,actualread) then
         begin
           bytepointer:=buffer;
-
 
 
           lastaddress:=ptrUint(buffer)+Memoryregion[i].MemorySize-processhandler.pointersize;
@@ -1398,13 +1335,13 @@ begin
 
                 valid:=true;
 
-                //initial add
+
                 if mustbeclasspointers then
                 begin
-                  //check if we havn't previously marked this address as invalid
-                  if InModulePointerMap.GetData(qwordpointer^, valid)=false then //not in list yet
+
+                  if InModulePointerMap.GetData(qwordpointer^, valid)=false then
                   begin
-                    //check that the memory it points to contains a pointer to executable code
+
                     if ReadProcessMemory(processhandle, pointer(qwordpointer^), @tempqword, 8, actualread) then
                       valid:=(allowNonModulePointers and (ReadProcessMemory(processhandle, pointer(tempqword), @tempqword, 8, actualread))) or isModulePointer(tempqword)
                     else
@@ -1425,7 +1362,7 @@ begin
               end;
 
               if alligned then
-                inc(dwordpointer) //increases qwordpointer
+                inc(dwordpointer)
               else
                 inc(bytepointer);
             end;
@@ -1439,16 +1376,16 @@ begin
               if (alligned and ((dwordpointer^ mod 4)=0) and ispointer(dwordpointer^)) or
                  ((not alligned) and ispointer(dwordpointer^) ) then
               begin
-                //initial add
+
                 if (ShouldQuit<>nil) and ShouldQuit^ then exit;
                 valid:=true;
 
                 if mustbeclasspointers then
                 begin
-                  //check if we havn't previously marked this address as invalid
-                  if InModulePointerMap.GetData(dwordpointer^, valid)=false then //not in list yet
+
+                  if InModulePointerMap.GetData(dwordpointer^, valid)=false then
                   begin
-                    //check that the memory it points to contains a pointer to executable code
+
                     if ReadProcessMemory(processhandle, pointer(ptruint(dwordpointer^)), @tempdword, 4, actualread) then
                       valid:=(allowNonModulePointers and (ReadProcessMemory(processhandle, pointer(ptruint(tempdword)), @tempdword,4, actualread))) or isModulePointer(tempdword)
                     else
@@ -1479,10 +1416,10 @@ begin
         end;
 
         TThread.Queue(nil, progressbarstep);
-        //progressbar.StepIt;
+
       end;
 
-      //actual add
+
       OutputDebugString('Secondary scan actually allocating the memory and filling in the data');
 
       for i:=0 to length(memoryregion)-1 do
@@ -1502,17 +1439,17 @@ begin
               if (alligned and ((qwordpointer^ mod 4)=0) and ispointer(qwordpointer^)) or
                  ((not alligned) and ispointer(qwordpointer^) ) then
               begin
-                //initial add
+
                 if (ShouldQuit<>nil) and ShouldQuit^ then exit;
                 valid:=true;
 
                 if mustbeclasspointers then
                 begin
 
-                  //check if we havn't previously marked this address as invalid
-                  if InModulePointerMap.GetData(qwordpointer^, valid)=false then //not in list yet
+
+                  if InModulePointerMap.GetData(qwordpointer^, valid)=false then
                   begin
-                    //check that the memory it points to contains a pointer to executable code
+
                     if ReadProcessMemory(processhandle, pointer(qwordpointer^), @tempqword, 8, actualread) then
                       valid:=(allowNonModulePointers and (ReadProcessMemory(processhandle, pointer(tempqword), @tempqword, 8, actualread))) or isModulePointer(tempqword)
                     else
@@ -1536,7 +1473,7 @@ begin
               end;
 
               if alligned then
-                inc(dwordpointer) //increase with 4
+                inc(dwordpointer)
               else
                 inc(bytepointer);
             end;
@@ -1550,17 +1487,17 @@ begin
               if (alligned and ((dwordpointer^ mod 4)=0) and ispointer(dwordpointer^)) or
                  ((not alligned) and ispointer(dwordpointer^) ) then
               begin
-                //initial add
+
                 if (ShouldQuit<>nil) and ShouldQuit^ then exit;
                 valid:=true;
 
 
                 if mustbeclasspointers then
                 begin
-                  //check if we havn't previously marked this address as invalid
-                  if InModulePointerMap.GetData(dwordpointer^, valid)=false then //not in list yet
+
+                  if InModulePointerMap.GetData(dwordpointer^, valid)=false then
                   begin
-                    //check that the memory it points to contains a pointer to executable code
+
                     if ReadProcessMemory(processhandle, pointer(ptruint(dwordpointer^)), @tempdword, 4, actualread) then
                       valid:=(allowNonModulePointers and (ReadProcessMemory(processhandle, pointer(ptruint(tempdword)), @tempdword, 4, actualread))) or isModulePointer(tempdword)
                     else
@@ -1584,7 +1521,7 @@ begin
               end;
 
               if alligned then
-                inc(dwordpointer) //increase with 4
+                inc(dwordpointer)
               else
                 inc(bytepointer);
             end;
@@ -1593,16 +1530,16 @@ begin
         end;
 
         TThread.Queue(nil, progressbarstep);
-        //progressbar.StepIt;
+
       end;
 
-      //and fill in the linked list
+
       OutputDebugString('filling linked list');
       fillLinkedList;
 
       TThread.Queue(nil, progressbarinit);
     finally
-      //OutputDebugString('Freeing the buffer');
+
       if buffer<>nil then
         freememandnil(buffer);
 
@@ -1614,7 +1551,6 @@ begin
 
     end;
 
-    //OutputDebugString('TReversePointerListHandler.create: Finished without an exception');
 
   except
     on e: exception do
@@ -1627,7 +1563,6 @@ begin
   LUA_functioncall('onPointerMapGenerationFinish', [self]);
 end;
 
-//Lua support/testing
 
 function lua_createReversePointerListHandlerFromFile(L: PLua_State): integer; cdecl;
 var

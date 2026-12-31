@@ -52,7 +52,7 @@ begin
 
   result:=false;
   if VirtualQueryEx(processhandle, pointer(address), mbi, sizeof(mbi))>0 then
-    result:=(mbi.State=MEM_COMMIT);// and (mbi.AllocationProtect<>PAGE_NOACCESS);
+    result:=(mbi.State=MEM_COMMIT);
 end;
 
 function isExecutableAddress(address: ptrUint):boolean;
@@ -65,7 +65,7 @@ end;
 
 {$ifdef darwin}
 function CheckIfFree(var base: ptruint; neededSize: dword; increasedirection: boolean): boolean;
-//scans for a free region
+
 var
   mbi: TMemoryBasicInformation;
   newbase: ptruint;
@@ -91,12 +91,12 @@ begin
     if mbi.RegionSize=0 then
     begin
       outputdebugstring('vqe error');
-      exit(false); //vqe implementation error
+      exit(false);
     end;
 
     if (mbi.State=MEM_FREE) and (mbi.RegionSize>=neededsize) then
     begin
-      //match
+
       if tries=0 then
       begin
         base:=ptruint(mbi.BaseAddress);
@@ -109,7 +109,7 @@ begin
         if increasedirection then
           base:=ptruint(mbi.AllocationBase)
         else
-          base:=ptruint(mbi.AllocationBase)+mbi.RegionSize-neededsize;   //set pointer to the end of this region
+          base:=ptruint(mbi.AllocationBase)+mbi.RegionSize-neededsize;
 
         outputdebugstring(format('    match. Tries=%d. Returning %16x', [tries, base]));
       end;
@@ -124,7 +124,7 @@ begin
       if newbase<base then
       begin
         OutputDebugString('newbase<base');
-        exit(false); //overflow
+        exit(false);
       end;
     end
     else
@@ -133,11 +133,11 @@ begin
       if newbase>base then
       begin
         outputdebugstring('newbase>base');
-        exit(false); //underflow
+        exit(false);
       end;
     end;
 
-    if newbase=base then exit(false); //vqe implementation error
+    if newbase=base then exit(false);
 
     base:=newbase;
     ZeroMemory(@mbi,sizeof(mbi));
@@ -153,9 +153,8 @@ begin
 end;
 
 function FindFreeBlockForRegion(base: ptrUint; size: dword): pointer;
-{
-Query the memory arround base to find an empty block that is at least 'size' big
-}
+
+
 var
   mbi: TMemoryBasicInformation;
   x: ptrUint;
@@ -175,18 +174,15 @@ var
   rightok, leftok: boolean;
 begin
 
-  //todo: Do some network specific stuff
 
   OutputDebugString(format('FindFreeBlockForRegion(%16x, %x)',[base,size]));
 
   result:=nil;
- // if not processhandler.is64Bit then exit; //don't bother
 
-  //64-bit
 
   if base=0 then exit;
 
-  minAddress:=base-$70000000; //let's add in some extra overhead to skip the last fffffff
+  minAddress:=base-$70000000;
   maxAddress:=base+$70000000;
 
   if processhandler.is64Bit then
@@ -245,15 +241,14 @@ begin
 
   if rightok then exit(pointer(right));
   if leftok then exit(pointer(left));
-  exit(pointer(base)); //unlike windows, mac will not fail and allocate near the given address, so in a way this whole routine is pointless
+  exit(pointer(base));
 
 end;
 {$else}
-//todo: test the mac version of this on windows. Might work better
+
 function FindFreeBlockForRegion(base: ptrUint; size: dword): pointer;
-{
-Query the memory arround base to find an empty block that is at least 'size' big
-}
+
+
 var
   mbi: TMemoryBasicInformation;
   x: ptrUint;
@@ -268,12 +263,9 @@ var
   {$endif}
 begin
 
-  //todo: Do some network specific stuff
 
   result:=nil;
- // if not processhandler.is64Bit then exit; //don't bother
 
-  //64-bit
 
   if base=0 then exit;
 
@@ -321,20 +313,20 @@ begin
   ZeroMemory(@mbi,sizeof(mbi));
   while VirtualQueryEx(processhandle,pointer(b),mbi,sizeof(mbi))=sizeof(mbi) do
   begin
-    if mbi.BaseAddress>pointer(maxAddress) then exit; //no memory found, just return 0 and let windows decide
+    if mbi.BaseAddress>pointer(maxAddress) then exit;
 
     if (mbi.State=MEM_FREE) and ((mbi.RegionSize)>size) then
     begin
       if (ptrUint(mbi.baseaddress) mod systeminfo.dwAllocationGranularity)>0 then
       begin
-        //the whole size can not be used
+
         x:=ptrUint(mbi.baseaddress);
         offset:=systeminfo.dwAllocationGranularity - (x mod systeminfo.dwAllocationGranularity);
 
-        //check if there's enough left
+
         if (mbi.regionsize-offset)>=size then
         begin
-          //yes
+
           x:=x+offset;
 
           if x<base then
@@ -342,29 +334,29 @@ begin
             x:=x+(mbi.regionsize-offset)-size;
             if x>base then x:=base;
 
-            //now decrease x till it's alligned properly
+
             x:=x-(x mod systeminfo.dwAllocationGranularity);
           end;
 
-          //if the difference is closer then use that
+
           if result=nil then
             result:=pointer(x)
           else
             if abs(ptrInt(x-base))<abs(ptrInt(ptrUint(result)-base)) then
               result:=pointer(x);
         end;
-        //nope
+
 
       end
       else
       begin
         x:=ptrUint(mbi.BaseAddress);
-        if x<base then //try to get it the closest possible (so to the end of the region-size and aligned by dwAllocationGranularity)
+        if x<base then
         begin
           x:=(x+mbi.RegionSize)-size;
           if x>base then x:=base;
 
-          //now decrease x till it's alligned properly
+
           x:=x-(x mod systeminfo.dwAllocationGranularity);
         end;
 
@@ -385,7 +377,7 @@ begin
     b:=ptrUint(mbi.BaseAddress)+mbi.RegionSize;
 
     if b>maxAddress then exit;
-    if oldb>b then exit; //overflow
+    if oldb>b then exit;
   end;
 
 end;

@@ -1,6 +1,5 @@
 unit SimpleThread;
-//future fpc 2.6+ has a horrible bug with TThread in a dll (sync problem I think)
-//That's why this basic thread library is used instead
+
 
 {$mode delphi}
 
@@ -33,7 +32,7 @@ implementation
 
 function threadstart(self: TSimpleThread): dword; stdcall;
 begin
-  //OutputDebugString('threadstart called');
+
   try
     self.execute;
     result:=0;

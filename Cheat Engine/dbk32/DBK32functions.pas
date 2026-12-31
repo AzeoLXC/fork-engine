@@ -9,9 +9,6 @@ uses
   jwawindows, windows, sysutils, classes, types, registry, multicpuexecution,
   forms,dialogs, controls, maps, globals;
 
-//xp sp2
-//ThreadsProcess=220
-//ThreadListEntry=22c
 
 {$endif}
 
@@ -40,12 +37,12 @@ const IOCTL_CE_GETPEPROCESS				    = (IOCTL_UNKNOWN_BASE shl 16) or ($0805 shl 2
 const IOCTL_CE_READPHYSICALMEMORY		  = (IOCTL_UNKNOWN_BASE shl 16) or ($0806 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_WRITEPHYSICALMEMORY	  = (IOCTL_UNKNOWN_BASE shl 16) or ($0807 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_GETPHYSICALADDRESS		  = (IOCTL_UNKNOWN_BASE shl 16) or ($0808 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const IOCTL_CE_PROTECTME					    = (IOCTL_UNKNOWN_BASE shl 16) or ($0809 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
 const IOCTL_CE_GETCR3 					      = (IOCTL_UNKNOWN_BASE shl 16) or ($080a shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//you really don't want to do this in usermode const IOCTL_CE_SETCR3 					      = (IOCTL_UNKNOWN_BASE shl 16) or ($080b shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
 const IOCTL_CE_GETSDT 					      = (IOCTL_UNKNOWN_BASE shl 16) or ($080c shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_INITIALIZE     		    = (IOCTL_UNKNOWN_BASE shl 16) or ($080d shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const IOCTL_CE_DONTPROTECTME			    = (IOCTL_UNKNOWN_BASE shl 16) or ($080e shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
 const IOCTL_CE_GETIDT 					  	  = (IOCTL_UNKNOWN_BASE shl 16) or ($080f shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_HOOKINTS 					    = (IOCTL_UNKNOWN_BASE shl 16) or ($0810 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_DEBUGPROCESS 			    = (IOCTL_UNKNOWN_BASE shl 16) or ($0811 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
@@ -57,11 +54,10 @@ const IOCTL_CE_GETVERSION				      =	(IOCTL_UNKNOWN_BASE shl 16) or ($0816 shl 2
 const IOCTL_CE_GETCR4 					      = (IOCTL_UNKNOWN_BASE shl 16) or ($0817 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_OPENTHREAD	    	   	  = (IOCTL_UNKNOWN_BASE shl 16) or ($0818 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_MAKEWRITABLE			      =	(IOCTL_UNKNOWN_BASE shl 16) or ($0819 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const IOCTL_CE_DEBUGPROCESS_CHANGEREG	=	(IOCTL_UNKNOWN_BASE shl 16) or ($081a shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
 const IOCTL_CE_STOPDEBUGGING				  = (IOCTL_UNKNOWN_BASE shl 16) or ($081b shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const	IOCTL_CE_STOP_DEBUGPROCESS_CHANGEREG =	(IOCTL_UNKNOWN_BASE shl 16) or ($081c shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const	IOCTL_CE_USEALTERNATEMETHOD		  =	(IOCTL_UNKNOWN_BASE shl 16) or ($081d shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const	IOCTL_CE_ISUSINGALTERNATEMETHOD =	(IOCTL_UNKNOWN_BASE shl 16) or ($081e shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
+
 const	IOCTL_CE_ALLOCATEMEM				    =	(IOCTL_UNKNOWN_BASE shl 16) or ($081f shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_CREATEAPC					    =	(IOCTL_UNKNOWN_BASE shl 16) or ($0820 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_GETPETHREAD				    =	(IOCTL_UNKNOWN_BASE shl 16) or ($0821 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
@@ -73,7 +69,7 @@ const IOCTL_CE_RESUMEPROCESS			    =	(IOCTL_UNKNOWN_BASE shl 16) or ($0825 shl 2
 
 const IOCTL_CE_ALLOCATEMEM_NONPAGED   =	(IOCTL_UNKNOWN_BASE shl 16) or ($0826 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_GETPROCADDRESS			    =	(IOCTL_UNKNOWN_BASE shl 16) or ($0827 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const IOCTL_CE_SETSDTADDRESS 			    =	(IOCTL_UNKNOWN_BASE shl 16) or ($0828 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
 const IOCTL_CE_GETSDTADDRESS 			    =	(IOCTL_UNKNOWN_BASE shl 16) or ($0829 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 
 const IOCTL_CE_GETGDT 					  	  = (IOCTL_UNKNOWN_BASE shl 16) or ($082a shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
@@ -81,7 +77,7 @@ const IOCTL_CE_SETCR4 					  	  = (IOCTL_UNKNOWN_BASE shl 16) or ($082b shl 2) o
 const IOCTL_CE_VMXCONFIG				  	  = (IOCTL_UNKNOWN_BASE shl 16) or ($082d shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_GETCR0 					  	  = (IOCTL_UNKNOWN_BASE shl 16) or ($082e shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 const IOCTL_CE_USERDEFINEDINTERRUPTHOOK = (IOCTL_UNKNOWN_BASE shl 16) or ($082f shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-//const IOCTL_CE_MAKEKERNELCOPY		  	  = (IOCTL_UNKNOWN_BASE shl 16) or ($082f shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
+
 const IOCTL_CE_SETGLOBALDEBUGSTATE    = (IOCTL_UNKNOWN_BASE shl 16) or ($0830 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
 
 const IOCTL_CE_CONTINUEDEBUGEVENT     = (IOCTL_UNKNOWN_BASE shl 16) or ($0831 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
@@ -154,7 +150,6 @@ type TFNAPCProc = TFarProc;
 {$endif}
 
 
-
 type
   TPhysicalMemoryRange=packed record
                          base: uint64;
@@ -166,16 +161,14 @@ type
   PPhysicalMemoryRangesArray=^TPhysicalMemoryRangesArray;
 
 
-
 type
   THandleListEntry=record
     processid: dword;
-    validhandle: boolean; //it's a real handle. Else a pseudo handle
-    specialHandle: boolean; //do not close this
+    validhandle: boolean;
+    specialHandle: boolean;
   end;
 
   PHandleListEntry=^THandleListEntry;
-
 
 
 type TClient_ID=record
@@ -202,7 +195,7 @@ type
     mdladdress: uint64;
   end;
 
-type       //The DataEvent structure contains the address and blockid. Use this when done handling the event
+type
   TUltimapDataEvent=packed record
     Address: Qword;
     Size: Qword;
@@ -242,7 +235,7 @@ type
   TPRangeDynArray=array of TPRange;
 
 {$ifdef windows}
-var hdevice: thandle=INVALID_HANDLE_VALUE; //handle to my the device driver
+var hdevice: thandle=INVALID_HANDLE_VALUE;
     hUltimapDevice: thandle=INVALID_HANDLE_VALUE;
     handlemap: TMap;
     handlemapMREW: TMultiReadExclusiveWriteSynchronizer;
@@ -256,10 +249,9 @@ var hdevice: thandle=INVALID_HANDLE_VALUE; //handle to my the device driver
     processeventname, threadeventname: widestring;
     processevent,threadevent:thandle;
 
-    ownprocess: thandle=0; //needed for simple kernelmemory access
-    //Successfullyloaded:boolean;
+    ownprocess: thandle=0;
+
     iswow64: bool;
-    //usealternatedebugmethod: boolean;
 
 
     saferQueryPhysicalMemory: boolean=true;
@@ -276,23 +268,23 @@ var hdevice: thandle=INVALID_HANDLE_VALUE; //handle to my the device driver
 function CTL_CODE(DeviceType, Func, Method, Access : integer) : integer;
 function IsValidHandle(hProcess:THandle):BOOL; stdcall;
 function IsDBKHandle(hProcess:THandle):BOOL; stdcall;
-Function {OpenProcess}OP(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwProcessId:DWORD):THANDLE; stdcall;
-Function {OpenThread}OT(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwThreadId:DWORD):THANDLE; stdcall;
-function {ReadProcessMemory}RPM(hProcess:THANDLE;lpBaseAddress:pointer;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesRead:PtrUInt):BOOL; stdcall;
-function {ReadProcessMemory64}ReadProcessMemory64(hProcess:THANDLE;lpBaseAddress:UINT64;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesRead:PtrUInt):BOOL; stdcall;
-function {WriteProcessMemory}WPM(hProcess:THANDLE;lpBaseAddress:pointer;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesWritten:PtrUInt):BOOL; stdcall;
+Function OP(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwProcessId:DWORD):THANDLE; stdcall;
+Function OT(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwThreadId:DWORD):THANDLE; stdcall;
+function RPM(hProcess:THANDLE;lpBaseAddress:pointer;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesRead:PtrUInt):BOOL; stdcall;
+function ReadProcessMemory64(hProcess:THANDLE;lpBaseAddress:UINT64;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesRead:PtrUInt):BOOL; stdcall;
+function WPM(hProcess:THANDLE;lpBaseAddress:pointer;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesWritten:PtrUInt):BOOL; stdcall;
 
-function {WriteProcessMemory}WriteProcessMemory64(hProcess:THANDLE;BaseAddress:qword;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesWritten:PtrUInt):BOOL; stdcall;
+function WriteProcessMemory64(hProcess:THANDLE;BaseAddress:qword;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesWritten:PtrUInt):BOOL; stdcall;
 
-function {VirtualQueryEx}VQE(hProcess: THandle; address: pointer; var mbi: _MEMORY_BASIC_INFORMATION; bufsize: DWORD):dword; stdcall;
-Function {NtOpenProcess}NOP(Handle: PHandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
-Function {ZwClose}ZC(Handle: THandle): NTSTATUS; stdcall;
+function VQE(hProcess: THandle; address: pointer; var mbi: _MEMORY_BASIC_INFORMATION; bufsize: DWORD):dword; stdcall;
+Function NOP(Handle: PHandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
+Function ZC(Handle: THandle): NTSTATUS; stdcall;
 
 function DBK_NtQueryInformationProcess(ProcessHandle: HANDLE; ProcessInformationClass: PROCESSINFOCLASS; ProcessInformation: PVOID; ProcessInformationLength: ULONG; ReturnLength: PULONG): NTSTATUS; stdcall;
 function DBK_NtReadVirtualMemory(ProcessHandle : HANDLE; BaseAddress : PVOID; Buffer : PVOID; BufferLength : ULONG; ReturnLength : PSIZE_T): NTSTATUS; stdcall;
 
-Function {NtOpenThread}NtOT(var Handle: THandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
-Function {VirtualAllocEx}VAE(hProcess: THandle; lpAddress: Pointer; dwSize, flAllocationType: DWORD; flProtect: DWORD): Pointer; stdcall;
+Function NtOT(var Handle: THandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
+Function VAE(hProcess: THandle; lpAddress: Pointer; dwSize, flAllocationType: DWORD; flProtect: DWORD): Pointer; stdcall;
 Function CreateRemoteAPC(threadid: dword; lpStartAddress: TFNAPCProc): THandle; stdcall;
 
 
@@ -309,12 +301,11 @@ function GetMemoryRanges(var ranges: TPhysicalMemoryRanges): boolean;
 function VirtualQueryExPhysical(hProcess: THandle; lpAddress: Pointer; var lpBuffer: TMemoryBasicInformation; dwLength: DWORD): DWORD; stdcall;
 
 
-
 function GetCR4:DWORD; stdcall;
 function GetCR3(hProcess:THANDLE;var CR3:system.QWORD):BOOL; stdcall;
 function GetCR3FromPID(pid: system.QWORD;var CR3:system.QWORD):BOOL; stdcall;
 
-//function SetCR3(hProcess:THANDLE;CR3: DWORD):BOOL; stdcall;
+
 function GetCR0:DWORD; stdcall;
 function GetSDT:PtrUInt; stdcall;
 function GetSDTShadow:PtrUInt; stdcall;
@@ -384,14 +375,6 @@ procedure ultimap2_resetTraceSize;
 function dbk_enabledrm(preferedAltitude: word=0; protectedEProcess: qword=0): boolean;
 function dbk_getPEB(EProcess: qword): QWORD;
 
-{
-const IOCTL_CE_ULTIMAP2_WAITFORDATA   = (IOCTL_UNKNOWN_BASE shl 16) or ($0851 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-const IOCTL_CE_ULTIMAP2_CONTINUE      = (IOCTL_UNKNOWN_BASE shl 16) or ($0852 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-const IOCTL_CE_ULTIMAP2_FLUSH         = (IOCTL_UNKNOWN_BASE shl 16) or ($0853 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-const IOCTL_CE_ULTIMAP2_PAUSE         = (IOCTL_UNKNOWN_BASE shl 16) or ($0854 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-const IOCTL_CE_ULTIMAP2_RESUME        = (IOCTL_UNKNOWN_BASE shl 16) or ($0855 shl 2) or (METHOD_BUFFERED ) or (FILE_RW_ACCESS shl 14);
-
-}
 
 procedure dbk_test;
 
@@ -420,7 +403,6 @@ type TIsWow64Process=function (processhandle: THandle; var isWow: BOOL): BOOL; s
 function DeviceIoControl(hDevice: THandle; dwIoControlCode: DWORD; lpInBuffer: Pointer; nInBufferSize: DWORD; lpOutBuffer: Pointer; nOutBufferSize: DWORD; var lpBytesReturned: DWORD; lpOverlapped: POverlapped): BOOL; stdcall;
 
 function ReadProcessMemory64_Internal(processid:dword;lpBaseAddress:UINT64;lpBuffer:pointer;nSize:DWORD;var NumberOfBytesRead:PtrUInt):BOOL; stdcall;
-
 
 
 var kernel32dll: thandle;
@@ -470,7 +452,7 @@ function DeviceIoControl(hDevice: THandle; dwIoControlCode: DWORD; lpInBuffer: P
 begin
   if hdevice=$fff00fff then
   begin
-    //dbvm handle
+
     result:=SecondaryDeviceIoControl(dwIoControlCode, lpInBuffer, nInBufferSize, lpOutBuffer, nOutBufferSize, lpBytesReturned, lpOverlapped);
   end
   else
@@ -494,7 +476,7 @@ function noIsWow64(processhandle: THandle; var isWow: BOOL): BOOL; stdcall;
 begin
   if @isWow<>nil then
     isWow:=false;
-    
+
   result:=false;
 end;
 
@@ -763,7 +745,7 @@ begin
   OutputDebugString('internal_GetIDTs');
   p:=parameters;
 
-  result:=true; //always true, even if not big enough
+  result:=true;
   if p^.currentindex>=p^.maxidts then exit;
 
   p^.idtstore[p^.currentindex]:=GetIDTCurrentThread;
@@ -809,7 +791,6 @@ begin
       end;
     end;
   end;
-
 
 
 end;
@@ -860,7 +841,7 @@ end;
 
 function GetProcessNameFromID(processid:dword; buffer:pointer;buffersize:dword):integer; stdcall;
 begin
-  //just a simple stub
+
   result:=GetProcessNameFromPEProcess(GetPEProcess(processid),buffer,buffersize);
 end;
 
@@ -915,7 +896,7 @@ begin
         x:=l.processid;
         result:=deviceiocontrol(hdevice,cc,@x,4,@_cr3,8,y,nil);
 
-       // outputdebugstring(pchar('GetCR3: return '+inttohex(_cr3,16)));
+
         if result then CR3:=_cr3 else cr3:=$11223344;
       end;
 
@@ -955,50 +936,25 @@ begin
     x:=pid;
     result:=deviceiocontrol(hdevice,cc,@x,4,@_cr3,8,y,nil);
 
-    //outputdebugstring(pchar('GetCR3: return '+inttohex(_cr3,16)));
 
     if (_cr3 and $fff)>0 then
     begin
-    //  RPM();
-      //windows 10 usermode/kernelmode seperation
+
+
       eprocess:=GetPEProcess(pid);
       if ReadProcessMemory64_Internal(pid, eprocess+$278, @__cr3, 8,z) then
       begin
         if (__cr3 and qword($fffffffffffff000))<>0 then
           _cr3:=__cr3;
-        //else it has no special usermode page (administrator level app)
+
       end;
-      //readProcessMemory(processhandle,  GetPEProcess(pid);
+
     end;
     if result then CR3:=_cr3 else cr3:=0;
   end;
 
 
 end;
-
-
-{function SetCR3(hProcess:THANDLE;CR3: DWORD):BOOL; stdcall;
-var cc:dword;
-    ar: array [0..7] of byte;
-    x:dword;
-    i: integer;
-begin
-  result:=false;
-  if hdevice<>INVALID_HANDLE_VALUE then
-  begin
-    for i:=0 to length(handlelist)-1 do
-      if handlelist[i].processhandle=hProcess then
-      begin
-        cc:=IOCTL_CE_SETCR3;
-        pdword(@ar[0])^:=handlelist[i].processid;
-        pdword(@ar[4])^:=CR3;
-
-        result:=deviceiocontrol(hdevice,cc,@ar[0],4,@ar[0],4,x,nil);
-      end;
-  end;
-end;  }
-
-
 
 
 function DBKSuspendThread(ThreadID:dword):boolean; stdcall;
@@ -1099,7 +1055,6 @@ begin
 end;
 
 
-
 function GetPhysicalAddress(hProcess:THandle;lpBaseAddress:pointer;var Address:qword): BOOL; stdcall;
 type TInputstruct=record
   ProcessID: UINT64;
@@ -1127,7 +1082,7 @@ begin
       begin
         input.ProcessID:=l.processid;
         input.BaseAddress:=ptrUint(lpBaseAddresS);
-//        outputdebugstring(pchar(format('ProcessID(%p)=%x Baseaddress(%p)=%x',[@input.ProcessID, input.processid, @input.BaseAddress, input.baseaddress])));
+
 
         result:=deviceiocontrol(hdevice,cc,@input,sizeof(TInputstruct),@physicaladdress,8,x,nil);
         if result then address:=physicaladdress else address:=0;
@@ -1186,14 +1141,14 @@ begin
         begin
           if buf[i].size<>0 then
           begin
-            //add it.  I'm not 100% sure that this function returns the list sorted. So sort it to be sure
+
             inserted:=false;
 
             setlength(ranges, length(ranges)+1);
 
             for j:=0 to length(ranges)-2 do
             begin
-              if buf[i].base<ranges[j].base then //insert it before this
+              if buf[i].base<ranges[j].base then
               begin
                 for k:=length(ranges)-2 downto j do
                   ranges[k+1]:=ranges[k];
@@ -1205,7 +1160,7 @@ begin
               end;
             end;
 
-            if not inserted then //add to the end
+            if not inserted then
               ranges[length(ranges)-1]:=buf[i];
 
           end;
@@ -1236,14 +1191,14 @@ begin
   begin
     maxaddress:=0;
 
-    //just go from 0 to the last one
+
     if GetMemoryRanges(r) then
     begin
       if length(r)>0 then
         maxaddress:=r[length(r)-1].base+r[length(r)-1].size;
     end;
 
-    if maxaddress=0 then //fallback
+    if maxaddress=0 then
     begin
       GlobalMemoryStatus(buf);
       maxaddress:=buf.dwTotalPhys;
@@ -1261,7 +1216,7 @@ begin
       lpbuffer.Protect:=PAGE_EXECUTE_READWRITE;
       lpbuffer._Type:=MEM_PRIVATE;
 
-      if (ptrUint(lpAddress)<buf.dwTotalPhys) then //smaller than the total amount of memory
+      if (ptrUint(lpAddress)<buf.dwTotalPhys) then
         result:=dwlength;
     end
     else
@@ -1269,7 +1224,7 @@ begin
   end
   else
   begin
-    //safer memory access
+
     if GetMemoryRanges(r) then
     begin
       lpBuffer.BaseAddress:=pointer((ptrUint(lpAddress) div $1000)*$1000);
@@ -1281,7 +1236,7 @@ begin
         begin
           if InRangeX(ptruint(lpAddress), r[i].base, r[i].base+r[i].size-1) then
           begin
-            //found the range
+
             lpbuffer.AllocationBase:=pointer(r[i].base);
             lpbuffer.AllocationProtect:=PAGE_EXECUTE_READWRITE;
             lpbuffer.RegionSize:=r[i].base+r[i].size-ptrUint(lpBuffer.BaseAddress);
@@ -1298,9 +1253,8 @@ begin
         else
           passed:=true;
 
-        if passed then //the current address is smaller than r[i].base
+        if passed then
         begin
-          //not in the list (mark as not commited)
 
 
           if i>0 then
@@ -1336,7 +1290,7 @@ end;
 var ao: array [0..511] of byte;
     input: TInputstruct absolute ao[0];
     cc:dword;
-    
+
     ok: boolean;
     br: dword;
 
@@ -1354,7 +1308,7 @@ begin
 
   result:=false;
   NumberOfByteswritten:=0;
-  //find the hprocess in the handlelist, if it isn't use the normal method (I could of course use NtQueryProcessInformation but it's undocumented and I'm too lazy to dig it up
+
 
   if hdevice<>INVALID_HANDLE_VALUE then
   begin
@@ -1410,14 +1364,13 @@ var ao: array [0..600] of byte;
     mempointer:ptrUint;
     bufpointer:ptrUint;
 begin
-  //processhandle is just there for compatibility in case I want to quickly wrap it over read/writeprocessmemory
+
   if vmx_loaded and (dbvm_version>=$ce00000a) then
   begin
     numberofbytesread:=dbvm_read_physical_memory(qword(lpBaseAddress), lpBuffer, nSize);
     exit(numberofbytesread=nSize);
   end;
 
-  //OutputDebugString('Using normal dbk method');
 
   result:=false;
   numberofbytesread:=0;
@@ -1501,8 +1454,8 @@ end;
 function IsValidHandle(hProcess:THandle):BOOL; stdcall;
 var l: THandleListEntry;
 begin
-  //outputdebugstring('IsValidHandle');
-  result:=true; //not in the list is ok
+
+  result:=true;
   handlemapmrew.Beginread;
   try
     if handlemap.GetData(hProcess,l) then
@@ -1526,7 +1479,7 @@ type TInputstruct=packed record
   startaddress: uint64;
   bytestoread: word;
 end;
-var //ao: array [0..600] of byte; //give it some space
+var
     input: TInputstruct;
     cc:dword;
 
@@ -1539,7 +1492,7 @@ var //ao: array [0..600] of byte; //give it some space
 begin
   result:=false;
   numberofbytesread:=0;
-  //find the hprocess in the handlelist, if it isn't use the normal method (I could of course use NtQueryProcessInformation but it's undocumented and I'm too lazy to dig it up
+
 
   if hdevice<>INVALID_HANDLE_VALUE then
   begin
@@ -1551,7 +1504,7 @@ begin
     while ok do
     begin
       input.processid:=processid;
-      if (mempointer and $fff) > 0 then //uneven
+      if (mempointer and $fff) > 0 then
       begin
         toread:=4096-(mempointer and $fff);
         if toread>(nSize-numberofbytesread) then toread:=nSize-numberofbytesread;
@@ -1590,7 +1543,7 @@ var
 begin
   result:=false;
   numberofbytesread:=0;
-  //find the hprocess in the handlelist, if it isn't use the normal method (I could of course use NtQueryProcessInformation but it's undocumented and I'm too lazy to dig it up
+
 
   if handlemapmrew=nil then exit(windows.ReadProcessMemory(hProcess,pointer(ptrUint(lpBaseAddress)),lpBuffer,nSize,NumberOfBytesRead));
 
@@ -1603,10 +1556,10 @@ begin
     if (hdevice<>INVALID_HANDLE_VALUE) then
       exit(ReadProcessMemory64_Internal(l.processid,lpBaseAddress, lpBuffer, nSize,NumberOfBytesRead));
 
-    if not l.validhandle then exit; //else use the normal method...
+    if not l.validhandle then exit;
   end;
 
-  //not found, or driver not loaded and a valid handle
+
   result:=windows.ReadProcessMemory(hProcess,pointer(ptrUint(lpBaseAddress)),lpBuffer,nSize,NumberOfBytesRead);
 end;
 
@@ -1638,7 +1591,7 @@ var ao: array [0..511] of byte;
 begin
   result:=false;
   NumberOfByteswritten:=0;
-  //find the hprocess in the handlelist, if it isn't use the normal method (I could of course use NtQueryProcessInformation but it's undocumented and I'm too lazy to dig it up
+
 
   handlemapmrew.Beginread;
   validhandle:=handlemap.GetData(hProcess,l);
@@ -1669,7 +1622,7 @@ begin
         bufpointer2:=pointer(bufpointer);
         copymemory(@ao[sizeof(tinputstruct)],bufpointer2,towrite);
 
-//          OutputDebugString(pchar('sizeof(TInputstruct)='+inttostr(sizeof(TInputstruct))));
+
         if not deviceiocontrol(hdevice,cc,@ao[0],512,@ao[0],512,br,nil) then exit;
 
         inc(mempointer,towrite);
@@ -1687,8 +1640,8 @@ begin
     end else if not l.validhandle then exit;
   end;
 
-  //still here
-  if (BaseAddress>=qword($8000000000000000)) and (vmx_enabled and (dbvm_version>=$ce000005)) then //if dbvm is running and it's a kernel accesses use dbvm
+
+  if (BaseAddress>=qword($8000000000000000)) and (vmx_enabled and (dbvm_version>=$ce000005)) then
     result:=dbvm_copyMemory(pointer(BaseAddress), lpBuffer, nSize)
   else
     result:=windows.writeProcessMemory(hProcess,pointer(ptrUint(BaseAddress)),lpBuffer,nSize,NumberOfByteswritten);
@@ -1700,7 +1653,7 @@ var
   validhandle: boolean;
   br: ptruint;
 begin
-  //outputdebugstring('----DBK_NtReadVirtualMemory----');    (don't do this, inf loop)
+
   handlemapMREW.Beginread;
   validhandle:=handlemap.GetData(ProcessHandle, l);
   handlemapMREW.Endread;
@@ -1709,7 +1662,7 @@ begin
   begin
     if hdevice<>INVALID_HANDLE_VALUE then
     begin
-      //read/write using kernelmode rpm
+
       if ReturnLength<>nil then
         br:=returnlength^;
 
@@ -1762,8 +1715,6 @@ begin
   if (handlemapMREW=nil) or (handlemap=nil) then
     exit(oldNtQueryInformationProcess(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength, ReturnLength));
 
-  //if (ProcessHandle=-1) or (ProcessInformationClass<>ProcessBasicInformation) then
-//    exit(oldNtQueryInformationProcess(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength, ReturnLength));
 
   handlemapMREW.Beginread;
   validhandle:=handlemap.GetData(ProcessHandle, l);
@@ -1771,12 +1722,12 @@ begin
 
   if validhandle then
   begin
-//    if not l.validhandle then
+
     begin
 
       outputdebugstring('Using kernelmode NtQueryInformationProcess');
 
-      //try kernelmode
+
       if hdevice<>INVALID_HANDLE_VALUE then
       begin
         cc:=IOCTL_CE_QUERYINFORMATIONPROCESS;
@@ -1787,13 +1738,12 @@ begin
 
         if ProcessInformationLength>65535 then
         begin
-          //too big, possibly some bad code somewhere
+
           OutputDebugString('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Too big!!!!!!!!!!!!!!!!!!!!!!!!!');
           result:=DBK_NtQueryInformationProcess(ProcessHandle, ProcessInformationClass, ProcessInformation, 65535,ReturnLength);
           exit;
         end;
 
-        //still here, so not too big
 
         OutputDebugString('DBK_NtQueryInformationProcess('+inttostr(integer(ProcessInformationClass))+')');
 
@@ -1843,11 +1793,11 @@ begin
     end;
   end;
 
-//  OutputDebugString('Unknown handle. Using original code');
+
   result:=oldNtQueryInformationProcess(ProcessHandle, ProcessInformationClass, ProcessInformation, ProcessInformationLength, ReturnLength);
 end;
 
-function {OpenThread}OT(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwThreadId:DWORD):THANDLE; stdcall;
+function OT(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwThreadId:DWORD):THANDLE; stdcall;
 var
   threadhandle: uint64;
   cc,x: dword;
@@ -1866,7 +1816,7 @@ begin
 end;
 
 
-function {OpenProcess}OP(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwProcessId:DWORD):THANDLE; stdcall;
+function OP(dwDesiredAccess:DWORD;bInheritHandle:BOOL;dwProcessId:DWORD):THANDLE; stdcall;
 var output: record
       Processhandle: uint64;
       Special: byte;
@@ -1885,7 +1835,7 @@ begin
     begin
       cc:=IOCTL_CE_OPENPROCESS;
 
-     // OutputDebugString(inttostr(dwProcessid)+' OpenProcess kernelmode');
+
       if deviceiocontrol(hdevice,cc,@dwProcessId,4,@output,sizeof(output),x,nil) then
       begin
         result:=output.Processhandle;
@@ -1903,20 +1853,7 @@ begin
           handlemapMREW.Endwrite;
         end;
 
-       { z:=NtQueryObject(processhandle, ObjectBasicInformation, @pbi, sizeof(pbi),@x);
-        OutputDebugString(inttostr(dwProcessid)+' NtQueryObject='+inttohex(z,8));
 
-        if z<>0 then
-          result:=0
-        else
-        if pbi.GrantedAccess and (PROCESS_VM_READ or PROCESS_VM_WRITE) <>(PROCESS_VM_READ or PROCESS_VM_WRITE) then
-        begin
-          result:=0;
-          closehandle(processhandle);
-          //OutputDebugString(inttostr(dwProcessid)+' failed access');
-        end;  }
-
-        //OutputDebugString(inttostr(dwProcessid)+' OpenProcess GrantedAccess='+inttohex(pbi.GrantedAccess,8));
       end
       else
       begin
@@ -1929,9 +1866,9 @@ begin
   result:=0;
 {$endif}
 
-  if result=0 then //you can still access memory using the low level stuff, just not normal stuff
+  if result=0 then
   begin
-    //openprocess isn't working
+
 
     result:=InterLockedIncrement(NextPseudoHandle);
     if handlemapmrew.Beginwrite then
@@ -1949,18 +1886,17 @@ begin
   end;
 end;
 
-Function {NtOpenThread}NtOT(var Handle: THandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
+Function NtOT(var Handle: THandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
 begin
   handle:=OT(STANDARD_RIGHTS_REQUIRED or windows.synchronize or $3ff,true,clientid.processid);
   if handle<>0 then result:=0 else result:=$c000000e;
 end;
 
-Function {NtOpenProcess}NOP(Handle: PHandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
+Function NOP(Handle: PHandle; AccessMask: dword; objectattributes: pointer; clientid: PClient_ID):DWORD; stdcall;
 var h: thandle;
 begin
-  //comment this out to fix the c0000008 exception while debugging (do call oldNtOpenProcess)
 
-  //OutputDebugString('NtOpenProcess hook');
+
   if ((hdevice<>INVALID_HANDLE_VALUE) and (clientid<>nil)) and (clientid^.processid<>GetCurrentProcessId) then
   begin
     h:=OP(ifthen<dword>(GetSystemType<=6,$1f0fff, process_all_access),true,clientid^.processid);
@@ -1983,12 +1919,12 @@ begin
     result:=oldNtOpenProcess(Handle, AccessMask, objectattributes, clientid);
 end;
 
-Function {ZwClose}ZC(Handle: THandle): NTSTATUS; stdcall;
+Function ZC(Handle: THandle): NTSTATUS; stdcall;
 var
   hl: PHandleListEntry;
   allow: boolean;
 begin
-  //check if the handle is a kernelmode opened one, and if so, don't
+
   allow:=true;
   if handlemapMREW<>nil then
   begin
@@ -2004,7 +1940,7 @@ begin
 
   if not allow then exit(0);
 
-  //still here
+
   result:=oldZwClose(Handle);
 end;
 
@@ -2017,7 +1953,7 @@ var
   l: THandleListEntry;
   validhandle: boolean;
 begin
-  //OutputDebugString('MarkAllPagesAsNonAccessed');
+
   result:=false;
 
   handlemapMREW.Beginread;
@@ -2028,7 +1964,7 @@ begin
   begin
     if hdevice<>INVALID_HANDLE_VALUE then
     begin
-      //OutputDebugString('going to call IOCTL_CE_STARTACCESMONITOR');
+
 
       input.ProcessID:=l.processid;
       cc:=IOCTL_CE_STARTACCESMONITOR;
@@ -2051,7 +1987,7 @@ var
   l: THandleListEntry;
   validhandle: boolean;
 begin
-  //OutputDebugString('EnumAccessedPages');
+
   result:=0;
   handlemapMREW.Beginread;
   validhandle:=handlemap.GetData(hProcess, l);
@@ -2061,19 +1997,19 @@ begin
   begin
     if hdevice<>INVALID_HANDLE_VALUE then
     begin
-     // OutputDebugString('going to call IOCTL_CE_ENUMACCESSEDMEMORY');
+
 
       input.ProcessID:=l.processid;
       cc:=IOCTL_CE_ENUMACCESSEDMEMORY;
       if deviceiocontrol(hdevice,cc,@input,sizeof(input),@sizeneeded,sizeof(sizeneeded),br,nil) then
       begin
-       // OutputDebugString('sizeneeded='+inttostr(sizeneeded));
+
         result:=sizeneeded;
       end
       else
       begin
         result:=0;
-        //outputdebugstring('EnumAccessedPages:fail');
+
       end;
 
       exit;
@@ -2113,7 +2049,6 @@ begin
 end;
 
 
-
 function EnumAndGetAccessedPages(hProcess: THandle; var r: TPRangeDynArray):integer;
 var
   br,cc: dword;
@@ -2129,15 +2064,14 @@ begin
 
     getmem(ranges, sizeneeded);
 
-  //  OutputDebugString('going to call IOCTL_CE_GETACCESSEDMEMORYLIST');
 
     cc:=IOCTL_CE_GETACCESSEDMEMORYLIST;
     if deviceiocontrol(hdevice,cc,@sizeneeded,sizeof(sizeneeded),ranges,sizeneeded,br,nil) then
     begin
-     // outputdebugstring('after IOCTL_CE_GETACCESSEDMEMORYLIST');
+
       result:=sizeneeded div sizeof(TPRange);
 
-     // outputdebugstring('result='+inttostr(result));
+
       setlength(r, result);
       for i:=0 to result-1 do
         r[result-1-i]:=ranges[i];
@@ -2145,17 +2079,16 @@ begin
     else
     begin
       result:=0;
-     // outputdebugstring('IOCTL_CE_GETACCESSEDMEMORYLIST failed');
+
     end;
 
     freememandnil(ranges);
   end;
 
 
-
 end;
 
-function {VirtualQueryEx}VQE(hProcess: THandle; address: pointer; var mbi: _MEMORY_BASIC_INFORMATION; bufsize: DWORD):dword; stdcall;
+function VQE(hProcess: THandle; address: pointer; var mbi: _MEMORY_BASIC_INFORMATION; bufsize: DWORD):dword; stdcall;
 var
   input: record
     ProcessID: QWORD;
@@ -2203,16 +2136,15 @@ begin
         result:=sizeof(mbi);
       end;
 
-      exit; //we're done here
+      exit;
     end;
   end;
-
 
 
   result:=windows.VirtualQueryEx(hProcess,address,mbi,bufsize);
 end;
 
-Function {VirtualAllocEx}VAE(hProcess: THandle; lpAddress: Pointer; dwSize, flAllocationType: DWORD; flProtect: DWORD): Pointer; stdcall;
+Function VAE(hProcess: THandle; lpAddress: Pointer; dwSize, flAllocationType: DWORD; flProtect: DWORD): Pointer; stdcall;
 var br,cc: dword;
     x: record
       processid: uint64;
@@ -2255,7 +2187,7 @@ begin
     end;
   end;
 
-  //still here
+
   result:=VirtualAllocEx(hprocess,lpAddress,dwSize,flAllocationType,flProtect);
 end;
 
@@ -2265,7 +2197,7 @@ var
 begin
   s:=inttohex(ptrUint(NormalContext),8)+' - '+inttohex(ptrUint(SystemArgument1),8)+' - '+inttohex(ptrUint(SystemArgument2),8);
 
-  //CreateThread(nil,0,systemArgument1,SystemArgument2,false,@tid);
+
   messagebox(0,pchar(s),pchar(rsAPCRules),mb_ok);
 end;
 
@@ -2287,7 +2219,7 @@ begin
 
     cc:=IOCTL_CE_CREATEAPC;
     if deviceiocontrol(hdevice,cc,@x,sizeof(x),nil,0,br,nil) then
-      result:=666 //sorry dude, no threadid returned, and no way of checking if it succeeded or not
+      result:=666
     else
       result:=0;
   end;
@@ -2313,27 +2245,24 @@ begin
     exit;
   end;
 
-//assuming the buffer is at least the size of 50* the biggest struct (threadstruct in this case)
-  //retrieve the processevents
-  //wait for a process create event to be set
+
   setlength(eventarray,2);
   eventarray[0]:=processevent;
   eventarray[1]:=threadevent;
   result:=WaitForMultipleObjects(2,@eventarray[0],false,timeout);
 
-//  result:=WaitForSingleObject(processevent,timeout);
 
   if result<>WAIT_FAILED then
   begin
 
-    //processevent
+
     if (hdevice<>INVALID_HANDLE_VALUE) then
     begin
       cc:=IOCTL_CE_GETPROCESSEVENTS;
       deviceiocontrol(hdevice,cc,processpointer,sizeof(tprocesseventstruct)*50+1,processpointer,sizeof(tprocesseventstruct)*50+1,x,nil);
     end;
 
-    //thread event
+
     if (hdevice<>INVALID_HANDLE_VALUE) then
     begin
       cc:=IOCTL_CE_GETTHREADEVENTS;
@@ -2357,7 +2286,7 @@ begin
   result:=false;
   if (hdevice<>INVALID_HANDLE_VALUE) then
   begin
-    //OutputDebugString('StartProcessWatch');
+
     cc:=IOCTL_CE_STARTPROCESSWATCH;
     result:=deviceiocontrol(hdevice,cc,@openhandles,1,nil,0,x,nil);
   end;
@@ -2408,7 +2337,7 @@ begin
   else
   if dbvm_version>=5 then
   begin
-    //try allocating using dbvm
+
     result:=uint64(dbvm_kernelalloc(size));
   end;
 end;
@@ -2427,7 +2356,6 @@ begin
     deviceiocontrol(hdevice,cc,@x,sizeof(x),@output,sizeof(output),cc,nil);
   end;
 end;
-
 
 
 function MapMemory(address: ptruint; size: dword; frompid: dword=0; topid: dword=0):TMapMemoryResult;
@@ -2537,7 +2465,7 @@ begin
 
   if length(st)<4 then exit;
 
-  if TryStrToQWord('$'+st, d) then exit; //windows BSOD's if it's a hexadecimal value
+  if TryStrToQWord('$'+st, d) then exit;
 
   if (hdevice<>INVALID_HANDLE_VALUE) then
   begin
@@ -2635,7 +2563,7 @@ begin
     result:=false;
 end;
 
-procedure ultimap_flush;   //call this only when the workers are ACTIVE
+procedure ultimap_flush;
 var cc: dword;
 begin
 
@@ -2688,7 +2616,7 @@ begin
     if savetofile then
     begin
       filename:='\DosDevices\'+filename;
-      for i:=1 to length(filename)+1 do //include last byte as well (0 term)
+      for i:=1 to length(filename)+1 do
         input.filename[i-1]:=filename[i];
     end;
 
@@ -2732,7 +2660,7 @@ begin
   end;
 end;
 
-function readMSR(msr: dword): QWORD; //raises an exception if the msr is invalid
+function readMSR(msr: dword): QWORD;
 var
   cc: dword;
   msrvalue: qword;
@@ -2742,7 +2670,7 @@ begin
   if (hdevice<>INVALID_HANDLE_VALUE) then
   begin
     cc:=IOCTL_CE_READMSR;
-    //OutputDebugString(pchar('dbk32functions.pas: Reading from msr '+inttohex(msr,1)));
+
     if deviceiocontrol(hdevice,cc,@msr,sizeof(msr),@msrvalue,sizeof(msrvalue),cc,nil) then
       result:=msrvalue
     else
@@ -2753,7 +2681,7 @@ begin
     if dbvm_version>=$ce000006 then
     begin
       try
-        result:=dbvm_readMSR(msr); //will raise a GPF if it doesn't exist
+        result:=dbvm_readMSR(msr);
       except
       end;
     end
@@ -2855,12 +2783,12 @@ begin
     if not isAMD then
     begin
       OutputDebugString('A');
-      fc:=readMSR($3a); //get IA32_FEATURE_CONTROL
+      fc:=readMSR($3a);
 
       OutputDebugString('B');
       if (fc and 1)=1 then
       begin
-        //the feature control msr is locked
+
         if (fc and (1 shl 2))=0 then
           raise exception.create(rsCouldNotLaunchDbvm);
       end;
@@ -2903,9 +2831,6 @@ begin
     internal_LaunchDBVM(@cpuid);
 
 
-//    foreachcpu(internal_LaunchDBVM,nil);
-
-
   end;
 
   if (cpuid=-1) or (AllCoresHaveDBVMLoaded) then
@@ -2923,13 +2848,13 @@ end;
 
 function RewriteKernel32:boolean; stdcall;
 begin
-  //modifies the code of NtOpenProcess,NtOpenThread,OpenProcess,OpenThread to point to this dll's functions
+
   result:=false;
 end;
 
 function RestoreKernel32: boolean; stdcall;
 begin
-  //
+
   result:=false;
 end;
 
@@ -2950,7 +2875,7 @@ type tinput=record
   activelinkoffset: uint64;
   processnameoffset:uint64;
   debugportoffset:uint64;
-  processevent: uint64; //event handles (driver rev. 10+)
+  processevent: uint64;
   threadevent: uint64;
 end;
 var cc: dword;
@@ -2973,10 +2898,6 @@ begin
     processevent:=CreateEvent(nil,false,false,nil);
     threadevent:=CreateEvent(nil,false,false,nil);
 
-// old method--\/
-//    processevent:=OpenEvent(SYNCHRONIZE,false,pchar(processeventname));
-//    threadevent:=OpenEvent(SYNCHRONIZE,false,pchar(threadeventname));
-
 
     zeromemory(@buf,sizeof(buf));
     buf.address:=address;
@@ -2994,10 +2915,9 @@ begin
     buf.threadevent:=threadevent;
 
 
-    //check if there is a callnumber.txt file in the rootdir, and if so use it
     if fileexists(extractfilepath(driverloc)+'kerneldata.dat') then
     begin
-      //read the file, first 4 bytes is the callnumber of NtUserBuildHwndList_callnumber
+
       try
         callnumberfile:=tfilestream.create(extractfilepath(driverloc)+'kerneldata.dat',fmOpenRead,fmShareDenyNone	);
         try
@@ -3009,7 +2929,7 @@ begin
           callnumberfile.ReadBuffer(MinorVersion,4);
           callnumberfile.ReadBuffer(BuildNumber,4);
           callnumberfile.ReadBuffer(CSDVersion,128);
-        //  a:=comparemem(@CSDVersion[0],@windowsversion.szCSDVersion[0],128);
+
 
           a:=true;
           i:=0;
@@ -3021,8 +2941,8 @@ begin
 
           if (not a) or (majorversion<>windowsversion.dwMajorVersion) or (MinorVersion<>windowsversion.dwMinorVersion) or (buildnumber<>windowsversion.dwBuildNumber) then
           begin
-            //messagebox(0,'It is recommended to run the systemcallretriever since the kerneldata.dat you have is outdated and will not be used. Of course, if this is the systemcallretriever, ignore this message...','Outdated kerneldata.dat',mb_ok);
-//not a valid kerneldata.dat file            
+
+
           end
           else
           begin
@@ -3044,7 +2964,7 @@ begin
 
             debugport:=buf.debugportoffset;
 
-            //----------------Add this part to the file---------
+
             ThreadsProcess:=$220;
             ThreadListEntry:=$3c;
           end;
@@ -3068,67 +2988,15 @@ end;
 
 
 function GetWin32KAddress(var address:ptrUint;var size:dworD):boolean;
-{var need:dword;
-    p: pointer;
-    oldx: dword;
-    x: array of pointer;
-    i,j: integer;
-    count: integer;
-    drivername: pchar;
-    nearest: dword; //nearest other driver (AFTER win32k.sys)
-    }
+
+
 begin
 
 
   result:=false;
-{
-  copymemory(@oldx,@x,4);
-
-  EnumDevicedrivers(nil,0,need);
-  count:=need div 4;
-  getmem(p,need);
-  try
-    if enumDevicedrivers(p,need,need) then
-    begin
-      getmem(drivername,200);
-      copymemory(@x,@p,4);
-      try
-
-        for i:=0 to count-1 do
-        begin
-
-          GetDevicedriverBaseName(x[i],drivername,200);
-          if lowercase(drivername)='win32k.sys' then
-          begin
-            address:=ptrUint(x[i]);
-
-            nearest:=$ffffffff;
-            for j:=0 to count-1 do
-              if (dword(x[j])>dword(x[i])) and (dword(x[j])<nearest) then //it's bigger than winb32k.sys, but closer to it than the last closts I found
-                nearest:=dword(x[j]);
-
-            size:=nearest-address;
-
-            result:=true;
-            exit;
-          end;
-        end;
 
 
-      finally
-        copymemory(@x,@oldx,4);
-
-        freemem(drivername);
-      end;
-
-
-    end;
-  finally
-    freemem(p);
-  end;
-}
 end;
-
 
 
 var hscManager: thandle;
@@ -3138,9 +3006,6 @@ var sav: pchar;
     apppath: pwidechar;
 
 
-
- //   win32kaddress: ptrUint;
- //   win32size:dword;
     servicename,sysfile: widestring;
     ultimapservicename, ultimapsysfile: widestring;
     vmx_p1_txt,vmx_p2_txt,vmx_p3_txt: string;
@@ -3150,7 +3015,6 @@ var sav: pchar;
     driverdat: textfile;
 
 
-//    servicestatus: _service_status;
 procedure DBK32Initialize;
 var le: integer;
 begin
@@ -3171,7 +3035,7 @@ begin
       IsWow64Process(getcurrentprocess,iswow64);
       {$endif}
 
-    //  usealternatedebugmethod:=false;
+
       iamprotected:=false;
       apppath:=nil;
       hSCManager := OpenSCManager(nil, nil, GENERIC_READ or GENERIC_WRITE);
@@ -3245,7 +3109,7 @@ begin
       try
         configure_vmx(strtoint64('$'+vmx_p1_txt), strtoint('$'+vmx_p2_txt), StrToInt64('$'+vmx_p3_txt)  );
       except
-        //couldn't parse the password
+
       end;
 
 
@@ -3259,7 +3123,7 @@ begin
 
       if hscmanager<>0 then
       begin
-        //try loading ultimap
+
         hUltimapService:=0;
         hultimapdevice:=INVALID_HANDLE_VALUE;
 
@@ -3269,24 +3133,24 @@ begin
           if hUltimapService=0 then
           begin
             hUltimapService:=CreateServiceW(
-               hSCManager,           // SCManager database
-               pwidechar(ultimapservicename),   // name of service
-               pwidechar(ultimapservicename),   // name to display
-               SERVICE_ALL_ACCESS,   // desired access
-               SERVICE_KERNEL_DRIVER,// service type
-               SERVICE_DEMAND_START, // start type
-               SERVICE_ERROR_NORMAL, // error control type
-               pwidechar(ultimapdriverloc),     // service's binary
-               nil,                  // no load ordering group
-               nil,                  // no tag identifier
-               nil,                  // no dependencies
-               nil,                  // LocalSystem account
-               nil                   // no password
+               hSCManager,
+               pwidechar(ultimapservicename),
+               pwidechar(ultimapservicename),
+               SERVICE_ALL_ACCESS,
+               SERVICE_KERNEL_DRIVER,
+               SERVICE_DEMAND_START,
+               SERVICE_ERROR_NORMAL,
+               pwidechar(ultimapdriverloc),
+               nil,
+               nil,
+               nil,
+               nil,
+               nil
             );
           end
           else
           begin
-            //make sure the service points to the right file
+
             ChangeServiceConfigW(hultimapservice,
                                 SERVICE_KERNEL_DRIVER,
                                 SERVICE_DEMAND_START,
@@ -3307,7 +3171,7 @@ begin
         begin
           sav:=nil;
 
-          //setup the configuration parameters before starting the driver
+
           reg:=tregistry.Create;
           reg.RootKey:=HKEY_LOCAL_MACHINE;
           if reg.OpenKey('\SYSTEM\CurrentControlSet\Services\'+ultimapservicename,false) then
@@ -3337,30 +3201,28 @@ begin
         end;
 
 
-        //load DBK
-
         hService := OpenServiceW(hSCManager, pwidechar(servicename), SERVICE_ALL_ACCESS);
         if hService=0 then
         begin
           hService:=CreateServiceW(
-             hSCManager,           // SCManager database
-             pwidechar(servicename),   // name of service
-             pwidechar(servicename),   // name to display
-             SERVICE_ALL_ACCESS,   // desired access
-             SERVICE_KERNEL_DRIVER,// service type
-             SERVICE_DEMAND_START, // start type
-             SERVICE_ERROR_NORMAL, // error control type
-             pwidechar(driverloc),     // service's binary
-             nil,                  // no load ordering group
-             nil,                  // no tag identifier
-             nil,                  // no dependencies
-             nil,                  // LocalSystem account
-             nil                   // no password
+             hSCManager,
+             pwidechar(servicename),
+             pwidechar(servicename),
+             SERVICE_ALL_ACCESS,
+             SERVICE_KERNEL_DRIVER,
+             SERVICE_DEMAND_START,
+             SERVICE_ERROR_NORMAL,
+             pwidechar(driverloc),
+             nil,
+             nil,
+             nil,
+             nil,
+             nil
           );
         end
         else
         begin
-          //make sure the service points to the right file
+
           ChangeServiceConfigW(hservice,
                               SERVICE_KERNEL_DRIVER,
                               SERVICE_DEMAND_START,
@@ -3381,7 +3243,7 @@ begin
         begin
           sav:=nil;
 
-          //setup the configuration parameters before starting the driver
+
           reg:=tregistry.Create;
           reg.RootKey:=HKEY_LOCAL_MACHINE;
           if not reg.OpenKey('\SYSTEM\CurrentControlSet\Services\'+servicename,false) then
@@ -3404,7 +3266,7 @@ begin
               if dbvm_version=0 then
                 messagebox(0,PChar(rsPleaseRebootAndPressF8DuringBoot),PChar(rsDbk32Error),MB_ICONERROR or mb_ok);
               failedduetodriversigning:=true;
-            end; //else could already be started
+            end;
 
             if le<>1056 then
             begin
@@ -3474,7 +3336,6 @@ begin
             ShowDriverLoaded;
 
 
-          //Get the address of win32k.sys
           if GetDriverVersion<>currentversion then
           begin
             closehandle(hdevice);
@@ -3485,14 +3346,11 @@ begin
           else
           begin
             InitializeDriver(0,0);
-            {
-            if not InitializeDriver(0,0) then
-              messagebox(0,rsTheDriverFailedToSuccessfullyInitialize,'DBK',MB_ICONERROR or MB_OK);
-              }
+
 
           end;
 
-          //.in case the ultimap driver is missing or fail to load, fall back on DBK (which has the same ioctl values)
+
           if (hdevice<>INVALID_HANDLE_VALUE) and (hUltimapDevice=INVALID_HANDLE_VALUE) then
           begin
             hUltimapDevice:=hDevice;
@@ -3500,7 +3358,7 @@ begin
           end;
         end;
 
-        //successfully initialized, say goodbye to the init params
+
         reg.DeleteValue('A');
         reg.DeleteValue('B');
         reg.DeleteValue('C');
@@ -3518,10 +3376,7 @@ begin
   end;
 
 
-
-
 end;
-
 
 
 var w: thandle;

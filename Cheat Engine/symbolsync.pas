@@ -2,22 +2,6 @@ unit symbolsync;
 
 {$mode ObjFPC}{$H+}
 
-//xml format:
-//<symbols>
-//  <process pid:int name: string>
-//    <symbol name: string address: integer donotsave: boolean size: integer></symbol>
-//    <symbol name: string address: integer donotsave: boolean size: integer></symbol>
-//    ....
-//    <symbollist name: string uniquename: string>
-//      <module name: string address: integer length: integer></module>
-//      <symbol name: string address: integer length: integer modulename: string></symbol>
-//      <symbol name: string address: integer length: integer></symbol>
-//      ...
-//    </symbollist>
-//  </process>
-//  ...
-//</symbols>
-
 
 interface
 
@@ -31,7 +15,7 @@ uses
   {$endif}
   XMLRead, XMLWrite, DOM, NewKernelHandler;
 
-function SyncSymbolsNow(retrieveOnly: boolean=false):boolean; //collect all non-table saved symbols and store them in the symbol database file. Check if the last sync time is higher than the previous one, and if so, load added entries in the (synchronized) symbollist , else write the current symbols to the database and delete older entries that are not there anymore
+function SyncSymbolsNow(retrieveOnly: boolean=false):boolean;
 
 procedure EnableSymbolSyncThread;
 procedure DisableSymbolSyncThread;
@@ -99,7 +83,7 @@ end;
 
 procedure EnableSymbolSyncThread;
 begin
-  DisableSymbolSyncThread; //restart in case the old timer was taking too long
+  DisableSymbolSyncThread;
   symbolSyncThread:=TSymbolSyncThread.create(false);
 end;
 
@@ -110,7 +94,6 @@ begin
 end;
 
 function SyncSymbolsFromNode(n: TDOMNode; HasBeenUpdatedSinceLastSync: boolean): boolean;
-//HasBeenUpdatedSinceLastSync is true when another CE instance has updated the symbols
 
 
 var
@@ -138,9 +121,6 @@ begin
   userdefinedSymbols:=[];
 
 
- // if HasBeenUpdatedSinceLastSync and (n.ChildNodes.Count>0) then
- // begin
-    //read symbols and check which ones are not in and newer than last sync
     for i:=0 to n.ChildNodes.Count-1 do
     begin
       s:=n.ChildNodes[i];
@@ -196,34 +176,25 @@ begin
           newsl.loadFromXML(TDOMElement(s));
 
 
-
         setlength(symbollists,length(symbollists)+1);
         symbollists[length(symbollists)-1]:=newsl;
       end;
     end;
 
-    //all symbols are done reading. Apply the status to the current symbols
+
     if HasBeenUpdatedSinceLastSync then
       result:=symhandler.SyncSymbols(userdefinedSymbols, symbollists, symsync_DontDeleteSymbolsWhenSynchronizing, true)
     else
       result:=symhandler.SyncSymbols(userdefinedSymbols, symbollists, true, false);
 
- // end
- // else
-//    result:=symhandler.SyncSymbols(userdefinedSymbols, symbollists, true, false); //gets the symbols, doesn't write anything
 
-
-
-  if result then //changes where made
+  if result then
   begin
 
-    //reading done, delete the old entries and prepare new entries based on the current state
-    //  n.ChildNodes.free;
+
     while n.ChildNodes.Count>0 do
       n.ChildNodes[0].Free;
 
-
-    //write the userdefined symbols and symbollists to the xml file
 
     for i:=0 to length(userdefinedsymbols)-1 do
     begin
@@ -254,7 +225,7 @@ begin
     symbollists[i].Free;
 end;
 
-function SyncSymbolsNow(retrieveOnly: boolean=false):boolean;  //can be from any thread, or process
+function SyncSymbolsNow(retrieveOnly: boolean=false):boolean;
 var
   symbolpath: string;
   symbolfilepath: string;
@@ -320,7 +291,7 @@ begin
       fs.WriteDword(GetCurrentProcessId);
       break;
     except
-      //try again
+
       sleep(10+random(100));
       inc(trycount);
     end;
@@ -347,7 +318,7 @@ begin
     d.AppendChild(symbolsyncnode);
   end;
 
-  if retrieveonly then //only set when on openprocess
+  if retrieveonly then
   begin
     HasBeenUpdatedSinceLastSync:=true;
 
@@ -359,12 +330,8 @@ begin
   try
 
 
-    //delete process entries that do not exist anymore (or wrong pid)
     pidlookup_init;
 
-
-
-   // outputdebugstring('after processlist');
 
     updated:=false;
     symbolsyncnode:=TDomElement(d.FindNode('symbolsync'));
@@ -418,7 +385,7 @@ begin
 
     if not updated then
     begin
-      //create a new node
+
       pid:=processid;
 
       t:=getpidname(pid);

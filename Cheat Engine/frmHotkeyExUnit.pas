@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TfrmHotkeyEx }
 
   TfrmHotkeyEx = class(TForm)
     Button1: TButton;
@@ -29,19 +28,17 @@ type
     procedure edtHotkeyKeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
   private
-    { private declarations }
-  public
-    { public declarations }
-    newhotkey: tkeycombo;
-  end; 
 
+  public
+
+    newhotkey: tkeycombo;
+  end;
 
 
 implementation
 
 {$R *.lfm}
 
-{ TfrmHotkeyEx }
 
 procedure TfrmHotkeyEx.edtHotkeyKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);

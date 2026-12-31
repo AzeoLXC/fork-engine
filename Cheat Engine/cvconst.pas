@@ -8,7 +8,6 @@ uses
   Classes, SysUtils;
 
 
-
 type
   TBasicType=(
      btNoType = 0,
@@ -65,12 +64,6 @@ type
      SymTagDimension);
 
 
-
-//enum CV_HREG_e
-// Register subset shared by all processor types,
-// must not overlap with any of the ranges below, hence the high values
-
-
 const
     CV_ALLREG_ERR   =   30000;
     CV_ALLREG_TEB   =   30001;
@@ -86,9 +79,6 @@ const
     CV_ALLREG_ENV   =   30011;
     CV_ALLREG_CMDLN =   30012;
 
-
-    //  Register set for the Intel 80x86 and ix86 processor series
-    //  (plus PCODE registers)
 
     CV_REG_NONE     =   0;
     CV_REG_AL       =   1;
@@ -125,20 +115,20 @@ const
     CV_REG_FLAGS    =  32;
     CV_REG_EIP      =  33;
     CV_REG_EFLAGS   =  34;
-    CV_REG_TEMP     =  40;          // PCODE Temp
-    CV_REG_TEMPH    =  41;          // PCODE TempH
-    CV_REG_QUOTE    =  42;          // PCODE Quote
-    CV_REG_PCDR3    =  43;          // PCODE reserved
-    CV_REG_PCDR4    =  44;          // PCODE reserved
-    CV_REG_PCDR5    =  45;          // PCODE reserved
-    CV_REG_PCDR6    =  46;          // PCODE reserved
-    CV_REG_PCDR7    =  47;          // PCODE reserved
-    CV_REG_CR0      =  80;          // CR0 -- control registers
+    CV_REG_TEMP     =  40;
+    CV_REG_TEMPH    =  41;
+    CV_REG_QUOTE    =  42;
+    CV_REG_PCDR3    =  43;
+    CV_REG_PCDR4    =  44;
+    CV_REG_PCDR5    =  45;
+    CV_REG_PCDR6    =  46;
+    CV_REG_PCDR7    =  47;
+    CV_REG_CR0      =  80;
     CV_REG_CR1      =  81;
     CV_REG_CR2      =  82;
     CV_REG_CR3      =  83;
-    CV_REG_CR4      =  84;          // Pentium
-    CV_REG_DR0      =  90;          // Debug register
+    CV_REG_CR4      =  84;
+    CV_REG_DR0      =  90;
     CV_REG_DR1      =  91;
     CV_REG_DR2      =  92;
     CV_REG_DR3      =  93;
@@ -191,7 +181,7 @@ const
     CV_REG_MM6      =  152;
     CV_REG_MM7      =  153;
 
-    CV_REG_XMM0     =  154; // KATMAI registers
+    CV_REG_XMM0     =  154;
     CV_REG_XMM1     =  155;
     CV_REG_XMM2     =  156;
     CV_REG_XMM3     =  157;
@@ -200,7 +190,7 @@ const
     CV_REG_XMM6     =  160;
     CV_REG_XMM7     =  161;
 
-    CV_REG_XMM00    =  162; // KATMAI sub-registers
+    CV_REG_XMM00    =  162;
     CV_REG_XMM01    =  163;
     CV_REG_XMM02    =  164;
     CV_REG_XMM03    =  165;
@@ -251,11 +241,11 @@ const
     CV_REG_XMM6H    =  208;
     CV_REG_XMM7H    =  209;
 
-    CV_REG_MXCSR    =  211; // XMM status register
+    CV_REG_MXCSR    =  211;
 
-    CV_REG_EDXEAX   =  212; // EDX:EAX pair
+    CV_REG_EDXEAX   =  212;
 
-    CV_REG_EMM0L    =  220; // XMM sub-registers (WNI integer)
+    CV_REG_EMM0L    =  220;
     CV_REG_EMM1L    =  221;
     CV_REG_EMM2L    =  222;
     CV_REG_EMM3L    =  223;
@@ -273,7 +263,7 @@ const
     CV_REG_EMM6H    =  234;
     CV_REG_EMM7H    =  235;
 
-    // do not change the order of these regs; first one must be even too
+
     CV_REG_MM00     =  236;
     CV_REG_MM01     =  237;
     CV_REG_MM10     =  238;
@@ -291,9 +281,6 @@ const
     CV_REG_MM70     =  250;
     CV_REG_MM71     =  251;
 
-    //
-    // AMD64 registers
-    //
 
     CV_AMD64_AL       =   1;
     CV_AMD64_CL       =   2;
@@ -329,7 +316,7 @@ const
     CV_AMD64_RIP      =  33;
     CV_AMD64_EFLAGS   =  34;
 
-    // Control registers
+
     CV_AMD64_CR0      =  80;
     CV_AMD64_CR1      =  81;
     CV_AMD64_CR2      =  82;
@@ -337,7 +324,7 @@ const
     CV_AMD64_CR4      =  84;
     CV_AMD64_CR8      =  88;
 
-    // Debug registers
+
     CV_AMD64_DR0      =  90;
     CV_AMD64_DR1      =  91;
     CV_AMD64_DR2      =  92;
@@ -390,7 +377,7 @@ const
     CV_AMD64_MM6      =  152;
     CV_AMD64_MM7      =  153;
 
-    CV_AMD64_XMM0     =  154;   // KATMAI registers
+    CV_AMD64_XMM0     =  154;
     CV_AMD64_XMM1     =  155;
     CV_AMD64_XMM2     =  156;
     CV_AMD64_XMM3     =  157;
@@ -399,7 +386,7 @@ const
     CV_AMD64_XMM6     =  160;
     CV_AMD64_XMM7     =  161;
 
-    CV_AMD64_XMM0_0   =  162;   // KATMAI sub-registers
+    CV_AMD64_XMM0_0   =  162;
     CV_AMD64_XMM0_1   =  163;
     CV_AMD64_XMM0_2   =  164;
     CV_AMD64_XMM0_3   =  165;
@@ -450,9 +437,9 @@ const
     CV_AMD64_XMM6H    =  208;
     CV_AMD64_XMM7H    =  209;
 
-    CV_AMD64_MXCSR    =  211;   // XMM status register
+    CV_AMD64_MXCSR    =  211;
 
-    CV_AMD64_EMM0L    =  220;   // XMM sub-registers (WNI integer)
+    CV_AMD64_EMM0L    =  220;
     CV_AMD64_EMM1L    =  221;
     CV_AMD64_EMM2L    =  222;
     CV_AMD64_EMM3L    =  223;
@@ -470,7 +457,7 @@ const
     CV_AMD64_EMM6H    =  234;
     CV_AMD64_EMM7H    =  235;
 
-    // do not change the order of these regs; first one must be even too
+
     CV_AMD64_MM00     =  236;
     CV_AMD64_MM01     =  237;
     CV_AMD64_MM10     =  238;
@@ -488,8 +475,8 @@ const
     CV_AMD64_MM70     =  250;
     CV_AMD64_MM71     =  251;
 
-    // Extended KATMAI registers
-    CV_AMD64_XMM8     =  252;   // KATMAI registers
+
+    CV_AMD64_XMM8     =  252;
     CV_AMD64_XMM9     =  253;
     CV_AMD64_XMM10    =  254;
     CV_AMD64_XMM11    =  255;
@@ -498,7 +485,7 @@ const
     CV_AMD64_XMM14    =  258;
     CV_AMD64_XMM15    =  259;
 
-    CV_AMD64_XMM8_0   =  260;   // KATMAI sub-registers
+    CV_AMD64_XMM8_0   =  260;
     CV_AMD64_XMM8_1   =  261;
     CV_AMD64_XMM8_2   =  262;
     CV_AMD64_XMM8_3   =  263;
@@ -549,7 +536,7 @@ const
     CV_AMD64_XMM14H   =  306;
     CV_AMD64_XMM15H   =  307;
 
-    CV_AMD64_EMM8L    =  308;   // XMM sub-registers (WNI integer)
+    CV_AMD64_EMM8L    =  308;
     CV_AMD64_EMM9L    =  309;
     CV_AMD64_EMM10L   =  310;
     CV_AMD64_EMM11L   =  311;
@@ -567,13 +554,13 @@ const
     CV_AMD64_EMM14H   =  322;
     CV_AMD64_EMM15H   =  323;
 
-    // Low byte forms of some standard registers
+
     CV_AMD64_SIL      =  324;
     CV_AMD64_DIL      =  325;
     CV_AMD64_BPL      =  326;
     CV_AMD64_SPL      =  327;
 
-    // 64-bit regular registers
+
     CV_AMD64_RAX      =  328;
     CV_AMD64_RBX      =  329;
     CV_AMD64_RCX      =  330;
@@ -583,7 +570,7 @@ const
     CV_AMD64_RBP      =  334;
     CV_AMD64_RSP      =  335;
 
-    // 64-bit integer registers with 8-; 16-; and 32-bit forms (B; W; and D)
+
     CV_AMD64_R8       =  336;
     CV_AMD64_R9       =  337;
     CV_AMD64_R10      =  338;

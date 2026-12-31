@@ -165,8 +165,6 @@ begin
 end;
 
 
-{}
-
 function TIpList.getCount: integer;
 begin
   result:=ipinfo.count;
@@ -179,7 +177,6 @@ begin
   else
     result:=nil;
 end;
-
 
 
 procedure TIpList.addIpInfo(sender: tobject);
@@ -236,7 +233,6 @@ begin
       currentipinfo.edtPassword.Constraints.MaxWidth:=canvas.TextWidth(' XXXXXXXXX ');
     end;
 
-//    height:=btnAdd.top+btnAdd.height+4;
 
   finally
     resizingmyself:=false;
@@ -296,10 +292,6 @@ begin
     pnlHPPS.ChildSizing.Layout:=cclLeftToRightThenTopToBottom;
     pnlHPPS.autosize:=true;
 
-    //pnlHPPS.color:=$ff0000;
-
-
-    //width:=twincontrol(TheOwner).ClientWidth;
 
     btnAdd:=tbutton.create(self);
     btnRemove:=tbutton.create(self);
@@ -343,7 +335,6 @@ begin
     pnlHPPS.AnchorSideLeft.Side:=asrLeft;
 
 
-
     btnAdd.AnchorSideTop.control:=pnlHPPS;
     btnAdd.AnchorSideTop.Side:=asrbottom;
     btnAdd.AnchorSideLeft.control:=self;
@@ -358,11 +349,8 @@ begin
     btnRemove.BorderSpacing.Left:=4;
 
 
-
-
     autosize:=true;
 
-    //color:=$00ff00;
 
     addIpInfo(self);
   end;

@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmAAEditPrefs }
 
   TfrmAAEditPrefs = class(TForm)
     cbFontQuality: TComboBox;
@@ -41,7 +40,7 @@ type
     procedure FormShow(Sender: TObject);
     procedure Panel1Click(Sender: TObject);
   private
-    { Private declarations }
+
     fSynEdit: TCustomSynEdit;
     oldsettings: record
       font: tfont;
@@ -52,7 +51,7 @@ type
     end;
 
   public
-    { Public declarations }
+
     function execute(synedit: TCustomSynEdit): boolean;
   end;
 
@@ -69,14 +68,14 @@ begin
 
   cbFontQuality.ItemIndex:=integer(fSynEdit.Font.Quality);
 
-  //save all parameters that could get changed
+
   oldsettings.font.Assign(fSynEdit.Font);
   oldsettings.showlinenumbers:=fSynEdit.Gutter.LineNumberPart.Visible;
   oldsettings.showgutter:=fSynEdit.Gutter.Visible;
   oldsettings.options:=fSynEdit.options;
   oldsettings.tabwidth:=fSynEdit.TabWidth;
 
-  //setup GUI
+
   cbShowLineNumbers.Checked:=fSynEdit.Gutter.linenumberpart.visible;
   cbShowGutter.Checked:=fSynEdit.Gutter.Visible;
   cbSmartTab.Checked:=eoSmartTabs in fSynEdit.Options;
@@ -85,10 +84,9 @@ begin
   btnFont.Caption:=fontdialog1.Font.Name+' '+inttostr(fontdialog1.Font.Size);
 
 
-  //show form
   result:=showmodal=mrok;
 
-  if not result then //undo all changes
+  if not result then
   begin
     fsynedit.font.Assign(oldsettings.font);
     fsynedit.Gutter.linenumberpart.visible:=oldsettings.showlinenumbers;
@@ -96,7 +94,7 @@ begin
     fsynedit.Options:=oldsettings.options;
     fSynEdit.TabWidth:=oldsettings.tabwidth;
   end;
-  //else leave it and let the caller save to registry, ini, or whatever
+
 end;
 
 procedure TfrmAAEditPrefs.btnFontClick(Sender: TObject);
@@ -175,5 +173,4 @@ initialization
   {$i frmAAEditPrefsUnit.lrs}
 
 end.
-
 

@@ -71,25 +71,25 @@ begin
       begin
         if ((sectionHeaders[i]._Type=SHT_SYMTAB) or (sectionHeaders[i]._Type=SHT_DYNSYM)) and (sectionHeaders[i].Size>0) then
         begin
-          if sectionheaders[i].EntSize<>sizeof(TElf32Symbol) then continue; //invalid data
-          if sectionheaders[i].Link>=ELFHeader.SectHdrNum then continue; //invalid
+          if sectionheaders[i].EntSize<>sizeof(TElf32Symbol) then continue;
+          if sectionheaders[i].Link>=ELFHeader.SectHdrNum then continue;
 
           getmem(symboltable, sectionHeaders[i].size);
           try
             if readProcessMemory(processhandle, pointer(modulebase+sectionheaders[i].Offset), symboltable, sectionheaders[i].Size, br)=false then continue;
 
-            //get the stringtable of this section
+
             if sectionHeaders[sectionheaders[i].Link]._Type=SHT_STRTAB then
               loadStringTable32(modulebase, sectionheaders, stringtable, sectionheaders[i].Link);
 
-            if stringtable[sectionHeaders[i].Link]=nil then continue; //no stringdata
+            if stringtable[sectionHeaders[i].Link]=nil then continue;
 
             maxindex:=sectionHeaders[i].Size div sectionheaders[i].EntSize;
             for j:=0 to maxindex-1 do
             begin
               if symbolTable[j].Value=0 then continue;
 
-              //char *symbolname=(char *)&stringTable[sectionHeaders[i].sh_link][symbolTable[j].st_name];
+
               name:=@(stringTable[sectionHeaders[i].Link][symbolTable[j].Name]);
               address:=modulebase+symboltable[j].value;
 
@@ -160,25 +160,25 @@ begin
       begin
         if ((sectionHeaders[i]._Type=SHT_SYMTAB) or (sectionHeaders[i]._Type=SHT_DYNSYM)) and (sectionHeaders[i].Size>0) then
         begin
-          if sectionheaders[i].EntSize<>sizeof(TElf64Symbol) then continue; //invalid data
-          if sectionheaders[i].Link>=ELFHeader.SectHdrNum then continue; //invalid
+          if sectionheaders[i].EntSize<>sizeof(TElf64Symbol) then continue;
+          if sectionheaders[i].Link>=ELFHeader.SectHdrNum then continue;
 
           getmem(symboltable, sectionHeaders[i].size);
           try
             if readProcessMemory(processhandle, pointer(modulebase+sectionheaders[i].Offset), symboltable, sectionheaders[i].Size, br)=false then continue;
 
-            //get the stringtable of this section
+
             if sectionHeaders[sectionheaders[i].Link]._Type=SHT_STRTAB then
               loadStringTable64(modulebase, sectionheaders, stringtable, sectionheaders[i].Link);
 
-            if stringtable[sectionHeaders[i].Link]=nil then continue; //no stringdata
+            if stringtable[sectionHeaders[i].Link]=nil then continue;
 
             maxindex:=sectionHeaders[i].Size div sectionheaders[i].EntSize;
             for j:=0 to maxindex-1 do
             begin
               if symbolTable[j].Value=0 then continue;
 
-              //char *symbolname=(char *)&stringTable[sectionHeaders[i].sh_link][symbolTable[j].st_name];
+
               name:=@(stringTable[sectionHeaders[i].Link][symbolTable[j].Name]);
               address:=modulebase+symboltable[j].value;
 

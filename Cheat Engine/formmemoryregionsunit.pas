@@ -25,7 +25,6 @@ type
 
 type
 
-  { TFormMemoryRegions }
 
   TFormMemoryRegions = class(TForm)
     Button1: TButton;
@@ -52,9 +51,9 @@ type
     procedure ListView1DblClick(Sender: TObject);
     procedure PopupMenu1Popup(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var
@@ -63,27 +62,8 @@ var
 type
   TGetMappedFileName=function (hProcess: HANDLE; lpv: LPVOID; lpFilename: LPTSTR; nSize: DWORD): DWORD; stdcall;
 
- { TWIN32_MEMORY_REGION_INFORMATION=record
-    AllocationBase: pointer;
-    AllocatioinProtect: DWORD;
-    Flags: DWORD;
-    RegionSize: SIZE_T;
-    CommitSize: SIZE_T;
-  end;
-  PWIN32_MEMORY_REGION_INFORMATION=^TWIN32_MEMORY_REGION_INFORMATION;
-
-  const
-    MF_Private=1 shl 1;
-    MF_MappedDataFile=1 shl 2;
-    MF_MappedImage=1 shl 3;
-    MF_MappedPageFile=1 shl 4;
-    MF_MappedPhysical=1 shl 5;
-    MF_DirectMapped=1 shl 6;      }
-
 
 var GetMappedFileName: TGetMappedFileName;
-    //QueryVirtualMemoryInformation: function(hProcess: HANDLE; address: LPVOID; class0: dword; meminfo: PWIN32_MEMORY_REGION_INFORMATION; meminfosize: size_t; out returnsize: size_t): boolean;
-
 
 
 implementation
@@ -127,8 +107,7 @@ var address: PtrUInt;
 
     kernelmode: boolean=false;
 
-  {  meminfo: TWIN32_MEMORY_REGION_INFORMATION;
-    meminfosize: size_t; }
+
     li: TListitem;
     mi: PMoreInfo;
 begin
@@ -147,7 +126,7 @@ begin
 
     listview1.Clear;
 
-    //query the process for the memory regions
+
     address:=0;
     mbi.RegionSize:=$1000;
 
@@ -211,22 +190,11 @@ begin
       if mbi._Type=MEM_PRIVATE	then li.SubItems.add(rsPrivate) else
       li.SubItems.add('-');
 
-      // regionlist.Items.Add(str);
 
       li.SubItems.add(inttohex(mbi.regionsize,1));
 
-     // if mbi._Type=MEM_MAPPED then
-     { if assigned(QueryVirtualMemoryInformation) then
-      begin
-        meminfosize:=sizeof(meminfo);
-        if QueryVirtualMemoryInformation(processhandle, mbi.BaseAddress,0, @meminfo, sizeof(meminfo),meminfosize) then
-        begin
-          mappedfilename:=inttohex(meminfo.Flags,1)+mappedfilename;
-        end;
-      end; }
 
       li.SubItems.Add(mappedfilename);
-
 
 
       inc(address,mbi.RegionSize);
@@ -366,7 +334,7 @@ begin
 
       if listview1.Items[i].Selected then
       begin
-        //find a free slot
+
         while (nr<10000) and (fileexists(savedialog1.FileName+'.m'+format('%.4d',[nr]))) do inc(nr);
 
         if nr=10000 then raise exception.Create(rsThereIsNoFreeSlot);
@@ -411,7 +379,7 @@ begin
   for i:=0 to listview1.Items.Count-1 do
     if listview1.Items[i].Selected then
     begin
-      //change this memory's protection
+
       MakeWritable(PMoreInfo(listview1.Items[i].Data)^.address,PMoreInfo(listview1.Items[i].Data)^.size,copyonwrite);
     end;
 
@@ -452,10 +420,8 @@ begin
   psapi:=LoadLibrary('psapi.dll');
 
   GetMappedFileName:=GetProcAddress(psapi,'GetMappedFileNameA');
-     {
-  m:=LoadLibrary('Api-ms-win-core-memory-l1-1-4.dll');
-  if m<>0 then
-    QueryVirtualMemoryInformation:=GetProcAddress(m,'QueryVirtualMemoryInformation');  }
+
+
   {$endif}
 end;
 

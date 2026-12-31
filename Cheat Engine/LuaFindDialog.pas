@@ -70,7 +70,7 @@ end;
 
 procedure finddialog_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
-  //only export "execute" the rest is already published
+
   commondialog_addMetaData(L, metatable, userdata);
   luaclass_addPropertyToTable(L, metatable, userdata, 'Left', finddialog_getLeft, finddialog_setLeft);
   luaclass_addPropertyToTable(L, metatable, userdata, 'Top', finddialog_getTop, finddialog_setTop);

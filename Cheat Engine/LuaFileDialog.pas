@@ -22,7 +22,7 @@ end;
 
 procedure filedialog_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
-  //only export "Files", the rest is already published (and Execute is part of commondialog)
+
   commondialog_addMetaData(L, metatable, userdata);
   Luaclass_addPropertyToTable(L, metatable, userdata, 'Files', filedialog_getFiles, nil);
 end;

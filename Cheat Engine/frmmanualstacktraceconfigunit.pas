@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmManualStacktraceConfig }
 
   TfrmManualStacktraceConfig = class(TForm)
     btnCancel: TButton;
@@ -32,9 +31,9 @@ type
     Panel1: TPanel;
     procedure btnOKClick(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     eip: ptruint;
     esp: ptruint;
     ebp: ptruint;
@@ -49,7 +48,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmManualStacktraceConfig }
 
 uses symbolhandler;
 

@@ -25,10 +25,10 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
 
   public
-    { Public declarations }
+
   end;
 
 var
@@ -104,7 +104,7 @@ end;
 procedure TForm7.Button1Click(Sender: TObject);
 var j,k,l: integer;
 begin
-  //set new value
+
   j:=i^;
   k:=random(1000);
   l:=0;
@@ -142,7 +142,7 @@ begin
 
   oldp:=i;
 
-  getmem(i,4); //don't free else it's too easy
+  getmem(i,4);
   i^:=random(1000);
   label1.caption:=IntToStr(i^);
   label1.Repaint;
@@ -168,7 +168,7 @@ begin
 
   label2.visible:=false;
 
-  //check if it is 5000
+
   if i^=5000 then
   begin
     if i=oldp then
@@ -183,7 +183,7 @@ begin
   {$O+}
   j:=0;
   {$O-}
-  //if j=1 then beep;
+
 
   button3.visible:=true;
 
@@ -198,7 +198,7 @@ begin
   k:=1+random(10);
   while k>0 do
   begin
-    getmem(i,4); //got to love memory leaks. (but at least it's a good test)
+    getmem(i,4);
     dec(k);
   end;
   i^:=100;

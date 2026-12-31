@@ -40,14 +40,14 @@ begin
   metatable:=lua_gettop(L);
 
   try
-    //now cleanup the callers
+
 
     if (c is TCustomForm) and assigned(TCustomForm(c).OnDestroy) then
     begin
       try
         TCustomForm(c).OnDestroy(c);
       except
-        //don't care
+
       end;
       TCustomForm(c):=nil;
     end;
@@ -79,10 +79,10 @@ begin
   if lua_type(L, metatable)=LUA_TTABLE then
   begin
     lua_pushstring(L, '__autodestroy');
-    lua_pushboolean(L, false); //make it so it doesn't need to be destroyed (again)
+    lua_pushboolean(L, false);
     lua_settable(L, metatable);
 
-    lua_pushstring(L, '__destroyed'); //it has been destroyed, but the luaside needs to garbage collect it still
+    lua_pushstring(L, '__destroyed');
     lua_pushboolean(L, true);
     lua_settable(L, metatable);
   end;
@@ -122,7 +122,7 @@ end;
 
 procedure object_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
-  //no parent class metadata to add
+
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getClassName', object_getClassName);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'fieldAddress', object_fieldAddress);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'methodAddress', object_methodAddress);
@@ -192,14 +192,8 @@ begin
     if pinfo<>nil then
     begin
       result:=1;
-      { possible types:
-      tkUnknown,tkInteger,tkChar,tkEnumeration,tkFloat,
-                         tkSet,tkMethod,tkSString,tkLString,tkAString,
-                         tkWString,tkVariant,tkArray,tkRecord,tkInterface,
-                         tkClass,tkObject,tkWChar,tkBool,tkInt64,tkQWord,
-                         tkDynArray,tkInterfaceRaw,tkProcVar,tkUString,tkUChar,
-                         tkHelper
-      }
+
+
       kind:=pinfo^.PropType.Kind;
       case kind of
         tkInteger,tkInt64,tkQWord: lua_pushinteger(L, GetPropValue(c, p,false));
@@ -269,16 +263,12 @@ begin
       pinfo:=GetPropInfo(c, p);
       if pinfo<>nil then
       begin
-        //it's a published property
+
         case pinfo.PropType.Kind of
           tkInteger,tkInt64,tkQWord:
           begin
-            //if lua_type(L,3)=LUA_TSTRING then
-            //begin
-              //expected an integer, but got a string
-              //SetPropValue(c, p, symhandler.getAddressFromName(Lua_ToString(L, 3)));
-           // end
-            //else
+
+
               try
                 SetPropValue(c, p, v);
               except
@@ -312,7 +302,7 @@ begin
       end
       else
       begin
-        //not a property
+
         lua_getmetatable(L, 1);
         metatable:=lua_gettop(L);
 
@@ -330,7 +320,6 @@ begin
 end;
 
 
-//6.2 only
 function getMethodProperty(L: PLua_state): integer; cdecl;
 var parameters: integer;
   c: tobject;
@@ -387,11 +376,9 @@ begin
     lua_pop(L, lua_gettop(L));
 
 
-
-
 end;
 
-//6.2- only
+
 function setMethodProperty(L: PLua_state): integer; cdecl;
 var parameters: integer;
   c: tobject;
@@ -433,7 +420,7 @@ begin
     else
     if lua_isnil(L,3) then
     begin
-      //special case. nil the event
+
       lua_pop(L, lua_gettop(L));
       m.code:=nil;
       m.data:=nil;
@@ -445,11 +432,11 @@ begin
 
     lua_pop(L, lua_gettop(L));
 
-    //look up the info of this property
+
     pi:=GetPropInfo(c,p);
     if (pi<>nil) and (pi.proptype<>nil) and (pi.PropType.Kind=tkMethod) then
     begin
-      //it's a valid method property
+
       if pi.PropType.Name ='TNotifyEvent' then
         m:=tmethod(TNotifyEvent(lc.NotifyEvent))
       else
@@ -508,7 +495,7 @@ begin
 end;
 
 initialization
-  luaclass_register(TObject, object_addMetaData); //so it will ALWAYS find at least one thing
+  luaclass_register(TObject, object_addMetaData);
 
 end.
 

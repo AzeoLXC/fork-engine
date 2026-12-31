@@ -5,11 +5,9 @@ unit DisAssemblerARM32;
 {$WARN 3177 off : Some fields coming after "$1" were not initialized}
 interface
 
-//last update at :a7
 
 uses
   Classes, SysUtils, LastDisassembleData;
-
 
 
 type
@@ -27,50 +25,48 @@ type
 
   TIndexedParameter=(ind_no, ind_index, ind_stop, ind_stopexp, ind_single, ind_singleexp);
   TArm32ParameterType=(pt_rreg,
-                       pt_rreg_ex, //register with a !
-                       pt_coproc, //p0,p1, p2, ...
+                       pt_rreg_ex,
+                       pt_coproc,
                        pt_crreg,
-                       pt_signedrreg, //can come with a + or - in front
+                       pt_signedrreg,
                        pt_shift5,
-                       pt_shifttype, //extra is offset of register (usually offset+3)
+                       pt_shifttype,
                        pt_const,
-                       pt_neglabel, //(const)label that points backwards from PC
+                       pt_neglabel,
                        pt_poslabel,
-                       pt_label, //same as neg/pos but extra field has the signed bit
-                       pt_signed_label,  //maxval determines the msb, and extra the amount of bits to shift (2)
-                       pt_signed_imm8_shl2, //imm8 with a U bit in extra
-                       pt_signed_imm12, //imm12 with a U bit in extra.  (if U=0 then nagative, else positive)
+                       pt_label,
+                       pt_signed_label,
+                       pt_signed_imm8_shl2,
+                       pt_signed_imm12,
 
-                       pt_imm16_4_12, //imm16 value split up in 2 blocks.  block 1 is 4 bits, block2=12 bits
+                       pt_imm16_4_12,
                        pt_imm16_12_4,
-                       pt_imm,  //normal imm value, no split etc...     (bitsize is determined by maxval)
-                       pt_imm8LH, //imm8 value split up in 2 blocks of 4 bits. (offset is encoded using bytes. byte 0 is l offset, byte 1 is h offset)  Extra is the "add" bit
-                       pt_imm8LH_label, //same as imm8 but shows the destinationaddress based on the pc reg
+                       pt_imm,
+                       pt_imm8LH,
+                       pt_imm8LH_label,
                        pt_ap_reg,
                        pt_cpsr_reg,
                        pt_spsr_reg,
-                       pt_apsr, //just the text apsr
-                       pt_spsr, //spsr ^
-
+                       pt_apsr,
+                       pt_spsr,
 
 
                        pt_bankedreg,
                        pt_bankedreg_spsr,
                        pt_rotatex8,
-                       pt_reglist16, //bitlist for registers. extra contaisn the minimum amount of bits that must be set to be allowed for encoding
-                       pt_reglist16_x, //same as pt_reglist16 but has a ^ at the end
-                       pt_reglist_reg //bitlist with just 1 register encoded in a register
+                       pt_reglist16,
+                       pt_reglist16_x,
+                       pt_reglist_reg
                        );
-
 
 
   TAParameters=record
     ptype: TArm32ParameterType;
-    offset: dword; //binary position  (in case of imm2/pt_reglist_*: offset is a 32-bit bitmask and assumed concatenated from left to right)
+    offset: dword;
     maxval: dword;
-    extra:  qword; //extra data for paramtypes
+    extra:  qword;
     optional: boolean;
-    defvalue: integer; //in case of optional
+    defvalue: integer;
     index: TIndexedParameter;
   end;
 
@@ -78,8 +74,8 @@ type
 
   TInstructionUse=(iuBoth=0, iuAssembler=1, iuDisassembler=2);
 
-  TOpcodeAdditions=(opa_s20, //opcode followed by S if bit20 is 1  (ANDSEQ)
-                    opa_cond //opcode followed by conditional (EQ, NZ, etc...)
+  TOpcodeAdditions=(opa_s20,
+                    opa_cond
 
 
                     );
@@ -115,7 +111,7 @@ type
     function ParseParametersForDisassembler(plist: TAParametersList): boolean;
     function ScanOpcodeList(const list: topcodearray): boolean;
     function ScanGroupList(const list: TInstructionGroupArray): boolean;
-    //assembler
+
     function ParseParameterForAssembler(param:TAParameters; paramstr: string): boolean;
     function GuessTypes(param: string): TArm32ParameterTypes;
   public
@@ -130,8 +126,6 @@ type
   {$endif}
 
 
-
-
 implementation
 
 {$ifndef armdev}
@@ -143,20 +137,6 @@ uses StringHashList, math, windows, Rtti, RttiUtils, TypInfo;
 const
   ArmRegisters : array [0..15] of string=('R0','R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','FP','IP','SP','LR','PC');
   ArmConditions: array [0..15] of string=('EQ','NE','CS', 'CC', 'MI', 'PL', 'VS', 'VC', 'HI', 'LS', 'GE', 'LT', 'GT', 'LE', '','NV');
-
-
-
-//  ArmInstructionsBase: array [0..6] of  ...
-//    0:ArmInstructionsUnused [0..0]
-//    1:ArmInstructionsSystem: ...
-//    2:ArmInstructionsDataProcessing: .8..
-
-//example:
-//191c: 4a c9 46 f9   ldr     x10, [x10, #3472]
-//f946c94a=11111001010001101100100101001010  = Load/store register (unsigned immediate)   , unsigned offset variant
-//LDR <Xt>, [<Xn|SP>{, #<pimm>}]
-
-//
 
 
   ArmInstructionsDataProcessingImmediate: array of TOpcode=(
@@ -212,7 +192,6 @@ const
     (mnemonic:'BIC';  additions:[opa_s20, opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_rreg; offset:0),(ptype:pt_shift5; offset:5; maxval: 63; extra:0; optional:true)); mask: %00001111111000000000000000010000; value: %00000001110000000000000000000000),
     (mnemonic:'MVN';  additions:[opa_s20, opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:0),(ptype:pt_shift5; offset:5; maxval: 63; extra:0; optional:true));                            mask: %00001111111011110000000000010000; value: %00000001111000000000000000000000)
   );
-
 
 
   ArmInstructionsSaturatingAddonAndSubtraction: array of TOpcode=(
@@ -300,9 +279,9 @@ const
   );
 
   ArmInstructionsExtraLoadStoreInstructions: array of TOpcode=(
-    (mnemonic:'STRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23));                                                mask: %00001111011100000000111111110000; value: %00000000000000000000000010110000), //post-index (index=false, wback=true (p=0))
-    (mnemonic:'STRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000111111110000; value: %00000001000000000000000010110000), //offset (index=true, wback=false)
-    (mnemonic:'STRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000111111110000; value: %00000001001000000000000010110000), //pre-index (index=true, wback=true (w=1))
+    (mnemonic:'STRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23));                                                mask: %00001111011100000000111111110000; value: %00000000000000000000000010110000),
+    (mnemonic:'STRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000111111110000; value: %00000001000000000000000010110000),
+    (mnemonic:'STRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000111111110000; value: %00000001001000000000000010110000),
 
     (mnemonic:'LDRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23));                                                mask: %00001111011100000000111111110000; value: %00000000000100000000000010110000),
     (mnemonic:'LDRH';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000111111110000; value: %00000001000100000000000010110000),
@@ -335,13 +314,11 @@ const
     (mnemonic:'LDRD';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_imm8LH; offset:0 or (8 shl 8); maxval:15; extra:23; optional:true; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000111111110000; value: %00000001011000000000000011010000),
 
 
-
     (mnemonic:'LDRSB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm8LH_label; offset:0 or (8 shl 8); maxval:15; extra:23; optional:true; defvalue:0));              mask: %00001111011111110000000011110000; value: %00000000010111110000000011010000),
 
     (mnemonic:'LDRSB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm8LH; offset:0 or (8 shl 8); maxval:15; extra:23; optional:true; defvalue:0));                    mask: %00001111011100000000000011110000; value: %00000000010100000000000011010000),
     (mnemonic:'LDRSB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_imm8LH; offset:0 or (8 shl 8); maxval:15; extra:23; optional:true; defvalue:0; index: ind_stop));    mask: %00001111011100000000000011110000; value: %00000001010100000000000011010000),
     (mnemonic:'LDRSB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_imm8LH; offset:0 or (8 shl 8); maxval:15; extra:23; optional:true; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000011110000; value: %00000001011100000000000011010000),
-
 
 
     (mnemonic:'STRD';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23));                                                mask: %00001111011100000000111111110000; value: %00000000000000000000000011110000),
@@ -379,9 +356,6 @@ const
   );
 
 
-
-
-
   ArmInstructionsDataProcessingRegisterShiftedRegister: array of TOpcode=(
     (mnemonic:'AND';  additions:[opa_s20, opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_rreg; offset:0),(ptype:pt_shifttype; offset:5; maxval: 3; extra: 8)); mask: %00001111111000000000000010010000; value: %00000000000000000000000000010000),
     (mnemonic:'EOR';  additions:[opa_s20, opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_rreg; offset:0),(ptype:pt_shifttype; offset:5; maxval: 3; extra: 8)); mask: %00001111111000000000000010010000; value: %00000000001000000000000000010000),
@@ -408,7 +382,6 @@ const
   );
 
 
-
   ArmInstructionsMSRImmediateAndHints: array of TOpcode=(
     (mnemonic:'NOP';  additions:[opa_cond]; params:(); mask: %00001111111111111111111111111111; value: %00000011001000001111000000000000),
     (mnemonic:'YIELD';additions:[opa_cond]; params:(); mask: %00001111111111111111111111111111; value: %00000011001000001111000000000001),
@@ -429,7 +402,6 @@ const
 
     (mnemonic:'PUSH'; additions:[opa_cond]; params:((ptype:pt_reglist_reg; offset:12; maxval:15));                                                                                                                                                                                       mask: %00001111111111110000111111111111; value: %00000101001011010000000000000100),
     (mnemonic:'POP';  additions:[opa_cond]; params:((ptype:pt_reglist_reg; offset:12; maxval:15));                                                                                                                                                                                       mask: %00001111111111110000111111111111; value: %00000100100111010000000000000100),
-
 
 
     (mnemonic:'STR';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm12; offset:0; maxval:4095; extra:23));                                                 mask: %00001111011100000000000000000000; value: %00000100000000000000000000000000),
@@ -460,7 +432,6 @@ const
     (mnemonic:'LDRT';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signedrreg; offset:0; maxval:15; extra:23),(ptype:pt_shift5; offset:5; maxval:63; extra:0; optional:true; defvalue:0));                                                               mask: %00001111011100000000000000000000; value: %00000110001100000000000000000000),
 
 
-    //
     (mnemonic:'STRB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm12; offset:0; maxval:4095; extra:23));                                                                                                                                      mask: %00001111011100000000000000000000; value: %00000100010000000000000000000000),
     (mnemonic:'STRB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm12; offset:0; maxval:4095; extra:23; optional:true; defvalue:0; index: ind_stop));                                                                                           mask: %00001111011100000000000000000000; value: %00000101010000000000000000000000),
     (mnemonic:'STRB';  additions:[opa_cond]; params:((ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm12; offset:0; maxval:4095; extra:23; optional:false; defvalue:0; index: ind_stopexp));                                                                                       mask: %00001111011100000000000000000000; value: %00000101011000000000000000000000),
@@ -639,7 +610,7 @@ const
     (mnemonic:'LDMIB'; additions:[opa_cond]; params:((ptype:pt_rreg; offset:16),(ptype:pt_reglist16; offset:0));     mask: %00001111111100000000000000000000; value: %00001001100100000000000000000000),
     (mnemonic:'LDMIB'; additions:[opa_cond]; params:((ptype:pt_rreg_ex; offset:16),(ptype:pt_reglist16; offset:0));  mask: %00001111111100000000000000000000; value: %00001001101100000000000000000000),
 
-    //                                                                                                            //               pu                                        pu
+
     (mnemonic:'STMDA'; additions:[opa_cond]; params:((ptype:pt_rreg; offset:16),(ptype:pt_reglist16_x; offset:0));   mask: %00001111111100000000000000000000; value: %00001000010000000000000000000000),
     (mnemonic:'STMED'; additions:[opa_cond]; params:((ptype:pt_rreg; offset:16),(ptype:pt_reglist16_x; offset:0));   mask: %00001111111100000000000000000000; value: %00001000010000000000000000000000),
     (mnemonic:'STMDB'; additions:[opa_cond]; params:((ptype:pt_rreg; offset:16),(ptype:pt_reglist16_x; offset:0));   mask: %00001111111100000000000000000000; value: %00001001010000000000000000000000),
@@ -689,35 +660,33 @@ const
 
 
     (mnemonic:'SVC'; additions:[opa_cond]; params:((ptype:pt_imm; offset:0; maxval: $FFFFFF));    mask: %00001111000000000000000000000000; value: %00001111000000000000000000000000),
-                                                                                                                                                                                                                                                                                                                       //      xxxxxxxPUDW0                              xxxxxxxPUDW
-    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100000000000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100001000000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101001000000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101000000000000000000000000), //offset (p=1 w=0)
 
-    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100010000000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100011000000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101011000000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101010000000000000000000000), //offset (p=1 w=0)
+    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100000000000000000000000000),
+    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100001000000000000000000000),
+    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101001000000000000000000000),
+    (mnemonic:'STC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101000000000000000000000000),
 
-                                                                                                                                                                                                                                                                                                                      //      xxxxxxxPUDW1                              xxxxxxxPUDW1
-    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100000100000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100001100000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101001100000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101000100000000000000000000), //offset (p=1 w=0)
-
-    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100010100000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100011100000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101011100000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101010100000000000000000000), //offset (p=1 w=0)
-
-    //LDC (literal)
+    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100010000000000000000000000),
+    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100011000000000000000000000),
+    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101011000000000000000000000),
+    (mnemonic:'STCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101010000000000000000000000),
 
 
-    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                          mask: %00001111011111110000000000000000; value: %00001101000111110000000000000000), //normal    (p=1, w=0, U=*)
-    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                     mask: %00001111111111110000000000000000; value: %00001100100111110000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                          mask: %00001111011111110000000000000000; value: %00001101001111110000000000000000), //normal    (p=1, w=0, U=*)
-    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                     mask: %00001111111111110000000000000000; value: %00001100101111110000000000000000), //unindexed (p=0, w=0, U=1)
+    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100000100000000000000000000),
+    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100001100000000000000000000),
+    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101001100000000000000000000),
+    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101000100000000000000000000),
+
+    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %00001111111100000000000000000000; value: %00001100010100000000000000000000),
+    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %00001111011100000000000000000000; value: %00001100011100000000000000000000),
+    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %00001111011100000000000000000000; value: %00001101011100000000000000000000),
+    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %00001111011100000000000000000000; value: %00001101010100000000000000000000),
+
+
+    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                          mask: %00001111011111110000000000000000; value: %00001101000111110000000000000000),
+    (mnemonic:'LDC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                     mask: %00001111111111110000000000000000; value: %00001100100111110000000000000000),
+    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                          mask: %00001111011111110000000000000000; value: %00001101001111110000000000000000),
+    (mnemonic:'LDCL';additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                     mask: %00001111111111110000000000000000; value: %00001100101111110000000000000000),
     (mnemonic:'MCRR';  additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_imm; offset:4; maxval:$f),(ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_crreg; offset:0));                                                                                                                mask: %00001111111100000000000000000000; value: %00001100010000000000000000000000),
     (mnemonic:'MRRC'; additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_imm; offset:4; maxval:$f),(ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_crreg; offset:0));                                                                                                                 mask: %00001111111100000000000000000000; value: %00001100010100000000000000000000),
     (mnemonic:'CDP';  additions:[opa_cond]; params:((ptype:pt_coproc; offset:8), (ptype:pt_imm; offset:4; maxval:$f),(ptype:pt_crreg; offset:12),(ptype:pt_crreg; offset:16),(ptype:pt_crreg; offset:0),(ptype:pt_imm; offset:5; maxval:7));                                                                            mask: %00001111000000000000000000010000; value: %00001110000000000000000000000000),
@@ -726,60 +695,60 @@ const
   );
 
   ArmInstructionsUnconditionalInstructions: array of TOpcode=(
-                                                                                                                       //        PU1W0                                     PU1W
-    (mnemonic:'SRSDA';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111000010011010000010100000000), //DA P=0, U=0
-    (mnemonic:'SRSDB';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111001010011010000010100000000), //DB P=1, U=0
-    (mnemonic:'SRSIA';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111000110011010000010100000000), //DB P=0, U=1
-    (mnemonic:'SRSIB';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111001110011010000010100000000), //DB P=1, U=1
 
-    (mnemonic:'SRSDA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111000011011010000010100000000), //DA P=0, U=0
-    (mnemonic:'SRSDB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111001011011010000010100000000), //DB P=1, U=0
-    (mnemonic:'SRSIA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111000111011010000010100000000), //DB P=0, U=1
-    (mnemonic:'SRSIB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111001111011010000010100000000), //DB P=1, U=1
+    (mnemonic:'SRSDA';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111000010011010000010100000000),
+    (mnemonic:'SRSDB';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111001010011010000010100000000),
+    (mnemonic:'SRSIA';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111000110011010000010100000000),
+    (mnemonic:'SRSIB';  additions:[]; params:((ptype:pt_rreg; offset:16), (ptype:pt_imm; offset:0; maxval:$1f));   mask: %11111111111111111111111111100000; value: %11111001110011010000010100000000),
 
-      //                                                                                                                      XXXX100PU0W1
-    (mnemonic:'RFEDA';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111000000100000000101000000000), //DA P=0, U=0
-    (mnemonic:'RFEDB';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111001000100000000101000000000), //DB P=1, U=0
-    (mnemonic:'RFEIA';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111000100100000000101000000000), //DB P=0, U=1
-    (mnemonic:'RFEIB';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111001100100000000101000000000), //DB P=1, U=1
+    (mnemonic:'SRSDA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111000011011010000010100000000),
+    (mnemonic:'SRSDB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111001011011010000010100000000),
+    (mnemonic:'SRSIA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111000111011010000010100000000),
+    (mnemonic:'SRSIB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16), (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111111111111111111100000; value: %11111001111011010000010100000000),
 
-    (mnemonic:'RFEDA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111000001100000000101000000000), //DA P=0, U=0
-    (mnemonic:'RFEDB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111001001100000000101000000000), //DB P=1, U=0
-    (mnemonic:'RFEIA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111000101100000000101000000000), //DB P=0, U=1
-    (mnemonic:'RFEIB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111001101100000000101000000000), //DB P=1, U=1
+
+    (mnemonic:'RFEDA';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111000000100000000101000000000),
+    (mnemonic:'RFEDB';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111001000100000000101000000000),
+    (mnemonic:'RFEIA';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111000100100000000101000000000),
+    (mnemonic:'RFEIB';  additions:[]; params:((ptype:pt_rreg; offset:16));   mask: %11111111111100001111111111111111; value: %11111001100100000000101000000000),
+
+    (mnemonic:'RFEDA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111000001100000000101000000000),
+    (mnemonic:'RFEDB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111001001100000000101000000000),
+    (mnemonic:'RFEIA'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111000101100000000101000000000),
+    (mnemonic:'RFEIB'; additions:[]; params:((ptype:pt_rreg_ex; offset:16)); mask: %11111111111100001111111111111111; value: %11111001101100000000101000000000),
 
 
     (mnemonic:'BLX'; additions:[]; params:((ptype:pt_signed_label; offset:0; maxval: $FFFFFF; extra:0 ));    mask: %11111111100000000000000000000000; value: %11111010000000000000000000000000),
     (mnemonic:'BLX'; additions:[]; params:((ptype:pt_signed_label; offset:0; maxval: $FFFFFF; extra:1 ));    mask: %11111111100000000000000000000000; value: %11111011000000000000000000000000),
 
 
-    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100000000000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100001000000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101001000000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101000000000000000000000000), //offset (p=1 w=0)
+    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100000000000000000000000000),
+    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100001000000000000000000000),
+    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101001000000000000000000000),
+    (mnemonic:'STC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101000000000000000000000000),
 
-    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100010000000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100011000000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101011000000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101010000000000000000000000), //offset (p=1 w=0)
-
-
-    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100000000000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100001000000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101001000000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101000000000000000000000000), //offset (p=1 w=0)
-
-    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100010000000000000000000000), //unindexed (p=0, w=0, U=1)
-    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100011000000000000000000000), //post-indexed (p=0, w=1, U=*)
-    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101011000000000000000000000), //pre-index (p=1, W=1, U=*)
-    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101010000000000000000000000), //offset (p=1 w=0)
+    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100010000000000000000000000),
+    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100011000000000000000000000),
+    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101011000000000000000000000),
+    (mnemonic:'STC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101010000000000000000000000),
 
 
-    (mnemonic:'LDC2'; additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                         mask: %11111111011111110000000000000000; value: %11111101000111110000000000000000), //normal    (p=1, w=0, U=*)
-    (mnemonic:'LDC2'; additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                    mask: %11111111111111110000000000000000; value: %11111100100111110000000000000000), //unindexed (p=0, w=0, U=1)
+    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100000000000000000000000000),
+    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100001000000000000000000000),
+    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101001000000000000000000000),
+    (mnemonic:'LDC2';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101000000000000000000000000),
 
-    (mnemonic:'LDC2L';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                         mask: %11111111011111110000000000000000; value: %11111101001111110000000000000000), //normal    (p=1, w=0, U=*)
-    (mnemonic:'LDC2L';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                    mask: %11111111111111110000000000000000; value: %11111100101111110000000000000000), //unindexed (p=0, w=0, U=1)
+    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_imm; offset:0; maxval:255));                                                                       mask: %11111111111100000000000000000000; value: %11111100010000000000000000000000),
+    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single),(ptype:pt_signed_imm8_shl2; offset:0; maxval:255;extra:23));                                                 mask: %11111111011100000000000000000000; value: %11111100011000000000000000000000),
+    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stopexp)); mask: %11111111011100000000000000000000; value: %11111101011000000000000000000000),
+    (mnemonic:'LDC2L';additions:[];params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_index),(ptype:pt_signed_imm8_shl2; offset:0; maxval:$FF; extra:23; optional:false; defvalue:0; index: ind_stop));    mask: %11111111011100000000000000000000; value: %11111101010000000000000000000000),
+
+
+    (mnemonic:'LDC2'; additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                         mask: %11111111011111110000000000000000; value: %11111101000111110000000000000000),
+    (mnemonic:'LDC2'; additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                    mask: %11111111111111110000000000000000; value: %11111100100111110000000000000000),
+
+    (mnemonic:'LDC2L';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_label; offset:0; maxval:$ff; extra:23));                                                                                                                                                         mask: %11111111011111110000000000000000; value: %11111101001111110000000000000000),
+    (mnemonic:'LDC2L';additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_crreg; offset:12),(ptype:pt_rreg; offset:16;  maxval:15; extra:0; optional:false; defvalue:0; index: ind_single), (ptype:pt_imm; offset:12; maxval:$ff));                                                                    mask: %11111111111111110000000000000000; value: %11111100101111110000000000000000),
 
     (mnemonic:'MCRR2'; additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_imm; offset:4; maxval:$f),(ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_crreg; offset:0));                                                                                                                mask: %11111111111100000000000000000000; value: %11111100010000000000000000000000),
     (mnemonic:'MRRC2';  additions:[]; params:((ptype:pt_coproc; offset:8), (ptype:pt_imm; offset:4; maxval:$f),(ptype:pt_rreg; offset:12),(ptype:pt_rreg; offset:16),(ptype:pt_crreg; offset:0));                                                                                                               mask: %11111111111100000000000000000000; value: %11111100010100000000000000000000),
@@ -825,12 +794,6 @@ const
   ArmInstructionsExtensionRegisterLoadStoreInstruction: array of TOpcode=();
 
 
-
-
-
-
-//--------------------------- instruction groups----------------------------//
-
   ArmGroupMemoryHintsAdvancedSIMDAndMisc:  array of TInstructionGroup=(
     (mask:%11111111000100000000000000000000; value: %11110111000100000000000000000000; list: @ArmInstructionsAdvancedSIMDElementOrStructureLoadStore; listType: igpInstructions; name:'ArmInstructionsAdvancedSIMDElementOrStructureLoadStore'),
     (mask:%11111110000000000000000000000000; value: %11110010000000000000000000000000; list: @ArmInstructionsAdvancedSIMDDataProcessing; listType: igpInstructions; name:'ArmInstructionsAdvancedSIMDDataProcessing'),
@@ -850,7 +813,6 @@ const
     (mask:%00001111100100000000000010010000; value: %00000001000000000000000010000000; list: @ArmInstructionsHalfWordMultiplyAndMultiplyAccumulate; listType: igpInstructions; name:'ArmInstructionsHalfWordMultiplyAndMultiplyAccumulate'),
 
 
-
     (mask:%00001111000000000000000011110000; value: %00000000000000000000000010010000; list: @ArmInstructionsMultiplyAndMultiplyAccumulate; listType: igpInstructions; name:'ArmInstructionsMultiplyAndMultiplyAccumulate'),
     (mask:%00001111000000000000000011110000; value: %00000001000000000000000010010000; list: @ArmInstructionsSynchronizationPrimitives; listType: igpInstructions; name:'ArmInstructionsSynchronizationPrimitives'),
 
@@ -864,17 +826,13 @@ const
 
     (mask:%00001110000000000000000010010000; value: %00000000000000000000000000010000; list: @ArmInstructionsDataProcessingRegisterShiftedRegister; listType: igpInstructions; name:'ArmInstructionsDataProcessingRegisterShiftedRegister'),
     (mask:%00001110000000000000000000010000; value: %00000000000000000000000000000000; list: @ArmInstructionsDataProcessingRegister; listType: igpInstructions; name:'ArmInstructionsDataProcessingRegister'),
-    (mask:%00001110000000000000000000000000; value: %00000010000000000000000000000000; list: @ArmInstructionsDataProcessingImmediate; listType: igpInstructions; name:'ArmInstructionsDataProcessingImmediate'), //not 10xx0
+    (mask:%00001110000000000000000000000000; value: %00000010000000000000000000000000; list: @ArmInstructionsDataProcessingImmediate; listType: igpInstructions; name:'ArmInstructionsDataProcessingImmediate'),
 
 
     (mask:%00001111101100000000000000000000; value: %00000011001000000000000000000000; list: @ArmInstructionsMSRImmediateAndHints; listType: igpInstructions; name:'ArmInstructionsMSRImmediateAndHints')
 
 
-
-
   );
-
-
 
 
   ArmGroupMediaInstructions: array of TInstructionGroup=(
@@ -882,10 +840,8 @@ const
     (mask:%00001111110000000000000000010000; value: %00000110010000000000000000010000; list: @ArmInstructionsParallelAdditionAndSubtractionUnsigned; listType: igpInstructions; name:'ArmInstructionsParallelAdditionAndSubtractionUnsigned'),
     (mask:%00001111100000000000000000010000; value: %00000110100000000000000000010000; list: @ArmInstructionsPackingUnpackingSaturationAndReversal; listType: igpInstructions; name:'ArmInstructionsPackingUnpackingSaturationAndReversal'),
     (mask:%00001111100000000000000000010000; value: %00000111000000000000000000010000; list: @ArmInstructionsSignedMultiplySignedAndUnsignedDivide; listType: igpInstructions; name:'ArmInstructionsSignedMultiplySignedAndUnsignedDivide'),
-    (mask:%00000000000000000000000000000000; value: %00000000000000000000000000000000; list: @ArmInstructionsGroupMediaInstructions; listType: igpInstructions; name:'ArmInstructionsGroupMediaInstructions') //everything else in this group
+    (mask:%00000000000000000000000000000000; value: %00000000000000000000000000000000; list: @ArmInstructionsGroupMediaInstructions; listType: igpInstructions; name:'ArmInstructionsGroupMediaInstructions')
   );
-
-
 
 
   ArmGroupCoprocessorInstructionsAndSupervisorCall: array of TInstructionGroup=(
@@ -894,10 +850,10 @@ const
 
     (mask:%00001111111000000000111000000000; value: %00001100000000000000101000000000; list: @ArmInstructions64BitTransfersBetweenARMCoreAndExtensionRegisters; listType: igpInstructions; name: 'ArmInstructions64BitTransfersBetweenARMCoreAndExtensionRegisters'),
     (mask:%00001110000000000000111000000000; value: %00001100000000000000101000000000; list: @ArmInstructionsExtensionRegisterLoadStoreInstruction; listType: igpInstructions; name: 'ArmInstructionsExtensionRegisterLoadStoreInstruction'),
-    (mask:%00000000000000000000000000000000; value: %00000000000000000000000000000000; list: @ArmInstructionsGroupCoprocessorInstructionsAndSupervisorCall; listType: igpInstructions; name:'ArmInstructionsGroupCoprocessorInstructionsAndSupervisorCall') //everything else in this group
+    (mask:%00000000000000000000000000000000; value: %00000000000000000000000000000000; list: @ArmInstructionsGroupCoprocessorInstructionsAndSupervisorCall; listType: igpInstructions; name:'ArmInstructionsGroupCoprocessorInstructionsAndSupervisorCall')
   );
 
- //
+
   ArmGroupBase: array of TInstructionGroup=(
     (mask:%11110000000000000000000000000000; value: %11110000000000000000000000000000; list: @ArmGroupUnconditionalInstructions; listType: igpGroup; name: 'ArmGroupUnconditionalInstructions'),
     (mask:%00001100000000000000000000000000; value: %00000000000000000000000000000000; list: @ArmGroupDataProcessingAndMisc; listType: igpGroup; name: 'ArmGroupDataProcessingAndMisc'),
@@ -906,7 +862,6 @@ const
     (mask:%00001100000000000000000000010000; value: %00000110000000000000000000010000; list: @ArmGroupMediaInstructions; listType: igpGroup; name: 'ArmGroupMediaInstructions'),
     (mask:%00001100000000000000000000000000; value: %00001000000000000000000000000000; list: @ArmInstructionsBranchBranchWithLinkAndBlockDataTransfer; listType: igpInstructions; name: 'ArmInstructionsBranchBranchWithLinkAndBlockDataTransfer'),
     (mask:%00001100000000000000000000000000; value: %00001100000000000000000000000000; list: @ArmGroupCoprocessorInstructionsAndSupervisorCall; listType: igpGroup; name: 'ArmGroupCoprocessorInstructionsAndSupervisorCall')
-
 
 
   );
@@ -940,15 +895,7 @@ begin
 
     ti:=TypeInfo(TArm32ParameterType);
     tn:=tn+GetEnumName(ti, integer(opcode^.params[i].ptype));
-    {
-    if (insideIndex) and (opcode^.params[i].index in [ind_no, ind_stop, ind_stopexp, ind_single, ind_singleexp]) then
-    begin
-      insideindex:=false;
-      tn:=tn+']';
 
-      if opcode^.params[i].index in [ind_stopexp, ind_singleexp] then
-        tn:=tn+'!';
-    end; }
 
     if i>0 then s:=s+', ';
     s:=s+tn;
@@ -963,34 +910,32 @@ end;
 {$endif}
 
 
-
 function SignExtend(value: qword; mostSignificantBit: integer): qword; inline;
-{
-Signextends a given offset. mostSignificant bit defines what bit determines if it should be sign extended or not
-}
+
+
 begin
-  if (value and (1 shl mostSignificantBit))<>0 then //needs to be sign extended
+  if (value and (1 shl mostSignificantBit))<>0 then
       value:=value or ((qword($ffffffffffffffff) shl mostSignificantBit));
 
   result:=value;
 end;
 
 function TArm32Instructionset.GetIMM2Value(mask: dword): dword;
-//scan the bitmask for 1's and convert them a value
+
 var
   i: integer;
   startbit: integer;
   bitcount: integer;
 
 begin
-  //scan for the first bit
+
   result:=0;
   startbit:=-1;
   for i:=0 to 31 do
   begin
     if (mask and (1 shl i)) <> 0 then
     begin
-      //found the start
+
       startbit:=i;
       break;
     end;
@@ -1012,7 +957,7 @@ begin
 end;
 
 function TArm32Instructionset.GetIMM2_8Value(mask: dword): qword;
-//scan the bitmask for 1's and convert them a value (there are 8 bits in this mask)
+
 var
   v: byte;
   r: qword;
@@ -1352,7 +1297,6 @@ begin
   insideIndex:=false;
 
 
-
   for i:=0 to length(plist)-1 do
   begin
 
@@ -1403,13 +1347,13 @@ begin
       end;
 
 
-      pt_shift5: //shift and type are next to eachother. Offset is the type offset
+      pt_shift5:
       begin
         v:=(opcode shr plist[i].offset) and  $7ff;
         v2:=v and $3;
         v:=v shr 2;
 
-        case v2 of //type
+        case v2 of
           0: if v=0 then continue else p:='LSL #'+inttohex(v,1);
           1: if v=0 then p:='LSR #20' else p:='LSR #'+inttohex(v,1);
           2: if v=0 then p:='ASR #20' else p:='ASR #'+inttohex(v,1);
@@ -1427,10 +1371,9 @@ begin
       pt_const:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
-        v2:=v and $ff; //unrotated value
+        v2:=v and $ff;
         v3:=(v shr 8);
 
-        //p:=v2.ToHexString+' ROR '+v3.ToHexString;
 
         v:=RorDWord(v2,v3*2);
         p:='#'+v.ToHexString(1);
@@ -1445,19 +1388,19 @@ begin
         if plist[i].extra<>0 then
           v:=v or 2;
 
-        v:=v+address+8; //accept it...
+        v:=v+address+8;
 
-        v2:=v; //needed when compiling in -O1 else v has some extra bits set
+        v2:=v;
 
         p:=IntToHex(v,8);
 
-//        p:=v.ToHexString(8);
+
       end;
 
       pt_label:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
-        v2:=v and $ff; //unrotated value
+        v2:=v and $ff;
         v3:=(v shr 8);
         v:=RorDWord(v2,v3*2);
 
@@ -1472,7 +1415,7 @@ begin
       pt_neglabel:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
-        v2:=v and $ff; //unrotated value
+        v2:=v and $ff;
         v3:=(v shr 8);
         v:=RorDWord(v2,v3*2);
         v:=address-v+8;
@@ -1482,7 +1425,7 @@ begin
       pt_poslabel:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
-        v2:=v and $ff; //unrotated value
+        v2:=v and $ff;
         v3:=(v shr 8);
         v:=RorDWord(v2,v3*2);
         v:=address+v+8;
@@ -1577,7 +1520,7 @@ begin
           0: p:='r'+inttostr(v and %11)+'_usr';
           1: p:='r'+inttostr(v and %11)+'_fiq';
           else
-            p:='nyi'; //todo: implement these when people want it....
+            p:='nyi';
 
         end;
       end;
@@ -1610,7 +1553,7 @@ begin
         end;
       end;
 
-      pt_reglist16, pt_reglist16_x: //16 bit registerlist
+      pt_reglist16, pt_reglist16_x:
       begin
         p:='{';
         first:=true;
@@ -1698,8 +1641,6 @@ begin
         LastDisassembleData.opcode:=LastDisassembleData.opcode+ArmConditions[opcode shr 28];
 
 
-
-      //parse the parameters
       if ParseParametersForDisassembler(list[i].params) then
         exit(true);
     end;
@@ -1719,12 +1660,11 @@ begin
       else
         result:=ScanOpcodeList(POpcodeArray(list[i].list)^);
 
-      if result then //unlike arm64, ARM32 is a chaotic pile of doodoo with many overlaps
+      if result then
         exit;
     end;
   end;
 end;
-
 
 
 function TArm32Instructionset.disassemble(var DisassembleAddress: ptruint{$ifdef armdev}; _opcode: dword{$endif}): string;
@@ -1788,8 +1728,6 @@ begin
 end;
 
 
-
-
 function TArm32Instructionset.GuessTypes(param: string): TArm32ParameterTypes;
 var
   li: longint;
@@ -1801,7 +1739,7 @@ var
   isforcedSigned: boolean;
   hasExp: boolean;
 begin
-  //pt_creg?
+
   result:=[];
   hasExp:=false;
 
@@ -1834,7 +1772,7 @@ begin
         result:=result+[pt_reglist16_x];
     end;
 
-    'R': //Rxx /ROR/RRX
+    'R':
     begin
       s:=copy(param,2);
       if s.EndsWith('!') then
@@ -1859,14 +1797,14 @@ begin
         result:=result+[pt_shift5, pt_shifttype, pt_rotatex8];
     end;
 
-    'L': //LSL,LSR
+    'L':
     begin
       if (param.Substring(0,3)='LSL') or (param.Substring(0,3)='LSR') then
         result:=result+[pt_shift5, pt_shifttype];
 
     end;
 
-    'A': //ASR/APSR
+    'A':
     begin
       if (param.Substring(0,3)='ASR') then
         result:=result+[pt_shift5,pt_shifttype];
@@ -1875,13 +1813,13 @@ begin
         result:=result+[pt_ap_reg];
     end;
 
-    'C': //CPSR
+    'C':
     begin
       if param.StartsWith('CPSR_') then
         result:=result+[pt_cpsr_reg];
     end;
 
-    'S': //SPSR
+    'S':
     begin
       if param.StartsWith('SPSR_') then
         result:=result+[pt_spsr_reg];
@@ -1896,7 +1834,7 @@ begin
 
   if pt_const in result then
   begin
-    //could be a label (v is filled in)
+
     if v<address then
       result:=result+[pt_neglabel]
     else
@@ -1909,13 +1847,13 @@ end;
 
 
 procedure TArm32Instructionset.SetIMM2Value(mask: dword; v: dword);
-//scan the bitmask for 1's and convert them a value
+
 var
   i: integer;
   bitcount: integer;
 
 begin
-  //scan for the first bit
+
   bitcount:=0;
   for i:=0 to 31 do
   begin
@@ -1972,7 +1910,7 @@ begin
       if paramstr[1] in ['-','+'] then
       begin
         if paramstr[1]='-' then
-          v:=0; //subtract
+          v:=0;
         paramstr:=copy(paramstr,2);
       end;
 
@@ -1999,7 +1937,7 @@ begin
           'LSR': opcode:=opcode or (1 shl (param.offset+2));
           'ASR': opcode:=opcode or (2 shl (param.offset+2));
           'ROR': opcode:=opcode or (3 shl (param.offset+2));
-          else exit; //invalid
+          else exit;
         end;
 
         i:=strtoint('$'+s2);
@@ -2019,7 +1957,6 @@ begin
 
       i:=shiftTypeToInteger(s);
       if i=-1 then exit;
-
 
 
       j:=ARMRegisterStringToInteger(s2);
@@ -2067,7 +2004,7 @@ begin
       v:=StrToInt('$'+paramstr);
       j:=-1;
       v3:=$ffffffff;
-      for i:=0 to 15 do //try 16 combinations
+      for i:=0 to 15 do
       begin
         v2:=RolDWord(v,i*2);
         if (v2<=255) and (v2<v3) then
@@ -2077,7 +2014,7 @@ begin
         end;
       end;
 
-      if j=-1 then exit; //not valid
+      if j=-1 then exit;
 
       opcode:=opcode or (v3 shl param.offset);
       opcode:=opcode or (j shl (param.offset+8));
@@ -2089,17 +2026,17 @@ begin
         paramstr:=paramstr.Substring(1);
 
       v:=StrToInt('$'+paramstr);
-      if v>address then //positive
+      if v>address then
       begin
-        opcode:=opcode or (1 shl param.extra); //mark as positive
+        opcode:=opcode or (1 shl param.extra);
         v:=v-address;
       end
       else
-        v:=address-v; //negative
+        v:=address-v;
 
       j:=-1;
       v3:=$ffffffff;
-      for i:=0 to 15 do //try 16 combinations
+      for i:=0 to 15 do
       begin
         v2:=RolDWord(v,i*2);
         if (v2<=255) and (v2<v3) then
@@ -2109,7 +2046,7 @@ begin
         end;
       end;
 
-      if j=-1 then exit; //not valid
+      if j=-1 then exit;
 
       opcode:=opcode or (v3 shl param.offset);
       opcode:=opcode or (j shl (param.offset+8));
@@ -2125,7 +2062,7 @@ begin
       v:=address-v;
       j:=-1;
       v3:=$ffffffff;
-      for i:=0 to 15 do //try 16 combinations
+      for i:=0 to 15 do
       begin
         v2:=RolDWord(v,i*2);
         if (v2<=255) and (v2<v3) then
@@ -2135,7 +2072,7 @@ begin
         end;
       end;
 
-      if j=-1 then exit; //not valid
+      if j=-1 then exit;
 
       opcode:=opcode or (v3 shl param.offset);
       opcode:=opcode or (j shl (param.offset+8));
@@ -2150,7 +2087,7 @@ begin
       v:=v-address;
       j:=-1;
       v3:=$ffffffff;
-      for i:=0 to 15 do //try 16 combinations
+      for i:=0 to 15 do
       begin
         v2:=RolDWord(v,i*2);
         if (v2<=255) and (v2<v3) then
@@ -2160,7 +2097,7 @@ begin
         end;
       end;
 
-      if j=-1 then exit; //not valid
+      if j=-1 then exit;
 
       opcode:=opcode or (v3 shl param.offset);
       opcode:=opcode or (j shl (param.offset+8));
@@ -2175,7 +2112,7 @@ begin
       begin
         paramstr:=trim(paramstr).Substring(1);
       end
-      else //positive
+      else
         opcode:=opcode or (1 shl param.extra);
 
       v:=StrToInt('$'+paramstr);
@@ -2189,7 +2126,7 @@ begin
       v:=StrToInt('$'+paramstr);
       if v>=address then
       begin
-        opcode:=opcode or (1 shl param.extra); //add=1
+        opcode:=opcode or (1 shl param.extra);
         v:=v-address;
       end
       else
@@ -2270,7 +2207,7 @@ begin
 
       if param.extra<>0 then
       begin
-        if length(reglist)<param.extra then exit; //not allowed, needs more registers
+        if length(reglist)<param.extra then exit;
       end;
 
       for i:=0 to length(reglist)-1 do
@@ -2301,7 +2238,7 @@ begin
           if reglist[i]='PC' then
             opcode:=(opcode or (1 shl 15)) shl param.offset
           else
-            exit; //unknown/unsupported reg
+            exit;
         end;
       end;
 
@@ -2324,7 +2261,7 @@ end;
 
 
 function TArm32Instructionset.assemble(_address: ptruint; instruction: string): dword;
-//raises EInvalidInstruction if it can't be assembled
+
 var
   opcodestring,parameterstring: string;
   opcodeend: string;
@@ -2362,7 +2299,7 @@ begin
   end;
 
   opcodeend:=uppercase(copy(opcodestring, length(opcodestring)-1,2));
-  condition:=14; //no condition
+  condition:=14;
 
   if ArmInstructionsAssemblerList.Find(opcodestring)=-1 then
   begin
@@ -2374,8 +2311,6 @@ begin
         break;
       end;
   end;
-
-
 
 
   if pos(',',parameterstring)>0 then
@@ -2401,7 +2336,6 @@ begin
   inindex:=false;
 
   self.address:=_address;
-
 
 
   for i:=0 to length(parameterstringsplit)-1 do
@@ -2438,28 +2372,27 @@ begin
   end;
 
 
-
   listindex:=ArmInstructionsAssemblerList.Find(opcodestring);
   if listindex=-1 then
   begin
     if opcodestring.EndsWith('S') then
     begin
-      //flag adjusting
+
       opcodestring:=copy(opcodestring,1,length(opcodestring)-1);
       listindex:=ArmInstructionsAssemblerList.Find(opcodestring);
     end;
 
-    if listindex=-1 then //invalid
+    if listindex=-1 then
       exit;
   end;
 
 
   while (listindex>0) and (uppercase(ArmInstructionsAssemblerList.List[listindex-1]^.Key)=uppercase(opcodestring)) do
-    dec(listindex); //find the actual start of the list
+    dec(listindex);
 
   while (listindex<ArmInstructionsAssemblerList.Count) and (uppercase(ArmInstructionsAssemblerList.List[listindex]^.Key)=uppercase(opcodestring)) do
   begin
-    //check if this entry matches the parameters given
+
     selectedopcode:=POpcode(ArmInstructionsAssemblerList.List[listindex]^.Data);
 
     {$ifdef armdev}
@@ -2467,15 +2400,14 @@ begin
     {$endif}
 
 
-
     if length(parameters)>length(selectedopcode^.params) then
     begin
       inc(listindex);
-      continue; //don't bother.  (the other way is possible though if optional parameters are present)
+      continue;
     end;
 
     match:=true;
-    //first a quick check to see if the parameters match type and count
+
     for i:=0 to length(selectedopcode^.params)-1 do
     begin
       if i<length(parameters) then
@@ -2492,7 +2424,7 @@ begin
         end;
       end
       else if (not selectedopcode^.params[i].optional) then
-      begin //there is supposed to be another non-optional parameter
+      begin
         match:=false;
         break;
       end;
@@ -2500,19 +2432,19 @@ begin
 
     if match then
     begin
-      //all good, try to assemble it
+
       opcode:=selectedopcode^.value;
 
-      if (opa_cond in selectedopcode^.additions) and ((selectedopcode^.mask and ($f shl 28))=0) then //conditional field is modifiable, apply the condition value
+      if (opa_cond in selectedopcode^.additions) and ((selectedopcode^.mask and ($f shl 28))=0) then
         opcode:=opcode or (condition shl 28);
 
-      //try to apply the parameters
+
       for i:=0 to length(parameters)-1 do
       begin
         try
           if ParseParameterForAssembler(selectedopcode^.params[i], parameters[i].str)=false then
           begin
-            //the given parameter could not be parsed using the given type after all.
+
             match:=false;
             break;
           end;
@@ -2522,13 +2454,13 @@ begin
         end;
       end;
 
-      //check for extra rules?
+
     end;
 
     if match then
     begin
       result:=opcode;
-      exit; //still a match, so use this
+      exit;
     end;
     opcode:=0;
     inc(listindex);
@@ -2562,7 +2494,6 @@ end;
 {$endif}
 
 
-//todo maybe: first sort each table by mask popcnt
 procedure FillArmInstructionsAssemblerListWithOpcodeArray(const list: TOpcodeArray);
 var i: integer;
 begin

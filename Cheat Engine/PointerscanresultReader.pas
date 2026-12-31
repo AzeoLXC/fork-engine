@@ -2,9 +2,7 @@ unit PointerscanresultReader;
 
 {$MODE Delphi}
 
-{
-The TPointerscanresultReader will read the results from the pointerfile and present them to the pointerscanner as if it is just one file
-}
+
 interface
 
 {$ifdef darwin}
@@ -168,8 +166,7 @@ var
 
   it: TMapIterator;
 begin
-  //search the folder this ptr file is in for .result.* files
-  //extract1
+
 
   rs.clear;
   filemap:=TMap.Create(its8, sizeof(pointer));
@@ -187,7 +184,7 @@ begin
 
       if copy(ext1,1,5)='child' then
       begin
-        rs.add(path+fr.name); //no need to sort
+        rs.add(path+fr.name);
       end
       else if TryStrToInt64('$'+ext1, v1) then
       begin
@@ -258,7 +255,7 @@ begin
   tempmodulelist:=tstringlist.Create;
   try
     symhandler.getModuleList(tempmodulelist);
-    //sift through the list filling in the modulelist of the opened pointerfile
+
     for i:=0 to modulelist.Count-1 do
     begin
       j:=tempmodulelist.IndexOf(modulelist[i]);
@@ -282,21 +279,21 @@ procedure TPointerscanresultReader.saveModuleListToResults(s: TStream);
 var i: integer;
   x: dword;
 begin
-  //save the number of modules
+
   x:=modulelist.Count;
   s.Write(x,sizeof(x));
 
   for i:=0 to modulelist.Count-1 do
   begin
-    //for each module
-    //save the length
+
+
     x:=length(modulelist[i]);
     s.Write(x,sizeof(x));
 
-    //and the name
+
     s.Write(modulelist[i][1],x);
 
-    //and the base (for debugging info)
+
     s.WriteQWord(qword(modulelist.Objects[i]));
   end;
 end;
@@ -309,11 +306,11 @@ var j: integer;
     offset: qword;
 begin
   result:=false;
- // OutputDebugString('InitializeCache');
+
 
   if i>=fcount then exit;
 
-  //find which file to use
+
   for j:=0 to length(files)-1 do
   begin
     if InRangeQ(i, files[j].startindex, files[j].lastindex) then
@@ -323,40 +320,35 @@ begin
 
       if (wantedoffset mod systeminfo.dwAllocationGranularity)<>0 then
       begin
-        //bring offset down to a location matching systeminfo.dwAllocationGranularity
+
         offset:=wantedoffset-(wantedoffset mod systeminfo.dwAllocationGranularity);
       end
       else
         offset:=wantedoffset;
 
 {$if FPC_FULLVERSION<30200}
-      cachesize:=min(files[j].filesize-offset, systeminfo.dwAllocationGranularity*32);    //normally 2MBZ
+      cachesize:=min(files[j].filesize-offset, systeminfo.dwAllocationGranularity*32);
 {$else}
-      cachesize:=min(files[j].filesize-offset, qword(systeminfo.dwAllocationGranularity*32));    //normally 2MBZ
+      cachesize:=min(files[j].filesize-offset, qword(systeminfo.dwAllocationGranularity*32));
 {$endif}
       if cache2<>nil then
         unmapviewoffile(cache2);
 
 
-
       cache2:=MapViewOfFile(files[j].fm, FILE_MAP_READ, offset shr 32, offset and $ffffffff, cachesize );
 
-     // if cache2=nil then
-     //   OutputDebugString('Failure to map view of file');
 
-      //point cache to the start of the wanted offset
       cache:=pointer(ptruint(cache2)+(wantedoffset-offset));
       cachesize:=(cachesize-(wantedoffset-offset)) div sizeofentry;
 
       result:=cache2<>nil;
 
-     // OutputDebugString('InitializeCache success');
+
       exit;
     end;
   end;
-  //nothing found...
 
- // OutputDebugString('InitializeCache nothing found');
+
 end;
 
 function TPointerscanresultReader.getModuleListCount: integer;
@@ -365,7 +357,7 @@ begin
 end;
 
 function TPointerscanresultReader.getModuleBase(modulenr: integer): ptrUint;
-{pre: modulenr must be valid, so not -1 }
+
 begin
 
   if (modulenr>=0) and (modulenr<modulelist.Count) then
@@ -389,9 +381,8 @@ begin
 end;
 
 function TPointerscanresultReader.getPointer(i: uint64): PPointerscanResult;
-{
-for those that know what they want
-}
+
+
 var
   cachepos: integer;
 
@@ -402,16 +393,16 @@ begin
   result:=nil;
   if i>=count then exit;
 
-  //check if i is in the cache
+
   if not InRange(i, cachestart,cachestart+cachesize-1) then
   begin
-    //if not, reload the cache starting from i
+
     if not InitializeCache(i) then exit;
 
     cachestart:=i;
   end;
 
-  //find out at which position in the cache this index is
+
   cachepos:=i-cachestart;
 
   if fCompressedPtr then
@@ -420,7 +411,7 @@ begin
 
     CopyMemory(compressedTempBuffer, p, sizeofentry);
 
-    if MaxBitCountModuleOffset=32 then //only 2 possibilities
+    if MaxBitCountModuleOffset=32 then
       compressedPointerScanResult.moduleoffset:=PInteger(compressedTempBuffer)^
     else
       compressedPointerScanResult.moduleoffset:=PInt64(compressedTempBuffer)^;
@@ -431,25 +422,21 @@ begin
     compressedPointerScanResult.modulenr:=pdword(@compressedTempBuffer[bit shr 3])^;
     compressedPointerScanResult.modulenr:=compressedPointerScanResult.modulenr and MaskModuleIndex;
 
-    if compressedPointerScanResult.modulenr shr (fMaxBitCountModuleIndex-1) = 1 then //most significant bit is set, sign extent this value
+    if compressedPointerScanResult.modulenr shr (fMaxBitCountModuleIndex-1) = 1 then
     begin
-      //should be -1 as that is the only one possible
+
       dword(compressedPointerScanResult.modulenr):=dword(compressedPointerScanResult.modulenr) or (not MaskModuleIndex);
 
       if compressedPointerScanResult.modulenr<>-1 then
       begin
-        //my assumption was wrong
+
         compressedPointerScanResult.modulenr:=-1;
       end;
     end;
 
     inc(bit, fMaxBitCountModuleIndex);
 
-    {
-    compressedPointerScanResult.offsetcount:=pdword(@compressedTempBuffer[bit div 8])^;
-    compressedPointerScanResult.offsetcount:=compressedPointerScanResult.offsetcount shr (bit mod 8);
-    compressedPointerScanResult.offsetcount:=compressedPointerScanResult.offsetcount and MaskLevel;
-    }
+
     compressedPointerScanResult.offsetcount:=(pdword(@compressedTempBuffer[bit shr 3])^ shr (bit and $7)) and MaskLevel;
     inc(compressedPointerScanResult.offsetcount, length(fEndsWithOffsetList));
 
@@ -459,17 +446,9 @@ begin
       compressedPointerScanResult.offsets[j]:=fEndsWithOffsetList[j];
 
 
-
     for j:=length(fEndsWithOffsetList) to compressedPointerScanResult.offsetcount-1 do
     begin
-      {
-      compressedPointerScanResult.offsets[j]:=pdword(@compressedTempBuffer[bit div 8])^;
-      compressedPointerScanResult.offsets[j]:=compressedPointerScanResult.offsets[j] shr (bit mod 8);
-      compressedPointerScanResult.offsets[j]:=compressedPointerScanResult.offsets[j] and MaskOffset;
 
-      if aligned then
-        compressedPointerScanResult.offsets[j]:=compressedPointerScanResult.offsets[j] shl 2;
-      }
 
       if aligned then
         compressedPointerScanResult.offsets[j]:=((pdword(@compressedTempBuffer[bit shr 3])^ shr (bit and $7) ) and MaskOffset) shl 2
@@ -478,7 +457,6 @@ begin
 
       inc(bit, fMaxBitCountOffset);
     end;
-
 
 
     result:=compressedPointerScanResult;
@@ -492,9 +470,8 @@ begin
 end;
 
 function TPointerscanresultReader.getPointer(i: qword; var pointsto: ptrUint): PPointerscanResult;
-{
-For use for simple display
-}
+
+
 var
   x: ptruint;
   address,address2: ptrUint;
@@ -504,7 +481,7 @@ begin
   address:=0;
   address2:=0;
 
-  //resolve the pointer
+
   pointsto:=0;
   if result.modulenr=-1 then
     address:=result.moduleoffset
@@ -517,7 +494,7 @@ begin
     end
     else
     begin
-      //error. Should never happen
+
       address:=$12345678;
     end;
 
@@ -528,7 +505,7 @@ begin
     if readprocessmemory(processhandle, pointer(address), @address2, processhandler.pointersize, x) then
       address:=address2+result.offsets[j]
     else
-      exit; //can't fully resolve
+      exit;
   end;
 
   pointsto:=address;
@@ -540,7 +517,6 @@ begin
   for i:=0 to length(files)-1 do
     list.add(files[i].FileName);
 end;
-
 
 
 constructor TPointerscanresultReader.create(filename: widestring; original: TPointerscanresultReader=nil);
@@ -583,13 +559,12 @@ begin
   getmem(temppchar, temppcharmaxlength);
 
 
-  //get the module list myself
   if original=nil then
     symhandler.getModuleList(tempmodulelist)
   else
     modulelist.Assign(original.modulelist);
 
-  //sift through the list filling in the modulelist of the opened pointerfile
+
   for i:=0 to modulelistlength-1 do
   begin
     configfile.Read(x,sizeof(x));
@@ -602,13 +577,13 @@ begin
     configfile.Read(temppchar[0], x);
     temppchar[x]:=#0;
 
-    a:=configfile.ReadQWord;  //discard this info (only used for scandata)
+    a:=configfile.ReadQWord;
 
     if original=nil then
     begin
       j:=tempmodulelist.IndexOf(temppchar);
       if j<>-1 then
-        modulelist.Addobject(temppchar, tempmodulelist.Objects[j]) //add it and store the base address
+        modulelist.Addobject(temppchar, tempmodulelist.Objects[j])
       else
       begin
         a:=symhandler.getAddressFromName(temppchar,false,error,nil);
@@ -621,12 +596,10 @@ begin
     end;
   end;
 
-  //read maxlevel
+
   configfile.Read(maxlevel,sizeof(maxlevel));
 
 
-
-  //read compressedptr info
   fCompressedPtr:=configfile.ReadByte=1;
   if fCompressedPtr then
   begin
@@ -668,13 +641,8 @@ begin
   end;
 
 
-
-
-  //get the filenames
   fnames:=tstringlist.create;
   findAllResultFilesForThisPtr(filename, fnames);
-
-
 
 
   setlength(filenames, fnames.count);
@@ -730,14 +698,6 @@ begin
   setlength(files,j);
 
 
-
-
-
-
-
-
- // getmem(cache, sizeofEntry*maxcachecount);
- // getmem(cache2, sizeofEntry*maxcachecount);
   InitializeCache(0);
 
   freememandnil(temppchar);
@@ -752,7 +712,7 @@ begin
 end;
 
 procedure TPointerscanresultReader.ReleaseFiles;
-//if only the config file is needed. This releases the results
+
 var i: integer;
 begin
   for i:=0 to length(files)-1 do

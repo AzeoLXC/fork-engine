@@ -127,7 +127,7 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getTransparent', image_gettransparent);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'setStretch', image_setstretch);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getStretch', image_getstretch);
-  luaclass_addClassFunctionToTable(L, metatable, userdata, 'getCanvas', image_getCanvas);  //override
+  luaclass_addClassFunctionToTable(L, metatable, userdata, 'getCanvas', image_getCanvas);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getPicture', Image_getPicture);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'setPicture', Image_setPicture);
 

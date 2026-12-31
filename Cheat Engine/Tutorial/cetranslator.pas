@@ -16,22 +16,7 @@ unit cetranslator;
   along with this library; if not, write to the Free Software Foundation,
   Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 }
-{This unit is needed for using translated form strings made by Lazarus IDE.
-It searches for translated .po/.mo files in some common places. If you need
-to have .po/.mo files anywhere else, don't use this unit but initialize
-LRSMoFile variable from LResources in your project by yourself.
-If you need standard translation, just use this unit in your project and enable
-i18n in project options.
 
-Another reason for including this unit may be using translated LCL messages.
-This unit localizes LCL too, if it finds lclstrconsts.xx.po/lclstrconsts.xx.mo
-in directory where your program translation files are placed.
-}
-
-{
-Modified for Cheat Engine use because filenames differ between 32 and 64-bit (also different po file, but just pick the one with the most data...)
-
-}
 
 {$mode objfpc}{$H+}
 
@@ -102,7 +87,6 @@ var
   begin
     if LangID <> '' then
     begin
-      //ParamStrUTF8(0) is said not to work properly in linux, but I've tested it
 
 
       Result := Application.Location+'languages' + DirectorySeparator + LangID + DirectorySeparator + 'tutorial'+LCEXT;
@@ -128,7 +112,7 @@ begin
       (ParamStrUTF8(i) = '--lang') then
       Lang := ParamStrUTF8(i + 1);
 
-  //Win32 user may decide to override locale with LANG variable.
+
   if Lang = '' then
     Lang := GetEnvironmentVariableUTF8('LANG');
 
@@ -172,8 +156,7 @@ begin
      (SysUtils.CompareText(PropInfo^.PropType^.Name, 'TTRANSLATESTRING') <> 0) then
     exit;
 
-  // do not translate at design time
-  // get the component
+
   Tmp := Instance;
   while Assigned(Tmp) and not (Tmp is TComponent) do
     Tmp := TPersistentAccess(Tmp).GetOwner;
@@ -196,7 +179,6 @@ end;
 var
   lcfn: string;
 
-{ TDefaultTranslator }
 
 constructor TDefaultTranslator.Create(MOFileName: string);
 begin
@@ -207,9 +189,8 @@ end;
 destructor TDefaultTranslator.Destroy;
 begin
   FMOFile.Free;
-  //If someone will use this class incorrectly, it can be destroyed
-  //before Reader destroying. It is a very bad thing, but in THIS situation
-  //in this case is impossible. Maybe, in future we can overcome this difficulty
+
+
   inherited Destroy;
 end;
 
@@ -234,7 +215,6 @@ begin
   end;
 end;
 
-{ TPOTranslator }
 
 constructor TPOTranslator.Create(POFileName: string);
 begin
@@ -245,9 +225,8 @@ end;
 destructor TPOTranslator.Destroy;
 begin
   FPOFile.Free;
-  //If someone will use this class incorrectly, it can be destroyed
-  //before Reader destroying. It is a very bad thing, but in THIS situation
-  //in this case is impossible. May be, in future we can overcome this difficulty
+
+
   inherited Destroy;
 end;
 
@@ -279,11 +258,9 @@ var
 
 begin
 
-  //It is safe to place code here as no form is initialized before unit
-  //initialization made
 
   LocalTranslator := nil;
-  // search first po translation resources
+
   try
      lcfn := FindLocaleFileName('.po');
      if lcfn <> '' then
@@ -305,7 +282,7 @@ begin
 
   if lcfn='' then
   begin
-    // try now with MO traslation resources
+
     try
       lcfn := FindLocaleFileName('.mo');
       if lcfn <> '' then

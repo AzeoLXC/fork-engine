@@ -1,7 +1,5 @@
 unit SymbolListHandler;
-{
-This unit will keep two trees that link to a list of string to address information records for quick lookup
-}
+
 
 {$mode objfpc}
 {$H+}
@@ -17,26 +15,9 @@ uses
 
 type
   PSYMBOL_INFO = ^TSYMBOL_INFO;
-  (*
-  typedef struct _SYMBOL_INFO {
-      ULONG       SizeOfStruct;
-      ULONG       TypeIndex;        // Type Index of symbol
-      ULONG64     Reserved[2];
-      ULONG       Index;
-      ULONG       Size;
-      ULONG64     ModBase;          // Base Address of module comtaining this symbol
-      ULONG       Flags;
-      ULONG64     Value;            // Value of symbol, ValuePresent should be 1
-      ULONG64     Address;          // Address of symbol including base address of module
-      ULONG       Register;         // register holding value or pointer to value
-      ULONG       Scope;            // scope of the symbol
-      ULONG       Tag;              // pdb classification
-      ULONG       NameLen;          // Actual length of name
-      ULONG       MaxNameLen;
-      CHAR        Name[1];          // Name of symbol
-  } SYMBOL_INFO, *PSYMBOL_INFO;
- *)
-  TSYMBOL_INFO = {packed} record
+
+
+  TSYMBOL_INFO =  record
           SizeOfStruct : ULONG;
           TypeIndex : ULONG;
           Reserved : array[0..1] of ULONG64;
@@ -45,7 +26,7 @@ type
           ModBase : ULONG64;
           Flags : ULONG;
           Value : ULONG64;
-          Address : ULONG64; //it's more a signed address
+          Address : ULONG64;
           Reg : ULONG;
           Scope : ULONG;
           Tag : ULONG;
@@ -58,10 +39,10 @@ type
 
 type
   TExtraSymbolDataEntry=class
-    name: string;            //rebuild ce instead of compile if you see this error. (or perhaps FPC fixes this one day)
+    name: string;
     vtype: string;
     position: string;
-    syminfo: TSYMBOL_INFO; //just in case it might be useful
+    syminfo: TSYMBOL_INFO;
   end;
 
   TExtraSymbolDataEntryList=specialize TFPGList<TExtraSymbolDataEntry>;
@@ -69,11 +50,11 @@ type
   TExtraSymbolData=class
   private
   public
-    symboladdress: ptruint; //used to fill in the rest
+    symboladdress: ptruint;
     filledin: boolean;
 
     return: string;
-    simpleparameters: string; //either simple or the parameters list
+    simpleparameters: string;
     parameters: TExtraSymbolDataEntryList;
     locals: TExtraSymbolDataEntryList;
 
@@ -88,7 +69,7 @@ type
 
   PCESymbolInfo=^TCESymbolInfo;
   TCESymbolInfo=record
-    s: pchar; //lowercase string for searching
+    s: pchar;
     originalstring: pchar;
     module: pchar;
     address: qword;
@@ -98,7 +79,7 @@ type
     previous: PCESymbolInfo;
     next: PCESymbolInfo;
 
-    alternative: PCESymbolInfo; //chain of duplicates
+    alternative: PCESymbolInfo;
   end;
 
   TExtraSymbolDataList=TList;
@@ -179,8 +160,6 @@ implementation
 uses CEFuncProc, symbolhandler, ProcessHandlerUnit;
 
 
-
-
 constructor TExtraSymbolData.create;
 begin
   parameters:=TExtraSymbolDataEntryList.create;
@@ -205,7 +184,6 @@ begin
   inherited destroy;
 end;
 
-//-------------
 
 function TSymbolListHandler.getCount: integer;
 begin
@@ -289,7 +267,7 @@ begin
 end;
 
 function TSymbolListHandler.getmodulebyname(modulename: string; var mi: TModuleInfo):BOOLEAN;
-//pre:modulename is already sanitized and uppercase
+
 var i: integer;
 begin
   result:=false;
@@ -372,7 +350,7 @@ var search: TCESymbolInfo;
   x: PCESymbolInfo;
   z: TAvgLvlTreeNode;
 begin
-  //keep in mind of duplicates
+
   result:=nil;
   search.address:=address;;
 
@@ -384,7 +362,7 @@ begin
 
     if z<>nil then
     begin
-      //check if it's a match, and if not, check if it's too big or too small
+
 
       x:=PCESymbolInfo(z.data);
       if x^.address=address then
@@ -395,7 +373,7 @@ begin
       else
       if x^.address<address then
       begin
-        //if too small, check if it fits inside, else try the next one untill x.address>address or x=nil
+
         while (x<>nil) and (x^.address<=address) do
         begin
           if InRangeQ(address, x^.address, x^.address+x^.size) then
@@ -404,13 +382,13 @@ begin
             exit;
           end;
 
-          //still here so not valid
+
           x:=x^.next;
         end;
       end
       else
       begin
-        //if too big, check the previous one, until x.address+x.size < address or x=nil
+
         while (x<>nil) and (x^.address+x^.size>address) do
         begin
           if InRangeQ(address, x^.address, x^.address+x^.size) then
@@ -419,7 +397,7 @@ begin
             exit;
           end;
 
-          //still here so not valid
+
           x:=x^.previous;
         end;
       end;
@@ -471,7 +449,7 @@ begin
   result:=new;
 
   cs.Beginwrite;
-//  sleep(1);
+
   try
     if not skipaddresstostringlookup then
     begin
@@ -501,12 +479,12 @@ begin
       n:=StringToAddress.Find(new);
       if (n<>nil) and (PCESymbolInfo(n.data)^.address<>new^.address)  then
       begin
-        //different symbol, same name
+
         x:=PCESymbolInfo(n.data);
-        while x^.alternative<>nil do //chain duplicates
+        while x^.alternative<>nil do
         begin
           x:=x^.alternative;
-          if x^.address=new^.address then exit; //duplicate symbol. Same name and address.
+          if x^.address=new^.address then exit;
         end;
 
         x^.alternative:=new;
@@ -577,7 +555,7 @@ begin
 
       AddressToString.Delete(z);
 
-      //delete the addresstostring reference as well
+
       z:=StringToAddress.Find(@x);
       if z<>nil then
       begin
@@ -658,7 +636,7 @@ begin
 
       StringToAddress.Delete(z);
 
-      //delete the addresstostring reference as well
+
       z:=AddressToString.Find(@x);
       if z<>nil then
       begin
@@ -722,7 +700,7 @@ var
   d:PCESymbolInfo;
   i: integer;
 
-  //e: TAVLTreeNodeEnumerator;
+
 begin
   cs.Beginwrite;
   try
@@ -736,7 +714,6 @@ begin
         x.data:=nil;
         x:=StringToAddress.FindSuccessor(x);
       end;
-
 
 
       StringToAddress.Clear;
@@ -756,7 +733,7 @@ begin
 end;
 
 procedure TSymbolListHandler.AddExtraSymbolData(d: TExtraSymbolData);
-begin //add here instead of AddSymbol, since AddSymbol can add the same object multiple times
+begin
   fExtraSymbolDataList.add(d);
 end;
 
@@ -893,7 +870,6 @@ begin
   result:=false;
 
 
-
   if applychanges then
     cs.Beginwrite
   else
@@ -908,14 +884,13 @@ begin
     end;
 
 
-    //add the missing modules to otherlist first
     for i:=0 to length(modulelist)-1 do
     begin
       found:=false;
       for j:=0 to length(otherlist.modulelist)-1 do
         if modulelist[i].modulename=otherlist.modulelist[j].modulename then
         begin
-          if modulelist[i].baseaddress<>otherlist.modulelist[j].baseaddress then result:=true; //different base
+          if modulelist[i].baseaddress<>otherlist.modulelist[j].baseaddress then result:=true;
           found:=true;
           break;
         end;
@@ -927,7 +902,7 @@ begin
       end;
     end;
 
-    //then the symbols
+
     e:=StringToAddress.GetEnumerator;
     while e.MoveNext do
     begin
@@ -938,7 +913,7 @@ begin
         if dontdelete then
           otherlist.AddSymbol(si^.module, si^.originalstring, si^.address, si^.size,false, si^.extra);
 
-        result:=true; //not found, so a change
+        result:=true;
       end
       else
       begin
@@ -966,7 +941,6 @@ begin
       e.free;
 
     end;
-
 
 
   finally
@@ -1009,9 +983,6 @@ destructor TSymbolListHandler.destroy;
 var i: integer;
 begin
   unregisterList;
-
-
-
 
 
   clear;

@@ -41,7 +41,7 @@ begin
     c.Brush.color:=color;
     c.FillRect(dis^.rcItem);
 
-    c.Font.color:=font.color; //clWindowText;
+    c.Font.color:=font.color;
     ts:=c.TextStyle;
     ts.Alignment:=taCenter;
     ts.Layout:=tlCenter;

@@ -25,7 +25,7 @@ public
   destructor destroy; override;
 end;
 
-procedure TJniMemscan.ScanDone;  //called by synchronize
+procedure TJniMemscan.ScanDone;
 begin
   log('TJniMemscan.ScanDone');
 
@@ -95,7 +95,7 @@ begin
         p:=3;
         result:=(current*100) div total;
         p:=4;
-        //log(format('TMemScan_GetProgress returns %d',[result]));
+
       end
     end;
 

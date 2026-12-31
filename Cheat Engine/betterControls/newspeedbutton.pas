@@ -1,4 +1,4 @@
-unit newSpeedButton; //for some reason parentfont does not work
+unit newSpeedButton;
 
 {$mode objfpc}{$H+}
 
@@ -29,7 +29,7 @@ begin
     case FState of
       bsUp: Canvas.Brush.Color := Color;
       bsDisabled: Canvas.brush.Color:= Color xor $aaaaaa;
-      bsHot: Canvas.Brush.Color:=incColor(color,15); //or $aaaaaa;
+      bsHot: Canvas.Brush.Color:=incColor(color,15);
       bsDown: Canvas.Brush.Color :=incColor(color,32);
     end;
 

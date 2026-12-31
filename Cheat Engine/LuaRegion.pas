@@ -1,4 +1,4 @@
-unit LuaRegion; 
+unit LuaRegion;
 
 {$mode delphi}
 
@@ -80,20 +80,18 @@ begin
 
         if lua_istable(L, coordinateTable) then
         begin
-          //it's a table
+
 
           debug:=lua_gettop(L);
 
 
-
-          //get x
           lua_pushinteger(l, 1);
           lua_gettable(L, coordinateTable);
           x:=lua_tointeger(L, -1);
           c[coordinate-1].x:=x;
           lua_pop(L, 1);
 
-          //get y
+
           lua_pushinteger(l, 2);
           lua_gettable(L, coordinateTable);
           y:=lua_tointeger(L, -1);
@@ -104,7 +102,7 @@ begin
         lua_pop(L,1);
       end;
 
-      //still here so valid coordinates
+
       r.AddPolygon(c);
     end;
 

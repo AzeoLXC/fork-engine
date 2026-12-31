@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmProcessInfo }
 
   TfrmProcessInfo = class(TForm)
     Button1: TButton;
@@ -43,9 +42,9 @@ type
     procedure Button2Click(Sender: TObject);
     procedure lblPEPROCESSClick(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var

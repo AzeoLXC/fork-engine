@@ -39,19 +39,9 @@ type
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure ChildHandlesCreated; override;
   published
-  {  property CustomDraw: boolean read fCustomDraw write fCustomDraw;
-    property OnPaint: TNotifyEvent read fOnPaint write fOnPaint;
-    property Canvas: TCanvas read fCanvas;
-    property Color: TColor read getColor write setColor;
-    property FaceColorUp: TColor read fFaceColorUp write fFaceColorDown;
-    property FaceColorDown: TColor read fFaceColorDown write fFaceColorDown;
-    property FaceColorHover: TColor read fFaceColorHover write fFaceColorHover;
-    property FaceColorDisabled: TColor read fFaceColorDisabled write fFaceColorDisabled;
-    property BorderColor: TColor read fBorderColor write fBorderColor;
-    property InactiveBorderColor: TColor read fInactiveBorderColor write fInactiveBorderColor;
-    property InactiveFontColor: TColor read fInactiveFontColor write fInactiveFontColor;   }
-  end;
 
+
+  end;
 
 
 implementation
@@ -82,11 +72,11 @@ begin
 
   if ShouldAppsUseDarkMode then
   begin
-    //setting color means default display
+
     fFaceColorUp:=c;
 
     ;
-    fFaceColorDisabled:=clDkGray; //cldark;
+    fFaceColorDisabled:=clDkGray;
     fBorderColor:=clActiveBorder;
     fPenColorHover:=clBlue;
     fInactiveBorderColor:=clInactiveBorder;
@@ -95,7 +85,7 @@ begin
 
     if (c=clDefault) or (c=0) then
     begin
-      //default color
+
       fFaceColorDown:=c;
       fFaceColorHover:=clBtnHiLight;
 
@@ -105,7 +95,7 @@ begin
     begin
       fFaceColorDown:=DecColor(c,14);
 
-      //there is no incColor, and -14 is not the same
+
       newc:=ColorToRGB(c);
       r:=Red(newc);
       g:=Green(newc);
@@ -235,7 +225,7 @@ begin
 
     if self.Focused then
     begin
-     // fcanvas.pen.color:=
+
       fcanvas.DrawFocusRect(rect(2,2,width-2,height-2));
     end;
 

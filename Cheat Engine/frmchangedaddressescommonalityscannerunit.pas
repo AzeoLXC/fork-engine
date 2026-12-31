@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TfrmChangedAddressesCommonalityScanner }
 
   TfrmChangedAddressesCommonalityScanner = class(TForm)
     lvRegisters: TListView;
@@ -25,11 +24,11 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure lvRegistersDblClick(Sender: TObject);
   private
-    { private declarations }
+
 
     group: array [1..2] of array of TAddressEntry;
   public
-    { public declarations }
+
 
     procedure setGroup(groupnr: integer; const grouplist: array of TAddressEntry);
     procedure initlist;
@@ -98,7 +97,7 @@ begin
   owner:=o;
   regnr:=r;
 
-  //todo: ARM
+
   if processhandler.SystemArchitecture=archX86 then
   begin
 
@@ -134,13 +133,13 @@ begin
       setlength(values[i], length(owner.group[i]));
       for j:=0 to length(values[i])-1 do
       begin
-        c:=pcontext(owner.group[i][j].context)^; //todo: <
-        if regnr=16 then //not a context based value
+        c:=pcontext(owner.group[i][j].context)^;
+        if regnr=16 then
           values[i][j]:=owner.group[i][j].base
         else
           values[i][j]:=pptruint(ptruint(@c)+contextoffset)^;
 
-        if (j>0) and (values[i][j]<>values[i][0]) then //check if in the current group (i) the value of this entry (j) is the same as the first one in this group
+        if (j>0) and (values[i][j]<>values[i][0]) then
           if i=1 then g1same:=false else g2same:=false;
       end;
     end;
@@ -148,9 +147,9 @@ begin
     g1same:=g1same and (length(values[1])>1);
     g2same:=g2same and (length(values[2])>1);
 
-    if g1same and g2same and (values[1][0]=values[2][0]) then //This check shouldn't be necesary as initlist has done this already
+    if g1same and g2same and (values[1][0]=values[2][0]) then
     begin
-      //if both are the same, none are the same
+
       g1same:=false;
       g2same:=false;
     end;
@@ -164,16 +163,16 @@ var i,j: integer;
 begin
   saveformposition(self);
 
-  //tell all the scanners to stop if they where active
+
   for i:=0 to lvRegisters.items.count-1 do
   begin
     r:=lvRegisters.items[i].data;
     if (r<>nil) and (r.scanner<>nil) then
     begin
-      if (r.scanner.Visible) then  //if visible, make it free itself when it's done
+      if (r.scanner.Visible) then
         r.scanner.donotfreeonclose:=false
       else
-        freeandnil(r.scanner); //else free it now
+        freeandnil(r.scanner);
     end;
 
     freeandnil(r);
@@ -182,7 +181,7 @@ begin
 
   lvRegisters.Clear;
 
-  //free memory
+
   for i:=1 to 2 do
     for j:=0 to length(group[i])-1 do
     begin
@@ -220,7 +219,7 @@ begin
 
     if r.scanner=nil then
     begin
-      //create it
+
       r.scanner:=TfrmStructureCompare.Create(application);
       r.scanner.donotfreeonclose:=true;
       r.oldscannerdestroy:=r.scanner.OnDestroy;
@@ -239,7 +238,7 @@ begin
 
           if r.regnr=7 then
           begin
-            //create a shadow
+
             if group[i][j].stack.stack<>nil then
             begin
               a:=VirtualAllocEx(processhandle, nil, group[i][j].stack.savedsize, MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE);
@@ -266,7 +265,7 @@ end;
 procedure TfrmChangedAddressesCommonalityScanner.setGroup(groupnr: integer; const grouplist: array of TAddressEntry);
 var i: integer;
 begin
-  //copy the data so it won't be freed when the previous window closes
+
   if (groupnr<1) or (groupnr>2) then raise exception.create('invalid parameter');
 
   setlength(group[groupnr], length(grouplist));
@@ -288,7 +287,7 @@ end;
 
 procedure TfrmChangedAddressesCommonalityScanner.initlist;
 var
-  registers: record //list to keep track of which registers are different
+  registers: record
     RAX: boolean;
     RBX: boolean;
     RCX: boolean;
@@ -304,7 +303,7 @@ var
     R13: boolean;
     R14: boolean;
     R15: boolean;
-    base: boolean; //not really a register, but a registercomnbination value
+    base: boolean;
   end;
 
   li: TListItem;
@@ -316,8 +315,8 @@ var
   b: byte;
   x: ptruint;
 begin
-  //todo for next version
-  //check the register values in g1 and g2 for commonalities
+
+
   if processhandler.SystemArchitecture=archX86 then
   begin
     ZeroMemory(@registers, sizeof(registers));
@@ -347,8 +346,7 @@ begin
       end;
     end;
 
-    //do not bother with the registers that are the same in g1 and g2
-    //start a compare on the registers
+
     if registers.rax=false then
     begin
       li:=lvregisters.Items.Add;
@@ -483,7 +481,7 @@ begin
         s:=s+'"Group 2" has common value 0x'+inttohex(ri.values[2][0],1);
       end;
 
-      //check if all addresses are readable
+
       allreadable:=true;
       for j:=1 to 2 do
       begin
@@ -514,7 +512,7 @@ begin
       end
       else
       begin
-        //I can't do anything with this. Not an address, no value commonalities, useless
+
         lvRegisters.items[i].Delete;
         ri.free;
       end;

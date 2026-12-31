@@ -55,7 +55,6 @@ begin
 end;
 
 
-
 function structure_getName(L: PLua_State): integer; cdecl;
 var
   struct: TDissectedStruct;
@@ -194,7 +193,7 @@ var
   offset: integer;
   size: integer;
 begin
-  // structure_autoGuess(structure, baseaddresstoguessfrom, offset, size)
+
 
   struct:=luaclass_getClassObject(L);
 
@@ -256,8 +255,6 @@ begin
 end;
 
 
-
-
 procedure structure_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 var i: integer;
 begin
@@ -312,7 +309,7 @@ begin
       if el.count>0 then
       begin
         struct:=TDissectedStruct.create(name);
-        //fill in the struct based on what is in e
+
 
         for i:=0 to el.count-1 do
         begin
@@ -322,8 +319,6 @@ begin
 
           e.Free;
         end;
-
-
 
 
         luaclass_newclass(L, struct, structure_addMetaData);
@@ -602,10 +597,7 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'setBytesize', structureElement_setBytesize);
 
 
-
-
 end;
-
 
 
 procedure initializeLuaStructure;
@@ -615,7 +607,6 @@ begin
 
   lua_register(LuaVM, 'createStructure', createStructure);
   lua_register(LuaVM, 'createStructureFromName', createStructureFromName);
-
 
 
   lua_register(LuaVM, 'structure_getName', structure_getName);
@@ -633,7 +624,6 @@ begin
   lua_register(LuaVM, 'structure_removeFromGlobalStructureList', structure_removeFromGlobalStructureList);
 
 
-  //structurelement is part of a structure so define here as well
   lua_register(LuaVM, 'structureElement_getOwnerStructure', structureElement_getOwnerStructure);
   lua_register(LuaVM, 'structureElement_getOffset', structureElement_getOffset);
   lua_register(LuaVM, 'structureElement_setOffset', structureElement_setOffset);

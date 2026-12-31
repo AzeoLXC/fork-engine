@@ -6,7 +6,7 @@ interface
 
 uses
   jwawindows, Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls, syncobjs, {psapi,} imagehlp;
+  Dialogs, StdCtrls, ExtCtrls, syncobjs,  imagehlp;
 
 type
   TChangeHealthLikeAMofo=class(tthread)
@@ -26,7 +26,6 @@ end;
 
 type
 
-  { TForm1 }
 
   TForm1 = class(TForm)
     Button1: TButton;
@@ -87,7 +86,7 @@ type
     procedure Timer2Timer(Sender: TObject);
     procedure Timer3Timer(Sender: TObject);
   private
-    { Private declarations }
+
     originalIntegrityValue: dword;
     h: dword;
     cht: TChangeHealthThread;
@@ -97,7 +96,7 @@ type
     procedure detectdbgmsg2;
 
   public
-    { Public declarations }
+
     procedure ecx(Sender : TObject; E : Exception);
   end;
 
@@ -191,7 +190,7 @@ begin
   if result=0 then
   begin
     showmessage('Integrity calculation failed:'+inttostr(getlasterror));
-    //application.Terminate;
+
   end;
 
 end;
@@ -328,11 +327,8 @@ begin
   c.DR7:=_dr7;
 
 
-
-
   d:=SetThreadContext(GetCurrentThread, c);
   if not d then showmessage('shit');
-
 
 
   try
@@ -343,9 +339,7 @@ begin
     nop
     nop
     nop
-    {
-    mov ebp,7
-    mov esp,8      }
+
 
     mov eax,$123
     nop
@@ -361,7 +355,7 @@ XXX:
 
       mov z,eax
       mov x,ebp
-      mov y,esp      
+      mov y,esp
     end;
     ShowMessage('BAAAAAD Normal exit. Looks like the interrupt was handled(Which under normal situations should not happen). EBP='+inttohex(x,8)+' ESP='+inttohex(y,8)+' EAX='+inttohex(z,8));
     exit;
@@ -369,7 +363,6 @@ XXX:
     on e:exception do
     begin
 
-      //exc(e);
 
       showmessage('breakpoint caused exception. As expected. Message:'+e.message+' '+inttohex(ptruint(ExceptionObject.Addr),8));
 
@@ -394,7 +387,7 @@ begin
 
   if debugtest then
   begin
-    //exceptioninfo^.ContextRecord^.Rip:=ptruint(@bla);
+
     if (ExceptionInfo.ContextRecord^.Dr6 and (1 shl 14)) > 0 then
     begin
       ExceptionInfo.ContextRecord^.EFlags:=ExceptionInfo.ContextRecord^.EFlags or $100;
@@ -503,7 +496,7 @@ begin
   ok2:=false;
   w:=edit1.text;
   s:=edit1.text;
- // OutputDebugStringW(pwidechar(@w[1]));
+
 
  try
    test[0]:=length(s);
@@ -527,7 +520,7 @@ begin
    ok2:=true;
  end;
 
-// if ok1 and ok2 then showmessage('everything ok');
+
 end;
 
 procedure TForm1.Button16Click(Sender: TObject);
@@ -621,38 +614,6 @@ begin
     end;
     inc(dbmc);
 
-  {  try
-      test[0]:=length(dbgtextw);
-      test[1]:=ptruint(@dbgtextw[1]);
-      test[2]:=0;
-      test[3]:=0;
-      RaiseException($4001000A,0,4,@test[0]);
-      tthread.Synchronize(nil,form1.detectdbgmsg2);
-      exit;
-    except
-    end;
-
-    try
-      test[0]:=length(dbgtextw);
-      test[1]:=ptruint(@dbgtextw[1]);
-      test[2]:=0;
-      test[3]:=0;
-      RaiseException($4001000A,0,4,@test[0]);
-      tthread.Synchronize(nil,form1.detectdbgmsg2);
-      exit;
-    except
-    end;
-
-    try
-      test[0]:=length(dbgtextw);
-      test[1]:=ptruint(@dbgtextw[1]);
-      test[2]:=0;
-      test[3]:=0;
-      RaiseException($4001000A,0,4,@test[0]);
-      tthread.Synchronize(nil,form1.detectdbgmsg2);
-      exit;
-    except
-    end; }
 
   end;
 end;
@@ -678,34 +639,20 @@ end;
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
-  {application.OnException:=ecx;
-  label1.caption:=format('%p : %d',[@health, health]);
-  label2.caption:=format('%p',[@x]);
-  button4.click;
 
-  label9.caption:=format('%p',[@h]);
-  }
 
   cht:=tchangehealththread.create(false);
-//  originalIntegrityValue:=generateIntegrityValue;
-end;
 
+end;
 
 
 procedure TForm1.Button3Click(Sender: TObject);
 begin
-  {asm
-    nop
-    push rbx
-    mov rbx,$54321
-    nop
-    nop
-  end; }
+
+
   x;
 
- { asm
-    pop rbx
-  end;  }
+
 end;
 
 procedure TForm1.Button4Click(Sender: TObject);
@@ -742,7 +689,7 @@ end;
 
 procedure TForm1.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
-  //cht.free;
+
 end;
 
 procedure TForm1.Button7Click(Sender: TObject);
@@ -788,7 +735,7 @@ var oldt: TChangeHealthLikeAMofo;
  f: single;
 procedure TForm1.Timer2Timer(Sender: TObject);
 begin
- // button10.click;
+
   if oldt<>nil then
     freeandnil(oldt);
 

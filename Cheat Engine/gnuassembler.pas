@@ -14,52 +14,6 @@ uses
   Classes, SysUtils, NewKernelHandler, ProcessHandlerUnit, strutils,
   dialogs, commonTypeDefs;
 
-{
-      //scan for .extraparams_as <string>
-      //scan for .extraparams_ld <string>
-
-      //scan the script for .asection , .msection and .aobscan
-      //1:
-      //.aobscan <name> "ceaobscanformat"
-      //Internally ->:
-      //.msection <name> <aobscanresult>
-      //->see .msection
-
-      //2:
-      //.asection <name> <0xpreferedaddress>
-      //Internally ->:
-      //.section _<name>,"xa" :  after assembly check the size and allocate at least the specific amount
-      //name:
-
-      //3:
-      //.msection <name> <address or ce symbol> <expectedsize OPT> <overridesize OPT>  (error out if after linking the assumed size is bigger than expected. E.g veneers and sometimes alignments)
-      //Internally ->:
-      //.section _<name>,"xa" : after assembly add it to the section list with the given address
-      //name:
-
-      //4:
-      //scan for <xxx>: and add ".type <xxx>, %function" for each label found (
-
-      //assemble the script
-
-      //parse the ELF header
-      //enumerate the sections. Crossreference them with the list of asection and msection.  Unknown sections will be handled as .asection with no prefered address
-      //allocate the sections (that need to be allocated.  .msection sections are already allocated)
-
-      //write a linker script that sets these sections to their specific addresses
-
-      //parse the ELF header further and figure out which symbols are undefined
-      //call the linker with --defsym=symbolname=0xaddress for each symbol
-
-      //after the linker:
-      //extract the binary data for each section:
-      //objcopy -j<sectionname> -O binary <tempresultfile> <sectionbinary>
-
-      //write the sections to memory from top to bottom. So write your code injection destinations before the jump/branch to it. (Just like the auto assembler)
-
-
-}
-
 
 procedure gnuassemble(originalscript: tstrings);
 
@@ -244,8 +198,6 @@ begin
 
       i:=0;
 
-     // if processhandler.SystemArchitecture=archX86 then
-     //   script.insert(0,'.intel_syntax');
 
       while i<script.count do
       begin
@@ -255,15 +207,15 @@ begin
           if (line[1]='.') then
           begin
             case line[2] of
-              'a':   //.aobscan / .asection
+              'a':
               begin
                 if copy(line, 1, 9)='.aobscan ' then
                 begin
-                  if wordcount(line, [' '])>=3 then  //.aobscan counts as one too
+                  if wordcount(line, [' '])>=3 then
                   begin
                     p1:=ExtractWord(2, line, [' ']);
                     j:=WordPosition(3, line, [' ']);
-                    p2:=copy(line, j, length(line)); //the rest is the aob (using ce format aob text)
+                    p2:=copy(line, j, length(line));
                   end;
                   a:=findaob(p2);
 
@@ -286,12 +238,12 @@ begin
                   else
                     p2:='';
 
-                  //add this section to the list
+
                   j:=length(sections);
                   setlength(sections, j+1);
                   sections[j].name:='_'+p1;
 
-                  if p2<>'' then //has a prefered address
+                  if p2<>'' then
                   begin
                     try
                       sections[j].address:=StrToQWord(p2)
@@ -310,7 +262,7 @@ begin
                 end;
               end;
 
-              'b': //.binutils <name> (optional)
+              'b':
               begin
                 if copy(line,1,10)='.binutils ' then
                 begin
@@ -344,12 +296,11 @@ begin
               end;
 
 
-
-              'i': //.import
+              'i':
               begin
                 if copy(line,1,8)='.import ' then
                 begin
-                  //add to the import table
+
                   j:=WordCount(line,[' ',',']);
                   for k:=2 to j do
                   begin
@@ -360,12 +311,11 @@ begin
                   end;
 
 
-
                   setlength(imports,j+1);
                 end;
               end;
 
-              'm': //.msection
+              'm':
               begin
                 if copy(line, 1,10)='.msection ' then
                 begin
@@ -408,14 +358,8 @@ begin
 
             end;
           end;
-            {
-          if line[length(line)]=':' then
-          begin
-            //label definition
-            p1:=copy(line, 1, length(line)-1);
-            script.insert(0,'.type '+p1+', %function');
-            inc(i);
-          end;}
+
+
         end;
 
 
@@ -435,20 +379,17 @@ begin
 
       bu.assemble(script, extraparams_as, o);
 
-      //parse o to get the sections and their size
 
       setlength(elfsections,0);
 
       try
-        GetSectionsFromElf(o, elfsections);   //elfsections now contains all allocatable sections
+        GetSectionsFromElf(o, elfsections);
       except
-        //I work best with ELF obj files, but I'll add some fallback by calling objdump to get the data needed
+
         bu.GetSections(o, elfsections);
       end;
 
 
-
-      //add the unknown ones
       for i:=0 to length(elfsections)-1 do
       begin
         found:=false;
@@ -456,7 +397,7 @@ begin
         begin
           if sections[j].name=elfsections[i].name then
           begin
-            sections[j].actualsize:=elfsections[i].size; //just temporarily
+            sections[j].actualsize:=elfsections[i].size;
             found:=true;
             break;
           end;
@@ -464,7 +405,7 @@ begin
 
         if not found then
         begin
-          //add it
+
           j:=length(sections);
           setlength(sections, j+1);
           sections[j].name:=elfsections[i].name;
@@ -475,14 +416,14 @@ begin
         end;
       end;
 
-      //allocate the ones that need allocating
+
       for i:=0 to length(sections)-1 do
       begin
         if sections[i].allocate then
         begin
-          if sections[i].address=0 then //any random address will do
+          if sections[i].address=0 then
             sections[i].address:=ptrUint(virtualallocex(processhandle,nil,sections[i].actualsize+1024, MEM_RESERVE or MEM_COMMIT,page_execute_readwrite))
-          else //allocate this memory at the given address
+          else
             sections[i].address:=ptrUint(virtualallocex(processhandle,FindFreeBlockForRegion(sections[i].address,sections[i].actualsize+1024),sections[i].actualsize+1024, MEM_RESERVE or MEM_COMMIT,page_execute_readwrite));
 
           if allocsAddToUnexpectedExceptionList then
@@ -490,7 +431,7 @@ begin
         end;
       end;
 
-      //build the link file
+
       lnkfile:=TStringList.create;
       lnkfile.add('SECTIONS');
       lnkfile.add('{');
@@ -506,7 +447,7 @@ begin
 
       if not nmdisabled then
       begin
-        //if nm hasn't been disabled call nm and then check which symbols are undefined and add them to the import list (if they aren't in there already)
+
         undefinedimports:=tstringlist.create;
         defined:=tstringlist.create;
         bu.nm(o, defined, undefinedimports);
@@ -533,14 +474,14 @@ begin
 
       end;
 
-      //link the assembler file with the provided linker file and import list
+
       setlength(binarysections, length(sections));
       for i:=0 to length(sections)-1 do
         binarysections[i].sectionname:=sections[i].name;
 
       bu.ldAndExtract(o, lnkfilename, extraparams_ld, imports, binarysections);
 
-      //before writing, first check that the sections are of compatible size
+
       for i:=0 to length(sections)-1 do
       begin
         if (sections[i].expectedsize>0) then
@@ -549,7 +490,7 @@ begin
           begin
             if sections[i].name=binarysections[j].sectionname then
             begin
-              //write it
+
               if (sections[i].expectedsize>0) and (sections[i].expectedsize<length(binarysections[j].data)) then
                 raise exception.create(sections[i].name+rsTook+inttostr(length(binarysections[j].data))+rsBytesWhile+inttostr(sections[i].expectedsize)+rsWhereExpected);
               break;
@@ -559,7 +500,7 @@ begin
         end;
       end;
 
-      //write the binary sections to memory
+
       for i:=0 to length(sections)-1 do
       begin
         for j:=0 to length(binarysections)-1 do
@@ -572,7 +513,6 @@ begin
           end;
         end;
       end;
-
 
 
       deletefile(lnkfilename);
@@ -595,49 +535,10 @@ begin
 end;
 
 
-{
-example for x86_64:
-.intel_syntax noprefix
-.msection bla 0x00400500
-duh:
-nop
-nop
-nop
-jmp [rip+xxx]
-xxx:
-.quad test
-
-.asection mycode 0x200000000
-nop
-nop
-test:
-nop
-nop
-jmp test
-nop
-mov rax,qword ptr [rip+test2]
-nop
-nop
-
-test2:
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-
-}
-
 procedure gnuassemble(originalscript: tstrings);
 var a: TCEAllocArray;
 begin
-  //let's do something similar to autoassembler
+
   gnuassemble2(originalscript, false, a);
 end;
 

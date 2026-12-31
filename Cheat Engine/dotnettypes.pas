@@ -62,35 +62,35 @@ const
   ELEMENT_TYPE_R8             = $0d;
   ELEMENT_TYPE_STRING         = $0e;
 
-  // every type above PTR will be simple type
-  ELEMENT_TYPE_PTR            = $0f;     // PTR <type>
-  ELEMENT_TYPE_BYREF          = $10;     // BYREF <type>
 
-  // Please use ELEMENT_TYPE_VALUETYPE. ELEMENT_TYPE_VALUECLASS is deprecated.
-  ELEMENT_TYPE_VALUETYPE      = $11;     // VALUETYPE <class Token>
-  ELEMENT_TYPE_CLASS          = $12;     // CLASS <class Token>
-  ELEMENT_TYPE_VAR            = $13;     // a class type variable VAR <number>
-  ELEMENT_TYPE_ARRAY          = $14;     // MDARRAY <type> <rank> <bcount> <bound1> ... <lbcount> <lb1> ...
-  ELEMENT_TYPE_GENERICINST    = $15;     // GENERICINST <generic type> <argCnt> <arg1> ... <argn>
-  ELEMENT_TYPE_TYPEDBYREF     = $16;     // TYPEDREF  (it takes no args) a typed referece to some other type
+  ELEMENT_TYPE_PTR            = $0f;
+  ELEMENT_TYPE_BYREF          = $10;
 
-  ELEMENT_TYPE_I              = $18;     // native integer size
-  ELEMENT_TYPE_U              = $19;     // native unsigned integer size
-  ELEMENT_TYPE_FNPTR          = $1b;     // FNPTR <complete sig for the function including calling convention>
-  ELEMENT_TYPE_OBJECT         = $1c;     // Shortcut for System.Object
-  ELEMENT_TYPE_SZARRAY        = $1d;     // Shortcut for single dimension zero lower bound array
-                                          // SZARRAY <type>
-  ELEMENT_TYPE_MVAR           = $1e;     // a method type variable MVAR <number>
 
-  // This is only for binding
-  ELEMENT_TYPE_CMOD_REQD      = $1f;     // required C modifier : E_T_CMOD_REQD <mdTypeRef/mdTypeDef>
-  ELEMENT_TYPE_CMOD_OPT       = $20;     // optional C modifier : E_T_CMOD_OPT <mdTypeRef/mdTypeDef>
+  ELEMENT_TYPE_VALUETYPE      = $11;
+  ELEMENT_TYPE_CLASS          = $12;
+  ELEMENT_TYPE_VAR            = $13;
+  ELEMENT_TYPE_ARRAY          = $14;
+  ELEMENT_TYPE_GENERICINST    = $15;
+  ELEMENT_TYPE_TYPEDBYREF     = $16;
 
-  // This is for signatures generated internally (which will not be persisted in any way).
-  ELEMENT_TYPE_INTERNAL       = $21;     // INTERNAL <typehandle>
+  ELEMENT_TYPE_I              = $18;
+  ELEMENT_TYPE_U              = $19;
+  ELEMENT_TYPE_FNPTR          = $1b;
+  ELEMENT_TYPE_OBJECT         = $1c;
+  ELEMENT_TYPE_SZARRAY        = $1d;
 
-  // Note that this is the max of base type excluding modifiers
-  ELEMENT_TYPE_MAX            = $22;     // first invalid element type
+  ELEMENT_TYPE_MVAR           = $1e;
+
+
+  ELEMENT_TYPE_CMOD_REQD      = $1f;
+  ELEMENT_TYPE_CMOD_OPT       = $20;
+
+
+  ELEMENT_TYPE_INTERNAL       = $21;
+
+
+  ELEMENT_TYPE_MAX            = $22;
 
 
   ELEMENT_TYPE_MODIFIER       = $40;
@@ -98,40 +98,37 @@ const
   ELEMENT_TYPE_PINNED         = $45;
 
 
-//CorFieldAttr:
   fdFieldAccessMask           =   $0007;
-  fdPrivateScope              =   $0000;     // Member not referenceable.
-  fdPrivate                   =   $0001;     // Accessible only by the parent type.
-  fdFamANDAssem               =   $0002;     // Accessible by sub-types only in this Assembly.
-  fdAssembly                  =   $0003;     // Accessibly by anyone in the Assembly.
-  fdFamily                    =   $0004;     // Accessible only by type and sub-types.
-  fdFamORAssem                =   $0005;     // Accessibly by sub-types anywhere  plus anyone in assembly.
-  fdPublic                    =   $0006;     // Accessibly by anyone who has visibility to this scope.
-  // end member access mask
+  fdPrivateScope              =   $0000;
+  fdPrivate                   =   $0001;
+  fdFamANDAssem               =   $0002;
+  fdAssembly                  =   $0003;
+  fdFamily                    =   $0004;
+  fdFamORAssem                =   $0005;
+  fdPublic                    =   $0006;
 
-  // field contract attributes.
-  fdStatic                    =   $0010;     // Defined on type  else per instance.
-  fdInitOnly                  =   $0020;     // Field may only be initialized  not written to after init.
-  fdLiteral                   =   $0040;     // Value is compile time constant.
-  fdNotSerialized             =   $0080;     // Field does not have to be serialized when type is remoted.
 
-  fdSpecialName               =   $0200;     // field is special.  Name describes how.
+  fdStatic                    =   $0010;
+  fdInitOnly                  =   $0020;
+  fdLiteral                   =   $0040;
+  fdNotSerialized             =   $0080;
 
-  // interop attributes
-  fdPinvokeImpl               =   $2000;     // Implementation is forwarded through pinvoke.
+  fdSpecialName               =   $0200;
 
-  // Reserved flags for runtime use only.
+
+  fdPinvokeImpl               =   $2000;
+
+
   fdReservedMask              =   $9500;
-  fdRTSpecialName             =   $0400;     // Runtime(metadata internal APIs) should check name encoding.
-  fdHasFieldMarshal           =   $1000;     // Field has marshalling information.
-  fdHasDefault                =   $8000;     // Field has default.
-  fdHasFieldRVA               =   $0100;     // Field has RVA.
+  fdRTSpecialName             =   $0400;
+  fdHasFieldMarshal           =   $1000;
+  fdHasDefault                =   $8000;
+  fdHasFieldRVA               =   $0100;
 
 
 function DotNetTypeToString(dntype: dword):string;
 
 implementation
-
 
 
 function DotNetTypeToString(dntype: dword):string;

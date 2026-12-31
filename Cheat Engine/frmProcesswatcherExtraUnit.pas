@@ -12,9 +12,9 @@ type
   TfrmProcessWatcherExtra = class(TForm)
     data: TMemo;
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var

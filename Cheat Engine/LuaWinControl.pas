@@ -225,7 +225,7 @@ var
   alpha: byte;
   flags: byte;
 begin
-  //only works on forms in windows 7 and earlier, but also works on child components in windows 8 and later
+
   result:=0;
 
   {$ifdef windows}
@@ -237,7 +237,7 @@ begin
     begin
       result:=1;
       lua_pushboolean(L, false);
-      exit; //not supported
+      exit;
     end;
 
     key:=lua_tointeger(L, 1);

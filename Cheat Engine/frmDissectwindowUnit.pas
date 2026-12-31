@@ -25,7 +25,6 @@ end;
 
 type
 
-  { TfrmdissectWindow }
 
   TfrmdissectWindow = class(TForm)
     TreeView1: TTreeView;
@@ -44,14 +43,14 @@ type
     procedure Button3Click(Sender: TObject);
     procedure Button6Click(Sender: TObject);
   private
-    { Private declarations }
+
     timerhook: thandle;
     cehookdll:thandle;
 
   public
-    { Public declarations }
+
     CETimerHook:pointer;
-    CETIMERHOOKDATA: ^TCETimerhookdata;   
+    CETIMERHOOKDATA: ^TCETimerhookdata;
   end;
 
 var
@@ -60,8 +59,6 @@ var
 implementation
 
 uses frmCapturedTimersUnit, ProcessHandlerUnit, Parsers, LazUTF8;
-
-//uses frmCapturedTimersUnit;
 
 
 resourcestring
@@ -84,13 +81,11 @@ var title:pwidechar;
     winhandle,h:thandle;
     winprocess:dword;
     i,err: integer;
- //   processid: dword;
 
 
 begin
-  //fill the treeview with stuff
-  //find the windows that have this processid as owner
-//  processid:=getcurrentprocessid;
+
+
   {$ifdef windows}
   winhandle:=getwindow(getforegroundwindow,GW_HWNDFIRST);
 
@@ -164,7 +159,7 @@ var h:Thandle;
     title,classname: pchar;
 begin
   {$ifdef windows}
-  //get the handle
+
   getmem(title,101);
   getmem(classname,101);
 
@@ -206,98 +201,17 @@ var w_exstyle,w_style,w_wndproc,w_hinstance,w_hwndParent,w_id,w_USERDATA: dword;
     h:Thandle;
     err:integer;
 begin
-//get info like title, windowclass structure, etc...
-{  if treeview1.Selected<>nil then
-  begin
-    val('$'+treeview1.Selected.Text,h,err);
 
-    w_exstyle:=GetWindowLong(h,GWL_EXSTYLE);
-    w_style:=GetWindowLong(h,GWL_STYLE);
-    w_wndproc:=GetWindowLong(h,GWL_WNDPROC);
-    w_hinstance:=GetWindowLong(h,GWL_HINSTANCE);
-    w_hwndparent:=GetWindowLong(h,GWL_HWNDPARENT);
-    w_id:=GetWindowLong(h,GWL_ID);
-    w_USERDATA:=GetwindowLong(h,GWL_USERDATA);
 
-    showmessage(
-    'EXSTYLE='+IntToHex(w_exstyle,8)+#13#10+
-    'STYLE='+IntToHex(w_style,8)+#13#10+
-    'WNDPROC='+IntToHex(w_WNDPROC,8)+#13#10+
-    'HINSTANCE='+IntToHex(W_hinstance,8)+#13#10+
-    'HWNDPARENT='+IntToHex(w_hwndparent,8)+#13#10+
-    'ID='+IntToHex(w_id,8)+#13#10+
-    'USERDATA='+IntToHex(w_userdata,8)
-    );
-
-    frmDissectwindowextra:=TFrmDissectWindowExtra.create(self);
-    with frmDissectwindowextra do
-    begin
-      label1.Caption:='EXSTYLE='+IntToHex(w_exstyle,8);
-      label2.Caption:='STYLE='+IntToHex(w_style,8);
-      label3.Caption:='WNDPROC='+IntToHex(w_WNDPROC,8);
-      label4.Caption:='HINSTANCE='+IntToHex(W_hinstance,8);
-      label5.Caption:='HWNDPARENT='+IntToHex(w_hwndparent,8);
-      label6.Caption:='ID='+IntToHex(w_id,8);
-      label7.Caption:='USERDATA='+IntToHex(w_userdata,8);
-      showmodal;
-    end;
-  end;  }
 end;
 
 procedure TfrmdissectWindow.Button4Click(Sender: TObject);
-{var
-  winhandle,possiblewinhandle: thandle;
-  winprocess: dword;
-  winthreadid: dword;
-  err:integer;
-  TimerhookdataMapping:thandle;  }
+
 
 begin
   raise exception.Create(rsRemoved);
-  {
-  raise exception.Create('I said Removed dickwad');
-
-  CEHOOKDLL:=LoadLibrary('CEHook.dll');
-    if CEHOOKDLL=0 then exit;
-
-    //still here so the dll is loaded
-    CETimerHook:=GetProcAddress(CEHOOKDLL,'MyTimerHook');
-    if (CETimerHook=nil) then exit;
-
-    TimerhookdataMapping:=CreateFileMapping($FFFFFFFF,nil,PAGE_READWRITE,0,sizeof(tscansettings),'CETIMERHOOKDATA');
-    if TimerhookdataMapping=0 then
-    begin
-      FreeLibrary(CEHOOKDLL);
-      exit;
-
-    end;
 
 
-    CETIMERHOOKDATA:=MapViewOfFile(TimerhookdataMapping,FILE_MAP_ALL_ACCESS,0,0,0);
-    if CETIMERHOOKDATA=nil then
-    begin
-      closehandle(TimerhookdataMapping);
-      FreeLibrary(CEHOOKDLL);
-      exit;
-    end;
-
-    frmCapturedtimers:=TFrmCapturedTimers.create(self);
-    CETIMERHOOKDATA.returnhandle:=frmCapturedTimers.Handle;
-    CETIMERHOOKDATA.processed:=true;
-    CETIMERHOOKDATA.targetprocess:=processid;
-
-    TimerHook:=setwindowshookex(WH_GETMESSAGE,CETimerHook,CEHOOKDLL,0);
-    sendmessage(windowhandle,wm_user+666,dword($87654321),TimerHook);
-
-    frmCapturedTimers.windowhandle:=windowhandle;
-    frmCapturedTimers.showmodal;
-
-    sendmessage(windowhandle,wm_user+666,$12345678,0);
-    UnhookWindowsHookEx(TimerHook);
-    FreeLibrary(CEHOOKDLL);
-    UnmapViewOfFile(CETIMERHOOKDATA);
-    closehandle(TimerhookdataMapping);
-    }
 end;
 
 procedure TfrmdissectWindow.Button3Click(Sender: TObject);
@@ -339,17 +253,16 @@ begin
     h:=StrToQWordEx('$'+copy(treeview1.selected.Text, 1, err-1));
 
 
-
     getmem(oldname,512);
     try
       GetWindowTextW(h,oldname,254);
-      oldname[254]:=#0; //make sure
+      oldname[254]:=#0;
       name:=oldname;
 
       if inputquery(rsDissectWindows, rsGiveTheNewTextForThisWindow, n) then
       begin
         name:=n;
-        //name:=UTF8ToWinCP(name);
+
         SetWindowTextW(h,pwidechar(name));
 
         getmem(title,202);

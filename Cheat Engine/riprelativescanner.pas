@@ -1,7 +1,5 @@
 unit RipRelativeScanner;
-{
-This class will scan a given module and return the rip relative instructions
-}
+
 
 {$mode delphi}
 
@@ -64,7 +62,7 @@ var
   i: integer;
   desc: string;
 begin
-  //querry the executable memory regions
+
 
    currentbase:=startaddress;
    zeromemory(@mbi, sizeof(mbi));
@@ -103,7 +101,7 @@ begin
          begin
            if (d.LastDisassembleData.riprelative>0) and ((modulebase=0) or InRangeX(d.LastDisassembleData.modrmValue, modulebase, modulebase+modulesize)) then
            begin
-             //found one
+
              addresslist[addresslistpos]:=d.LastDisassembleData.address+d.LastDisassembleData.riprelative;
 
              inc(addresslistpos);
@@ -115,7 +113,7 @@ begin
            end;
          end
          else
-           inc(a, 8-(a mod 8)); //this can cause an alignment issue
+           inc(a, 8-(a mod 8));
 
        end;
      end;

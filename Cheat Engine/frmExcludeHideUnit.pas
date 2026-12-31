@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmExcludeHide }
 
   TfrmExcludeHide = class(TForm)
     Label4: TLabel;
@@ -35,9 +34,9 @@ type
     procedure RadioButton1Click(Sender: TObject);
     procedure Panel1Resize(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var
@@ -51,9 +50,9 @@ procedure TfrmExcludeHide.FormCreate(Sender: TObject);
 var i:integer;
 begin
 
-  //get processlist
+
   GetProcessList(listbox1);
-  //and fill listbox2 with the items from the donthidelist;
+
   for i:=0 to length(formsettings.tempdonthidelist)-1 do
     listbox2.Items.Add(formsettings.tempdonthidelist[i]);
 

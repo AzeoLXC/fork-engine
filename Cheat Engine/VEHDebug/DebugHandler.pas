@@ -22,7 +22,7 @@ implementation
 uses init;
 
 var
-  emergency: THandle; //event that is set when
+  emergency: THandle;
 
 procedure testandfixcs_start;
 begin
@@ -54,12 +54,9 @@ begin
 
   while (handlerlock<>0) and (handlerlock<>GetCurrentThreadId) do sleep(50);
 
-  HandlerCS.enter; //block any other thread that has an single step exception until this is handled
+  HandlerCS.enter;
 
 
-
-
-  //fill in the exception and context structures
   {$ifdef cpu64}
   VEHSharedMem^.Exception64.ExceptionCode:=ExceptionInfo.ExceptionRecord.ExceptionCode;
   VEHSharedMem^.Exception64.ExceptionFlags:=ExceptionInfo.ExceptionRecord.ExceptionFlags;
@@ -77,23 +74,20 @@ begin
   {$endif}
 
 
-  //setup the context
   if ExceptionInfo.ContextRecord<>nil then
   begin
     contextsize:=sizeof(TContext);
     {$ifdef cpu32}
-      //32-bit
+
       if (ExceptionInfo.ContextRecord.ContextFlags and CONTEXT_EXTENDED)=CONTEXT_EXTENDED then
         contextsize:=sizeof(TEContext);
     {$endif}
 
-    // messagebox(0,pchar('Copying context:'+inttohex(ptruint(ExceptionInfo.ContextRecord),8)+':'+inttostr(contextsize)), 'InternalHandler', 0);
 
     CopyMemory(@VEHSharedMem^.CurrentContext[0],ExceptionInfo.ContextRecord,contextsize);
   end
   else
     zeromemory(@VEHSharedMem^.CurrentContext[0], sizeof(TEContext));
-
 
 
   VEHSharedMem^.ProcessID:=GetCurrentProcessId;
@@ -109,11 +103,11 @@ begin
       wr:=WaitForMultipleObjects(2, @eventhandles, false, 5000);
       if wr=WAIT_TIMEOUT then
       begin
-        if heartbeat=VEHSharedMem^.HeartBeat then //unchanged after 5 seconds
+        if heartbeat=VEHSharedMem^.HeartBeat then
         begin
-          //CE died.
+
           {$ifndef SKIPCEHEARTBEAT}
-          //MessageBox(0,'CE timeout','CE timeout',0);
+
           UnloadVEH;
 
           ResetEvent(VEHSharedMem^.HasDebugEvent);
@@ -122,7 +116,7 @@ begin
 
           OutputDebugString('VEH debug terminated because the heartbeat stopped');
 
-          // MessageBoxA(0,'CE''s VEH heartbeat has stopped and an exception happened. Press OK to see what happens next','VEH Debug',MB_ICONERROR or MB_OK);
+
           exit;
           {$endif}
         end;
@@ -130,15 +124,15 @@ begin
     until wr<>WAIT_TIMEOUT;
 
     i:=wr -WAIT_OBJECT_0;
-    if i=0 then //hashandleddebugevent has been set.  After ce is done with it use the new context
+    if i=0 then
     begin
       if ExceptionInfo.ContextRecord<>nil then
       begin
         CopyMemory(ExceptionInfo.ContextRecord,@VEHSharedMem^.CurrentContext[0],contextsize);
 
-        if VEHSharedMem^.ContinueMethod=DBG_CONTINUE then  //it got handled, set the debug registers (else don't touch them. DR6 might be needed)
+        if VEHSharedMem^.ContinueMethod=DBG_CONTINUE then
         begin
-          PContext(@VEHSharedMem^.CurrentContext[0])^.ContextFlags:=CONTEXT_DEBUG_REGISTERS;  //only debug regs
+          PContext(@VEHSharedMem^.CurrentContext[0])^.ContextFlags:=CONTEXT_DEBUG_REGISTERS;
           SetThreadContext(GetCurrentThread, PContext(@VEHSharedMem^.CurrentContext[0])^);
         end;
 
@@ -147,21 +141,18 @@ begin
     else
     begin
       MessageBox(0,'WaitForMultipleObjects failed', 'VEH Debug Error', MB_OK);
-      result:=EXCEPTION_CONTINUE_EXECUTION; //something went wrong VEHSharedmem might even be broken
+      result:=EXCEPTION_CONTINUE_EXECUTION;
       HandlerCS.Leave;
       exit;
     end;
 
 
-    //depending on user options either return EXCEPTION_CONTINUE_SEARCH or EXCEPTION_CONTINUE_EXECUTION
     if VEHSharedMem^.ContinueMethod=DBG_CONTINUE then
       result:=EXCEPTION_CONTINUE_EXECUTION
     else
       result:=EXCEPTION_CONTINUE_SEARCH;
 
   end;
-  //else
-  // MessageBox(0,'SetEvent failed', 'VEH Debug Error', MB_OK);
 
 
   HandlerCS.Leave;
@@ -174,7 +165,7 @@ const STATUS_WX86_SINGLE_STEP = $4000001E;
 var i: integer;
   tid: dword;
 begin
-   //check if the current threadid is in the NoBreakList and if so, and the break is a single step(so not int3 or pagefault, or whatever) continue with the resume flag set
+
    tid:=GetCurrentThreadId;
    for i:=0 to VEHSharedMem^.NoBreakListSize-1 do
    begin
@@ -183,12 +174,12 @@ begin
      begin
        if (ExceptionInfo.ExceptionRecord.ExceptionCode = EXCEPTION_SINGLE_STEP) or (ExceptionInfo.ExceptionRecord.ExceptionCode=STATUS_WX86_SINGLE_STEP) then
        begin
-         ExceptionInfo.ContextRecord^.EFlags:=ExceptionInfo.ContextRecord^.EFlags or $10000; //set the RF bit
+         ExceptionInfo.ContextRecord^.EFlags:=ExceptionInfo.ContextRecord^.EFlags or $10000;
          result:=EXCEPTION_CONTINUE_EXECUTION;
          exit;
        end
        else
-         break; //not a single step
+         break;
      end;
    end;
 

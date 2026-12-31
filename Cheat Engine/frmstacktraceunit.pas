@@ -17,7 +17,6 @@ uses
 
 type
 
-  { TfrmStacktrace }
 
   TfrmStacktrace = class(TForm)
     stImageList: TImageList;
@@ -31,10 +30,10 @@ type
     procedure miManualStackwalkClick(Sender: TObject);
     procedure Refresh1Click(Sender: TObject);
   private
-    { Private declarations }
+
     procedure refreshtrace;
   public
-    { Public declarations }
+
     procedure shadowstacktrace(context: pointer; stackcopy: pointer; stackcopysize: integer);
     procedure stacktrace(threadhandle:thandle;context:pointer);
   end;
@@ -55,7 +54,7 @@ var
 
   {$ifdef windows}
 
-function rpm64(hProcess:THANDLE; qwBaseAddress:dword64; lpBuffer:pointer; nSize:dword; lpNumberOfBytesRead:lpdword):bool;stdcall; //should be lpptruint but the header file isn't correct
+function rpm64(hProcess:THANDLE; qwBaseAddress:dword64; lpBuffer:pointer; nSize:dword; lpNumberOfBytesRead:lpdword):bool;stdcall;
 var
     br: ptruint;
 begin
@@ -66,16 +65,13 @@ begin
   {$endif}
 
   if useShadow and InRangeQ(qwBaseAddress, shadowOrig, shadoworig+shadowSize) then
-    qwBaseAddress:=shadowNew+(qwBaseAddress-shadowOrig); //adjust the base address to the copy location
+    qwBaseAddress:=shadowNew+(qwBaseAddress-shadowOrig);
 
   result:=DBK32functions.ReadProcessMemory64(hProcess, qwBaseAddress, lpBuffer, nSize, br);
 
   if lpNumberOfBytesRead<>nil then
     lpNumberOfBytesRead^:=br;
 end;
-
-
-
 
 
 function get_module_base_routine64(hProcess:THANDLE; Address:dword64):dword64;stdcall;
@@ -116,7 +112,7 @@ begin
 
   if symhandler.getmodulebyaddress(AddrBase,mi) then
   begin
-    //find the module
+
     for i:=0 to length(exceptionlists)-1 do
     begin
       if exceptionlists[i].ModuleBase=mi.baseaddress then
@@ -126,7 +122,7 @@ begin
       end;
     end;
 
-    if el=nil then //not cached yet
+    if el=nil then
     begin
       el:=peinfo_getExceptionList(mi.baseaddress);
       if el<>nil then
@@ -195,7 +191,6 @@ begin
       listview1.items.clear;
 
 
-    //function StackWalk64(MachineType:dword; hProcess:THANDLE; hThread:THANDLE; StackFrame:LPSTACKFRAME64; ContextRecord:pointer;  ReadMemoryRoutine:TREAD_PROCESS_MEMORY_ROUTINE64; FunctionTableAccessRoutine:TFUNCTION_TABLE_ACCESS_ROUTINE64; GetModuleBaseRoutine:TGET_MODULE_BASE_ROUTINE64; TranslateAddress:TTRANSLATE_ADDRESS_ROUTINE64):bool;stdcall;external External_library name 'StackWalk64';
     {$ifdef cpu32}
       machinetype:=IMAGE_FILE_MACHINE_I386;
     {$else}
@@ -204,10 +199,10 @@ begin
         machinetype:=IMAGE_FILE_MACHINE_AMD64
       else
       begin
-        //   if (debuggerthread<>nil) and (debuggerthread.CurrentThread<>nil) then
+
 
         ZeroMemory(@wow64ctx, sizeof (wow64ctx));
-        wow64ctx.Eip:=contexthandler.InstructionPointerRegister^.getValue(context);   //shouldn't be needed though
+        wow64ctx.Eip:=contexthandler.InstructionPointerRegister^.getValue(context);
         wow64ctx.Ebp:=contexthandler.FramePointerRegister^.getValue(context);
         wow64ctx.Esp:=contexthandler.StackPointerRegister^.getValue(context);
         machinetype:=IMAGE_FILE_MACHINE_I386;
@@ -216,7 +211,7 @@ begin
       end;
     {$endif}
 
-      //because I provide a readprocessmemory the threadhandle just needs to be the unique for each thread. e.g threadid instead of threadhandle
+
       while stackwalk64(machinetype,processhandle,threadhandle,@stackframe,cp, rpm64 ,function_table_access_routine64, get_module_base_routine64,nil) do
       begin
 
@@ -247,9 +242,8 @@ begin
 end;
 
 procedure TfrmstackTrace.refreshtrace;
-{
-Called when the debugger is paused on a breakpoint
-}
+
+
 begin
 
   if (debuggerthread<>nil) and (debuggerthread.CurrentThread<>nil) and (MemoryBrowser.context<>nil) then
@@ -265,7 +259,7 @@ end;
 procedure TfrmStacktrace.FormClose(Sender: TObject;
   var Action: TCloseAction);
 begin
-  if frmstacktrace=self then  //it can be something else as well
+  if frmstacktrace=self then
     frmstacktrace:=nil;
 
   action:=cafree;

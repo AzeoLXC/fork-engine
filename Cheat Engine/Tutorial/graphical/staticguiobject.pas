@@ -1,6 +1,5 @@
 unit staticguiobject;
 
-//just shows a single image, non updating
 
 {$mode objfpc}{$H+}
 
@@ -39,26 +38,24 @@ var gamepos: TPointF;
   ppos: tpoint;
   iw,ih: integer;
 begin
-  //convert the x and y coords to screen coords
+
   result:=false;
 
   if meventtype=0 then
   begin
-    //I could use the default gui mhandler, but this lets me be more picky about the transparent spots
+
     objectPos:=getTopLeftCorner;
 
     gamepos:=TGamePanel(sender).PixelPosToGamePos(mx,my);
 
-    //convert x,y pos to actual x,y pos based on rotationpoint (currenty no rotation support for gui objects)
+
     objectpos:=getTopLeftCorner;
-    objectx:=objectpos.x; //x-(width/2)*(rotationpoint.x+1);
-    objecty:=objectpos.y; //y-(height/2)*(rotationpoint.y+1);
+    objectx:=objectpos.x;
+    objecty:=objectpos.y;
 
     if (gamepos.x>=objectx) and (gamepos.x<objectx+width) and (gamepos.y>=objecty) and (gamepos.y<objecty+height) then
     begin
-      //now check what pixel is clicked
-     // glBindTexture(GL_TEXTURE_2D, getTexture);
-     // glGetTexImage(GL_TEXTURE_2D, 0, GL_BGRA,  GL_UNSIGNED_BYTE,@pp);
+
 
       iw:=img.width;
       ih:=img.height;
@@ -95,14 +92,14 @@ end;
 constructor TStaticGUIObject.create(owner: TGamePanel; image: string; h,w: single);
 var
   pp: pointer;
-  //p: TPortableNetworkGraphic;
+
 begin
   inherited create(owner);
 
 
   fheight:=h;
   fwidth:=w;
-  rotationpoint.x:=-1; //top left
+  rotationpoint.x:=-1;
   rotationpoint.y:=-1;
 
   glGenTextures(1, @ftexture);

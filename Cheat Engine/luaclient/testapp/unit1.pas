@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TForm1 }
 
   TForm1 = class(TForm)
     Button1: TButton;
@@ -18,9 +17,9 @@ type
     procedure Button1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
   end;
 
 var
@@ -30,7 +29,6 @@ implementation
 
 {$R *.lfm}
 
-{ TForm1 }
 
 procedure TForm1.Button1Click(Sender: TObject);
 begin

@@ -69,7 +69,7 @@ begin
   begin
     stream:=lua_ToCEUserData(L, paramstart);
 
-    if paramstart=2 then //6.2 compat, there i set the position to 0. In 6.3+ I will have the user set it to the position they want first
+    if paramstart=2 then
       stream.Position:=0;
 
     try
@@ -223,7 +223,6 @@ end;
 
 initialization
   luaclass_register(TPicture, picture_addMetaData);
-
 
 
 end.

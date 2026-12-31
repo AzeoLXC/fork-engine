@@ -13,8 +13,8 @@ uses
   {$endif}
   LCLIntf, Messages, SysUtils, Classes, Graphics, Controls,
   Forms, Dialogs, StdCtrls, ExtCtrls, CEFuncProc,CEDebugger, ComCtrls, ImgList,
-  Filehandler, Menus, LResources,{tlhelp32,}{$ifdef windows}vmxfunctions,{$endif} NewKernelHandler,
-  debugHelper{, KIcon}, commonTypeDefs, math,lcltype, syncobjs, Contnrs, betterControls;
+  Filehandler, Menus, LResources,{$ifdef windows}vmxfunctions,{$endif} NewKernelHandler,
+  debugHelper, commonTypeDefs, math,lcltype, syncobjs, Contnrs, betterControls;
 
 type
   TProcesslistlong = class(tthread)
@@ -30,19 +30,19 @@ type
  {$ifdef windows}
   TIconFetchEntry=record
     processid: dword;
-    winhandle: hwnd; //optional
+    winhandle: hwnd;
     index: integer;
-    icon: HIcon; //gets filled in
+    icon: HIcon;
   end;
   PIconFetchEntry=^TIconFetchEntry;
 
   TIconFetchThread = class(TThread)
   private
     hasData: TEvent;
-    requestsList: TList; //just the PID
+    requestsList: TList;
     requestsListCS: TCriticalSection;
 
-    resolvedList: TList; //PID and HICON record
+    resolvedList: TList;
     resolvedListCS: TCriticalSection;
     procedure getIcon(e: PIconFetchEntry);
   public
@@ -57,7 +57,6 @@ type
 
 type
 
-  { TProcessWindow }
 
   TProcessWindow = class(TForm)
     btnNetwork: TButton;
@@ -128,7 +127,7 @@ type
     procedure TabHeaderResize(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { Private declarations }
+
     currentchar: integer;
     wantedheight: integer;
 
@@ -148,7 +147,7 @@ type
     procedure iconFetchedEvent(sender: TObject; processid: dword; index: integer; icon: hicon);
 {$endif}
   public
-    { Public declarations }
+
     procedure PWOP(ProcessIDString:string);
   published
     property TabControl1: TPageControl read TabHeader;
@@ -190,7 +189,6 @@ resourcestring
 
 
 var errortrace: integer;
-
 
 
 {$IFDEF windows}
@@ -256,7 +254,7 @@ begin
       listnotempty:=true;
       while listnotempty do
       begin
-        //fetch an item from the list
+
         requestsListCS.enter;
 
         e:=requestsList.last;
@@ -266,7 +264,7 @@ begin
         listnotempty:=requestsList.Count>0;
         requestsListCS.leave;
 
-        //get the icon for this PID and then call the IconFetchedEvent
+
         if e<>nil then
           getIcon(e);
       end;
@@ -277,17 +275,14 @@ begin
 end;
 
 function TIconFetchThread.QueueIconFetch(processid: dword; winhandle: hwnd; index: integer): HIcon;
-{
-Queues an processid and window for processing
-Changes the priority on request
-Returns the icon if it has already been processed
-}
+
+
 var
   found: boolean;
   i: integer;
   e: PIconFetchEntry;
 begin
-  //first check if already in the list
+
   result:=0;
   found:=false;
 
@@ -307,7 +302,7 @@ begin
 
   if not found then
   begin
-    //check if in the resolve queue, and if so, return it now
+
     resolvedListCS.enter;
     for i:=0 to resolvedList.count-1 do
     begin
@@ -419,10 +414,6 @@ begin
   i:=0;
 
 
-
-
-
-
   while not terminated and (i<$FFFFFFFF) do
   begin
     h:=windows.OpenProcess(ifthen(GetSystemType<=6,$1f0fff, process_all_access),false,i);
@@ -454,7 +445,7 @@ var
   i,j: integer;
 begin
   s:=cheatenginedir+'commonProcessesList.txt';
-  if FileExists(s) then //if the list exists
+  if FileExists(s) then
   begin
     if commonProcessesList=nil then commonProcessesList:=tstringlist.create;
     try
@@ -535,7 +526,7 @@ procedure TProcessWindow.CancelButtonClick(Sender: TObject);
 begin
   mainform.canceled:=true;
 
-  //ProcessWindow.close;
+
   ModalResult:=mrCancel;
 end;
 
@@ -550,7 +541,7 @@ begin
     pli:=PProcessListInfo(processlist.Items.Objects[index]);
     if pli<>nil then
     begin
-      if pli^.processID=processid then //making sure the list didn't change
+      if pli^.processID=processid then
       begin
 
         if pli^.processIcon=0 then
@@ -561,7 +552,7 @@ begin
         begin
           if (icon<>0) and (icon<>HWND(-1)) and (processid<>getcurrentprocessid) then
           begin
-            DestroyIcon(icon); //not needed anymore (duplicates shouldn't happen...)
+            DestroyIcon(icon);
           end;
         end;
       end;
@@ -581,17 +572,11 @@ begin
 
 
   {$ifdef darwin}
-  {ProcessList.AnchorSideTop:=ProcessWindow.AnchorSideTop;
-  ProcessList.AnchorSideLeft:=TabHeader.AnchorSideLeft;
-  ProcessList.AnchorSideRight:=TabHeader.AnchorSideRight;
-  ProcessList.AnchorSideBottom:=TabHeader.AnchorSideBottom;
-  ProcessList.Anchors:=TabHeader.Anchors;
-  TabHeader.TabIndex:=1;
-  TabHeader.Visible:=false; }
+
+
   tsWindows.TabVisible:=false;
   tsWindows.Visible:=false;
   {$endif}
-
 
 
   {$ifdef windows}
@@ -660,9 +645,9 @@ begin
   fontdialog1.font.assign(processlist.font);
   if fontdialog1.execute then
   begin
-    //apply settings
+
     processlist.font.assign(FontDialog1.Font);
-    //processlist.Canvas.Refresh;
+
 
     Timer1Timer(timer1);
 
@@ -715,7 +700,7 @@ begin
     end
     else
     begin
-      //spawn a dialog asking
+
       if getGDBHostAndPort(host, port) then
         CurrentDebuggerInterface:=TGDBServerDebuggerInterface.connectToExistingServer(host,port);
     end;
@@ -735,7 +720,7 @@ begin
 
       if processlist.Count=0 then
       begin
-        //this is a processless system
+
         MainForm.ProcessLabel.caption:='Remote System';
         processhandler.processid:=$FFFFFFFE;
         processhandler.processhandle:=-2;
@@ -804,7 +789,7 @@ begin
   {$ifdef windows}
   if (processid<>0) and (UseFileAsMemory or Usephysical or usephysicaldbvm) then
   begin
-    //swap back to processmemory
+
     UseFileAsMemory:=false;
     Usephysical:=false;
     usephysicaldbvm:=false;
@@ -827,14 +812,14 @@ begin
 
   if (CurrentDebuggerInterface<>nil) and (CurrentDebuggerInterface is TGDBServerDebuggerInterface) then
   begin
-    //use the currently selected processid for startdebuggerifneeded (for the vAttach packet)
+
     processhandler.processhandle:=-2;
     startdebuggerifneeded(false);
 
     onAPIPointerChange:=TGDBServerDebuggerInterface(currentdebuggerinterface).OnApiPointerChange;
     onAPIPointerChange(nil);
 
-    processhandler.processid:=$fffffffe;  //the processid is not needed anymore
+    processhandler.processid:=$fffffffe;
 
   end
   else
@@ -871,7 +856,7 @@ begin
 end;
 
 procedure TProcessWindow.OKButtonClick(Sender: TObject);
-var ProcessIDString: String; 
+var ProcessIDString: String;
 begin
   try
     Outputdebugstring('OK button click');
@@ -891,7 +876,7 @@ begin
       else
         MainForm.ProcessLabel.caption:=ProcessList.Items[Processlist.ItemIndex];
       Modalresult:=MROK;
-      //ProcessWindow.close;
+
     end;
 
 
@@ -899,23 +884,18 @@ begin
     on e: exception do
       MessageDlg(e.Message,mtError,[mbok],0);
   end;
-  //outputdebugstring('After ok click handler');
+
 end;
 
 
-
-//button1click specific:
 procedure TProcessWindow.btnProcesslistClick(Sender: TObject);
 begin
-
-
 
 
 end;
 
 procedure TProcessWindow.btnWindowListClick(Sender: TObject);
 begin
-  //miSkipSystemProcesses.visible:=false;
 
 
 end;
@@ -1072,8 +1052,8 @@ end;
 
 procedure TProcessWindow.FormResize(Sender: TObject);
 begin
-//reset the button positions
-//  setbuttons;
+
+
 end;
 
 procedure TProcessWindow.btnProcessListLongClick(Sender: TObject);
@@ -1092,7 +1072,7 @@ begin
     processlistlong.terminate;
     processlistlong.WaitFor;
     processlistlong.Free;
-    processlistlong:=nil;    
+    processlistlong:=nil;
   end;
 end;
 
@@ -1132,13 +1112,9 @@ var
   {$ENDIF}
 begin
   wantedheight:=ProcessList.canvas.TextHeight('QqJjWwSs')+3;
-  {i:=ProcessList.canvas.TextHeight('QqJjWwSs')+3;
-  if processlist.itemheight<i then ProcessList.ItemHeight:=i;   }
+
 
   processlist.Canvas.FillRect(rect);
-  {
-  i:=ProcessList.canvas.TextHeight('QqJjWwSs')+3;
-  if processlist.itemheight<i then ProcessList.ItemHeight:=i;}
 
 
   t:=processlist.Items[index];
@@ -1155,7 +1131,6 @@ begin
       end;
     end;
   end;
-
 
 
   if odSelected in state then
@@ -1213,7 +1188,7 @@ begin
     if autosize then
     begin
       autosize:=false;
-      //first run or no saving positions
+
       preferedwidth:=max(clientwidth, canvas.TextWidth('  XXXXXXXX - XXXXXXXXXXXXXXXXXXXXXX  '));
 
 
@@ -1230,12 +1205,10 @@ begin
         preferedwidth:=tabwidth;
 
 
-
       clientwidth:=preferedwidth;
       height:=mainform.Height-(mainform.height div 3);
       position:=poDesigned;
       position:=poMainFormCenter;
-
 
 
     end;
@@ -1310,7 +1283,7 @@ begin
 
     if oldselectionindex=-1 then
     begin
-      processlist.ItemIndex:=processlist.Items.Count-1; //go to the end
+      processlist.ItemIndex:=processlist.Items.Count-1;
     end
     else
     begin
@@ -1321,7 +1294,7 @@ begin
       end
       else
       begin
-        //strip out the processid part and search for a entry with the appropriate processname (e.g restarted game)
+
         oldselection:=copy(oldselection,pos('-',oldselection)+1,length(oldselection));
 
         found:=false;
@@ -1345,9 +1318,9 @@ begin
       caption:=rsProcessList;
 
     {$ifdef windows}
-    if formsettings.cbKernelReadWriteProcessMemory.checked or (dbvm_version>=$ce000004) then //driver is active
+    if formsettings.cbKernelReadWriteProcessMemory.checked or (dbvm_version>=$ce000004) then
     begin
-      if TabHeader.TabIndex<=2 then //other script are on their own
+      if TabHeader.TabIndex<=2 then
         processlist.Items.Insert(0, '00000000-['+rsPhysicalMemory+']');
     end;
     {$endif}
@@ -1372,18 +1345,16 @@ var p: tpoint;
 begin
   p:=TabHeader.ClientToParent(point(0,0));
 
-  //if TabHeader.ShowTabs=false then
- //   processlist.top:=tabheader.top
- // else
+
     processlist.Top:=p.Y;
 
   processlist.Left:=p.X;
   processlist.Width:=TabHeader.ClientWidth;
 
- // if tabheader.ShowTabs=false then
+
     processlist.Height:=TabHeader.ClientHeight
- // else
- //   processlist.Height:=tabheader.Height;
+
+
 end;
 
 procedure TProcessWindow.Timer1Timer(Sender: TObject);
@@ -1432,5 +1403,4 @@ initialization
   {$i ProcessWindowUnit.lrs}
 
 end.
-
 

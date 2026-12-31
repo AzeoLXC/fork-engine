@@ -1,7 +1,5 @@
 unit GDBServerDebuggerInterface;
 
-//https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Protocol.html#Remote-Protocol
-//https://github.com/llvm/llvm-project/blob/main/lldb/docs/lldb-gdb-remote.txt
 
 {$mode ObjFPC}{$H+}
 
@@ -49,8 +47,8 @@ type
   end;
   PGDBBreakpoint=^TGDBBreakpoint;
 
-  //stepaction is a type that determines what to do on the next step
-  TStepActionType=(saIgnore, saReactivateBreakpoint); //param: bpnr
+
+  TStepActionType=(saIgnore, saReactivateBreakpoint);
 
   TStepAction=record
     action: TStepActionType;
@@ -66,16 +64,16 @@ type
     port: integer;
     maxpacketsize: integer;
     packetsizeinhex: boolean;
-    gdbserverprocess: thandle; //if it's locally launched
+    gdbserverprocess: thandle;
     gdbserverlaunchcommand: string;
     gdbcontextHandler: TGDBServerContextHandler;
 
     pointersize: integer;
     pagesize: integer;
-    //watchpointsBreakBeforeOperation: boolean;
+
     bigEndian: boolean;
 
-    //stashedPackets: tstringlist; //ignored commands that some functions didn't want to handle yet (e.g threadlist at the same time as a break happening)
+
     receiveBuffer: string;
     binaryReceiveBuffer: pchar;
     binaryReceiveBufferMax: integer;
@@ -92,18 +90,15 @@ type
     canUseContextCommands: boolean;
 
     cannotuseQSaveRegisterState: boolean;
-    ThreadSuffixSupported: boolean; //
-    ThreadEvents: boolean; //
+    ThreadSuffixSupported: boolean;
+    ThreadEvents: boolean;
     ThreadListWhenStopped: boolean;
 
     gdbserverExecutor: TGdbserverExecutor;
 
-   // lastStopMessage: string;
-
-
 
     stopped: boolean;
-    stoptargetused: boolean; //if a ctrl+c (3) was sent to the server
+    stoptargetused: boolean;
     stoppacket: string;
     stoppackethl: TStringHashList;
     pid: dword;
@@ -125,16 +120,16 @@ type
     QueriedHasToBreakFirst: boolean;
     hasToBreakFirst: boolean;
 
-    isStepping: boolean; //when the break is a trace
+    isStepping: boolean;
     addressThatCausedBreakpoint: qword;
 
-    oldcontexts: TMap; //map that contains all seen contexts during a stop. Gets cleared after a call to ContinueDebugEvent
+    oldcontexts: TMap;
 
-    breakIfNeededCount: integer; //in case breakIfNeeded is called multiple times
+    breakIfNeededCount: integer;
 
 
     savedStateIndex: integer;
-    savedState: pointer; //in case the index method doesn't work
+    savedState: pointer;
 
     procedure clearOldContexts;
     procedure ack;
@@ -151,7 +146,7 @@ type
 
     function stoppedDueToManualBreak: boolean;
     function breakIfNeeded: boolean;
-    procedure continueAfterManualStop; //to continue after a breakIfNeeded
+    procedure continueAfterManualStop;
 
     function getcurrentpc: qword;
     function findExecuteBreakpoint(address:qword): integer;
@@ -162,9 +157,9 @@ type
 
     function ApplyRegisterChanges(hThread: THandle; reglist: PContextElementRegisterList; oldc, newc: pointer): boolean;
   public
-    lastreceivedpacket: string; //debug string (delete)
+    lastreceivedpacket: string;
     function isStopPacket(p: string): boolean;
-    function receivePacket(timeout: integer=2000; watchForStopPacketsAsWell:boolean=false): string; //move to private
+    function receivePacket(timeout: integer=2000; watchForStopPacketsAsWell:boolean=false): string;
     function receiveBinaryPacket(out data: pchar; out datalen: integer; timeout: integer=2000): boolean;
 
     procedure ObtainLock;
@@ -189,8 +184,7 @@ type
     function stoptarget(out wasStopped: boolean):boolean;
     function WaitForDebugEvent(var lpDebugEvent: TDebugEvent; dwMilliseconds: DWORD): BOOL; override;
     function ContinueDebugEvent(dwProcessId: DWORD; dwThreadId: DWORD; dwContinueStatus: DWORD): BOOL; override;
-  //  function SetThreadContext(hThread: THandle; const lpContext: TContext; isFrozenThread: Boolean=false): BOOL; override;
-  //  function GetThreadContext(hThread: THandle; var lpContext: TContext; isFrozenThread: Boolean=false):  BOOL; override;
+
 
     function GetThreadContext(hThread: THandle; lpContext: pointer; isFrozenThread: Boolean=false): BOOL; overload; override;
     function SetThreadContext(hThread: THandle; lpContext: pointer; isFrozenThread: Boolean=false): BOOL; overload; override;
@@ -240,7 +234,7 @@ implementation
 uses process, controls, StrUtils{$ifndef STANDALONEDEBUG}, symbolhandler,
   CEFuncProc, ProcessHandlerUnit, newkernelhandler, globals,
   DebuggerInterfaceAPIWrapper, PageMap, dialogs{$endif};
-//TGDBServerContextHandler
+
 
 threadvar haslock: integer;
 
@@ -248,7 +242,7 @@ procedure TGDBServerContextHandler.finalizeLists;
 var i: integer;
   maxoffset: dword;
 begin
-  //build the normal register lists
+
   maxoffset:=0;
   fGeneralPurposeRegisterMaxCharCount:=0;
 
@@ -315,8 +309,6 @@ begin
 end;
 
 
-//TGdbserverExecutor
-
 procedure TGdbserverExecutor.Execute;
 var p: TProcess;
   c: integer;
@@ -327,7 +319,7 @@ begin
     try
       p:=TProcess.Create(nil);
       p.CommandLine:=command;
-     // p.ShowWindow:=swoHIDE;
+
       p.Execute;
 
       while (not terminated) and (not p.WaitOnExit(1000)) do ;
@@ -363,7 +355,6 @@ begin
   setSpecializedContexHandler(self);
 end;
 
-//--------TGDBServerDebuggerInterface--------
 
 function checkPacket(s: string): boolean;
 var
@@ -372,7 +363,7 @@ var
   currentchecksum: byte;
   i: integer;
 begin
-  if length(s)<4 then exit(false); //"$#00" is the smallest
+  if length(s)<4 then exit(false);
   if s[1]<>'$' then exit(false);
   if s[length(s)-2]<>'#' then exit(false);
 
@@ -413,7 +404,6 @@ begin
   {$ifdef unix}fpFD_SET{$else}FD_SET{$endif}(socket, sl);
 
 
-
   tv.tv_sec:=timeout div 1000;
   tv.tv_usec:=(timeout mod 1000)*1000;
 
@@ -434,20 +424,11 @@ begin
   c:='+';
   fpsend(socket, @c,1,0);
 end;
-  {
-procedure TGDBServerDebuggerInterface.stashPacket(packet: string; front: boolean=false);
-begin
-  if packet='' then exit;
 
-  if front then
-    stashedPackets.Insert(0, packet)
-  else
-    stashedPackets.Add(packet);
-end;   }
 
 function TGDBServerDebuggerInterface.receivePacket(timeout: integer=2000; watchForStopPacketsAsWell: boolean=false): string;
-//ONLY CALL WHEN LOCK IS OBTAINED
-//wait for a packet. If it's a stop packet record the stop reason and continue waiting (unless watchForStopPacketsAsWell is true)
+
+
 var r: string;
   i: integer;
   buf: pchar;
@@ -468,12 +449,6 @@ begin
 
   if haslock<=0 then raise exception.create('ReceivePacket without lock');
 
- { if (skipStashedPackets=false) and (stashedPackets.count>0) then
-  begin
-    result:=stashedPackets[0];
-    stashedPackets.Delete(0);
-    exit;
-  end; }
 
   getmem(buf,4096);
   try
@@ -494,9 +469,8 @@ begin
 
         if i>0 then
           receivedData:=true;
-        //find a buffer inside the receiveBuffer and if found, return it as a result (and ack)
-      end;
 
+      end;
 
 
       packetstart:=0;
@@ -510,10 +484,10 @@ begin
       if packetstart=0 then
       begin
         if waitForData(timeout)=false then exit;
-        continue;  //read more
+        continue;
       end;
 
-      //find the end
+
       foundend:=false;
       for i:=packetstart to length(receiveBuffer) do
       begin
@@ -529,48 +503,46 @@ begin
           if (lastreceivedpacket<>'') and (lastreceivedpacket[1]='O') and (lastreceivedpacket<>'OK') then
           begin
             OutputDebugString(pchar('O->'+copy(lastreceivedpacket,2)));
-            break; //it's a 'stop' packet that doesn't cause a stop (nothing really waits for this)
+            break;
           end;
 
           if isStopPacket(lastreceivedpacket) then
           begin
             stopped:=true;
             stoppacket:=lastreceivedpacket;
-            if watchForStopPacketsAsWell=false then //just a stop packet.
+            if watchForStopPacketsAsWell=false then
             begin
               receivecount:=0;
               break;
             end;
           end;
 
-          //outputdebugstring('gdb <- '+result);
 
-          if not usesAck then exit; //got the data
+          if not usesAck then exit;
 
           if checkPacket(fullpacket)=false then
           begin
-            nack; //request retransmission
+            nack;
             break;
           end
           else
           begin
-            ack; //everything ok
+            ack;
             exit;
           end;
         end;
       end;
 
-      //still here,
-      if not foundend then //if foundend is true then invalid packet, nack has been sent, read again
+
+      if not foundend then
       begin
         if WaitForData(timeout)=false then
         begin
-          nack; //request retransmission
+          nack;
           if WaitForData(timeout)=false then
-            exit; //give up
+            exit;
         end;
       end;
-
 
 
     end;
@@ -580,7 +552,7 @@ begin
 end;
 
 function TGDBServerDebuggerInterface.receiveBinaryPacket(out data: pchar; out datalen: integer; timeout: integer=2000): boolean;
-//ONLY CALL WHEN LOCK IS OBTAINED
+
 var r: string;
   i,j, tpos: integer;
   buf: pchar;
@@ -620,7 +592,7 @@ begin
       inc(receivecount);
       while true do
       begin
-        if not waitForData(0) then break; //nothing left to read at the moment (might have more later)
+        if not waitForData(0) then break;
         i:=fprecv(socket, buf,4096,0);
 
         if binaryReceiveBufferPos+i>=binaryReceiveBufferMax then
@@ -634,9 +606,8 @@ begin
 
         if i>0 then
           receivedData:=true;
-        //find a buffer inside the receiveBuffer and if found, return it as a result (and ack)
-      end;
 
+      end;
 
 
       packetstart:=-1;
@@ -650,10 +621,10 @@ begin
       if packetstart=-1 then
       begin
         if waitForData(timeout)=false then exit;
-        continue;  //read more
+        continue;
       end;
 
-      //find the end
+
       foundend:=false;
       for i:=packetstart to binaryreceiveBufferPos-1 do
       begin
@@ -700,32 +671,31 @@ begin
 
           result:=true;
 
-          if not usesAck then exit; //got the data
+          if not usesAck then exit;
 
           if checkPacket(pchar(@binaryReceiveBuffer[packetstart]))=false then
           begin
-            nack; //request retransmission
+            nack;
             break;
           end
           else
           begin
-            ack; //everything ok
+            ack;
             exit;
           end;
         end;
       end;
 
-      //still here,
-      if not foundend then //if foundend is true then invalid packet, nack has been sent, read again
+
+      if not foundend then
       begin
         if WaitForData(timeout)=false then
         begin
-          nack; //request retransmission
+          nack;
           if WaitForData(timeout)=false then
-            exit; //give up
+            exit;
         end;
       end;
-
 
 
     end;
@@ -746,17 +716,15 @@ begin
   if haslock<=0 then raise exception.create('sendPacket without lock');
 
 
- // outputdebugstring('ce -> gdb: '+s);
   if (s='c') or (s.StartsWith('vCont;')) then
   begin
-    //OutputDebugString('GDB continued:'+s);
+
     stopped:=false;
     stoptargetused:=false;
     stoppacket:='';
   end;
 
   s:=makepacket(s);
-
 
 
   result:=false;
@@ -783,7 +751,7 @@ begin
         inc(sent,i);
     end;
 
-    if usesAck then //wait for the ack
+    if usesAck then
     begin
       if waitForData(timeout)=false then continue;
       if fprecv(socket, @ra,1,0)=1 then
@@ -793,12 +761,6 @@ begin
 
   end;
 end;
-
-  {
-function TGDBServerDebuggerInterface.AllocateMemory(read, write, execute: boolean): pointer;
-begin
-
-end; }
 
 
 function TGDBServerDebuggerInterface.isInjectedEvent: boolean;
@@ -847,10 +809,6 @@ begin
   try
     breakIfNeeded;
 
-    //e.g: M10002C7DD,6:909090909090
-
-
-   // outputdebugstring(format('writeBytes(%x)',[address]));
 
     bytesleft:=size;
     result:=true;
@@ -872,7 +830,6 @@ begin
       inc(address, blocksize);
       dec(bytesleft, blocksize);
     end;
-
 
 
     continueAfterManualStop;
@@ -955,7 +912,7 @@ end;
 
 function TGDBServerDebuggerInterface.isStopPacket(p: string): boolean;
 begin
-  result:=(p<>'') and (p[1] in ['S','T','W','X','w','N']); //note: O is not a 'stop'
+  result:=(p<>'') and (p[1] in ['S','T','W','X','w','N']);
 end;
 
 function TGDBServerDebuggerInterface.stoppedDueToManualBreak: boolean;
@@ -963,7 +920,7 @@ begin
   result:=false;
   if stopped and stoptargetused then
   begin
-    //check the stoppacket to see if it was due to a manual stop or if a breakpoint triggered before it stopped
+
     exit(stoppacket.Contains('metype:5') or stoppacket.Contains('reason:exception'));
 
   end;
@@ -996,14 +953,14 @@ end;
 
 procedure TGDBServerDebuggerInterface.continueAfterManualStop;
 begin
-  //outputdebugstring('continueAfterManualStop: breakIfNeededCount='+breakIfNeededCount.ToString);
+
   ObtainLock;
   if breakIfNeededCount>0 then
     dec(breakIfNeededCount);
 
   if stoppedDueToManualBreak and (breakIfNeededCount=0) then
   begin
-    //outputdebugstring('continueAfterManualStop: Continueing');
+
     sendPacket('c');
   end;
 
@@ -1095,7 +1052,7 @@ var
   foundslot: boolean;
 begin
   result:=-1;
-  preferedbptype:=preferedbptype mod 2;   //0(software) or 1(hardware exec)
+  preferedbptype:=preferedbptype mod 2;
 
   obtainlock;
   try
@@ -1139,7 +1096,7 @@ var i: integer;
 begin
   result:=-1;
   for i:=0 to breakpoints.count-1 do
-    if (breakpoints[i]<>nil) and (PGDBBreakpoint(breakpoints[i])^.address=address) and (PGDBBreakpoint(breakpoints[i])^.bptype in [0,1]) then //found the BP
+    if (breakpoints[i]<>nil) and (PGDBBreakpoint(breakpoints[i])^.address=address) and (PGDBBreakpoint(breakpoints[i])^.bptype in [0,1]) then
       exit(i);
 end;
 
@@ -1149,7 +1106,7 @@ begin
   result:=-1;
   for i:=0 to breakpoints.count-1 do
   begin
-    if (breakpoints[i]<>nil) and (PGDBBreakpoint(breakpoints[i])^.address=address) and (PGDBBreakpoint(breakpoints[i])^.bptype in [2..4]) then //found the BP
+    if (breakpoints[i]<>nil) and (PGDBBreakpoint(breakpoints[i])^.address=address) and (PGDBBreakpoint(breakpoints[i])^.bptype in [2..4]) then
       exit(i);
   end;
 end;
@@ -1232,7 +1189,7 @@ begin
   result:=currentpc;
 end;
 
-procedure TGDBServerDebuggerInterface.getProcessList(list: tstrings); //some GDB instances support a processlist
+procedure TGDBServerDebuggerInterface.getProcessList(list: tstrings);
 var
   i: integer;
   r: string;
@@ -1270,7 +1227,6 @@ begin
         HexToBin(pchar(name), pchar(@s[1]), length(s));
         list.add(inttohex(strtoint(pidstring),8)+'-'+s);
       end;
-
 
 
       sendPacket('qsProcessInfo');
@@ -1344,11 +1300,11 @@ end;
 
 function TGDBServerDebuggerInterface.usesDebugRegisters: boolean;
 begin
-  result:=false; //gdbserver owns them, do not touch
+  result:=false;
 end;
 
 function TGDBServerDebuggerInterface.stoptarget(out WasStopped: boolean): boolean;
-//Lock must have been obtained before calling this
+
 var
   c: byte;
   i: integer;
@@ -1432,31 +1388,9 @@ var s: string;
   v2: pchar;
 
 begin
-  //example:
-  //T05thread:306c;hexname:7475746f7269616c2d7838365f36342e657865;00:0060240000000000;01:0000000000000000;02:0000000000000000;03:e0c9319af87f0000;04:0000000000000000;05:0000000000000000;06:0000000000000000;07:f8fe580700000000;08:0000000000000000;09:e0c9319af87f0000;0a:0000000000000000;0b:0000000000000000;0c:0000000000000000;0d:0000000000000000;0e:0000000000000000;0f:0000000000000000;10:81092f9af87f0000;11:4602000000000000;12:3300;13:5300;14:2b00;15:2b00;16:2b00;17:2b00;reason:breakpoint;
 
 
-  {
-  //windows:
-
-  int3 breakpoint at : 10002C7DD = T05thread:81d4;hexname:7475746f7269616c2d7838365f36342e657865;threads:81d4,3df0,4a74,8890,5ebc,6e84;jstopinfo:5b7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22726561736f6e223a22627265616b706f696e74222c227369676e616c223a352c22746964223a33333233367d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a31353835367d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a31393036307d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a33343936307d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a32343235327d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a32383239327d5d;thread-pcs:000000010002c7dd,00007ff89a2f08e4,00007ff89a2f08e4,00007ff89a2f08e4,00007ff89a2f08e4,00007ff89a2f08e4;00:0400000000000000;01:a05c620100000000;02:eccfeedf00000000;03:0500000000000000;04:b075280001000000;05:0000000000000000;06:70e93f0100000000;07:40e83f0100000000;08:9046300001000000;09:ea1c170000000000;0a:58189f0000000000;0b:4602000000000000;0c:0076620100000000;0d:0047160001000000;0e:706c280001000000;0f:a875280001000000;10:ddc7020001000000;11:0202000000000000;12:3300;13:5300;14:2b00;15:2b00;16:2b00;17:2b00;reason:breakpoint;
-  write watch at 0x01556558 (22373720):         T05thread:2e58;hexname:7475746f7269616c2d7838365f36342e657865;threads:2e58;thread-pcs:000000010002c7e3;00:0000000000000000;01:605d550100000000;02:b1f8921100000000;03:0100000000000000;04:b075280001000000;05:0000000000000000;06:70e93f0100000000;07:40e83f0100000000;08:a2213b0a00000000;09:a2213b0a00000000;0a:60213c0100000000;0b:4602000000000000;0c:c076550100000000;0d:0047160001000000;0e:706c280001000000;0f:a875280001000000;10:e3c7020001000000;11:0602000000000000;12:3300;13:5300;14:2b00;15:2b00;16:2b00;17:2b00;reason:watchpoint;description:32323337333732302030203138343436373434303733373039353531363135;
-        description=22373720 0 18446744073709551615
-
-
-
-
-  stop: T05thread:8b00;hexname:7475746f7269616c2d7838365f36342e657865;threads:2e58,8b00;jstopinfo:5b7b226465736372697074696f6e223a2232323337333732302030203138343436373434303733373039353531363135222c226e616d65223a227475746f7269616c2d7838365f36342e657865222c22726561736f6e223a227761746368706f696e74222c227369676e616c223a352c22746964223a31313836347d2c7b226465736372697074696f6e223a22457863657074696f6e203078383030303030303320656e636f756e74657265642061742061646472657373203078376666383961326630393830222c226e616d65223a227475746f7269616c2d7838365f36342e657865222c22726561736f6e223a22657863657074696f6e222c227369676e616c223a352c22746964223a33353538347d5d;thread-pcs:00007ff897aea104,00007ff89a2f0981;00:00a0240000000000;01:0000000000000000;02:0000000000000000;03:e0c9319af87f0000;04:0000000000000000;05:0000000000000000;06:0000000000000000;07:f8fe5f0200000000;08:0000000000000000;09:e0c9319af87f0000;0a:0000000000000000;0b:0000000000000000;0c:0000000000000000;0d:0000000000000000;0e:0000000000000000;0f:0000000000000000;10:81092f9af87f0000;11:4602000000000000;12:3300;13:5300;14:2b00;15:2b00;16:2b00;17:2b00;reason:exception;description:457863657074696f6e203078383030303030303320656e636f756e74657265642061742061646472657373203078376666383961326630393830;
-          description=Exception 0x80000003 encountered at address 0x7ff89a2f0980
-                      0x7ff89a2f0980 = ntdll.DbgBreakpoint
-
-  So: a stop is an int3 bp but not handled as breakpoint
-
-
-  81d4=33236
-  10002C7DD=4295149533
-
-  jstopinfo=[{"name":"tutorial-x86_64.exe","reason":"breakpoint","signal":5,"tid":33236},{"name":"tutorial-x86_64.exe","tid":15856},{"name":"tutorial-x86_64.exe","tid":19060},{"name":"tutorial-x86_64.exe","tid":34960},{"name":"tutorial-x86_64.exe","tid":24252},{"name":"tutorial-x86_64.exe","tid":28292}]
+,,,,,]
 
   g;thread:81d4=0400000000000000eccfeedf000000000500000000000000a05c62010000000040e83f010000000070e93f01000000000000000000000000b0752800010000009046300001000000ea1c17000000000058189f0000000000460200000000000000766201000000000047160001000000706c280001000000a875280001000000ddc70200010000000202000000000000330053002b002b002b002b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 
@@ -1485,10 +1419,9 @@ begin
   -----
 
 
-
   watchpoint at 01588338: T05thread:7ac0;hexname:7475746f7269616c2d7838365f36342e657865;threads:7ac0,7a0c,838c,3a20,3584,5978;jstopinfo:5b7b226465736372697074696f6e223a2232323537373937362030203138343436373434303733373039353531363135222c226e616d65223a227475746f7269616c2d7838365f36342e657865222c22726561736f6e223a227761746368706f696e74222c227369676e616c223a352c22746964223a33313432347d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a33313234347d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a33333637367d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a31343838307d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a31333730307d2c7b226e616d65223a227475746f7269616c2d7838365f36342e657865222c22746964223a32323930347d5d;thread-pcs:000000010002c7e3,00007ff89a2f08e4,00007ff89a2f08e4,00007ff89a2f08e4,00007ff89a2f08e4,00007ff89a2f08e4;00:0100000000000000;01:407b580100000000;02:5bdaf66400000000;03:0200000000000000;04:b075280001000000;05:0000000000000000;06:70e93f0100000000;07:40e83f0100000000;08:4c1b0a0000000000;09:4c1b0a0000000000;0a:8016690200000000;0b:4602000000000000;0c:a094580100000000;0d:0047160001000000;0e:706c280001000000;0f:a875280001000000;10:e3c7020001000000;11:0602000000000000;12:3300;13:5300;14:2b00;15:2b00;16:2b00;17:2b00;reason:watchpoint;description:32323537373937362030203138343436373434303733373039353531363135;
 
-  jstopinfo=[{"description":"22577976 0 18446744073709551615","name":"tutorial-x86_64.exe","reason":"watchpoint","signal":5,"tid":31424},{"name":"tutorial-x86_64.exe","tid":31244},{"name":"tutorial-x86_64.exe","tid":33676},{"name":"tutorial-x86_64.exe","tid":14880},{"name":"tutorial-x86_64.exe","tid":13700},{"name":"tutorial-x86_64.exe","tid":22904}]
+  jstopinfo=[,,,,,]
   description=22577976 0 18446744073709551615
 
   22577976=0x1588338
@@ -1518,7 +1451,7 @@ begin
         end
         else
         begin
-          //nothing received
+
           if QueriedHasToBreakFirst=false then
           begin
             sendPacket('qfThreadInfo');
@@ -1531,7 +1464,7 @@ begin
 
               exit(false);
             end;
-            //it got stopped, the query was invalid
+
           end
           else
             exit(false);
@@ -1555,12 +1488,12 @@ begin
 
       result:=true;
       addressThatCausedBreakpoint:=$ffffffffffffffff;
-      //wasSoftwareBreakpoint:=false;
+
 
       case stoppacket[1] of
         'S','T':
         begin
-          //stopped due to a signal (in case of T, more info is provided)
+
           handleEvent:=false;
 
           s2:=copy(stoppacket,2);
@@ -1581,7 +1514,7 @@ begin
           for i:=0 to length(params)-1 do
           begin
             keyvalue:=params[i].Split([':']);
-            if keyvalue[0]='medata' then //for some reason this data is sent using the same name mecount times...
+            if keyvalue[0]='medata' then
             begin
               keyvalue[0]:='medata'+inttostr(length(medata));
               setlength(medata, length(medata)+1);
@@ -1601,7 +1534,7 @@ begin
           v:=pchar(stoppackethl['threads']);
           if v<>'' then
           begin
-            //e.g: v='7408fb,740b10,740b11,740ab7,740935,740b12'
+
             sa:=v.Split([',']);
             setlength(currentthreadlist, length(sa));
             for j:=0 to length(sa)-1 do
@@ -1641,9 +1574,9 @@ begin
                 isStepping:=true;
               end
               else
-              if medata[0]=1 then //watchpoint hit
+              if medata[0]=1 then
               begin
-                //medata[1] is the address
+
                 addressThatCausedBreakpoint:=medata[1];
 
                 breakpointid:=findWatchpointBreakpoint(addressThatCausedBreakpoint);
@@ -1656,7 +1589,7 @@ begin
                   addStepAction(saReactivateBreakpoint, breakpointid);
                 end;
               end
-              else if medata[0]=2 then //execute bp hit
+              else if medata[0]=2 then
               begin
                 currentpc:=0;
                 getcurrentpc;
@@ -1676,7 +1609,7 @@ begin
           begin
             v:=pchar(stoppackethl['reason']);
 
-            if v='breakpoint' then //exec bp
+            if v='breakpoint' then
             begin
               getcurrentpc;
               addressThatCausedBreakpoint:=currentpc;
@@ -1700,7 +1633,7 @@ begin
               v2[i]:=#0;
               v:=v2;
               freemem(v2);
-              //e.g: 22373720 0 18446744073709551615
+
               sa:=v.Split([' ']);
               if length(sa)>=1 then
               begin
@@ -1734,20 +1667,20 @@ begin
             lpDebugEvent.Exception.dwFirstChance:=1;
             lpDebugEvent.Exception.ExceptionRecord.ExceptionAddress:=pointer(getcurrentpc);
             lpDebugEvent.Exception.ExceptionRecord.ExceptionCode:=EXCEPTION_GDB_BREAKPOINT;
-            lpDebugEvent.Exception.ExceptionRecord.ExceptionFlags:=breakpointid; //-1 on step
+            lpDebugEvent.Exception.ExceptionRecord.ExceptionFlags:=breakpointid;
             lpDebugEvent.Exception.ExceptionRecord.NumberParameters:=1;
             lpDebugEvent.Exception.ExceptionRecord.ExceptionInformation[0]:=addressThatCausedBreakpoint;
             exit(true);
           end
           else
           begin
-            //nothing I can handle, continue
+
             sendPacket('c');
             exit(false);
           end;
         end;
 
-        'W','X': //process exit
+        'W','X':
         begin
           lpDebugEvent.dwDebugEventCode:=EXIT_PROCESS_DEBUG_EVENT;
           s2:=copy(stoppacket,2);
@@ -1755,27 +1688,11 @@ begin
           lpDebugEvent.ExitProcess.dwExitCode:=Swap(strtoint(copy(s2,2)));
           exit(true);
         end;
-      {
-        'w': //thread exit
-        begin
-          signals:=copy(stoppacket,2,2);
-          signal:=strtoint('$'+signals);
 
-          s2:=copy(stoppacket,5);
-
-          lpDebugEvent.dwThreadId:=strtoint(s2);
-          sendPacket('c');
-          exit(false);  //not handled atm
-        end; }
-
-       { 'N': //no threads existing
-        begin
-         // raise exception.create('Invalid no-threads-existing event received. A thread may have been lost');
-        end;  }
 
         else
         begin
-          //unhandled
+
           OutputDebugString('Unhandled packet');
           sendPacket('c');
           exit(false);
@@ -1788,7 +1705,7 @@ begin
     end
     else
     begin
-      //messed up state
+
       OutputDebugString('Stopped was true but no stoppacket set... Continuing');
       stopped:=false;
       sendPacket('c');
@@ -1819,7 +1736,7 @@ begin
 
       if length(nextStepActions)>0 then
       begin
-        //step this thread once and apply the step actions
+
         c:='vCont;s:'+currenttid.ToHexString(1);
         sendPacket(c);
 
@@ -1842,8 +1759,8 @@ begin
         tid:=getThreadFromStopPacket(s);
         if tid<>currenttid then
         begin
-          //wtf?
-          exit(true); //give up for now (nextStepActions is still set, try next continue)
+
+          exit(true);
         end;
         didstepalready:=true;
 
@@ -1864,7 +1781,7 @@ begin
 
         DBG_EXCEPTION_NOT_HANDLED:
         begin
-          c:='c'; //C'+signal.ToHexString(2);
+          c:='c';
         end;
 
         DBG_CONTINUE_SINGLESTEP: if didstepalready then exit(true) else
@@ -1973,22 +1890,19 @@ begin
     d:=hThread;
     if oldcontexts.GetData(d,oldc) then
     begin
-      //figure out the differences and apply the changes reg by reg
+
       if gdbcontextHandler.isDifferent(lpContext, oldc) then
       begin
-        //sendPacket('Gxxxxxx;thread:'+hThread.ToHexString); doesn't seem to work
 
 
-        //apply the differences
         r1:=ApplyRegisterChanges(hThread, gdbcontextHandler.getGeneralPurposeRegisters, oldc, lpContext);
         r2:=ApplyRegisterChanges(hThread, gdbcontextHandler.getFloatingPointRegisters,  oldc, lpContext);
         result:=r1 and r2;
 
         if result then
-          copymemory(oldc, lpContext, gdbcontextHandler.ContextSize); //apply the changes to the local copy so they don't get written again
+          copymemory(oldc, lpContext, gdbcontextHandler.ContextSize);
       end;
     end;
-
 
 
   finally
@@ -2016,7 +1930,7 @@ begin
     end
     else
     begin
-      //get each register seperately
+
       sendPacket('Hg'+hThread.ToHexString);
       r:=receivePacket;
 
@@ -2104,7 +2018,7 @@ begin
 end;
 
 function TGDBServerDebuggerInterface.saveState: boolean;
-//only call when actually stopped
+
 var
   tid: dword;
   r: string;
@@ -2267,13 +2181,13 @@ begin
     if r='OK' then
       exit(true);
 
-    if r='' then //no error, also no stop
+    if r='' then
     begin
-      sendPacket('?'); //what state are we in ?
+      sendPacket('?');
       r:=receivePacket(2000,true);
       if (r='') or (r[1]='E') then
       begin
-        if not stoptarget(wasstopped) then exit(false); //can't stop the target either
+        if not stoptarget(wasstopped) then exit(false);
 
       end;
     end;
@@ -2292,7 +2206,7 @@ begin
     begin
       sendPacket('qXfer:features:read:target.xml:'+position.ToHexString+','+inttohex(blocksize));
       r:=receivePacket(2000);
-      if r='' then break; //not supported at all
+      if r='' then break;
 
       t:=copy(r,2);
 
@@ -2329,7 +2243,7 @@ begin
 
         if n<>nil then
         begin
-          if gdbcontextHandler=nil then //at least one register was found
+          if gdbcontextHandler=nil then
             gdbcontextHandler:=TGDBServerContextHandler.create;
 
           for regnr:=0 to n.ChildNodes.Count-1 do
@@ -2360,9 +2274,6 @@ begin
                   reg^.ContextOffset:=strtoint(value);
 
 
-
-
-
                 value:=nreg.GetAttribute('regnum');
                 if value<>'' then
                   reg^.internalidentifier:=strtoint(value);
@@ -2370,7 +2281,7 @@ begin
                 value:=nreg.GetAttribute('group');
 
                 if (value='General Purpose Registers') or (value='general') then
-                  addToList:=rlGPR //0=gpr
+                  addToList:=rlGPR
                 else if value='Floating Point Registers' then
                   addToList:=rlFloats
                 else
@@ -2391,7 +2302,7 @@ begin
                 if value='sp' then gdbcontextHandler.SetStackPointerRegister(reg) else
                 if value='fp' then gdbcontextHandler.SetFramePointerRegister(reg);
 
-                if addToList=rlUnkown then  //guess based on the format
+                if addToList=rlUnkown then
                   addToList:=formatguess;
 
                 case addToList of
@@ -2415,7 +2326,7 @@ begin
 
     if gdbcontextHandler=nil then
     begin
-      //use qRegisterInfo
+
       gdbcontextHandler:=TGDBServerContextHandler.create;
 
       for regnr:=0 to 255 do
@@ -2457,13 +2368,8 @@ begin
               'bitsize':
               begin
                 v:=strtoint(value);
-               { if v<8 then //edit: apparently GDB doesnb't do flags...
-                begin
-                  //this is a flags register   (should never happen)
-                  reg^.entrytype:=1;
-                  reg^.size:=v;
-                end
-                else }
+
+
                 begin
                   reg^.entrytype:=0;
                   reg^.size:=v div 8;
@@ -2475,7 +2381,7 @@ begin
               'set':
               begin
                 if value='General Purpose Registers' then
-                  addToList:=rlGPR //0=gpr
+                  addToList:=rlGPR
                 else if value='Floating Point Registers' then
                   addToList:=rlFloats
                 else
@@ -2495,7 +2401,6 @@ begin
               end;
 
 
-
               'generic':
               begin
                 if value='pc' then
@@ -2512,7 +2417,7 @@ begin
         end;
 
 
-        if addToList=rlUnkown then  //guess based on the format
+        if addToList=rlUnkown then
           addToList:=formatguess;
 
         case addToList of
@@ -2529,7 +2434,7 @@ begin
     begin
       if gdbcontextHandler.InstructionPointerRegister=nil then
       begin
-        //try to find it manually:
+
         for i:=0 to length(gdbcontextHandler._general)-1 do
         begin
           if (gdbcontextHandler._general[i]^.name='rip') or
@@ -2586,15 +2491,15 @@ begin
     hasToBreakFirst:=true;
 
 {$ifndef STANDALONEDEBUG}
-    if lowercase(gdbcontextHandler.InstructionPointerRegister^.name).EndsWith('ip') then   //todo: if more architectures get added, change this   (e.g read the actual architecture field)
+    if lowercase(gdbcontextHandler.InstructionPointerRegister^.name).EndsWith('ip') then
       processhandler.SystemArchitecture:=archX86
     else
       processhandler.SystemArchitecture:=archArm;
 {$endif}
 
     exit(true);
-    //fAttach:PIDHEX
-    //once successfull do a qXfer:features:read:target.xml:0,maxpacketsize-1 and fill in a contexthandler
+
+
   finally
     ReleaseLock;
   end;
@@ -2659,7 +2564,6 @@ begin
 end;
 
 
-
 function GDB_ReadProcessMemory(hProcess: THandle; lpBaseAddress, lpBuffer: Pointer; nSize: size_t; var lpNumberOfBytesRead: PTRUINT): BOOL; stdcall;
 var
   s: integer;
@@ -2686,7 +2590,7 @@ begin
       RPMPageMapMREW.Beginwrite;
       pageinfo:=RPMPageMap.GetPageInfo(p shr 12);
 
-      if pageinfo=nil then //still not read
+      if pageinfo=nil then
       begin
         getmem(data,4096);
         TGDBServerDebuggerInterface(CurrentDebuggerInterface).readBytes(ptruint(p and qword($fffffffffffff000)), data, 4096, s);
@@ -2714,34 +2618,21 @@ begin
       exit(lpNumberOfBytesRead<>0);
     end;
 
-    //pageinfo is valid
+
     if (stopp and qword($fffffffffffff000))=(p and qword($fffffffffffff000)) then
     begin
-      s:=stopp-p //from the current p to stopp
+      s:=stopp-p
     end
     else
     begin
-      s:=$1000-(p and $fff); //rest of the page starting from p
+      s:=$1000-(p and $fff);
     end;
 
-    //try
+
       data:=pbyte(pageinfo^.data);
       copymemory(lpbuffer, @data[p and $fff], s);
-   { except
-      on e: EAccessViolation do
-      begin
-        case e.ExceptionRecord^.ExceptionInformation[0] of
-          0: op:='read';
-          1: op:='write to';
-          8: op:='execute';
-          else op:='do something weird with';
-        end;
 
-        str:=str+' (tried to '+op+' address '+inttohex(qword(e.ExceptionRecord^.ExceptionInformation[1]),8)+')';
 
-        OutputDebugString(pchar('p='+inttohex(p,8)+' stopp='+inttohex(stopp,8)+' s='+inttohex(s)+':'+str));
-      end;
-    end; }
     inc(lpbuffer,s);
     inc(lpNumberOfBytesRead, s);
 
@@ -2817,8 +2708,6 @@ begin
   if lock<>nil then
     lock.Free;
 
- { if stashedPackets<>nil then
-    stashedPackets.free;   }
 
   if breakpoints<>nil then
   begin
@@ -2850,7 +2739,7 @@ var r: string;
   connectresult: integer;
 
 begin
-  canUseContextCommands:=true; //assume the best
+  canUseContextCommands:=true;
 
   ObtainLock;
   try
@@ -2878,14 +2767,12 @@ begin
     starttime:=gettickcount64;
 
 
-
     connectresult:=-1;
     while (connectresult<>0) do
     begin
       socket:=FPSocket(AF_INET, SOCK_STREAM, 0);
       if (socket=cint(INVALID_SOCKET)) then
         raise exception.create('Socket creation failed. Check permissions');
-
 
 
       ZeroMemory(@sa,sizeof(sa));
@@ -2895,7 +2782,6 @@ begin
       B:=TRUE;
       fpsetsockopt(socket, IPPROTO_TCP, TCP_NODELAY, @B, sizeof(B));
       connectresult:=fpconnect(socket, @sa, sizeof(sa));
-
 
 
       if (connectresult=0) or (gettickcount64>starttime+10000) then break;
@@ -2911,10 +2797,10 @@ begin
 
     if connectresult=0 then
     begin
-      usesAck:=true; //initially it starts as true
+      usesAck:=true;
       b:=TRUE;
-      fpsetsockopt(socket, IPPROTO_TCP, TCP_NODELAY, @B, sizeof(B)); //just to be sure
-      sendPacket('QStartNoAckMode'); //currently only tcp connection is supported, so lets get rid of these extra acks
+      fpsetsockopt(socket, IPPROTO_TCP, TCP_NODELAY, @B, sizeof(B));
+      sendPacket('QStartNoAckMode');
       r:=receivePacket;
       if r='OK' then
         UsesAck:=false;
@@ -2933,7 +2819,7 @@ begin
           if features[i].StartsWith('PacketSize=') then
           begin
             r:=copy(features[i],12);
-            if r.EndsWith('000') then //sometimes it's in hex... (apple)
+            if r.EndsWith('000') then
             begin
               try
                 maxpacketsize:=strtoint('$'+r);
@@ -2955,12 +2841,9 @@ begin
       end;
 
 
-
       sendPacket('qHostInfo');
       r:=receivePacket;
 
-      //windows:         triple:7838365f36342d70632d77696e646f77732d6d737663;ptrsize:8; watchpoint_exceptions_received:after;endian:little;os_version:6.2.0;os_build:57696e646f7773204e5420362e322e30;os_kernel:57696e646f7773204e5420362e322e30;hostname:534543524554;
-      //macos(roesetta): cputype:16777228;cpusubtype:2;addressing_bits:47;ostype:macosx;watchpoint_exceptions_received:before;vendor:apple;os_version:13.5.0;maccatalyst_version:16.6;endian:little;ptrsize:8;vm-page-size:16384;
 
       pointersize:=8;
       pagesize:=4096;
@@ -3058,8 +2941,6 @@ begin
         ThreadEvents:=true;
 
 
-
-
     end
     else raise exception.create('Failure to connect');
 
@@ -3067,7 +2948,6 @@ begin
     ReleaseLock;
   end;
 end;
-
 
 
 constructor TGDBServerDebuggerInterface.connectToExistingServer(ip: string; _port: word);
@@ -3079,12 +2959,11 @@ begin
 
 
   lock:=TCriticalSection.Create;
-//  stashedPackets:=tstringlist.create;
+
   breakpoints:=tlist.create;
 
   connect(ip,_port);
 end;
-
 
 
 constructor TGDBServerDebuggerInterface.createAndConnect(_gdbserverlaunchcommand: string; ip: string; _port: word);
@@ -3101,7 +2980,7 @@ begin
   gdbserverExecutor:=TGdbserverExecutor.Create(true);
   gdbserverExecutor.command:=gdbserverlaunchcommand;
   gdbserverExecutor.Start;
-  //if ip is empty then use a local socket
+
   sleep(10);
   try
     connect(ip, _port);

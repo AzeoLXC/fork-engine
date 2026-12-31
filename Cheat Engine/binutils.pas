@@ -1,6 +1,5 @@
 unit binutils;
 
-//responsible for launching and retrieving data from the binutil tools
 
 {$mode objfpc}{$H+}
 {$warn 2005 off}
@@ -46,7 +45,7 @@ type
     prefix: string;
     lasterror: string;
     arch: string;
-    OnDisassemble: integer; //lua function reference
+    OnDisassemble: integer;
 
     ASParam: string;
     LDParam: string;
@@ -72,7 +71,7 @@ type
     procedure GetSections(filename: string; var sections: TSectionArray);
     procedure ldAndExtract(objectfile, linkfilename, extraparams: string; imports: TImportList; var sections: TBinarySections);
     procedure ldAndInject(objectfiles: tstringlist);
-    procedure disassemble(var ldd: TLastDisassembleData); //address and bytes are filled in
+    procedure disassemble(var ldd: TLastDisassembleData);
   published
     property path: string read fpath write setPath;
   end;
@@ -80,7 +79,7 @@ type
 
 var
   binutilslist: TList;
-  defaultBinutils: TBinUtils; //used by the disassembler and single line assember if set (gui thing)
+  defaultBinutils: TBinUtils;
 
 
 implementation
@@ -153,11 +152,11 @@ var
   maxa: ptruint;
 
 begin
-  //clear all entries that are 25000 bytes before after address (leaving about 50000 out of 100000 entries)
+
   if address>25000 then
     mina:=address-25000;
 
-  if mina>address then //overflow
+  if mina>address then
     mina:=0;
 
   maxa:=address+25000;
@@ -185,7 +184,7 @@ begin
   end;
 end;
 
-procedure TBinUtils.clearDisassemblerCache;   //full clear
+procedure TBinUtils.clearDisassemblerCache;
 var it: TMapIterator;
   entry: PDisassemblerCacheEntry;
 begin
@@ -248,7 +247,7 @@ var entry: TDisassemblerCacheEntry;
   os: string;
   params: array of string;
 begin
-  //check if this address is in the disassembled cache, and if so, add it
+
   luavm:=GetLuaState;
 
   getmem(buffer, 512);
@@ -268,10 +267,10 @@ begin
 
     if disassemblercache.GetData(ldd.address, entry) then
     begin
-      //return this data
+
       if (entry.bytesize<512) and CompareMem(buffer, entry.bytes, entry.bytesize) then
       begin
-        //no change in bytes, so accept it
+
         ldd.opcode:=entry.instruction;
         setlength(ldd.Bytes, entry.bytesize);
         for i:=0 to entry.bytesize-1 do
@@ -287,7 +286,6 @@ begin
       clearLongRangeDisassemblerCache(ldd.address);
 
 
-    //still here, disassemble this address and a couple of instructions after it as well
     f:=GetTempFileName;
     fs:=tfilestream.Create(f, fmCreate);
     fs.WriteBuffer(buffer[0], 512);
@@ -313,10 +311,10 @@ begin
       p.Parameters.add('-m'+arch);
       p.parameters.add('"'+f+'"');
 
-      //lua
+
       if OnDisassemble<>0 then
       begin
-        //LuaCS.enter;
+
         t:=lua_gettop(luavm);
         try
           lua_rawgeti(luavm, LUA_REGISTRYINDEX, OnDisassemble);
@@ -333,20 +331,11 @@ begin
         end;
       end;
 
-     { try
-        p.Execute;
-      except
-        on e: exception do
-        begin
-          OutputDebugString(e.message);
-          raise;
-        end;
-      end; }
 
       setlength(params, p.parameters.Count);
       for i:=0 to p.parameters.count-1 do
         params[i]:=p.Parameters[i];
-        
+
       if RunCommand(p.Executable, params, os,[poNoConsole]) then
       begin
         output:=TStringStream.create('');
@@ -354,39 +343,14 @@ begin
       end
       else
       begin
-        //failure to run
+
         ldd.opcode:='Invalid';
         ldd.parameters:='binutils';
         setlength(ldd.bytes,0);
         exit;
       end;
 
-{
-      output:=TStringStream.create('');
 
-      repeat
-        if p.Output.NumBytesAvailable>0 then
-          output.CopyFrom(p.Output, p.Output.NumBytesAvailable)
-        else
-          sleep(1);
-      until not p.Running;
-
-      p.WaitOnExit; //just to be sure
-
-      if p.Output.NumBytesAvailable>0 then
-          output.CopyFrom(p.Output, p.Output.NumBytesAvailable);   }
-
-      {if p.ExitCode<>0 then
-      begin
-        setlength(lasterror, p.Stderr.NumBytesAvailable+1);
-        p.Stderr.ReadBuffer(lasterror[1], length(lasterror)-1);
-        lasterror[length(lasterror)]:=#0;
-
-
-        raise exception.create(lasterror);
-      end;}
-
-      //parse the output
       r:=tstringlist.create;
       try
         output.position:=0;
@@ -423,7 +387,7 @@ begin
                 end;
               end;
 
-              //valid
+
               if disassemblercache.GetData(address1, entry) then
               begin
                 cleanEntry(@entry);
@@ -452,18 +416,18 @@ begin
 
               if not found then
               begin
-                //fill it in
+
                 ldd.opcode:=instr;
                 setlength(ldd.Bytes, entry.bytesize);
                 for j:=0 to entry.bytesize-1 do
-                  ldd.bytes[j]:=$90; //entry.bytes[j];
+                  ldd.bytes[j]:=$90;
 
                 ldd.parameters:=param;
                 found:=true;
               end;
             end;
           end;
-        end;  //for
+        end;
 
         if not found then
         begin
@@ -475,7 +439,6 @@ begin
       finally
         r.free;
       end;
-
 
 
     finally
@@ -528,13 +491,13 @@ var
   i: integer;
 
 begin
-  if targetaddress=$00400000 then targetaddress:=$00400010; //does not work with 0x00400000
+  if targetaddress=$00400000 then targetaddress:=$00400010;
   p:=TProcess.create(nil);
   p.CurrentDirectory:=fpath;
   p.executable:='"'+fpath+prefix+'ld'+'"';
   p.Options:=[poUsePipes, poNoConsole];
   p.Parameters.Add('-static');
-  p.parameters.add(LDParam);      //-mi386pe for 32-bit
+  p.parameters.add(LDParam);
   p.Parameters.Add('-T NUL');
   if targetaddress<>0 then
     p.parameters.add('-Ttext 0x'+inttohex(targetaddress,1));
@@ -577,14 +540,14 @@ var
   mem: pointer=nil;
   x: ptruint;
 begin
-  //first get all the imports
+
   defined:=tstringlist.create;
   undefined:=tstringlist.create;
   try
     for i:=0 to objectfiles.count-1 do
       nm(objectfiles[i], defined, undefined);
 
-    //go through the undefined list and fill them in (where possible)
+
     setlength(imports,0);
     for i:=0 to undefined.count-1 do
     begin
@@ -603,7 +566,7 @@ begin
         j:=length(imports);
         setlength(imports, j+1);
         imports[j].name:=undefined[i];
-        imports[j].address:=symhandler.getAddressFromName(undefined[i]); //error out if not found
+        imports[j].address:=symhandler.getAddressFromName(undefined[i]);
       end;
     end;
   finally
@@ -611,7 +574,6 @@ begin
     undefined.free;
   end;
 
-  //still here so the undefinedlist has been handled
 
   tempfile:=GetTempFileName;
   LinkObjectFiles(objectfiles, imports, tempfile );
@@ -624,8 +586,6 @@ begin
   if size=0 then raise exception.create('Failure getting filesize');
 
 
-  //still here so linking was succesful
-
   repeat
     size2:=size;
     if mem<>nil then VirtualFreeEx(processhandle, mem, 0,MEM_RELEASE);
@@ -637,7 +597,7 @@ begin
     z:=tfilestream.create(tempfile+'.bin' ,fmOpenRead);
     size:=z.Size+4096;
     z.free;
-  until size<=size2;  //repeat linking until the proper size is found (at most 2)
+  until size<=size2;
 
 
   m:=tmemorystream.create;
@@ -650,7 +610,7 @@ begin
   nm(tempfile, defined, undefined, true);
 end;
 
-procedure TBinUtils.ldAndExtract(objectfile, linkfilename, extraparams: string; imports: TImportList; var sections: TBinarySections);  //for gnu assembler
+procedure TBinUtils.ldAndExtract(objectfile, linkfilename, extraparams: string; imports: TImportList; var sections: TBinarySections);
 var
   p: TProcess;
   i: integer;
@@ -688,7 +648,6 @@ begin
     end;
 
 
-
   finally
     p.free;
   end;
@@ -706,7 +665,6 @@ begin
       p.Parameters.Add(linkedfilename);
       p.Parameters.Add(linkedfilename+'.bin');
 
-     // showmessage(p.Parameters.Text);
 
       p.Execute;
       p.WaitOnExit;
@@ -773,7 +731,7 @@ begin
         sleep(1);
     until not p.Running;
 
-    p.WaitOnExit; //just to be sure
+    p.WaitOnExit;
 
     if p.Output.NumBytesAvailable>0 then
         output.CopyFrom(p.Output, p.Output.NumBytesAvailable);
@@ -791,7 +749,7 @@ begin
     output.position:=0;
     r.LoadFromStream(output);
 
-    //search for lines with: integer, string, hexvalue
+
     for i:=0 to r.Count-1 do
     begin
       s:=trim(r[i]);
@@ -836,10 +794,8 @@ begin
 end;
 
 procedure TBinUtils.nm(filename: string; defined: tstringlist; undefined: tstringlist; registersymbols: boolean=false);
-{
-Executes nm and keeps a list of all defined and undefined symbols
-The call can be done with a defined and undefined list already filled in. In that case, just update
-}
+
+
 var
   p: TProcess;
   ec: integer;
@@ -870,7 +826,7 @@ begin
         sleep(1);
     until not p.Running;
 
-    p.WaitOnExit; //just to be sure
+    p.WaitOnExit;
 
     if p.Output.NumBytesAvailable>0 then
         output.CopyFrom(p.Output, p.Output.NumBytesAvailable);
@@ -891,28 +847,18 @@ begin
           begin
             str:=copy(line, 3, length(line));
 
-            if (defined.IndexOf(str)<>-1) or (undefined.IndexOf(str)<>-1) then continue; //it's already defined somewhere else or already in the undefined list
-            undefined.add(str); //add it to the undefined list
+            if (defined.IndexOf(str)<>-1) or (undefined.IndexOf(str)<>-1) then continue;
+            undefined.add(str);
           end
           else
           begin
             str:=copy(line, RPos(' ',line)+1, length(line));
-            j:=undefined.IndexOf(str); //check if it was undefined previously
-            if j<>-1 then undefined.Delete(j); //yes, found it
+            j:=undefined.IndexOf(str);
+            if j<>-1 then undefined.Delete(j);
 
             defined.add(str);
-           {
-            if registersymbols then
-            begin
-              j:=pos(' ',line);
-              if j>0 then
-              begin
-                str:=copy(line,1,j-1);
-                a:=StrToInt64('$'+str);
 
 
-              end;
-            end; }
           end;
         end;
       end;
@@ -948,12 +894,8 @@ begin
 end;
 
 function TBinUtils.compile(script: tstringlist): boolean;
-//compiles the given C code , allocates memory for it, links it, and then copies it to the allocated code, and registers the symbols
-//single scripts only. (no multifile supported. Use compileproject for that)
 
-//On hold. This needs to be rewritten to be dynamic instead of static and then fill in the relocation table and importtable  (my ld can't link above 0x100000000)
 
-//fuck it, just compile a dll and then force load the dll by parsing the import table
 var
   p: TProcess;
   inputfile: string='';
@@ -985,9 +927,9 @@ begin
       p.Execute;
       if p.WaitOnExit then
       begin
-        if p.exitcode=0 then //compilation success
+        if p.exitcode=0 then
         begin
-          stripSection(outputfile,'.pdata'); //the mingw I use adds a .pdata section which does not like 64-bit
+          stripSection(outputfile,'.pdata');
 
           outputfilelist:=tstringlist.create;
           outputfilelist.add(outputfile);
@@ -1059,12 +1001,7 @@ end;
 initialization
   binutilslist:=Tlist.create;
 
-  {
-  --[[
-  Registers the ARM binutils with CE
-  --]]
 
-  local armconfig={}
   armconfig.Name="ARM" --set the name if there are multiple binutils for whatever reason
   armconfig.Description="BinUtils for ARM" -- ^
   armconfig.Architecture="arm" --used by the objdump -m<architecture>
@@ -1081,7 +1018,7 @@ initialization
 
 finalization
   if binutilslist <> nil then
-    binutilslist.Free;  
+    binutilslist.Free;
 
 end.
 

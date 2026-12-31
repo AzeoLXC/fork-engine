@@ -46,7 +46,7 @@ const
   VMCALL_ULTIMAP_DEBUGINFO = 36;
   VMCALL_TESTPSOD = 37;
 
-  //dbvm 11
+
   VMCALL_GETMEM = 38;
   VMCALL_JTAGBP = 39;
   VMCALL_GETNMICOUNT = 40;
@@ -64,7 +64,7 @@ const
   VMCALL_CLOAK_CHANGEREGONBP = 49;
   VMCALL_CLOAK_REMOVECHANGEREGONBP = 50;
 
-  VMCALL_EPT_RESET = 51;   //removes all watches cloaks, and changereg bp's
+  VMCALL_EPT_RESET = 51;
 
   VMCALL_LOG_CR3VALUES_START = 52;
   VMCALL_LOG_CR3VALUES_STOP = 53;
@@ -106,19 +106,15 @@ const
   VMCALL_DEBUG_SETSPINLOCKTIMEOUT=254;
 
 
-  //---
-  //watch options:
-  EPTO_MULTIPLERIP  =1 shl 0; //log the same RIP multiple times (if different registers)
-  EPTO_LOG_ALL      =1 shl 1; //log every access in the page
-  EPTO_SAVE_FXSAVE  =1 shl 2; //logs contain the xsave state
-  EPTO_SAVE_STACK   =1 shl 3; //logs contain a 4kb stack snapshot
-  EPTO_PMI_WHENFULL =1 shl 4; //Trigger a performance monitor interrupt when full (only use when you have a kernelmode driver)
-  EPTO_GROW_WHENFULL=1 shl 5; //Grow if the given size is too small (beware, if DBVM runs out of memory, your system will crash)
-  EPTO_INTERRUPT    =1 shl 6; //Trigger a debug interrupt when hit, no logging
-  EPTO_DBVMBP       =1 shl 7; //On trigger save the state and change RIP to an infinite int3 loop (if interuptable)
+  EPTO_MULTIPLERIP  =1 shl 0;
+  EPTO_LOG_ALL      =1 shl 1;
+  EPTO_SAVE_FXSAVE  =1 shl 2;
+  EPTO_SAVE_STACK   =1 shl 3;
+  EPTO_PMI_WHENFULL =1 shl 4;
+  EPTO_GROW_WHENFULL=1 shl 5;
+  EPTO_INTERRUPT    =1 shl 6;
+  EPTO_DBVMBP       =1 shl 7;
 
-
-  //new debuger flags
 
   EXCEPTION_DBVM_BREAKPOINT = $CEDB0001;
 
@@ -140,12 +136,12 @@ type
   POriginalState=^TOriginalState;
 
   TULTIMAPDEBUGINFO=packed record
-    Active: QWORD; //set to 1 when active
-    CR3: QWORD; //Holds the CR3 value to watch taskswitch to and from
-    DEBUGCTL:QWORD; //Holds the DebugCTL value to set when inside the target process
-    DS_AREA:QWORD; //Holds the DS_AREA to set when
-    OriginalDebugCTL :QWORD; //When inside the target process this holds the debugctl that was set before entering. Return this on readMSR (and set with writeMSR when inside the process)
-    OriginalDS_AREA :QWORD; //When inside the target process this holds the DS_AREA that was set before entering. Return this with readMSR ('''')
+    Active: QWORD;
+    CR3: QWORD;
+    DEBUGCTL:QWORD;
+    DS_AREA:QWORD;
+    OriginalDebugCTL :QWORD;
+    OriginalDS_AREA :QWORD;
     CR3_switchcount:QWORD;
     CR3_switchcount2:QWORD;
     LastOldCR3:QWORD;
@@ -318,13 +314,8 @@ type
     missedEntries: DWORD;
     entryType: DWORD ;
     reserved: DWORD;
-    //followed by results
 
-    //case integer of
-//      0: (basic:     array [0..0] of TPageEventBasic);
-//      1: (extended:  TPageEventBasic);//TPageEventExtendedArray);
-//      2: (basics:    TPageEventBasicStackArray);
-//      3: (extendeds: TPageEventExtendedStackArray);
+
   end;
   PPageEventListDescriptor=^TPageEventListDescriptor;
 
@@ -332,54 +323,48 @@ type
   TTracerListDescriptor=packed record
     datatype: DWORD ;
     count: DWORD;
-    //followed by results
-    //case integer of
-//      0: (basic:     array [0..0] of TPageEventBasic);
-//      1: (extended:  TPageEventBasic);//TPageEventExtendedArray);
-//      2: (basics:    TPageEventBasicStackArray);
-//      3: (extendeds: TPageEventExtendedStackArray);
+
+
   end;
 
   PTracerListDescriptor=^TTracerListDescriptor;
 
 
-
-
   TChangeRegOnBPInfo=packed record
     Flags: bitpacked record
-      changeRAX: 0..1;        //0
-      changeRBX: 0..1;        //1
-      changeRCX: 0..1;        //2
-      changeRDX: 0..1;        //3
-      changeRSI: 0..1;        //4
-      changeRDI: 0..1;        //5
-      changeRBP: 0..1;        //6
-      changeRSP: 0..1;        //7
-      changeRIP: 0..1;        //8
-      changeR8:  0..1;        //9
-      changeR9:  0..1;        //10
-      changeR10: 0..1;        //11
-      changeR11: 0..1;        //12
-      changeR12: 0..1;        //13
-      changeR13: 0..1;        //14
-      changeR14: 0..1;        //15
-      changeR15: 0..1;        //16
-      changeCF: 0..1;         //17
-      changePF: 0..1;         //18
-      changeAF: 0..1;         //19
-      changeZF: 0..1;         //20
-      changeSF: 0..1;         //21
-      changeOF: 0..1;         //22
-      newCF: 0..1;            //23
-      newPF: 0..1;            //24
-      newAF: 0..1;            //25
-      newZF: 0..1;            //26
-      newSF: 0..1;            //27
-      newOF: 0..1;            //28
-      reserved: 0..7;         //29,30,31
+      changeRAX: 0..1;
+      changeRBX: 0..1;
+      changeRCX: 0..1;
+      changeRDX: 0..1;
+      changeRSI: 0..1;
+      changeRDI: 0..1;
+      changeRBP: 0..1;
+      changeRSP: 0..1;
+      changeRIP: 0..1;
+      changeR8:  0..1;
+      changeR9:  0..1;
+      changeR10: 0..1;
+      changeR11: 0..1;
+      changeR12: 0..1;
+      changeR13: 0..1;
+      changeR14: 0..1;
+      changeR15: 0..1;
+      changeCF: 0..1;
+      changePF: 0..1;
+      changeAF: 0..1;
+      changeZF: 0..1;
+      changeSF: 0..1;
+      changeOF: 0..1;
+      newCF: 0..1;
+      newPF: 0..1;
+      newAF: 0..1;
+      newZF: 0..1;
+      newSF: 0..1;
+      newOF: 0..1;
+      reserved: 0..7;
     end;
-    changeXMM: QWORD; //16 nibbles, each bit is one dword
-    changeFP: QWORD; //just one bit, each bit is a fpu field
+    changeXMM: QWORD;
+    changeFP: QWORD;
 
     newRAX: QWORD;
     newRBX: QWORD;
@@ -458,8 +443,8 @@ type
   TDBVMBreakpoint=record
     VirtualAddress: qword;
     PhysicalAddress: qword;
-    breakoption: integer; //1: changeregon bp , nothing else yet
-    originalbyte: byte; //in case of breakoption0 (changeregonbp)
+    breakoption: integer;
+    originalbyte: byte;
   end;
   PDBVMBreakpoint=^TDBVMBreakpoint;
 
@@ -510,12 +495,12 @@ function dbvm_copyMemory(destination, target: pointer; size: integer): boolean;
 procedure dbvm_hidephysicalmemory;
 procedure dbvm_hidephysicalmemoryall;
 
-//got lost since last harddisk crash. Not 'that' important, but will take a while to reimplement
+
 function dbvm_executeDriverEntry(driverentry: pointer; DriverObject: pointer; RegistryPath: pointer): integer;
 
 
 function dbvm_executeDispatchIoctl(DispatchIoctl: pointer; DriverObject: pointer; dwIoControlCode: DWORD; lpInBuffer: pointer; nInBufferSize:integer; lpOutBuffer: pointer; nOutBufferSize: integer; lpBytesReturned: pdword): BOOL;
-function dbvm_testSwitchToKernelmode: integer; //returns 123 on success
+function dbvm_testSwitchToKernelmode: integer;
 
 function dbvm_getProcAddress(functionname: string): pointer;
 
@@ -549,7 +534,7 @@ function dbvm_cloak_traceonbp(PhysicalAddress: QWORD; count: integer; options: d
 function dbvm_cloak_traceonbp_getstatus(out count: dword; out  max: dword): integer;
 function dbvm_cloak_traceonbp_stoptrace: integer;
 function dbvm_cloak_traceonbp_remove(PhysicalAddress: QWORD=0; force: boolean=false): integer;
-function dbvm_cloak_traceonbp_readlog(results: PTracerListDescriptor; var resultsize: integer): integer; //VMCALL_CLOAK_TRACEONBP_READLOG
+function dbvm_cloak_traceonbp_readlog(results: PTracerListDescriptor; var resultsize: integer): integer;
 
 
 procedure dbvm_ept_reset;
@@ -588,8 +573,6 @@ function getClientIDFromDBVMBPState(const state: TPageEventExtended; out clienti
 function getClientIDFromDBVMBPShortState(state: TDBVMBPShortState; out clientid: TClientID): boolean;
 
 
-
-
 var
   vmx_password1: qword;
   vmx_password2: dword;
@@ -599,7 +582,6 @@ var
 
   vmx_loaded: boolean;
 
-  //dbvmversion: integer=0;
 
 implementation
 
@@ -619,7 +601,7 @@ var vmcall2 :function(vmcallinfo:pointer; secondaryOut: pptruint): PtrUInt; stdc
 
   cloakedregionsCS: TCriticalSection=nil;
 
-  cloakedregions: array of record //using an array instead of map as there will likely be less than 1000 entries
+  cloakedregions: array of record
         VirtualAddress: qword;
         PhysicalAddress: qword;
       end;
@@ -673,12 +655,12 @@ begin
 end;
 
 function getCloakedMemory(PhysicalAddress: qword; VirtualAddress: ptruint; destination: pointer; size: integer): integer;
-//read the dbvm cloaked memory (assuming it is cloaked) and returns the number of bytes read. (can be less than size)
+
 var
   d: PCloakedMemInfo;
   offset: integer;
 begin
-  //use a cache (2 sec old) if possible
+
   if cloakedregioncache=nil then
   begin
     cloakedregionsCS.enter;
@@ -693,7 +675,7 @@ begin
 
   if cloakedregioncache.GetData(PhysicalAddress, d)=false then
   begin
-    //create
+
     cloakedregionsCS.enter;
     if cloakedregioncache.GetData(PhysicalAddress, d)=false then
     begin
@@ -706,7 +688,7 @@ begin
 
   if GetTickCount64>d^.time+2000 then
   begin
-    //update
+
     dbvm_cloak_readoriginal(PhysicalAddress,@d^.memory[0]);
     d^.time:=GetTickCount64;
   end;
@@ -728,7 +710,7 @@ begin
       if (cloakedregions[i].VirtualAddress<(virtualAddress+size)) and
          (virtualAddress<(cloakedregions[i].VirtualAddress+4096)) then
       begin
-        //inside the region
+
         result:=true;
         VA:=cloakedregions[i].VirtualAddress;
         PA:=cloakedregions[i].PhysicalAddress;
@@ -752,7 +734,7 @@ begin
     result:=true;
     if VA>qword(lpBaseAddress) then
     begin
-      //the first bytes are not cloaked
+
       i:=VA-qword(lpBaseAddress);
       i:=min(nsize,i);
       x:=0;
@@ -770,8 +752,8 @@ begin
 
     if nsize>0 then
     begin
-      //get the executable memory
-      x:=getCloakedMemory(PA, ptruint(lpBaseAddress), lpBuffer, min(4096,nsize));  //cached
+
+      x:=getCloakedMemory(PA, ptruint(lpBaseAddress), lpBuffer, min(4096,nsize));
       inc(lpNumberOfBytesRead, x);
 
       lpBaseAddress:=pointer(ptruint(lpBaseAddress)+x);
@@ -780,7 +762,7 @@ begin
 
       if (nsize>0) then
       begin
-        //get the memory after (use ReadProcessMemoryWithCloakSupport)
+
         x:=0;
         result:=ReadProcessMemoryWithCloakSupport(processhandle,lpBaseAddress, lpBuffer, nsize, x);
         inc(lpNumberOfBytesRead,x);
@@ -807,7 +789,7 @@ begin
 
     if VA>qword(lpBaseAddress) then
     begin
-      //the first bytes are not cloaked
+
       i:=VA-qword(lpBaseAddress);
       i:=min(nsize,i);
       x:=0;
@@ -824,7 +806,7 @@ begin
 
     if nsize>0 then
     begin
-      //write the executable memory  (lpBaseAddress should be on a pageboundary here)
+
       getmem(buf,4096);
       dbvm_cloak_readoriginal(PA, buf);
       i:=min(4096,nsize);
@@ -863,7 +845,7 @@ end;
 
 procedure invalidinstruction;
 begin
- // ShowMessage('Invalid instruction');
+
   raise exception.create(rsInvalidInstruction);
 end;
 
@@ -912,7 +894,7 @@ begin
     mov eax,vmcallinfo
     mov edx,[vmx_password1]
     mov ecx,[vmx_password3]
-    vmmcall     //should raise an UD if the cpu does not support it  (or the password is wrong)
+    vmmcall
     mov r,eax
 {$endif}
   end;
@@ -950,7 +932,7 @@ begin
     mov eax,vmcallinfo
     mov edx,[vmx_password1]
     mov ecx,[vmx_password3]
-    vmmcall     //should raise an UD if the cpu does not support it  (or the password is wrong)
+    vmmcall
     mov r,eax
     mov r2,edx
 {$endif}
@@ -993,7 +975,7 @@ begin
     mov eax,vmcallinfo
     mov edx,[vmx_password1]
     mov ecx,[vmx_password3]
-    vmcall     //should raise an UD if the cpu does not support it  (or the password is wrong)
+    vmcall
     mov r,eax
     mov r2,edx
 {$endif}
@@ -1034,7 +1016,7 @@ begin
     mov eax,vmcallinfo
     mov edx,[vmx_password1]
     mov ecx,[vmx_password3]
-    vmcall     //should raise an UD if the cpu does not support it  (or the password is wrong)
+    vmcall
     mov r,eax
 {$endif}
   end;
@@ -1042,7 +1024,6 @@ begin
   result:=r;
   {$endif}
 end;
-
 
 
 function dbvm_version: dword; stdcall;
@@ -1055,7 +1036,7 @@ begin
 
   if (vmx_password1=0) and (vmx_password2=0) and (vmx_password3=0) then
   begin
-    //set the password if it was not set
+
     vmx_password1:=$0000000076543210;
     vmx_password2:=$fedcba98;
     vmx_password3:=$0000000090909090;
@@ -1070,7 +1051,7 @@ begin
 
     if (result shr 24)<>$ce then
     begin
-      //OutputDebugString('Invalid vmx');
+
       result:=0;
     end
     else
@@ -1149,7 +1130,7 @@ begin
   vmcallinfo.intvector:=newintvector;
   vmcallinfo.eip:=int1eip;
   vmcallinfo.cs:=int1cs;
-  
+
   try
     result:=vmcall(@vmcallinfo);
   except
@@ -1202,8 +1183,8 @@ begin
   vmcallinfo.destinationPA:=PhysicalAddress;
   vmcallinfo.size:=size;
   vmcallinfo.sourceVA:=ptrUint(source);
-  vmcallinfo.nopagefault:=0; //I like pagefaults
-  
+  vmcallinfo.nopagefault:=0;
+
   try
     result:=size-vmcall(@vmcallinfo);
   except
@@ -1229,21 +1210,19 @@ begin
   vmcallinfo.sourcePA:=PhysicalAddress;
   vmcallinfo.size:=size;
   vmcallinfo.destinationVA:=ptrUint(destination);
-  vmcallinfo.nopagefault:=0; //I like pagefaults
-  
+  vmcallinfo.nopagefault:=0;
+
   try
-    result:=size-vmcall(@vmcallinfo);  //it returns the number of bytes left
+    result:=size-vmcall(@vmcallinfo);
   except
-    result:=0; //read 0 bytes
-   // messagebox(0,pchar(rsBigError),pchar(rsSmallError),mb_ok);
+    result:=0;
+
   end;
 end;
 
 function dbvm_raise_privilege: DWORD; stdcall;
-{
-NEEDS interrupts being disabled first (taskswitch would set it back to normal)
-Returns 0 if success, 1 if interrupts are not disabled, -1 is no dbvm
-}
+
+
 var vmcallinfo: packed record
   structsize: dword;
   level2pass: dword;
@@ -1437,10 +1416,8 @@ begin
 end;
 
 procedure dbvm_switchToKernelMode(cs: word; rip: pointer; parameters: pointer);
-{
-Will emulate a software interrupt that goes to the given cs:rip
-Make sure cs:rip is paged in because paging is not possible until interrupts are enabled back again (so swapgs and sti as soon as possible)
-}
+
+
 var vmcallinfo: packed record
   structsize: dword;
   level2pass: dword;
@@ -1470,7 +1447,7 @@ begin
     allocateMemoryForDBVM(pagecount*2);
 
     dbvm_getMemory(pagesfree);
-    if pagesfree<pagecount then    //failed to allocate (e.g. no driver)
+    if pagesfree<pagecount then
     {$endif}
       exit(false);
   end;
@@ -1480,16 +1457,16 @@ end;
 
 function dbvm_watch_writes(PhysicalAddress: QWORD; size: integer; Options: DWORD; MaxEntryCount: Integer; UserModeLoop: qword=0; KernelModeLoop: qword=0): integer;
 var vmcallinfo: packed record
-      structsize: dword;   //0
-      level2pass: dword;   //4
-      command: dword;      //8
-      PhysicalAddress: QWORD; //12
+      structsize: dword;
+      level2pass: dword;
+      command: dword;
+      PhysicalAddress: QWORD;
       OptionalField1: QWORD;
       OptionalField2: QWORD;
-      Size: integer;          //20
-      Options: DWORD;         //24
-      MaxEntryCount: integer; //28
-      ID: integer; //return value
+      Size: integer;
+      Options: DWORD;
+      MaxEntryCount: integer;
+      ID: integer;
     end;
     r: integer;
 
@@ -1499,12 +1476,12 @@ begin
   outputdebugstring('dbvm_watch_writes');
 
   entrysize:=sizeof(TPageEventBasic);
-  if (EPTO_SAVE_FXSAVE and options)<>0 then inc(entrysize,sizeof(TFXSAVE64)); //512
+  if (EPTO_SAVE_FXSAVE and options)<>0 then inc(entrysize,sizeof(TFXSAVE64));
   if (EPTO_SAVE_STACK and options)<>0 then inc(entrysize,4096);
 
   if not dbvm_ensure_pages_free(GetCPUCount*3+((MaxEntryCount*entrysize) shr 12)) then exit;
 
-  options:=options and (not EPTO_PMI_WHENFULL); //make sure this is not used
+  options:=options and (not EPTO_PMI_WHENFULL);
 
   vmcallinfo.structsize:=sizeof(vmcallinfo);
   vmcallinfo.level2pass:=vmx_password2;
@@ -1532,16 +1509,16 @@ end;
 
 function dbvm_watch_reads(PhysicalAddress: QWORD; size: integer; Options: DWORD; MaxEntryCount: Integer; UserModeLoop: qword=0; KernelModeLoop: qword=0): integer;
 var vmcallinfo: packed record
-      structsize: dword;   //0
-      level2pass: dword;   //4
-      command: dword;      //8
-      PhysicalAddress: QWORD; //12
+      structsize: dword;
+      level2pass: dword;
+      command: dword;
+      PhysicalAddress: QWORD;
       OptionalField1: QWORD;
       OptionalField2: QWORD;
-      Size: integer;          //20
-      Options: DWORD;         //24
-      MaxEntryCount: integer; //28
-      ID: integer; //return value
+      Size: integer;
+      Options: DWORD;
+      MaxEntryCount: integer;
+      ID: integer;
     end;
     r: integer;
 
@@ -1551,11 +1528,11 @@ begin
   outputdebugstring('dbvm_watch_reads');
 
   entrysize:=sizeof(TPageEventBasic);
-  if (EPTO_SAVE_FXSAVE and options)<>0 then inc(entrysize,sizeof(TFXSAVE64)); //512
+  if (EPTO_SAVE_FXSAVE and options)<>0 then inc(entrysize,sizeof(TFXSAVE64));
   if (EPTO_SAVE_STACK and options)<>0 then inc(entrysize,4096);
   if not dbvm_ensure_pages_free(GetCPUCount*3+((MaxEntryCount*entrysize) shr 12)) then exit;
 
-  options:=options and (not EPTO_PMI_WHENFULL); //make sure this is not used
+  options:=options and (not EPTO_PMI_WHENFULL);
 
   vmcallinfo.structsize:=sizeof(vmcallinfo);
   vmcallinfo.level2pass:=vmx_password2;
@@ -1582,16 +1559,16 @@ end;
 
 function dbvm_watch_executes(PhysicalAddress: QWORD; size: integer; Options: DWORD; MaxEntryCount: Integer; UserModeLoop: qword=0; KernelModeLoop: qword=0): integer;
 var vmcallinfo: packed record
-      structsize: dword;   //0
-      level2pass: dword;   //4
-      command: dword;      //8
-      PhysicalAddress: QWORD; //12
+      structsize: dword;
+      level2pass: dword;
+      command: dword;
+      PhysicalAddress: QWORD;
       OptionalField1:   QWORD;
       OptionalField2:   QWORD;
-      Size: integer;          //20
-      Options: DWORD;         //24
-      MaxEntryCount: integer; //28
-      ID: integer; //return value
+      Size: integer;
+      Options: DWORD;
+      MaxEntryCount: integer;
+      ID: integer;
     end;
     r: integer;
 
@@ -1601,12 +1578,12 @@ begin
   outputdebugstring(format('dbvm_watch_executes(%x,%d,%x,%d)',[PhysicalAddress, Size, Options, MaxEntryCount]));
 
   entrysize:=sizeof(TPageEventBasic);
-  if (EPTO_SAVE_FXSAVE and options)<>0 then inc(entrysize,sizeof(TFXSAVE64)); //512
+  if (EPTO_SAVE_FXSAVE and options)<>0 then inc(entrysize,sizeof(TFXSAVE64));
   if (EPTO_SAVE_STACK and options)<>0 then inc(entrysize,4096);
   if not dbvm_ensure_pages_free(GetCPUCount*3+((MaxEntryCount*entrysize) shr 12)) then exit;
 
 
-  options:=options and (not EPTO_PMI_WHENFULL); //make sure this is not used
+  options:=options and (not EPTO_PMI_WHENFULL);
 
   vmcallinfo.structsize:=sizeof(vmcallinfo);
   vmcallinfo.level2pass:=vmx_password2;
@@ -1644,7 +1621,7 @@ var vmcallinfo: packed record
   copied: DWORD;
 end;
 begin
- // OutputDebugString('vmxfunctions.pas: dbvm_watch_retrievelog for ID '+inttostr(id)+' (results='+inttohex(QWORD(results),8)+' resultsize='+inttostr(resultsize)+')');
+
   result:=1;
   vmcallinfo.structsize:=sizeof(vmcallinfo);
   vmcallinfo.level2pass:=vmx_password2;
@@ -1654,10 +1631,9 @@ begin
   vmcallinfo.resultssize:=resultsize;
   vmcallinfo.copied:=0;
 
-  result:=vmcall(@vmcallinfo);  //returns 2 on a too small size
+  result:=vmcall(@vmcallinfo);
   resultsize:=vmcallinfo.resultssize;
 
- // OutputDebugString('dbvm_watch_retrievelog vmcall returned '+inttostr(result)+'  (resultsize='+inttostr(resultsize)+')');
 
   resultsize:=vmcallinfo.resultssize;
 end;
@@ -1674,10 +1650,10 @@ begin
   vmcallinfo.level2pass:=vmx_password2;
   vmcallinfo.command:=VMCALL_WATCH_DELETE;
   vmcallinfo.ID:=ID;
-  result:=vmcall(@vmcallinfo)=0;  //returns 0 on success
+  result:=vmcall(@vmcallinfo)=0;
 end;
 
-function dbvm_watch_getstatus(out last: TEPTWatchLogData; out best: TEPTWatchLogData): boolean; //just a debug function to verify things work without the need to attach a debugger to dbvm
+function dbvm_watch_getstatus(out last: TEPTWatchLogData; out best: TEPTWatchLogData): boolean;
 var vmcallinfo: packed record
   structsize: dword;
   level2pass: dword;
@@ -1689,7 +1665,7 @@ begin
   vmcallinfo.structsize:=sizeof(vmcallinfo);
   vmcallinfo.level2pass:=vmx_password2;
   vmcallinfo.command:=VMCALL_WATCH_GETSTATUS;
-  result:=vmcall(@vmcallinfo)=0;  //returns 0 on success
+  result:=vmcall(@vmcallinfo)=0;
 
   if result then
   begin
@@ -1815,7 +1791,6 @@ begin
 end;
 
 
-
 function dbvm_cloak_activate(PhysicalBase: QWORD; virtualAddress: QWORD=0; mode: integer=1): integer;
 var
   vmcallinfo: packed record
@@ -1852,9 +1827,9 @@ begin
     try
       if (result=1) then
       begin
-        //already cloaked. First check if it's already in
+
         for i:=0 to length(cloakedregions)-1 do
-          if cloakedregions[i].PhysicalAddress=PhysicalBase then exit;   //already in the list
+          if cloakedregions[i].PhysicalAddress=PhysicalBase then exit;
       end;
       i:=length(cloakedregions);
       setlength(cloakedregions,i+1);
@@ -1900,7 +1875,7 @@ begin
 
           setlength(cloakedregions, length(cloakedregions)-1);
 
-          //remove changeregonbp's from the list if it had one (already deleted in dbvm)
+
           outputdebugstring('Checking if there is a changereg at this location');
 
           breakpointscs.enter;
@@ -1911,7 +1886,7 @@ begin
             begin
               OutputDebugString(format('Is %.8x inside %.8x to %.8x? (BO=%d)',[breakpoints[j].PhysicalAddress, PhysicalBase,PhysicalBase+4095, breakpoints[j].breakoption]));
 
-              if (breakpoints[j].breakoption=integer(bo_ChangeRegister)) and inrangex(breakpoints[j].PhysicalAddress, PhysicalBase, physicalbase+4095) then  //changeregonbp bp and inside this range
+              if (breakpoints[j].breakoption=integer(bo_ChangeRegister)) and inrangex(breakpoints[j].PhysicalAddress, PhysicalBase, physicalbase+4095) then
               begin
                 OutputDebugString('Yes, deleting changeregonbp in this range');
                 for k:=j to length(breakpoints)-2 do
@@ -1993,7 +1968,7 @@ begin
   vmcallinfo.resultssize:=resultsize;
   vmcallinfo.copied:=0;
 
-  result:=vmcall(@vmcallinfo);  //returns 2 on a too small size
+  result:=vmcall(@vmcallinfo);
   resultsize:=vmcallinfo.resultssize;
 
   OutputDebugString('vmxfunctions.pas: dbvm_cloak_traceonbp_readlog returned '+inttostr(result)+' resultsize='+inttostr(resultsize)+' vmcallinfo.copied='+inttostr(vmcallinfo.copied));
@@ -2035,7 +2010,7 @@ begin
 
     breakpointsCS.Leave;
 
-    flushCloakedMemoryCache(PhysicalAddress); //flush out that int3 which will confuse users for half a second
+    flushCloakedMemoryCache(PhysicalAddress);
   end;
 
 end;
@@ -2130,7 +2105,7 @@ begin
         PhysicalBase:=PhysicalAddress and MAXPHYADDRMASKPB;
 
         for i:=0 to length(cloakedregions)-1 do
-          if cloakedregions[i].PhysicalAddress=PhysicalBase then exit;   //already in the list
+          if cloakedregions[i].PhysicalAddress=PhysicalBase then exit;
 
         i:=length(cloakedregions);
         setlength(cloakedregions,i+1);
@@ -2196,7 +2171,7 @@ begin
         PhysicalBase:=PhysicalAddress and MAXPHYADDRMASKPB;
 
         for i:=0 to length(cloakedregions)-1 do
-          if cloakedregions[i].PhysicalAddress=PhysicalBase then exit;   //already in the list
+          if cloakedregions[i].PhysicalAddress=PhysicalBase then exit;
 
         i:=length(cloakedregions);
         setlength(cloakedregions,i+1);
@@ -2250,7 +2225,7 @@ begin
 
   breakpointsCS.Leave;
 
-  flushCloakedMemoryCache(PhysicalAddress); //flush out that int3 which will confuse users for half a second
+  flushCloakedMemoryCache(PhysicalAddress);
 
 end;
 
@@ -2281,7 +2256,7 @@ begin
 end;
 
 procedure dbvm_getBreakpointList(l: TStrings);
-//gets the breakpoint list, the caller will need to free the entries after call
+
 var
   i: integer;
   s: string;
@@ -2454,7 +2429,7 @@ begin
   result:=foreachcpu(dbvm_log_cr3_start,nil);
 end;
 
-function dbvm_log_cr3_fullstop(parameters: pointer): BOOL; stdcall;   //needed to stop the cr3 watch on the other cpus
+function dbvm_log_cr3_fullstop(parameters: pointer): BOOL; stdcall;
 var vmcallinfo: packed record
   structsize: dword;
   level2pass: dword;
@@ -2465,7 +2440,7 @@ begin
   vmcallinfo.structsize:=sizeof(vmcallinfo);
   vmcallinfo.level2pass:=vmx_password2;
   vmcallinfo.command:=VMCALL_LOG_CR3VALUES_STOP;
-  vmcallinfo.destination:=0; //turn off
+  vmcallinfo.destination:=0;
   result:=vmcall(@vmcallinfo)<>0;;
 end;
 
@@ -2492,13 +2467,8 @@ var
   dbvm_findCR3_CS: TCriticalsection;
 
 function dbvm_findCR3(hProcess: thandle): QWORD;
-{
-Finds a compatible CR3
-on systems with PID enabled there could be 2. a usermode and a system CR3
-Right now it doesn't care which one is found
 
-on fail, return 0
-}
+
 var
   processheader: record
     address: ptruint;
@@ -2511,7 +2481,7 @@ var
   end;
 
   allocated: record
-    address: ptruint; //last resort
+    address: ptruint;
     data: array[0..15] of byte;
   end;
 
@@ -2545,7 +2515,7 @@ begin
     if assigned(NewKernelHandler.GetProcessId) then
       pid:=GetProcessId(hProcess);
 
-    if pid=0 then exit; //please use a valid handle
+    if pid=0 then exit;
 
     if PIDToCR3Map=nil then
       PIDToCR3Map:=TMap.Create(ituPtrSize,8);
@@ -2556,7 +2526,7 @@ begin
 
     processheader.address:=0;
 
-    //find the process base module
+
     ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32, pid);
     zeromemory(@me32,sizeof(me32));
     me32.dwSize:=sizeof(me32);
@@ -2565,7 +2535,6 @@ begin
 
     closehandle(ths);
 
-    //find the first thread
 
     ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, pid);
     zeromemory(@te32,sizeof(te32));
@@ -2594,7 +2563,7 @@ begin
     if (processheader.address=0) and (teb.address=0) then
     begin
       allocated.address:=ptruint(VirtualAllocEx(hprocess, nil,4096,MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE));
-      if allocated.address=0 then exit; //give up
+      if allocated.address=0 then exit;
     end;
 
     zeromemory(@cr3log, 4096);
@@ -2609,7 +2578,7 @@ begin
         if readProcessMemory(hprocess, pointer(teb.address), @teb.data, 80,x)=false then
           teb.address:=0;
 
-      if (processheader.address=0) and (teb.address=0) and (allocated.address=0) then       //last attempt to save this operation
+      if (processheader.address=0) and (teb.address=0) and (allocated.address=0) then
         allocated.address:=ptruint(VirtualAllocEx(hprocess, nil,4096,MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE));
 
       if allocated.address<>0 then
@@ -2617,7 +2586,7 @@ begin
 
         if WriteProcessMemory(hProcess, pointer(allocated.address), @allocated.data[0],80,x)=false then
         begin
-          //fuuuuuck
+
           VirtualFreeEx(hprocess, pointer(allocated.address),0,MEM_RELEASE);
           allocated.address:=0;
         end;
@@ -2625,12 +2594,12 @@ begin
 
       if dbvm_log_cr3values_stop(@cr3log[0]) then
       begin
-        //cleanup memory
+
 
         if allocated.address<>0 then
           VirtualFreeEx(hprocess, pointer(allocated.address),0,MEM_RELEASE);
 
-        //go through the list of CR3's and check which ones do not match
+
         for i:=0 to 511 do
         begin
           if cr3log[i]<>0 then
@@ -2668,7 +2637,7 @@ begin
                 continue;
             end;
 
-            //still here so valid
+
             r:=cr3log[i];
             PIDToCR3Map.add(pid, r);
             exit(cr3log[i]);
@@ -2686,20 +2655,8 @@ begin
 end;
 
 function dbvm_registerPlugin(pluginaddress: pointer; pluginsize: integer; plugintype: integer): integer;
-{
-registers a plugin with DBVM.  (The contents of pluginaddress to size are copied
-into DBVM, so make sure there is enough RAM available inside DBVM, and that you
-are inside DBVM)
 
-plugintype: 0=vmexit_pre: Called before DBVM handles the current vmexit
-            1=vmexit_post: After DBVM has handled the current vmexit
 
-look at the DBVM source for more info
-typedef BOOL DBVM_PLUGIN_EXIT_PRE(PDBVMExports exports, pcpuinfo currentcpuinfo, void *registers, void *fxsave);
-typedef void DBVM_PLUGIN_EXIT_POST(PDBVMExports exports, pcpuinfo currentcpuinfo, void *registers, void *fxsave, int *DBVMResult);
-
-Linux 64-Bit ABI calling convention
-}
 var vmcallinfo: packed record
   structsize: dword;
   level2pass: dword;
@@ -2707,7 +2664,7 @@ var vmcallinfo: packed record
   plugintype: integer;
   virtualAddress: QWORD;
   byteSize: integer;
-  reserved: QWORD; //must be 0
+  reserved: QWORD;
   reserved2: integer;
 end;
 begin
@@ -2735,7 +2692,7 @@ begin
   vmcall(@vmcallinfo);
 end;
 
-procedure dbvm_ultimap2_hideRangeUsage; //hides thge range usage. You can call it as often as you like
+procedure dbvm_ultimap2_hideRangeUsage;
 var vmcallinfo: packed record
   structsize: dword;
   level2pass: dword;
@@ -2767,14 +2724,13 @@ begin
 
     d:=tstringlist.create;
     try
-      //adjust the addresses for the kernel base
+
       getDriverList(d);
       base:=ptruint(d.Objects[0]);
       for i:=0 to kernelfunctions.Count-1 do
         kernelfunctions.Objects[i]:=tobject(ptruint(kernelfunctions.objects[i])+base);
 
 
-      //also add the hal.dll functions in the rare case it's imported by a driver...
       for i:=0 to d.count-1 do
         if pos(' hal.dll',lowercase(d[i]))>0 then
         begin
@@ -2814,7 +2770,7 @@ end;
 type TKernelmodeFunction=function (parameters: pointer): ptruint;
 
 
-procedure dbvm_enterkernelmode(originalstate: POriginalState); //mainly used for 64-bit systems requiring to stealth load the driver
+procedure dbvm_enterkernelmode(originalstate: POriginalState);
 begin
   {$ifdef darwinarm64}
   {$else}
@@ -2897,7 +2853,7 @@ begin
   {$endif}
 
 {$ifdef cpu32}
-  //not really sure about the new ss, this is mainly meant for 64-bit users after all
+
   dbvm_changeselectors($8, $10,originalstate.oldds,originalstate.oldes, originalstate.oldfs, originalstate.oldgs);
 {$else}
   dbvm_changeselectors($10, $18,originalstate.oldds,originalstate.oldes, originalstate.oldfs, originalstate.oldgs);
@@ -2906,13 +2862,13 @@ begin
 
   {$ifdef cpu64}
   asm
-    db $0f, $01, $f8 //swapgs
+    db $0f, $01, $f8
   end;
   {$endif}
 
 
   dbvm_restore_interrupts;
-  {$endif}  //darwinarm64
+  {$endif}
 end;
 
 procedure dbvm_returntousermode(originalstate: POriginalState);
@@ -2924,11 +2880,9 @@ begin
 
   {$ifdef cpu64}
   asm
-    db $0f, $01, $f8 //swapgs
+    db $0f, $01, $f8
   end;
   {$endif}
-
-
 
 
   dbvm_changeselectors(originalstate.oldcs, originalstate.oldss, originalstate.oldds, originalstate.oldes, originalstate.oldfs, originalstate.oldgs);
@@ -3010,35 +2964,35 @@ function dbvm_localIntHandler(x: pointer): integer;
 var c: PCommand;
 begin
   result:=0;
-  //kernelmode. IRQL=passive
+
   c:=x;
   case c.command of
-    $FFFFFFFF: pinteger(c.result)^:=123;  //test
-    0: pptruint(c.result)^:=ptruint(ExAllocatePool(0, c.param1)); //Allocate memory
-    1:   //copy memory
+    $FFFFFFFF: pinteger(c.result)^:=123;
+    0: pptruint(c.result)^:=ptruint(ExAllocatePool(0, c.param1));
+    1:
     begin
       CopyMemory(pointer(c.param1), pointer(c.param2), c.param3);
 
-      system.pboolean(c.result)^:=true; //still here and no bsod, so I guess it should return true...
+      system.pboolean(c.result)^:=true;
     end;
 
-    2: //execute driver entry
+    2:
       pinteger(c.result)^:=executeDriverEntry_fromKernelmode(TDriverEntry(c.param1), pointer(c.param2), pointer(c.param3));
 
-    3:  //Dipatch IOCTL
+    3:
       PBOOL(c.result)^:=executeDispatchIOCTL_fromKernelMode(TDispatchIOCTL(c.param1), pointer(c.param2), dword(c.param3), pointer(c.param4), dword(c.param5), pointer(c.param6), dword(c.param7), pointer(c.param8));
 
 
   end;
 end;
 
-procedure dbvm_localIntHandler_entry; nostackframe; assembler; //usually 64-bit only
+procedure dbvm_localIntHandler_entry; nostackframe; assembler;
 {$ifdef darwinarm64}
 asm
 end;
 {$else}
 {$ifdef cpu32}
-//not implemented for 32-bit
+
 asm
   sub esp,4096
 
@@ -3092,7 +3046,7 @@ asm
   mov eax,[esp+$00]
 
   add esp,4096
-  //no errorcode in the emulation for 32-bit
+
   iretd
 end;
 {$else}
@@ -3129,7 +3083,7 @@ asm
   mov [rsp+$90],r15
 
 
-  db $0f, $01, $f8 //swapgs
+  db $0f, $01, $f8
 
   mov rcx,[rsp+4096]
   sub rsp,$30
@@ -3139,7 +3093,7 @@ asm
   cli
   add rsp,$30
 
-  db $0f, $01, $f8 //swapgs
+  db $0f, $01, $f8
 
   mov r15, [rsp+$90]
   mov r14, [rsp+$88]
@@ -3172,8 +3126,8 @@ asm
 
   add rsp,4096
 
-  add rsp,8 //undo errorcode (64-bit ALWAYS pushes an errorcode, in this emulation)
-  db $48, $cf //iretq
+  add rsp,8
+  db $48, $cf
 end;
 {$endif}
 {$endif}
@@ -3189,11 +3143,10 @@ begin
 end;
 
 
-
 function dbvm_executeDispatchIoctl(DispatchIoctl: pointer; DriverObject: pointer; dwIoControlCode: DWORD; lpInBuffer: pointer; nInBufferSize:integer; lpOutBuffer: pointer; nOutBufferSize: integer; lpBytesReturned: pdword): BOOL;
 var command: TCommand;
 begin
-  command.command:=3; //DispatchIOCTL
+  command.command:=3;
   command.result:=@result;
   command.param1:=ptruint(DispatchIoctl);
   command.param2:=ptruint(DriverObject);
@@ -3225,7 +3178,7 @@ end;
 function dbvm_copyMemory(destination, target: pointer; size: integer): boolean;
 var command: TCommand;
 begin
-  result:=true; //anything else is a bsod
+  result:=true;
 
   command.command:=1;
   command.result:=@result;
@@ -3238,9 +3191,8 @@ begin
 end;
 
 function dbvm_kernelalloc(size: dword): pointer;
-{
-use dbvm to allocate kernelmode memory
-}
+
+
 var
   command: TCommand;
   r: pointer;
@@ -3286,7 +3238,7 @@ end;
 
 
 function getClientIDFromDBVMBPShortState(state: TDBVMBPShortState; out clientid: TClientID): boolean;
-//Tries to get the process and client id (won't work when it's in kernelmoade and swapped the process as gsbase usermode is unreadable
+
 var
   umgsbase: qword;
   br: ptruint;
@@ -3295,7 +3247,7 @@ var
   tid32: dword;
 begin
   {$ifdef windows}
-  umgsbase:=min(state.gsbase, state.gsbase_kernel);   //get the usermode gsbase
+  umgsbase:=min(state.gsbase, state.gsbase_kernel);
 
   {$ifdef cpu64}
   if umgsbase=0 then exit(false);
@@ -3308,7 +3260,7 @@ begin
   end
   else
   begin
-    //untested, I do not use 32-bit windows anymore
+
     result:=ReadProcessMemoryCR3(state.cr3,pointer(state.fsbase+$20),@pid32,4,br);
     if result then
       result:=ReadProcessMemoryCR3(state.cr3,pointer(state.fsbase+$24),@tid32,4,br);
@@ -3329,7 +3281,7 @@ begin
 end;
 
 function getClientIDFromDBVMBPState(const state: TPageEventExtended; out clientid: TClientID): boolean;
-//convert a fullstate to a shortstate and call getClientIDFromDBVMBPShortState
+
 var short: TDBVMBPShortState;
 begin
   short.watchid:=-1;
@@ -3345,17 +3297,15 @@ begin
 end;
 
 
-
-
-procedure configure_vmx(userpassword1: qword; userpassword2: dword; userpassword3: qword); //warning: not multithreaded, take care to only run at init!
+procedure configure_vmx(userpassword1: qword; userpassword2: dword; userpassword3: qword);
 var r: dword;
 begin
   {$ifndef NOVMX}
-  //configure dbvm if possible
+
   OutputDebugString(format('configure_vmx(%.16x,%.8x,%.16x)', [userpassword1, userpassword2, userpassword3]));
 
-  //first try the default password and if it works change the password to the userdefined one
-  if (dbvm_version=0) then //invalid password to begin with, use this as a config
+
+  if (dbvm_version=0) then
   begin
     vmx_password1:=userpassword1;
     vmx_password2:=userpassword2;
@@ -3373,9 +3323,9 @@ begin
         vmx_password1:=userpassword1;
         vmx_password2:=userpassword2;
         vmx_password3:=userpassword3;
-        exit; //invalid password (I hope you remembered, else you'll have to sleep)
+        exit;
       end;
-      //else fall through to the changepassword part
+
     end
     else
     begin
@@ -3406,7 +3356,7 @@ var cc: dword;
     x: TInput;
 begin
   {$IFDEF windows}
-  if (dbvm_version>$ce000000) then //tell the driver it can use vmcall instructions
+  if (dbvm_version>$ce000000) then
   begin
     OutputDebugString('vmx_enabled=TRUE');
 

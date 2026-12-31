@@ -30,7 +30,7 @@ type
 
   TSynEditPlus = class(TPlusSynEdit)
   published
-    // inherited properties
+
     property Align;
     property Beautifier;
     property BlockIndent;
@@ -55,14 +55,14 @@ type
     property Tag;
     property Visible;
     property Width;
-    // inherited events
+
     property OnClick;
     property OnDblClick;
     property OnTripleClick;
     property OnQuadClick;
     property OnDragDrop;
     property OnDragOver;
-// ToDo Docking
+
     property OnEndDock;
     property OnEndDrag;
     property OnEnter;
@@ -80,11 +80,11 @@ type
     property OnMouseWheel;
     property OnMouseWheelDown;
     property OnMouseWheelUp;
-// ToDo Docking
+
     property OnStartDock;
     property OnStartDrag;
     property OnUTF8KeyPress;
-    // TCustomSynEdit properties
+
     property BookMarkOptions;
     property BorderStyle default bsSingle;
     property ExtraCharSpacing;
@@ -123,12 +123,12 @@ type
     property SelectionMode;
     property TabWidth;
     property WantTabs;
-    // TCustomSynEdit events
+
     property OnChange;
     property OnChangeUpdating;
     property OnCutCopy;
     property OnPaste;
-    property OnClearBookmark;                                                   // djlp 2000-08-29
+    property OnClearBookmark;
     property OnCommandProcessed;
     property OnDropFiles;
     property OnGutterClick;
@@ -155,37 +155,32 @@ type
 
   TBooleanArray = Array of Boolean;
 
-{
-The TDisassemblyLine originates from jgoemat  ( http://forum.cheatengine.org/viewtopic.php?t=566415 )
-Originally it was just an Object but I changed it to a TObject because I think a
-standalone TDisassembler object might be more efficient reducing the amount of
-string parsing
-}
+
   TDisassemblyLine = class(TObject)
-    Address: ptrUint;                // actual address value
-    AddressString: String;           // module+offset if specified
-    Comment: String;                 // comment part (second parameter of disassembly)
-    OriginalHexBytes : String;       // original hex from disassembly (grouped)
-    Code: String;                    // code portion of disassembly
-    Size: Integer;                   // number of bytes for this instruction
-    Disassembler: TDisassembler;     // The disassembler used to disassemble (free by caller)
+    Address: ptrUint;
+    AddressString: String;
+    Comment: String;
+    OriginalHexBytes : String;
+    Code: String;
+    Size: Integer;
+    Disassembler: TDisassembler;
 
     procedure Init(_address: ptrUint; _mi: TModuleInfo);
-    procedure Shorten(_newsize: Integer); // if we overran our injection point, change to 'db'
+    procedure Shorten(_newsize: Integer);
     function IsStarter : Boolean;
     function IsEnder : Boolean;
     function IsValid : Boolean;
-    function GetHexBytes : String; // hex bytes with spaces between each byte
+    function GetHexBytes : String;
     function GetMaskFlags : TBooleanArray;
     constructor create;
     destructor destroy; override;
   end;
 
   TAOBFind = Object
-    Address: ptrUint;               // address where AOB was found
-    CodeSize: Integer;              // size of code we will always use
+    Address: ptrUint;
+    CodeSize: Integer;
     Size: Integer;
-    Bytes: Array of Byte;           // bytes we'll read from memory
+    Bytes: Array of Byte;
 
     procedure Init(_address: ptrUint; _codesize: Integer);
     function IsMatch(var maskBytes: Array Of Byte; var maskFlags : TBooleanArray; startIndex, endIndex: Integer): Boolean;
@@ -204,7 +199,6 @@ string parsing
 
 type
 
-  { TfrmAutoInject }
 
   TfrmAutoInject = class(TForm)
     aaImageList: TImageList;
@@ -320,7 +314,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure miUndoClick(Sender: TObject);
   private
-    { Private declarations }
+
 
     LoadedFormPosition: boolean;
 
@@ -360,7 +354,7 @@ type
     procedure setTabScript(index: integer; script: string);
 
   public
-    { Public declarations }
+
 
     assemblescreen: TSynEditPlus;
     tablist: TTablist;
@@ -486,7 +480,7 @@ end;
 function registerAutoAssemblerTemplate(name: string; m: TAutoAssemblerTemplateCallback; shortcut: TShortCut=0): integer;
 var i: integer;
 begin
-  //find a spot in the current list
+
   result:=-1;
   for i:=0 to length(AutoAssemblerTemplates)-1 do
     if not assigned(AutoAssemblerTemplates[i].m) then
@@ -508,7 +502,7 @@ begin
     result:=i;
   end;
 
-  //check for open autoassembler windows
+
   for i:=0 to screen.FormCount-1 do
   begin
     if screen.Forms[i] is TfrmAutoInject then
@@ -521,7 +515,7 @@ var i: integer;
 begin
   if id<length(AutoAssemblerTemplates) then
   begin
-    //check for open autoassembler windows
+
     for i:=0 to screen.FormCount-1 do
     begin
       if screen.Forms[i] is TfrmAutoInject then
@@ -600,7 +594,7 @@ begin
       if assemblescreen<>nil then
         assemblescreen.Highlighter:=LuaHighlighter;
 
-      //change gui to lua style
+
       btnExecute.Caption:=rsExecuteScript;
       opendialog1.DefaultExt:='LUA';
       opendialog1.Filter:=rsLuaFilter;
@@ -609,8 +603,8 @@ begin
       Assigntocurrentcheattable1.visible:=false;
       emplate1.Visible:=false;
       caption:=rsLUAScript;
-     // inject1.Visible:=true;
-      helpcontext:=19; //c-script help
+
+      helpcontext:=19;
 
       Syntaxhighlighting1.visible:=true;
 
@@ -623,7 +617,6 @@ begin
         assemblescreen.Highlighter:=AAHighlighter;
 
 
-      //change gui to autoassembler style
       btnExecute.caption:=rsWriteCode;
       opendialog1.DefaultExt:='CEA';
       opendialog1.Filter:=rsCEAFilter;
@@ -633,7 +626,7 @@ begin
       emplate1.Visible:=processhandler.SystemArchitecture=archX86;
       caption:=rsAutoAssembler;
       inject1.Visible:=false;
-      helpcontext:=18; //auto asm help
+      helpcontext:=18;
 
       Syntaxhighlighting1.visible:=true;
     end;
@@ -641,15 +634,15 @@ begin
     smGnuAssembler:
     begin
       if assemblescreen<>nil then
-        assemblescreen.Highlighter:=nil; //no highlighter for it yet
+        assemblescreen.Highlighter:=nil;
 
       btnExecute.Caption:=rsWriteCode;
       opendialog1.DefaultExt:='CEGA';
       opendialog1.Filter:=rsCEGAFilter;
       savedialog1.DefaultExt:='CEGA';
       savedialog1.Filter:=rsCEGAFilter;
-      Assigntocurrentcheattable1.visible:=true; //yup
-      emplate1.Visible:=false; //no templates right now
+      Assigntocurrentcheattable1.visible:=true;
+      emplate1.Visible:=false;
       caption:=rsGNUAScript;
 
       Syntaxhighlighting1.visible:=false;
@@ -671,7 +664,6 @@ var
     disableinfo: TDisableInfo;
 
 
-    //variables for injectintomyself:
     check: boolean;
     errmsg: string;
 
@@ -683,9 +675,9 @@ begin
   case scriptmode of
     smlua:
     begin
-      //execute
+
       LUA_DoScript(assemblescreen.Text);
-      modalresult:=mrok; //not modal anymore, but can still be used to pass info
+      modalresult:=mrok;
       if editscript2 or CustomTypeScript then close;
     end;
 
@@ -694,12 +686,10 @@ begin
       if editscript then
       begin
 
-        //check if both scripts are valid before allowing the edit
 
         getenableanddisablepos(assemblescreen.Lines,a,b);
         if not CustomTypeScript then
           if (a=-1) and (b=-1) then raise exception.create(rsCodeNeedsEnableAndDisable);
-
 
 
         try
@@ -718,14 +708,14 @@ begin
 
         if check then
         begin
-          modalresult:=mrok; //not modal anymore, but can still be used to pass info
-          if editscript2 or CustomTypeScript then close; //can only be used when not modal
+          modalresult:=mrok;
+          if editscript2 or CustomTypeScript then close;
         end
         else
         begin
           if messagedlg(errmsg, mtWarning, [mbyes, mbno], 0)=mryes then
           begin
-            modalresult:=mrok; //not modal anymore, but can still be used to pass info
+            modalresult:=mrok;
             if editscript2 or CustomTypeScript then close;
           end;
         end;
@@ -743,9 +733,9 @@ begin
             if MessageDlg('The following C-Code symbols where registered:'+sl.text+#13#10+'Do you wish to keep these?',mtConfirmation, [mbyes,mbno],0)=mryes then
             begin
               disableinfo.ccodesymbols.refcount:=0;
-              disableinfo.donotfreeccodedata:=true; //has to be manually deleted
+              disableinfo.donotfreeccodedata:=true;
 
-              //the sourcecode lines will stay. You've lost the ability to free this code anyhow
+
             end;
 
             sl.free;
@@ -825,7 +815,7 @@ end;
 procedure TfrmAutoInject.mifindPreviousClick(Sender: TObject);
 begin
 
-  // Reverse Search Direction
+
   if (frDown in finddialog1.Options) then
   begin
     finddialog1.Options:=finddialog1.Options-[frDown];
@@ -838,7 +828,7 @@ begin
   finddialog1.Options:=finddialog1.Options+[frFindNext];
   finddialog1.OnFind(finddialog1);
 
-  // Change Search Direction back to original
+
   if (frDown in finddialog1.Options) then
   begin
     finddialog1.Options:=finddialog1.Options-[frDown];
@@ -849,7 +839,6 @@ begin
   end;
 
 end;
-
 
 
 procedure TfrmAutoInject.miNewWindowClick(Sender: TObject);
@@ -893,8 +882,6 @@ begin
   if (frWholeWord in ReplaceDialog1.Options) then
     so:=so+[ssoWholeWord];
 
- { if assemblescreen.SelAvail then
-    so:=so+[ssoSelectedOnly];   }
 
   assemblescreen.SearchReplace(ReplaceDialog1.FindText,'',so);
 end;
@@ -937,7 +924,7 @@ procedure TfrmAutoInject.Save1Click(Sender: TObject);
 var f: tfilestream;
     s: string;
 begin
-  if (savedialog1.filename='') and (not savedialog1.Execute) then exit;   //filename was empty and the user clicked cancel
+  if (savedialog1.filename='') and (not savedialog1.Execute) then exit;
 
   f:=tfilestream.Create(savedialog1.filename,fmcreate);
   try
@@ -972,7 +959,7 @@ begin
 
   if not editscript then
   begin
-    if self<>MainForm.frmLuaTableScript then //don't free the lua table script
+    if self<>MainForm.frmLuaTableScript then
       action:=cafree;
   end
   else
@@ -980,7 +967,7 @@ begin
     try
       if editscript2 then
       begin
-        //call finish routine with script
+
 
         if modalresult=mrok then
           callbackroutine(memrec, assemblescreen.text,true)
@@ -1013,11 +1000,11 @@ begin
 end;
 
 function canBeUsedAsAddressStorage(regname: string; out actualregname: string): boolean;
-//Function to convert a register into a base register
+
 begin
   regname:=lowercase(regname);
   result:=false;
-  if (regname='rax') or (regname='eax') then  //no lower types like ah,al, as reads on these do not clear the upper bits
+  if (regname='rax') or (regname='eax') then
   begin
     actualregname:='rax';
     exit(true);
@@ -1144,7 +1131,7 @@ begin
 
   if (processhandler.SystemArchitecture=archX86) and (farjmp) and (d.LastDisassembleData.riprelative>0) and (addressSpecifierIndexPos<>-1 ) then
   begin
-    //needs a rewrite
+
     rewritten:=false;
 
     instructioncode.add('//'+rsOriginalCode+':'+d.LastDisassembleData.opcode+' '+d.LastDisassembleData.parameters);
@@ -1152,11 +1139,9 @@ begin
     addressSpecifierString:=addressSpecifierString.Substring(0, addressSpecifierString.IndexOf(']'));
 
 
-
-    //check if it's a read, and if so, which reg is overwritten. Perhaps it can be used as a temp reg
     if (addressSpecifierIndexPos>0) and (d.LastDisassembleData.parameters.Contains(',')) then
     begin
-      //read op
+
       paramsplit:=d.LastDisassembleData.parameters.Split(',');
       if length(paramsplit)=2 then
       begin
@@ -1164,12 +1149,12 @@ begin
 
         if d.LastDisassembleData.opcode='lea' then
         begin
-          //lea r8,[address] = mov r8,address , which can be encoded fully
+
           instructioncode.add('mov '+paramsplit[0]+','+addressSpecifierString);
           rewritten:=true;
         end
         else
-        if canBeUsedAsAddressStorage(paramsplit[0], usedreg) then //e.g movss xmm1,[address] is a big no here
+        if canBeUsedAsAddressStorage(paramsplit[0], usedreg) then
         begin
           instructioncode.add('mov '+usedreg+','+addressSpecifierString);
           instructioncode.add(d.LastDisassembleData.opcode+' '+d.LastDisassembleData.parameters.Replace(addressSpecifierString,usedreg));
@@ -1180,7 +1165,7 @@ begin
 
     if rewritten=false then
     begin
-      //not a write, or formatted in a way not handled
+
       usedReg:='';
       usedReg2:='';
       if not (d.LastDisassembleData.parameters.Contains('rax') or
@@ -1232,7 +1217,7 @@ begin
       else
       if not d.LastDisassembleData.parameters.Contains('r8') then
       begin
-        if usedReg='' then   //impossible...
+        if usedReg='' then
           usedreg:='r8'
         else
           usedreg2:='r8';
@@ -1248,7 +1233,7 @@ begin
       end
       else
       begin
-        //uses RSP: e.g: mov [address],rsp
+
         if usedreg2<>'' then
         begin
           instructioncode.add('push '+usedreg);
@@ -1258,8 +1243,8 @@ begin
 
           instructioncode.add('mov '+usedreg+','+addressSpecifierString);
 
-          temps:=d.LastDisassembleData.parameters.Replace(addressSpecifierString,usedreg); //mov [usedreg],rsp  (rsp=-10)
-          temps:=temps.replace('rsp',usedreg2); //mov [usedreg],usedreg2  (usedreg2=rsp+10=originalrsp)
+          temps:=d.LastDisassembleData.parameters.Replace(addressSpecifierString,usedreg);
+          temps:=temps.replace('rsp',usedreg2);
 
           instructioncode.add(d.LastDisassembleData.opcode+' '+temps);
           instructioncode.add('pop '+usedreg2);
@@ -1270,7 +1255,7 @@ begin
       end;
     end;
   end
-  else  //no change needed
+  else
     instructioncode.add(d.LastDisassembleData.opcode+' '+d.LastDisassembleData.parameters);
 
   d.free;
@@ -1328,7 +1313,7 @@ begin
 
   injectnr:=GetNextAllocNumber(script);
 
-  //disassemble the old code
+
   codesize:=0;
 
   originalcode:=tstringlist.create;
@@ -1437,7 +1422,7 @@ begin
     end;
 
     getenableanddisablepos(script,enablepos,disablepos);
-    //skip first comment(s)
+
     if enablepos>=0 then
     begin
       while enablepos<script.Count-1 do
@@ -1450,7 +1435,7 @@ begin
       script.Insert(enablepos+1,enablecode[i]);
 
     getenableanddisablepos(script,enablepos,disablepos);
-    //skip first comment(s)
+
     if disablepos>=0 then
     begin
       while disablepos<script.Count-1 do
@@ -1458,7 +1443,7 @@ begin
         if pos('//',trim(script[disablepos+1]))=1 then inc(enablepos) else break;
           inc(disablepos);
       end;
-      //only if there actually is a disable section place this code
+
       for i:=disablecode.Count-1 downto 0 do
         script.Insert(disablepos+1,disablecode[i]);
     end;
@@ -1516,7 +1501,7 @@ begin
 
   getenableanddisablepos(assemblescreen.lines,e,d);
 
-  if e=-1 then //-2 is 2 or more, so bugged, and >=0 is has one
+  if e=-1 then
   begin
     assemblescreen.Lines.Insert(0,'[ENABLE]');
     assemblescreen.Lines.Insert(1, '//'+rsDescribeThatThisCodeWillEnableTheScript);
@@ -1558,7 +1543,7 @@ begin
     if autoassemble(assemblescreen.lines,true,true,true,false,di) and
        autoassemble(assemblescreen.lines,true,false,true,false,di) then
     begin
-      //add a entry with type 255
+
       mainform.AddAutoAssembleScript(assemblescreen.text);
     end
     else showmessage(rsFailedToAddToTableNotAllCodeIsInjectable);
@@ -1571,7 +1556,6 @@ begin
   di.free;
 
 end;
-
 
 
 procedure generateAPIHookScript(script: tstrings; address: string; addresstogoto: string; addresstostoreneworiginalfunction: string=''; nameextension:string='0'; targetself: boolean=false);
@@ -1617,7 +1601,7 @@ var originalcode: array of string;
 begin
   if targetself then
   begin
-    //get this function to use the symbolhandler that's pointing to CE itself and the self processid/handle
+
     oldhandle:=processhandlerunit.ProcessHandle;
     processid:=getcurrentprocessid;
     processhandle:=getcurrentprocess;
@@ -1632,7 +1616,7 @@ begin
 
   try
 
-    //disassemble the old code
+
     d:=TDisassembler.Create;
     d.showmodules:=false;
     d.showsymbols:=false;
@@ -1662,22 +1646,8 @@ begin
     begin
       if processhandler.is64Bit then
       begin
-        //aarch64
-        {
-        if the target address is within 4GB do:
-        adrp x0,page
-        add x0,offset
-        br reg
-        returnhere:
 
-        else:
-        ldr reg,address
-        br reg
-        address:
-        dd address1
-        dd address2
-        returnhere:
-        }
+
         _address:=a;
         _addresstogoto:=b;
 
@@ -1690,7 +1660,7 @@ begin
 
         if b-a<$7ffff000 then
         begin
-          //within 2GB
+
           if _addresstogoto and $fff=0 then
             jumpsize:=8
           else
@@ -1704,7 +1674,7 @@ begin
       end
       else
       begin
-        isThumbOrigin:=(a and 1)=1; //assuming that a name is used and not the real address it occurs on
+        isThumbOrigin:=(a and 1)=1;
         isThumbDestination:=(b and 1)=1;
 
         if isThumbOrigin or isThumbDestination then
@@ -1714,14 +1684,14 @@ begin
         jumpsize:=8;
         c:=ptruint(FindFreeBlockForRegion(a,2048));
         if (c>0) and (abs(integer(c-a))<31*1024*1024) then
-          jumpsize:=4; //can be done with one instruction B <a>
+          jumpsize:=4;
       end;
     end
     else
     begin
       if processhandler.is64bit then
       begin
-        //check if there is a region I can make use of for a jump trampoline
+
         if FindFreeBlockForRegion(a,2048)=nil then
         begin
           Assemble('jmp '+inttohex(b,8),a,ab);
@@ -1733,7 +1703,6 @@ begin
       else
         jumpsize:=5;
     end;
-
 
 
     disablescript:=tstringlist.Create;
@@ -1772,8 +1741,6 @@ begin
     originalcodebuffer:=nil;
 
 
-
-
     with enablescript do
     begin
       if (processhandler.SystemArchitecture=archx86) and (not processhandler.is64bit) then
@@ -1804,7 +1771,7 @@ begin
 
       originalcodestart:=enablescript.Count;
 
-      if (processhandler.SystemArchitecture=archArm) and processhandler.is64Bit then //find an unused register
+      if (processhandler.SystemArchitecture=archArm) and processhandler.is64Bit then
       begin
         unusedlocalreg:=9;
         found:=false;
@@ -1829,29 +1796,11 @@ begin
       for i:=0 to length(originalcode)-1 do
       begin
 
-        {if hasAddress(originalcode[i], tempaddress, nil ) then
-        begin
-          if InRangeX(tempaddress, b,b+codesize) then
-          begin
-            s2:='specifier'+nameextension+inttostr(specifiernr);
-            setlength(specifier,length(specifier)+1);
-            specifier[specifiernr]:=tempaddress;
 
-            Insert(0,'label('+s2+')');
-            if has4ByteHexString(originalcode[i], s) then //should be yes
-            begin
-              s:=copy(s,2,length(s)-1);
-
-              originalcode[i]:=StringReplace(originalcode[i],s,s2,[rfIgnoreCase]);
-            end;
-
-            inc(specifiernr);
-          end;
-        end;  }
         add(originalcode[i]);
       end;
 
-      //now find the originalcode line that belongs to the specifier
+
       inc(originalcodestart,specifiernr);
       for i:=0 to length(specifier)-1 do
       begin
@@ -2007,7 +1956,7 @@ begin
         script.Insert(disablepos+i+1,disablescript[i]);
     end;
 
-    getenableanddisablepos(script,enablepos,disablepos); //idiots putting disable first
+    getenableanddisablepos(script,enablepos,disablepos);
 
     if enablepos<>-1 then
     begin
@@ -2030,7 +1979,6 @@ begin
     end;
   end;
 end;
-
 
 
 procedure TfrmAutoInject.APIHook1Click(Sender: TObject);
@@ -2056,7 +2004,7 @@ begin
   address:=inttohex(a,8);
 
   with tfrmapihooktemplatesettings.create(self) do
-//  if inputquery('Give the address of the api you want to hook',address) and inputquery('Give the address of the replacement function',address) then
+
   begin
     try
       injectnr:=0;
@@ -2151,11 +2099,8 @@ end;
 procedure TfrmAutoInject.assemblescreenKeyDown(Sender: TObject;
   var Key: Word; Shift: TShiftState);
 begin
-{   if (ssCtrl in Shift) and (key=ord('A'))  then
-   begin
-     TMemo(Sender).SelectAll;
-     Key := 0;
-   end; }
+
+
 end;
 
 procedure TfrmAutoInject.miCallLuaClick(Sender: TObject);
@@ -2267,9 +2212,6 @@ begin
   end;
 
 
-
-
-
 end;
 
 procedure TfrmAutoInject.Coderelocation1Click(Sender: TObject);
@@ -2337,7 +2279,7 @@ begin
                   s:=a+' orig_'+inttohex(x,8);
                 end;
               except
-                //nolabel
+
               end;
             end;
           end;
@@ -2347,7 +2289,7 @@ begin
         end;
 
         labels.Sort;
-        //now clean up output so that the result is a readable program
+
         for i:=0 to labels.Count-1 do
           output.Insert(2+i,'label('+labels[i]+')');
 
@@ -2358,7 +2300,7 @@ begin
         begin
           if pos('orig_',output[i])>0 then
           begin
-            //determine if it's valid or not
+
             ok:=false;
             for j:=0 to labels.Count-1 do
               if labels[j]+':'=output[i] then
@@ -2456,7 +2398,7 @@ begin
       begin
         td:=TAAScriptTabData(tablist.TabData[index]);
         td.script:=script;
-        //clear the undo data for that tab
+
         if td.undogroups<>nil then
         begin
           for i:=0 to td.undogroups.Count-1 do
@@ -2486,7 +2428,7 @@ begin
     tablist.OnTabDestroy:=tlistOnTabDestroy;
 
 
-    tablist.color:=GetRGBColorResolvingParent; //panel2.color;
+    tablist.color:=GetRGBColorResolvingParent;
 
     tablist.Parent:=panel2;
 
@@ -2551,16 +2493,12 @@ begin
       until undogroup=nil;
 
 
-      //save flags
       setlength(TAAScriptTabData(tablist.TabData[oldselection]).flags, ssl.count);
       for i:=0 to ssl.Count-1 do
         TAAScriptTabData(tablist.TabData[oldselection]).flags[i]:=ssl.Flags[i];
     end;
 
   end;
-
-
-
 
 
   assemblescreen.BeginUpdate(false);
@@ -2571,8 +2509,8 @@ begin
   assemblescreen.CaretXY:=p;
   assemblescreen.EndUpdate;
 
-  //restore undo
-  assemblescreen.ClearUndo; //get rid of the old one (just in case the previous tabswitch failed...)
+
+  assemblescreen.ClearUndo;
   l:=tlist.create;
 
   if (ssl is TSynEditStringList) and (TAAScriptTabData(tablist.CurrentTabData).undogroups<>nil) then
@@ -2601,7 +2539,7 @@ begin
 
     TAAScriptTabData(tablist.CurrentTabData).undogroups.Clear;
 
-    //flags
+
     for i:=0 to length(TAAScriptTabData(tablist.CurrentTabData).flags)-1 do
        ssl.Flags[i]:=TAAScriptTabData(tablist.CurrentTabData).flags[i];
   end;
@@ -2690,12 +2628,12 @@ begin
   end;
 
   if not hasError then
-    showMessage(rsEverythingOk); //todo: Get a thumbs up dialog
+    showMessage(rsEverythingOk);
 end;
 
 procedure TfrmAutoInject.miMoveLeftClick(Sender: TObject);
 begin
-  //has no effect on AA scripts, but for the lua tablescripts it does
+
   tablist.MoveTabLeft(selectedtab);
 end;
 
@@ -2722,7 +2660,6 @@ begin
     assemblescreen.SelectLine(true);
   end;
 end;
-
 
 
 procedure TfrmAutoInject.FormCreate(Sender: TObject);
@@ -2757,7 +2694,7 @@ begin
   if not (fq in [fqCleartypeNatural, fqDefault]) then
     assemblescreen.Font.quality:=fqDefault;
 
-  //assemblescreen.Font.Quality:=fqDefault;
+
   assemblescreen.WantTabs:=true;
   assemblescreen.TabWidth:=4;
 
@@ -2788,7 +2725,6 @@ begin
   assemblescreen.Gutter.Color:=clBtnFace;
   assemblescreen.Gutter.LineNumberPart.MarkupInfo.Background:=clBtnFace;
   assemblescreen.Gutter.SeparatorPart.MarkupInfo.Background:=clBtnFace;
-
 
 
   setlength(x,0);
@@ -2884,14 +2820,14 @@ begin
 {$ifndef standalonetrainerwithassembler}
 
   Syntaxhighlighting1.checked:=not Syntaxhighlighting1.checked;
-  if Syntaxhighlighting1.checked then //enable
+  if Syntaxhighlighting1.checked then
   begin
     if ScriptMode=smLua then
       assemblescreen.Highlighter:=LuaHighlighter
     else if ScriptMode=smAutoAssembler then
       assemblescreen.Highlighter:=AAHighlighter
   end
-  else //disabl
+  else
     assemblescreen.Highlighter:=nil;
 
 {$endif}
@@ -2944,140 +2880,18 @@ var i: integer;
     hasjustloadedundercdll: boolean;
 
     aawindowwithstub: tfrmautoinject;
-   // setenv_done: dword;
-//    setenv_done_value: dword;
+
+
     s: string;
 
     ignore: dword;
     th: thandle;
 begin
 {$ifndef standalonetrainerwithassembler}
- {
- obsolete
-  //this will inject the script dll and generate a assembler script the user can use to call the script
-  //first set the environment var for uc_home
-  s:=assemblescreen.text;
-  if not symhandler.getmodulebyname('undercdll.dll',mi) then
-  begin
-    //dll was not loaded yet
-
-    setenvscript:=tstringlist.Create;
-
-    with setenvscript do
-    begin
-      add('[enable]');
-      Add('alloc(envname,8)');
-      add('alloc(envvar,512)');
-      add('alloc(myscript,512)');
-
-      add('envname:');
-      add('db ''UC_HOME'',0');
-      add('envvar:');
-      add('db '''+cheatenginedir+''' ,0');
-      add('myscript:');
-      add('push envvar');
-      add('push envname');
-      add('call SetEnvironmentVariableA');
-      add('ret');
-
-      //cleanup part:
-      add('[disable]');
-      add('dealloc(myscript)');
-      add('dealloc(envvar)');
-      add('dealloc(envname)');
-    end;
-
-    setlength(CEAllocArray,1);
-    if autoassemble(setenvscript,false,true,false,false,CEAllocArray) then //enabled
-    begin
-      for i:=0 to length(ceallocarray)-1 do
-        if ceallocarray[i].varname='myscript' then
-        begin
-          th:=createremotethread(processhandle,nil,0,pointer(ceallocarray[i].address),nil,0,ignore);
-          if th<>0 then
-            waitforsingleobject(th,4000); //4 seconds max
-
-          break;
-        end;
 
 
-
-      //wait done
-      autoassemble(setenvscript,false,false,false,false,CEAllocArray); //disable for the deallocs
-    end;
-
-    setenvscript.free;
-
-
-    injectdll(cheatenginedir+'undercdll.dll','');
-    symhandler.reinitialize;
-    hasjustloadedundercdll:=true;
-  end else hasjustloadedundercdll:=false;
-
-  //now allocate memory for the script and write it to there
-  totalmem:=length(assemblescreen.text);
-  address:=VirtualAllocEx(processhandle,nil,totalmem+512,mem_commit,page_execute_readwrite);
-  if address=nil then raise exception.create(rsFailedAllocatingMemoryForTheScript);
-  if not WriteProcessMemory(processhandle,address,@s[1],totalmem,totalwritten) then
-    raise exception.create(rsFailedWritingTheScriptToTheProcess);
-
-
-
-  callscriptscript:=tstringlist.create;
-  try
-    with callscriptscript do
-    begin
-      add('label(result)');
-      add(inttohex((ptrUint(address)+totalmem+$20) - (ptrUint(address) mod $10),8)+':');
-      add('pushfd');
-      add('pushad');
-      add('push '+inttohex(ptrUint(address),8));
-      add('call underc_executescript');
-      add('mov [result],eax');
-      add('popad');
-      add('popfd');
-      add('mov eax,[result]');
-      add('ret');
-      add('result:');
-      add('dd 0');
-    end;
-
-    if hasjustloadedundercdll then
-    begin
-      //lets wait before injecting the callscript script
-      symhandler.waitforsymbolsloaded;
-      if not symhandler.getmodulebyname('undercdll.dll',mi) then
-        raise exception.Create(rsFailureLoadingUndercdll);
-    end;
-    if not autoassemble(callscriptscript,false,true,false,false,CEAllocArray) then raise exception.Create(rsFailedCreatingCallingStubForScriptLocatedAtAddress+inttohex(ptrUint(address),8));
-  finally
-    callscriptscript.free;
-  end;
-
-  aawindowwithstub:=tfrmautoinject.create(memorybrowser);
-  with aawindowwithstub.assemblescreen.Lines do
-  begin
-    if createthread then
-    begin
-      add('createthread(myscript)');
-      add('alloc(myscript,256)');
-      add('myscript:');
-    end;
-
-    add('//Call this code to execute the script from assembler');
-    add('call '+inttohex((ptrUint(address)+totalmem+$20) - (ptrUint(address) mod $10),8));
-    add('');
-    add('//eax==0 when successfully executed');
-    add('//''call underc_geterror'' to get a pointer to the last generated error buffer');
-
-    if createthread then
-      add('ret //interesing thing with createthread is that the return param points to exitthread');
-  end;
-  aawindowwithstub.show;
-     }
 {$endif}
 end;
-
 
 
 procedure TfrmAutoInject.Injectincurrentprocess1Click(Sender: TObject);
@@ -3120,7 +2934,7 @@ end;
 
 procedure TfrmAutoInject.FindDialog1Find(Sender: TObject);
 begin
-  //scan the text for the given text
+
   ReplaceDialog1.Options:=finddialog1.Options;
   ReplaceDialog1.FindText:=finddialog1.FindText;
   ReplaceDialog1.OnFind(ReplaceDialog1);
@@ -3133,7 +2947,7 @@ begin
   result:=editscript or editscript2;
 end;
 
-//follow is just a emergency fix since undo is messed up. At least it's better than nothing
+
 procedure TfrmAutoInject.AAPref1Click(Sender: TObject);
 var reg: tregistry;
 begin
@@ -3142,7 +2956,7 @@ begin
     try
       if execute(assemblescreen) then
       begin
-        //save these settings
+
         reg:=tregistry.create;
         try
           if reg.OpenKey('\Software\'+strCheatEngine+'\Auto Assembler\',true) then
@@ -3151,9 +2965,6 @@ begin
             reg.WriteInteger('Font.size', assemblescreen.Font.size);
             reg.WriteInteger('Font.quality', integer(assemblescreen.Font.Quality));
 
-
-
-            //assemblescreen.Font.
 
             reg.WriteBool('Show Line Numbers', assemblescreen.Gutter.linenumberpart.visible);
             reg.WriteBool('Show Gutter', assemblescreen.Gutter.Visible);
@@ -3175,7 +2986,7 @@ end;
 
 procedure TfrmAutoInject.FormDestroy(Sender: TObject);
 begin
-  //if editscript or editscript2 then
+
   begin
     saveformposition(self);
 
@@ -3230,7 +3041,7 @@ begin
     for i:=1 to radius do
       a:=previousopcode(a);
 
-    addressLinenr:=radius; //usually good enough
+    addressLinenr:=radius;
 
     for i:=1 to radius*2+1 do
     begin
@@ -3241,7 +3052,7 @@ begin
       bytesstring:='';
       if (a>address) and (d.LastDisassembleData.address<address) then
       begin
-        //cut it into bytes
+
         opcodeString:='db ';
 
         setlength(d.LastDisassembleData.Bytes,length(d.LastDisassembleData.Bytes)-(a-address));
@@ -3258,7 +3069,6 @@ begin
         for j:=0 to length(d.LastDisassembleData.Bytes)-1 do
           bytesstring:=bytesString+inttohex(d.LastDisassembleData.Bytes[j],2)+' ';
       end;
-
 
 
       addressList.add(addressString);
@@ -3320,7 +3130,7 @@ begin
   end;
 end;
 
-// \/   http://forum.cheatengine.org/viewtopic.php?t=566415 (jgoemat and some mods by db)
+
 procedure GenerateFullInjectionScript(Script: tstrings; address: string; commentRadius: integer=10; farjmp: boolean=false; jmp1:boolean=false; originalcodeMinSize: integer=1);
 var
   originalcode: tstringlist;
@@ -3332,7 +3142,7 @@ var
   x: string;
   i,j,k: integer;
   injectnr: integer;
-  nr: string; // injectnr as string
+  nr: string;
   aobString: string;
   p: integer;
 
@@ -3381,8 +3191,6 @@ begin
   if injectnr = 0 then nr := '' else nr := sysutils.IntToStr(injectnr);
 
 
-  // disassemble the old code, simply for putting original code in the script
-  // and for the bytes we assert must be there and will replace
   originalcode:=tstringlist.create;
   codesize:=0;
 
@@ -3399,11 +3207,9 @@ begin
   ReadProcessMemory(processhandle, pointer(a), @originalbytes[0], codesize, br);
 
 
-  // same as menu option "Cheat Engine framework code", make sure we
-  // have enable and disable
   getenableanddisablepos(script,enablepos,disablepos);
 
-  if enablepos=-1 then //-2 is 2 or more, so bugged, and >=0 is has one
+  if enablepos=-1 then
   begin
     script.Insert(0,'[ENABLE]');
     script.Insert(1,'');
@@ -3494,7 +3300,6 @@ begin
     end;
 
 
-    // add initial defines before enable
     getenableanddisablepos(script,enablepos,disablepos);
     p:=0;
     if (enablepos>0) then
@@ -3502,7 +3307,7 @@ begin
     for i:=initialcode.Count-1 downto 0 do
       script.Insert(p,initialcode[i]);
 
-    // add enable lines before disable
+
     getenableanddisablepos(script,enablepos,disablepos);
     p:=script.Count-1;
     if(disablepos>0) then
@@ -3510,11 +3315,11 @@ begin
     for i:=enablecode.Count-1 downto 0 do
       script.Insert(p,enablecode[i]);
 
-    // add disable lines at very end
+
     for i:=0 to disablecode.Count-1do
       script.Add(disablecode[i]);
 
-    // finally add comment at the beginning
+
     script.Insert(0,'{ Game   : ' + copy(mainform.ProcessLabel.Caption, pos('-', mainform.ProcessLabel.Caption) + 1, length(mainform.ProcessLabel.Caption)));
     script.Insert(1,'  Version: ');
     script.Insert(2,'  Date   : ' + FormatDateTime('YYYY-MM-DD', Now));
@@ -3524,9 +3329,7 @@ begin
     script.Insert(6,'}');
     script.Insert(7,'');
 
-    // now we disassemble quite a bit more code for comments at the
-    // bottom so someone can easily find the code again if the game
-    // is updated
+
     addSnapshotAsComment(script, a, commentradius);
 
   finally
@@ -3644,19 +3447,19 @@ end;
 
 procedure GenerateAOBInjectionScript(script: TStrings; address: string; symbolname: string; commentradius: integer=10; farjmp: boolean=false; jmp1:boolean=false; originalcodeMinSize: integer=1);
 var
-  a,a2: ptrUint;                  // pointer to injection point
-  originalcode: tstringlist;      // disassembled code we're replacing
-  originalbytes: array of byte;   // bytes we're replacing
-  codesize: integer;              // # of bytes we're replacing
-  aobString: string;              // hex bytes we're replacing
-  injectnr: integer;              // # of this injection (multiple can be in 1 script)
-  nr: string;                     // injectnr as string
+  a,a2: ptrUint;
+  originalcode: tstringlist;
+  originalbytes: array of byte;
+  codesize: integer;
+  aobString: string;
+  injectnr: integer;
+  nr: string;
 
-  // lines where [ENABLE] and [DISABLE] are
+
   enablepos: integer;
   disablepos: integer;
 
-  // temp variables
+
   br: ptruint;
   c: ptrUint;
   x: string;
@@ -3664,20 +3467,20 @@ var
   p: integer;
   count: integer;
 
-  // lines of code to inject in certain places
+
   initialcode: tstringlist;
   enablecode: tstringlist;
   disablecode: tstringlist;
 
-  // these are for code in comment at bottom
+
   maxBytesSize: Integer;
   addressList: TStringList;
   bytesList: TStringList;
   codeList: TStringList;
   ddBytes: String;
 
-  mi: TModuleInfo;            // info on the module
-  dline: TDisassemblyLine;    // for disassembling code in the bottom comment
+  mi: TModuleInfo;
+  dline: TDisassemblyLine;
   injectFirstLine: Integer;
   injectLastLine: Integer;
   resultAOB: String;
@@ -3709,8 +3512,6 @@ begin
   if injectnr = 0 then nr := '' else nr := sysutils.IntToStr(injectnr);
 
 
-  // disassemble the old code, simply for putting original code in the script
-  // and for the bytes we assert must be there and will replace
   originalcode:=tstringlist.create;
   codesize:=0;
 
@@ -3726,11 +3527,10 @@ begin
   setlength(originalbytes, codesize);
   ReadProcessMemory(processhandle, pointer(a), @originalbytes[0], codesize, br);
 
-  // same as menu option "Cheat Engine framework code", make sure we
-  // have enable and disable
+
   getenableanddisablepos(script,enablepos,disablepos);
 
-  if enablepos=-1 then //-2 is 2 or more, so bugged, and >=0 is has one
+  if enablepos=-1 then
   begin
     script.Insert(0,'[ENABLE]');
     script.Insert(1,'');
@@ -3751,9 +3551,8 @@ begin
   codeList:=tstringlist.Create;
 
   try
-    //************************************************************************
-    //* Now do AOBScan and get name for injection symbol
-    //************************************************************************
+
+
     resultAOB := GetUniqueAOB(mi, a, codesize, resultOffset);
 
     if resultOffset <> 0 then
@@ -3827,7 +3626,6 @@ begin
     end;
 
 
-    // add initial defines before enable
     getenableanddisablepos(script,enablepos,disablepos);
     p:=0;
     if (enablepos>0) then
@@ -3835,7 +3633,7 @@ begin
     for i:= initialcode.Count-1 downto 0 do
       script.Insert(p, initialcode[i]);
 
-    // add enable lines before disable
+
     getenableanddisablepos(script, enablepos, disablepos);
     p := script.Count - 1;
     if(disablepos > 0) then
@@ -3843,11 +3641,11 @@ begin
     for i:= enablecode.Count - 1 downto 0 do
       script.Insert(p,enablecode[i]);
 
-    // add disable lines at very end
+
     for i:= 0 to disablecode.Count - 1 do
       script.Add(disablecode[i]);
 
-    // add template comment at the beginning
+
     script.Insert(0, '{ '+rsAAAOBTemplate_Game+'   : ' + copy(mainform.ProcessLabel.Caption, pos('-', mainform.ProcessLabel.Caption) + 1, length(mainform.ProcessLabel.Caption)));
     script.Insert(1, '  '+rsAAAOBTemplate_Version+': ');
     script.Insert(2, '  '+rsAAAOBTemplate_Date+'   : ' + FormatDateTime('YYYY-MM-DD', Now));
@@ -3857,9 +3655,7 @@ begin
     script.Insert(6,'}');
     script.Insert(7,'');
 
-    // now we disassemble quite a bit more code for comments at the
-    // bottom so someone can easily find the code again if the game
-    // is updated
+
     addSnapshotAsComment(script, a, commentradius);
 
 
@@ -3915,14 +3711,14 @@ var
   size: integer;
   dline: TDisassemblyLine;
 
-  maskFlags : Array of Boolean; // true if we need to use **
-  maskBytes : Array of Byte;    // bytes around code we're replacing
-  flags : Array of Boolean;     // temp for single instruction
+  maskFlags : Array of Boolean;
+  maskBytes : Array of Byte;
+  flags : Array of Boolean;
   br : ptruint;
   aob : string;
   i, j, k : Integer;
 
-  // variables used for memory scan
+
   ms : TMemScan;
   minaddress: ptruint;
   maxaddress: ptrUint;
@@ -3930,14 +3726,14 @@ var
   foundCount: Integer;
   fl: TFoundList;
 
-  instructionOffset: Integer; // offset for copying mask flags to main list from instruction list
-  shortestAfter: Integer; // # of bytes, including codesize, index is 20 of course because it only counts starting at original code
-  shortestBeforeIndex: Integer; // index to start at, will be 0 - 20
-  shortestBeforeLength: Integer; // # of bytes, including before, original code, and possibly after
+  instructionOffset: Integer;
+  shortestAfter: Integer;
+  shortestBeforeIndex: Integer;
+  shortestBeforeLength: Integer;
 
-  finds: Array of TAOBFind; // for each found address has bytes to use for comparison
+  finds: Array of TAOBFind;
 
-  // count how many found addresses match the criteria
+
   function CountMatches(offset: Integer; size: Integer) : Integer;
   var
     i: Integer;
@@ -3948,19 +3744,19 @@ var
     for i := 0 to Length(finds) - 1 do
     begin
       if finds[i].IsMatch(maskBytes, maskFlags, offset, offset + size - 1) then count := count + 1;
-      if count > 1 then break; // short-circuit, we only care if there is more than 1
+      if count > 1 then break;
     end;
     result := count;
   end;
 begin
-  size := 40 + codesize; // 20 bytes on each side of replaced code
-  SetLength(maskBytes, size); // setup array for bytes around code we're looking for
-  SetLength(maskFlags, size); // flags on whether they need masking or not
+  size := 40 + codesize;
+  SetLength(maskBytes, size);
+  SetLength(maskFlags, size);
   ReadProcessMemory(processhandle, pointer(address - 20), @maskBytes[0], size, br);
 
   dline:=TDisassemblyLine.create;
 
-  // get AOB to search for using the code we're replacing
+
   aob := '';
   for i := 0 to codesize - 1 do
   begin
@@ -3968,7 +3764,7 @@ begin
     aob := aob + inttohex(maskBytes[20 + i], 2);
   end;
 
-  // Do AOBSCAN for replaced code
+
   ms := tmemscan.create(nil);
   ms.parseProtectionflags('');
   ms.onlyone := false;
@@ -3994,12 +3790,10 @@ begin
   ms.OnlyOne := false;
   fl := TFoundlist.create(nil, ms, '');
   ms.FirstScan(soExactValue, vtByteArray, rtTruncated, aob, '', minaddress, maxaddress, true, false, false, true, fsmAligned, '1');
-  ms.WaitTillReallyDone; //wait till it's finished scanning
+  ms.WaitTillReallyDone;
   foundCount := fl.Initialize(vtByteArray, nil);
 
 
-
-  // if there's only one result, the code's AOB is fine
   if foundCount = 1 then
   begin
     resultOffset := 0;
@@ -4009,23 +3803,19 @@ begin
     exit;
   end;
 
-  // now we need to narrow it down.  start by disassembling around the injection
-  // point and creating flags on which bytes need to be masked because they are
-  // probably pointers to code or data that may frequently change
+
   dline.Init(address - 128, mi);
 
-  // 0 to 19: address - 20 to address - 1: before
-  // 20 to 20 + codesize - 1): original code
-  // 20 + codesize to 39 + codesize: after
+
   while (dline.Address <= (address + 20)) do
   begin
-    // if we overran injection address, shorten to 'db X X X' statement
+
     if (dline.Address < address) and ((dline.Address + dline.Size) > address) then dline.Shorten(address - dline.Address);
     j := (dline.Address + 20) - address;
     k := j + dline.Size - 1;
     if (k >= 0) and (j <= (codesize + 39)) then
     begin
-      // we're in range, get mask flags
+
       flags := dline.GetMaskFlags();
       for i := j to k do
       begin
@@ -4040,22 +3830,21 @@ begin
       end;
     end;
 
-    dline.Init(dline.Address + dline.Size, mi); // next instruction
+    dline.Init(dline.Address + dline.Size, mi);
   end;
 
-  // prep 'finds' array to read memory and make searching easier
+
   SetLength(finds, foundCount);
   for i := 0 to foundCount - 1 do
   begin
     finds[i].Init(fl.GetAddress(i), codesize);
   end;
 
-  //not needed anymore
+
   fl.free;
   ms.free;
 
 
-  // find shortest way to get a single match starting at original code
   shortestAfter := 100;
   shortestBeforeIndex := 19;
   shortestBeforeLength := 100;
@@ -4068,11 +3857,11 @@ begin
     end;
   end;
 
-  // now for before, we step back one at a time and loop up to shortestAfter bytes
+
   for i := 19 downto 0 do
   begin
-    // i is index, j is length (checking indices i to i+j-1
-    for j := codesize + (20 - i) to Min(shortestBeforeLength - 1, Min(shortestAfter - 6, (40 + codesize) - i)) do // first round, 6 to 26
+
+    for j := codesize + (20 - i) to Min(shortestBeforeLength - 1, Min(shortestAfter - 6, (40 + codesize) - i)) do
     begin
       if CountMatches(i, j) = 1 then
       begin
@@ -4089,13 +3878,13 @@ begin
     shortestBeforeIndex := 20;
   end;
 
-  // if we can't find unique AOB, return earlier aob with error
+
   if shortestBeforeLength >= 100 then begin
     result := rsERRORCouldNotFindUniqueAOBTriedCode + aob + '"';
     exit;
   end;
 
-  // create AOB using masking
+
   aob := '';
   for i := 0 to shortestBeforeLength - 1 do
   begin
@@ -4144,26 +3933,23 @@ begin
   end;
 end;
 
-// true if it is an instruction that probably starts a procedure so we can
-// start our commented code here
+
 function TDisassemblyLine.IsStarter : Boolean;
 begin
   result:=code = 'push ebp';
 end;
 
-// true if it is an instruction that probably ends a procedure so we can end
-// our commented code here
+
 function TDisassemblyLine.IsEnder : Boolean;
 begin
   result := Disassembler.LastDisassembleData.isret;
 end;
 
-// true if it not an instruction (int3, or add [eax],al : 00 00) that probably is not meant to be
-// executed, so we know if we are outside a group of code
+
 function TDisassemblyLine.IsValid : Boolean;
 begin
   result:=true;
-  if size>0 then //always true (if init is called once)
+  if size>0 then
   begin
     if Disassembler.LastDisassembleData.Bytes[0]=$cc then
       result := false
@@ -4176,7 +3962,7 @@ begin
   end;
 end;
 
-// array with a boolean for each byte telling if it should be masked or not
+
 function TDisassemblyLine.GetMaskFlags : TBooleanArray;
 var
   masked : TBooleanArray;
@@ -4198,7 +3984,7 @@ begin
       pos2:=size;
 
 
-    mask:=(pos2<=size) and (pos2-pos1=4) and (abs(pinteger(@Disassembler.LastDisassembleData.Bytes[pos1])^)>=$10000); //value is bigger than 65535 (positive and negative)
+    mask:=(pos2<=size) and (pos2-pos1=4) and (abs(pinteger(@Disassembler.LastDisassembleData.Bytes[pos1])^)>=$10000);
 
     for index := pos1 to pos2-1 do
       result[index] := mask;
@@ -4215,9 +4001,8 @@ var
   i, j: Integer;
   hexbytes: String;
 begin
-  // GetHexBytes() gives us the bytes split out with spaces between
-  // all, this way we can write our 'db' statement and all bytes will
-  // be unmasked
+
+
   Size := _newSize;
   OriginalHexBytes := GetHexBytes;
   Code := 'db ' + OriginalHexBytes + ' // SHORTENED TO HIT INJECTION FROM: ' + Code;
@@ -4226,7 +4011,7 @@ end;
 constructor TDisassemblyLine.create;
 begin
   disassembler:=TDisassembler.Create;
-  Disassembler.showsymbols:=false; //seeing that mi is given explicitly to init() I assume that modules are prefered over exports
+  Disassembler.showsymbols:=false;
   Disassembler.showmodules:=true;
   Disassembler.showsections:=false;
   Disassembler.dataOnly:=false;
@@ -4244,7 +4029,7 @@ end;
 procedure TAOBFind.Init(_address: ptrUint; _codesize: Integer);
 var
   i: integer;
-  br: ptruint; // bytes actually read
+  br: ptruint;
 begin
   Address := _address;
   Size := _codeSize + 40;
@@ -4279,7 +4064,6 @@ begin
   result := true;
 end;
 
-// /\   http://forum.cheatengine.org/viewtopic.php?t=566415 (jgoemat and some mods by db)
 
 function lua_getTabScript(L: PLua_State): integer; cdecl;
 var

@@ -44,7 +44,7 @@ type
 
 
 type
-  //TPointerFileEntries = TFPGList<TPointerFileEntry>;
+
 
   TPointerFileList=class(TPanel)
   private
@@ -93,7 +93,6 @@ end;
 
 type
 
-  { TfrmPointerScannerSettings }
 
   TfrmPointerScannerSettings = class(TForm)
     btnCancel: TButton;
@@ -194,8 +193,8 @@ type
     procedure edtAddressChange(Sender: TObject);
     procedure cbHeapOnlyClick(Sender: TObject);
   private
-    { Private declarations }
-    //iplist: tstringlist;
+
+
     firstshow: boolean;
 
     mainaddressList: TStringlist;
@@ -212,8 +211,8 @@ type
     procedure PointerFileListResize(sender: TObject);
     procedure UpdateGuiBasedOnSavedPointerScanUsage;
   public
-    { Public declarations }
-    reverse: boolean; //indicates to use the reverse method
+
+    reverse: boolean;
     start:ptrUint;
     stop: ptrUint;
     unalligned: boolean;
@@ -245,8 +244,8 @@ type
     baseStop: ptruint;
 
     iplist: TIpList;
-{    resolvediplist: array of THostAddr;
-    }
+
+
     pdatafilelist: TPointerFileList;
   end;
 
@@ -256,7 +255,6 @@ implementation
 
 uses MainUnit, {$ifdef windows}frmMemoryAllocHandlerUnit,{$endif} MemoryBrowserFormUnit, ProcessHandlerUnit,
   Globals, parsers{$ifdef windows}, DPIHelper{$endif}, mainunit2;
-
 
 
 resourcestring
@@ -270,13 +268,13 @@ resourcestring
   rsHighest = 'Highest';
   rsTimeCritical = 'TimeCritical';
 
-  strMaxOffsetsIsStupid = 'Sorry, but the max offsets should be 1 or higher, or else disable the checkbox'; //'Are you a fucking retard?';
+  strMaxOffsetsIsStupid = 'Sorry, but the max offsets should be 1 or higher, or else disable the checkbox';
   rsUseLoadedPointermap = 'Use saved pointermap';
 
   rsNoCompareFiles = 'If you do not use the compare results with other saved pointermap option you will get billions of useless results and giga/terrabytes of wasted diskspace and rescans will take hours if not days. Are you sure ?';
   rsSelectAFile = '<Select a file>';
   rsScandataFilter = 'All files (*.*)|*.*|Scan Data (*.scandata)|*.scandata';
-  rsReusedTheSameFile = 'This file is already in the list of scandata files to be used'; //alternatively: 'For fucks sake dude. You already picked this file. Pick something else!'
+  rsReusedTheSameFile = 'This file is already in the list of scandata files to be used';
   rsFilename = 'Filename';
   rsAddress = 'Address';
   rsInvalidAddress = 'Invalid address';
@@ -293,7 +291,6 @@ resourcestring
     +'offset can differ';
 
 
-//helper
 procedure UpdateAddressList(combobox: TCombobox);
 var
   i: integer;
@@ -320,11 +317,6 @@ begin
   {$endif}
 end;
 
-
-
-
-
-//-----------TPointerFileEntry--------------
 
 procedure TPointerFileEntry.cbAddressDrawItem(Control: TWinControl; Index: Integer; ARect: TRect; State: TOwnerDrawState);
 var
@@ -371,7 +363,6 @@ begin
   btnDelete.BorderSpacing.Right:=4;
 
 
-
   bm:=tbitmap.Create;
   imagelist.GetBitmap(0, bm);
   btnDelete.Glyph:=bm;
@@ -381,13 +372,13 @@ begin
   cbAddress.AnchorSideRight.Control:=btnDelete;
   cbAddress.AnchorSideRight.side:=asrLeft;
   cbAddress.Constraints.MinWidth:=TPointerFileList(aowner).canvas.TextWidth(' DDDDDDDDDDDDDDDD ');
-  //cbAddress.clientwidth:=tcustomform(aowner).canvas.TextWidth('DDDDDDDDDDDD');
+
   cbAddress.anchors:=[aktop, akright];
   cbAddress.BorderSpacing.Right:=8;
   cbAddress.style:=csOwnerDrawEditableFixed;
   cbAddress.OnDrawItem:=cbAddressDrawItem;
   cbAddress.ItemHeight:=TfrmPointerScannerSettings(TPointerFileList(aowner).Owner).cbAddress.ItemHeight;
-  //cbAddress.Height:=btnDelete.Height;
+
 
   Addresslist:=tstringlist.create;
   Addresslist.NameValueSeparator:='=';
@@ -409,7 +400,7 @@ begin
 
 
   lblFilename.parent:=self;
- // lblFilename.AutoSize:=false;
+
   lblFilename.AnchorSideRight.control:=btnsetfile;
   lblFilename.AnchorSideRight.side:=asrleft;
   lblFilename.AnchorSideLeft.control:=self;
@@ -425,7 +416,6 @@ begin
   lblFilename.Caption:=rsSelectAFile;
 
   height:=cbAddress.Height+2;
-
 
 
   {$ifdef windows}
@@ -462,7 +452,7 @@ begin
     od.filename:=filename;
     if od.execute then
     begin
-      //check if this filename is present in one of the other entries, or main entry
+
       l:=TPointerFileList(parent);
 
       for i:=0 to l.Entries.Count-1 do
@@ -513,9 +503,6 @@ begin
 end;
 
 
-
-
-
 procedure TPointerFileList.DeleteEntry(sender: TObject);
 var
   e: TPointerFileEntry;
@@ -527,7 +514,7 @@ begin
   e:=TPointerFileEntry(sender);
   i:=entries.IndexOf(e);
 
-  if (i<>0) and (i=entries.count-1) and (TPointerFileEntry(entries[i]).filename='') then exit; //don't delete the last one if there asre entries
+  if (i<>0) and (i=entries.count-1) and (TPointerFileEntry(entries[i]).filename='') then exit;
 
   if entries.Count>i+1 then
   begin
@@ -551,11 +538,11 @@ end;
 procedure TPointerFileList.FilenameUpdate(sender: TObject);
 var i: integer;
 begin
-  //check if there is a empty line, and if not, add a new one
+
   for i:=0 to entries.count-1 do
     if TPointerFileEntry(entries[i]).filename='' then exit;
 
-  //no empty line. Add a new one
+
   AddEntry;
 end;
 
@@ -566,7 +553,6 @@ begin
   e.Anchors:=[akTop, akLeft, akRight];
   e.parent:=self;
 
- // e.color:=clBlue;
 
   if entries.Count=0 then
     e.AnchorSideTop.Control:=lblFilenames
@@ -637,7 +623,6 @@ begin
 
   autosize:=true;
 
- // color:=clgreen;
 
   if aowner is twincontrol then
   begin
@@ -678,7 +663,6 @@ begin
   inherited destroy;
 end;
 
-//------------TOffsetEntry-------------------
 
 constructor TOffsetEntry.create(AOwner: TComponent);
 begin
@@ -738,7 +722,7 @@ begin
 
   if cbCompareToOtherPointermaps.checked then
   begin
-    //check if the addresses are valid
+
     try
       for i:=0 to pdatafilelist.Count-1 do
       begin
@@ -758,7 +742,7 @@ begin
 
     if (rbGeneratePointermap.checked=false) and (comparecount=0) then
     begin
-      //bug the user one time about this
+
       if (not warnedAboutDisablingInstantRescan) and (MessageDlg(rsNoCompareFiles, mtWarning, [mbyes, mbno], 0)<>mryes) then
         exit;
 
@@ -785,7 +769,6 @@ begin
     baseStart:=symhandler.getAddressFromName(edtBaseFrom.text);
     baseStop:=symhandler.getAddressFromName(edtBaseTo.text);
   end;
-
 
 
   if rbFindAddress.checked then
@@ -874,7 +857,6 @@ begin
 end;
 
 
-
 procedure TfrmPointerScannerSettings.cbMustStartWithBaseChange(Sender: TObject);
 begin
   panel12.visible:=cbMustStartWithBase.checked;
@@ -919,8 +901,8 @@ procedure TfrmPointerScannerSettings.cbMustEndWithSpecificOffsetChange(Sender: T
 var offsetentry: TOffsetEntry;
   i: integer;
 begin
-  //create an offset entry
-  if (sender as tcheckbox).Checked then //create the first one and the add button
+
+  if (sender as tcheckbox).Checked then
   begin
     offsetentry:=TOffsetEntry.Create(self);
 
@@ -1032,9 +1014,9 @@ begin
   end
   else
   begin
-    //delete all the objects in the list
-    //clientheight:=cbMustEndWithSpecificOffset.top+cbMustEndWithSpecificOffset.Height+2+panel1.height;
-    freeandnil(offsetlist); //deletes all the assigned objects
+
+
+    freeandnil(offsetlist);
     btnAddOffset.Visible:=false;
     btnRemoveOffset.Visible:=false;
     lblInfoLastOffset.Visible:=false;
@@ -1127,7 +1109,6 @@ begin
   UpdateGuiBasedOnSavedPointerScanUsage;
 
 
-
 end;
 
 procedure TfrmPointerScannerSettings.PointerFileListEmpty(sender: TObject);
@@ -1154,13 +1135,11 @@ begin
     pdatafilelist.AnchorSideLeft.Control:=cbCompareToOtherPointermaps;
     pdatafilelist.AnchorSideLeft.Side:=asrLeft;
 
-    //pdatafilelist.AnchorSideRight.Control:=self;
-    //pdatafilelist.AnchorSideRight.Side:=asrRight;
 
     pdatafilelist.OnEmptyList:=PointerFileListEmpty;
     pdatafilelist.OnResize:=PointerFileListResize;
 
-    pdatafilelist.Anchors:=[akTop, akLeft]; //, akRight];
+    pdatafilelist.Anchors:=[akTop, akLeft];
 
     pdatafilelist.AutoSize:=true;
     pdatafilelist.DoAutoSize;
@@ -1180,7 +1159,7 @@ begin
     cbShowAdvancedOptions.AnchorSideTop.Control:=cbCompareToOtherPointermaps;
   end;
 
-  //UpdateGuiBasedOnSavedPointerScanUsage;
+
   updatepositions;
 end;
 
@@ -1256,7 +1235,6 @@ begin
 end;
 
 
-
 procedure TfrmPointerScannerSettings.FormShow(Sender: TObject);
 var
   cpucount: integer;
@@ -1268,10 +1246,7 @@ begin
   edtBaseFrom.Width:=cbMustStartWithBase.width-i;
   edtBaseTo.Width:=cbMustStartWithBase.width-i;
 
-  //assumption: when a core with hyperthreading core is running at 100% it's hyperthreaded processor will be running at 90%
-  //This means that 10 cores are needed to provide an equivalent for one extra core when hyperthreading is used
-  //In short, leave the hyperhtreaded processors alone so the user can use that hardly useful processing power to surf the web or move the mouse...
-  //(at most use one)
+
   if HasHyperthreading then
     cpucount:=ceil((cpucount / 2)+(cpucount / 4));
 
@@ -1282,13 +1257,12 @@ begin
   edtThreadcount.text:=inttostr(cpucount);
 
 
-  //check what type of process it is
   if processhandler.is64Bit then
   begin
     edtReverseStart.maxlength:=16;
     edtReverseStop.MaxLength:=edtReverseStart.MaxLength;
 
-    //if it's not edited by the user, then fill in the default ranges for 64-bit
+
     if edtReverseStart.text='00000000' then
       edtReverseStart.text:='0000000000000000';
 
@@ -1299,7 +1273,7 @@ begin
   end
   else
   begin
-    //if it's not edited by the user, then fill in the default ranges for 32-bit
+
     if edtReverseStart.text='0000000000000000' then
       edtReverseStart.text:='00000000';
 
@@ -1340,7 +1314,7 @@ begin
 
   if cbUseLoadedPointermap.checked then
   begin
-    //get the addresslist from the scandata.addresslist file (if it exists)
+
     if fileexists(odLoadPointermap.filename+'.addresslist') then
       tstrings(cbAddress.tag).LoadFromFile(odLoadPointermap.filename+'.addresslist');
   end
@@ -1460,7 +1434,7 @@ begin
   before:=TOffsetEntry(offsetlist[offsetlist.count-1]);
   offsetentry:=TOffsetEntry.Create(self);
   offsetlist.Add(offsetentry);
-    
+
   with offsetentry do
   begin
     offsetentry.Name:='edtOffset'+inttostr(offsetlist.Count);
@@ -1590,7 +1564,7 @@ end;
 procedure TfrmPointerScannerSettings.edtAddressChange(Sender: TObject);
 var haserror: boolean;
 begin
-  automaticaddress:=symhandler.getAddressFromName(cbAddress.text, false,haserror); //ignore error
+  automaticaddress:=symhandler.getAddressFromName(cbAddress.text, false,haserror);
 
   {$ifdef windows}
 
@@ -1599,7 +1573,7 @@ begin
    if (frmMemoryAllocHandler.FindAddress(@frmMemoryAllocHandler.HeapBaselevel, automaticaddress)<>nil) then
      cbAddress.Font.Color:=clGreen
    else
-     cbAddress.Font.Color:=clRed; //BAD
+     cbAddress.Font.Color:=clRed;
   end else cbAddress.Font.Color:=clWindowText;
 
   {$endif}
@@ -1613,7 +1587,7 @@ end;
 
 procedure TfrmPointerScannerSettings.UpdateGuiBasedOnSavedPointerScanUsage;
 begin
-  //make rbFindValue enabled or disabled based on the current settings
+
 
   rbFindValue.enabled:=not (cbUseLoadedPointermap.checked);
 
@@ -1675,8 +1649,4 @@ initialization
   {$i PointerscannerSettingsFrm.lrs}
 
 end.
-
-
-
-
 

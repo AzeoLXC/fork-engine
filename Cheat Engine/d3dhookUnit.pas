@@ -1,9 +1,5 @@
 unit d3dhookUnit;
-{
-This unit will inject the d3d hook dll into the target process and hook the
-apropriate functions.
-A shared object will be used for communicating states and data
-}
+
 
 {$mode delphi}
 
@@ -36,10 +32,10 @@ type
   TTextureEntryArray=Array [0..1000] of TTextureEntry;
   PTextureEntryArray=^TTextureEntryArray;
 
-  type TRenderCommandEnum=(rcEndOfCommandlist=0, //Stop going through the list
-  			   rcIgnored=1,          //Ignore (Being updated)
-  			   rcDrawSprite=2,	 //Render the sprite at the given position
-  			   rcDrawFont=3);	 //Render some text at the given coordinates. The string is located at  "addressoftext"
+  type TRenderCommandEnum=(rcEndOfCommandlist=0,
+  			   rcIgnored=1,
+  			   rcDrawSprite=2,
+  			   rcDrawFont=3);
 
 
   TSpriteCommand=packed record
@@ -172,34 +168,29 @@ type
     end;
 
     lastHwnd: DWORD;
-    texturelistHasUpdate: integer; //If 1 this means that CE might be waiting for the HasHandledTextureUpdate event (if it is a high priority update)
+    texturelistHasUpdate: integer;
     textureCount: integer;
-    texturelist: UINT64 ; //offset into texturelist based on the start of the shared object (once setup, this does not change)
-    TextureLock: UINT64 ; //target process handle
-    commandListLock: UINT64;  //lockinforder: FIRST commandlist, THEN texturelist.
+    texturelist: UINT64 ;
+    TextureLock: UINT64 ;
+    commandListLock: UINT64;
     useCommandListLock: integer;
 
     hasOnKey: integer;
 
     snapshotKey: DWORD;
     smallSnapshotKey: DWORD;
-    snapshotDone: UINT64; //Event to signal that a snapshot is done
+    snapshotDone: UINT64;
     snapshotImageFormat: integer;
     snapshotcount: integer;
-    progressiveSnapshot: integer; //set to 1 if you do not wish the snapshot to clear the screen before each draw. (This makes it easier to see how a scene was build up)
-    alsoClearDepthBuffer: integer; //set to 1 if you also want the depth buffer to be cleared before each draw
+    progressiveSnapshot: integer;
+    alsoClearDepthBuffer: integer;
     savePNGSeperateAsWell: integer;
     canDoSnapshot: integer;
     initialized: DWORD;
 
 
-
-    //followed by the rendercommands
-
-
   end;
   PD3DHookShared=^TD3DHookShared;
-
 
 
 type
@@ -216,10 +207,9 @@ type
   TD3DMessageHandler=class(tthread)
   private
     owner: TD3DHook;
-    rendercommandid, x,y: integer; //clicked overlay
+    rendercommandid, x,y: integer;
 
     lastmessage: TCEMessage;
-
 
 
     console: record
@@ -230,10 +220,10 @@ type
       background: TD3DHook_Sprite;
       cursortexture: TD3DHook_Texture;
       cursor: TD3DHook_sprite;
-      seperator: TD3dhook_sprite; //horizontal line splitting commandline from output
+      seperator: TD3dhook_sprite;
       fontmap: TD3DHook_Fontmap;
-      output: TD3DHook_textcontainer; //history/output
-      commandline: TD3DHook_TextContainer; //commandline
+      output: TD3DHook_textcontainer;
+      commandline: TD3DHook_TextContainer;
     end;
     procedure setConsoleCursorPos;
 
@@ -248,7 +238,7 @@ type
 
   TD3DHook_Texture=class(TObject)
   private
-    resource: ptruint; //address where the current resource is located
+    resource: ptruint;
   protected
     id: integer;
     owner: TD3DHook;
@@ -256,11 +246,8 @@ type
     fwidth: integer;
   public
     function getID: integer;
-   {
 
-    procedure LoadTextureFromFile(filename: string);
 
-    constructor Create(filename: string); overload;  }
     procedure LoadTextureByPicture(picture: TPicture);
     constructor Create(owner: TD3DHook; picture: TPicture);
     constructor Create(owner: TD3DHook);
@@ -273,7 +260,7 @@ type
   TD3DHook_FontMap=class(TD3DHook_Texture)
   private
     fontmapdata: ptruint;
-    localfontmapcopy: TMemorystream; //used by calculateFontwidth
+    localfontmapcopy: TMemorystream;
   public
     function calculateFontWidth(s:string): integer;
     procedure ChangeFont(font: TFont);
@@ -287,7 +274,7 @@ type
     fy: single;
     fcenterX: single;
     fcenterY: single;
-    fRotation: single; //stored as deg here, internally uses rad
+    fRotation: single;
     falphablend: single;
     fvisible: boolean;
     procedure setRotation(v: single);
@@ -321,7 +308,7 @@ type
     property Visible: boolean read fVisible write setVisible;
   end;
 
-  TD3Dhook_TextContainer=class(TD3DHook_RenderObject)   //class for rendering text
+  TD3Dhook_TextContainer=class(TD3DHook_RenderObject)
   private
     maxTextLength: integer;
     AddressOfText: QWORD;
@@ -344,7 +331,7 @@ type
     property Text: String read fText write setText;
   end;
 
-  TD3DHook_Sprite=class(TD3DHook_RenderObject)     //clas for rendering textures
+  TD3DHook_Sprite=class(TD3DHook_RenderObject)
   private
     ftexture: TD3DHook_Texture;
     fwidth: integer;
@@ -374,7 +361,7 @@ type
     fonKeyDown: TD3DKeyDownEvent;
     fonclick: TD3DClickEvent;
     sharename: string;
-    shared: PD3DHookShared; //local address of the D3DHookShared structure
+    shared: PD3DHookShared;
 
     tea: PTextureEntryArray;
 
@@ -382,11 +369,11 @@ type
     fmhandle: THandle;
 
     textures: TList;
-    commandlist: TList; //collection of pointer to objects used for lookup and id management.  1-on-1 relation to the renderCommands list
+    commandlist: TList;
     renderCommandList: PRenderCommandArray;
 
-    isupdating: integer; //update counter for the texture list
-    isupdatingCL: integer; //update counter for the command list
+    isupdating: integer;
+    isupdatingCL: integer;
 
     maxsize: integer;
     fprocessid: dword;
@@ -394,7 +381,7 @@ type
     hasclickevent: THandle;
     hashandledclickevent: THandle;
 
-    haskeyboardevent: THandle;        //todo: combine into one "HasMessage" event, but for now, to make sure I don't break anything, this method...
+    haskeyboardevent: THandle;
     hashandledkeyboardevent: THandle;
 
     SnapshotDone: THandle;
@@ -402,7 +389,6 @@ type
     CommandListLock: THandle;
 
     messagehandler: TD3DMessageHandler;
-
 
 
     memman: TRemoteMemoryManager;
@@ -444,7 +430,6 @@ type
     procedure setSnapshotOptions(path: string; full, small: dword; Progressive: boolean; cleardepthbuffer: boolean; savepng: boolean; pictureFormat: integer);
 
 
-
     constructor create(size: integer; hookhwnd: boolean=true);
     destructor destroy; override;
   published
@@ -457,8 +442,6 @@ type
     property OnKeyDown: TD3DKeyDownEvent read fonKeyDown write setOnKeyDown;
     property OnClick: TD3DClickEvent read fonclick write fonclick;
   end;
-
-
 
 
 var D3DHook: TD3DHook;
@@ -474,7 +457,7 @@ implementation
 uses frmautoinjectunit, autoassembler, MainUnit, frmSaveSnapshotsUnit,
   frmsnapshothandlerUnit, symbolhandler, ProcessHandlerUnit, Globals;
 
-resourcestring 
+resourcestring
   rsTheD3dhookObjectHasNotBeenCreatedYet = 'The d3dhook object has not been created yet';
   rsD3DHookFailureToOpenTheSharedMemoryObject = 'D3DHook: Failure to open the shared memory object';
   rsD3DHookFailureToMapTheSharedMemoryObject = 'D3DHook: Failure to map the shared memory object';
@@ -501,7 +484,7 @@ begin
     frmsnapshothandler.loadsnapshots(frmSaveSnapshots.saved);
   end;
 
-  //exit the function and wait for a new event
+
 end;
 
 procedure TD3DMessageHandler.setConsoleCursorPos;
@@ -531,21 +514,21 @@ var virtualkey: dword;
     i: integer;
     l: string;
 begin
-  //check the size of the window. If it's changed, reinitialize the consoleoverlay
 
-  owner.shared.console.lastmessage.uMsg:=0; //don't handle the keypress in the target process
+
+  owner.shared.console.lastmessage.uMsg:=0;
 
 
   if assigned(owner.onkeydown) then
   begin
     if owner.onkeydown(lastmessage.wParam, pchar(@lastmessage.character)) then
-      owner.shared.console.lastmessage.uMsg:=1; //if it returns true, let it go through
+      owner.shared.console.lastmessage.uMsg:=1;
 
   end;
 
   if (owner.shared.console.hasconsole=0) or (owner.shared.console.consolevisible=0) then exit;
 
-  //just create or show the console
+
   if console.background=nil then
   begin
     owner.beginTextureUpdate;
@@ -562,7 +545,7 @@ begin
       console.background:=TD3DHook_Sprite.create(owner, console.backgroundtexture);
 
 
-      console.background.width:=-1; //full width
+      console.background.width:=-1;
       console.background.height:=owner.getHeight div 2;
       console.background.x:=0;
       console.background.y:=owner.getHeight div 2;
@@ -587,11 +570,11 @@ begin
       console.fontmap:=TD3DHook_FontMap.Create(owner, f);
       console.commandline:=TD3Dhook_TextContainer.create(owner, console.fontmap, 0, owner.getHeight-console.fontmap.height,'',256);
 
-      console.seperator:=TD3DHook_sprite.create(owner, console.cursortexture); //same color
+      console.seperator:=TD3DHook_sprite.create(owner, console.cursortexture);
       console.seperator.x:=0;
       console.seperator.y:=owner.getHeight-console.fontmap.height;
       console.seperator.height:=1;
-      console.seperator.width:=-1; //full width
+      console.seperator.width:=-1;
 
 
       console.output:=TD3Dhook_TextContainer.create(owner, console.fontmap, 0, owner.getHeight div 2,'',8192);
@@ -599,7 +582,7 @@ begin
 
       console.cursor.width:=3;
       console.cursor.height:=console.fontmap.height;
-      //
+
     finally
       owner.endTextureUpdate;
     end;
@@ -615,7 +598,7 @@ begin
     console.cursor.visible:=true;
     console.output.visible:=true;
     console.commandline.visible:=true;
-    exit; //nothing else to do
+    exit;
   end;
 
   if lastmessage.uMsg=$fffffffe then
@@ -629,17 +612,16 @@ begin
   end;
 
 
-  //handle the key
   virtualkey:=lastmessage.wParam;
   scancode:=(lastmessage.lparam shr 16) and $FF;
 
   owner.beginTextureUpdate;
 
-  //handle keys like delete, backspace, etc...
+
   case virtualkey of
     VK_RETURN:
     begin
-      //execute the command
+
       console.log.add(console.commandline.Text);
 
       old:=lua_oldprintoutput;
@@ -647,7 +629,7 @@ begin
       lua_dostring(LuaVM, pchar(console.commandline.Text));
       lua_setPrintOutput(old);
 
-      //calculate the max number of lines
+
       maxlines:=trunc((console.seperator.y-console.background.y) / console.output.FontMap.height);
       currentlines:=0;
       l:='';
@@ -679,7 +661,7 @@ begin
     end;
     VK_BACK:
     begin
-      //delete the character before the cursorpos
+
       if console.cursorpos>0 then
       begin
         c:=copy(console.commandline.text, 1, console.cursorpos-1);
@@ -691,17 +673,17 @@ begin
 
     VK_DELETE:
     begin
-      //delete the character after the current cursor
+
       c:=copy(console.commandline.text, 1, console.cursorpos);
       c2:=copy(console.commandline.text, console.cursorpos+2, length(console.commandline.text));
       console.commandline.text:=c+c2;
     end
     else
     begin
-      //not a control key, check if it's a character
+
       if lastmessage.character<>0 then
       begin
-        //it's a character
+
         s:=@lastmessage.character;
 
         c:=copy(console.commandline.text, 1, console.cursorpos);
@@ -750,7 +732,7 @@ begin
     case r of
       WAIT_OBJECT_0:
       begin
-        //click event: quickly save the variables and tell the game to continue
+
         x:=owner.shared.clickedx;
         y:=owner.shared.clickedy;
         rendercommandid:=owner.shared.clickedoverlay;
@@ -761,7 +743,7 @@ begin
 
       WAIT_OBJECT_0+1:
       begin
-        //keyboard event
+
         lastmessage:=owner.shared.console.lastmessage;
         Synchronize(dokeyboard);
         SetEvent(owner.hashandledkeyboardevent);
@@ -770,19 +752,19 @@ begin
 
       WAIT_OBJECT_0+2:
       begin
-        //snapshot event
+
         synchronize(handlesnapshot);
       end;
     end;
 
-    if (owner.shared.console.consolevisible=1) and (console.cursor<>nil) then  //toggle the cursor visible or invisible based on the current time and if a key was pressed (keep the cursor visible rigth after pressing a key, so reset the timerstart)
+    if (owner.shared.console.consolevisible=1) and (console.cursor<>nil) then
       console.cursor.visible:=(((GetTickCount-cursorstart) mod 1000)<500);
 
   end;
 
 end;
 
-//----------------------------D3DHook_RenderObject------------------------------
+
 procedure TD3DHook_RenderObject.setRotation(v: single);
 begin
   if fRotation=v then exit;
@@ -840,7 +822,7 @@ end;
 
 procedure TD3DHook_RenderObject.setVisible(state: boolean);
 begin
-  if fvisible=state then exit; //no change, no update
+  if fvisible=state then exit;
 
   beginUpdate;
   fvisible:=state;
@@ -852,7 +834,7 @@ var
   mypos: integer;
   replaced: TD3DHook_RenderObject;
 begin
-  //change the order of the commandlist
+
   mypos:=zorder;
   if (newpos<>mypos) and (newpos<owner.commandlist.count) then
   begin
@@ -860,13 +842,13 @@ begin
 
     owner.beginCommandListUpdate;
 
-    owner.renderCommandList^[newpos].command:=integer(rcIgnored); //in case the locking option is not used. Will cause some flickering in the worst case
+    owner.renderCommandList^[newpos].command:=integer(rcIgnored);
     owner.renderCommandList^[mypos].command:=integer(rcIgnored);
 
     owner.commandlist[newpos]:=self;
     owner.commandlist[mypos]:=replaced;
 
-    //now update mine and the replaced one's rendercommand entry
+
     UpdateRenderCommand;
     if replaced<>nil then
       replaced.UpdateRenderCommand;
@@ -912,7 +894,7 @@ begin
   owner.commandlist.Add(self);
 end;
 
-//----------------------------D3DHook_TextContainer-----------------------------
+
 procedure TD3Dhook_TextContainer.setText(s: string);
 var
   x: ptruint;
@@ -921,9 +903,9 @@ begin
   BeginUpdate;
 
   fText:=s;
-  if length(s)+1>maxTextLength then //+1 for 0 terminator
+  if length(s)+1>maxTextLength then
   begin
-    if AddressOfText<>0 then //free the old block
+    if AddressOfText<>0 then
       owner.memman.dealloc(AddressOfText);
 
     maxTextLength:=length(s)+16;
@@ -936,7 +918,7 @@ begin
     WriteProcessMemory(processhandle, pointer(AddressOfText), @nul, 1, x);
   end
   else
-    WriteProcessMemory(processhandle, pointer(AddressOfText), @s[1], length(s)+1, x); //just write
+    WriteProcessMemory(processhandle, pointer(AddressOfText), @s[1], length(s)+1, x);
 
   endUpdate;
 end;
@@ -956,7 +938,7 @@ begin
 
   if (index<>-1) and (fFontmap<>nil) and (fVisible) then
   begin
-    if owner.renderCommandList^[index].command<>integer(rcDrawFont) then //something completely new
+    if owner.renderCommandList^[index].command<>integer(rcDrawFont) then
       owner.renderCommandList^[index].command:=integer(rcIgnored);
 
     owner.renderCommandList^[index].x:=x;
@@ -1003,7 +985,7 @@ begin
   endUpdate;
 end;
 
-//-------------------------------D3DHook_Sprite---------------------------------
+
 procedure TD3DHook_Sprite.setWidth(v: integer);
 begin
   beginUpdate;
@@ -1036,7 +1018,7 @@ begin
 
   if (index<>-1) and (texture<>nil) and (fVisible) then
   begin
-    if owner.renderCommandList^[index].command<>integer(rcDrawSprite) then //something completely new
+    if owner.renderCommandList^[index].command<>integer(rcDrawSprite) then
       owner.renderCommandList^[index].command:=integer(rcIgnored);
 
     owner.renderCommandList^[index].x:=x;
@@ -1055,7 +1037,6 @@ begin
     owner.renderCommandList^[index].command:=integer(rcIgnored);
 
 
-
   owner.endCommandListUpdate;
 end;
 
@@ -1069,7 +1050,6 @@ begin
   endUpdate;
 end;
 
-//-------------------------------d3dhook_font-----------------------------------
 
 function TD3DHook_FontMap.calculateFontWidth(s:string): integer;
 var cwa: PWordarray;
@@ -1085,7 +1065,6 @@ begin
       inc(result,cwa[c-32+1]);
   end;
 end;
-
 
 
 procedure FixAlpha(aPNG: TPortableNetworkGraphic);
@@ -1115,7 +1094,7 @@ begin
     for x := 0 to aPNG.Width - 1 do
     begin
       if (Line^[x].R=R) and (Line^[x].G=G)  and (Line^[x].B=B) then
-        Line^[x].A := 0 //100% see through
+        Line^[x].A := 0
       else
         Line^[x].A := 255;
     end;
@@ -1133,7 +1112,7 @@ var s: string;
     p: TPicture;
 
 
-    charwidth: word; //65535 if the max size of one character
+    charwidth: word;
 
     newblock: pointer;
     x: ptruint;
@@ -1145,26 +1124,21 @@ begin
   p.png.Transparent:=true;
   p.png.TransparentColor:=p.png.canvas.brush.color;
   p.png.width:=100;
-  p.png.height:=100; //initial setup
+  p.png.height:=100;
 
-  //create a fontmap picture with this font and set that as the texture
-  //also fill in the fontmap layout
 
   s:='';
   for i:=32 to 127 do
     s:=s+chr(i);
 
 
-  fheight:=p.png.canvas.GetTextHeight(s); //get the max height
+  fheight:=p.png.canvas.GetTextHeight(s);
 
 
-  //calculate the width based on a per character rendering. (perhaps the whole string might have been using a half pixel at some spots...)
   fwidth:=0;
   for i:=32 to 127 do
     fwidth:=fwidth+p.png.canvas.GetTextWidth(chr(i));
 
-
-  //setup the image
 
   p.png.Width:=fwidth;
   p.png.height:=fheight;
@@ -1172,10 +1146,10 @@ begin
   if localfontmapcopy<>nil then
     freeandnil(localfontmapcopy);
 
-  localfontmapcopy:=tmemorystream.create;  //buffer to obtain the fontmap data
-  localfontmapcopy.WriteBuffer(fheight, sizeof(word)); //2 bytes for the height of all characters
+  localfontmapcopy:=tmemorystream.create;
+  localfontmapcopy.WriteBuffer(fheight, sizeof(word));
 
-  //now fill it in
+
   charpos:=0;
   for i:=32 to 127 do
   begin
@@ -1185,8 +1159,7 @@ begin
     charpos:=charpos+charwidth;
   end;
 
-  //laz 1.6 makes 32bit png's 100% transparant
-  //so manually make it visible
+
   FixAlpha(p.PNG);
 
   newblock:=pointer(owner.memman.alloc(localfontmapcopy.size));
@@ -1198,12 +1171,11 @@ begin
     begin
       owner.beginTextureUpdate;
 
-      //set the font state
 
       owner.tea[id].AddressOfFontmap:=qword(newblock);
       owner.tea[id].hasBeenUpdated:=1;
 
-      //free old block if possible
+
       if (resource<>0) then
         owner.memman.dealloc(fontmapdata);
 
@@ -1215,7 +1187,7 @@ begin
     end;
   end;
 
- // p.SaveToFile('c:\bla.png');
+
 end;
 
 destructor TD3DHook_FontMap.destroy;
@@ -1234,7 +1206,6 @@ begin
 end;
 
 
-//-------------------------------d3dhook_texture--------------------------------
 procedure TD3DHook_Texture.LoadTextureByPicture(picture: TPicture);
 var m: tmemorystream;
     newblock: pointer;
@@ -1258,7 +1229,7 @@ begin
       owner.tea[id].Size:=m.size;
       owner.tea[id].hasBeenUpdated:=1;
 
-      //free old block if possible
+
       if (resource<>0) then
         owner.memman.dealloc(resource);
 
@@ -1284,7 +1255,7 @@ begin
   owner.beginTextureUpdate;
 
   owner.tea[id].AddressOfTexture:=0;
-  owner.tea[id].hasBeenUpdated:=1; //marks for deletion
+  owner.tea[id].hasBeenUpdated:=1;
 
   if resource<>0 then
     owner.memman.dealloc(resource);
@@ -1300,7 +1271,7 @@ begin
   self.owner:=owner;
   id:=-1;
 
-  //find a empty slot, and if not found, add it instead
+
   for i:=0 to owner.textures.count-1 do
     if owner.textures[i]=nil then
     begin
@@ -1322,12 +1293,8 @@ begin
 end;
 
 
-
-//----------------------------------D3dhook-------------------------------------
-
 procedure TD3DHook.setSnapshotOptions(path: string; full, small: dword; Progressive: boolean; cleardepthbuffer: boolean; savepng: boolean; pictureFormat: integer);
 begin
-
 
 
   shared.snapshotdir:=IncludeTrailingPathDelimiter(path);
@@ -1441,8 +1408,8 @@ begin
 
   commandlistCS.enter;
 
-  if isupdatingCL=0 then //start of an edit
-    WaitForSingleObject(CommandListLock, INFINITE);  //obtain lock
+  if isupdatingCL=0 then
+    WaitForSingleObject(CommandListLock, INFINITE);
 
   inc(isupdatingCL);
 end;
@@ -1455,7 +1422,7 @@ begin
   begin
     dec(isupdatingCL);
     if isupdatingCL=0 then
-      SetEvent(CommandListLock); //release the lock
+      SetEvent(CommandListLock);
   end;
 
 
@@ -1466,10 +1433,10 @@ end;
 
 procedure TD3DHook.beginTextureUpdate;
 begin
-  if isupdating=0 then //start of an edit
+  if isupdating=0 then
   begin
     beginCommandListUpdate;
-    WaitForSingleObject(TextureLock, INFINITE);  //obtain lock
+    WaitForSingleObject(TextureLock, INFINITE);
   end;
 
   inc(isupdating);
@@ -1485,7 +1452,7 @@ begin
       shared.textureCount:=textures.count;
       shared.texturelistHasUpdate:=1;
 
-      SetEvent(TextureLock); //release the lock
+      SetEvent(TextureLock);
 
       endCommandListUpdate;
     end;
@@ -1493,7 +1460,6 @@ begin
 end;
 
 
-//++++++++++++++++++++++++++++++++++++++++++++++++++++++version 2
 function TD3DHook.createFontMap(f: TFont): TD3DHook_FontMap;
 begin
   beginTextureUpdate;
@@ -1558,7 +1524,7 @@ begin
       if commandlist[i]<>nil then
         TD3DHook_RenderObject(commandlist[i]).free;
 
-    //make sure all commands are gone:
+
     if commandlist.count>0 then
       renderCommandList^[0].command:=integer(rcIgnored);
 
@@ -1638,7 +1604,7 @@ begin
     DuplicateHandle(processhandle, shared.SnapshotDone, GetCurrentProcess, @SnapshotDone, 0, false,DUPLICATE_SAME_ACCESS);
 
     beginTextureUpdate;
-    renderCommandList^[0].command:=integer(rcEndOfCommandlist); //clear the command list
+    renderCommandList^[0].command:=integer(rcEndOfCommandlist);
     shared.textureCount:=0;
     endTextureUpdate;
   end
@@ -1679,8 +1645,6 @@ begin
       shared.canDoSnapshot:=1;
 
 
-
-      //now inject the dll
       symhandler.reinitialize;
       symhandler.waitforsymbolsloaded(true, 'kernel32.dll');
       if processhandler.is64Bit then
@@ -1688,12 +1652,11 @@ begin
       else
         injectdll(cheatenginedir+'d3dhook.dll');
 
-      //wait till the injection is done
+
       WaitForSingleObject(h, INFINITE);
       closehandle(h);
 
-      //and hook the functions
-      //(script: tstrings; address: string; addresstogoto: string; addresstostoreneworiginalfunction: string=''; nameextension:string='0');
+
       s:=tstringlist.create;
       try
         if shared.d3d9_present<>0 then
@@ -1759,13 +1722,10 @@ begin
           generateAPIHookScript(s, inttohex(shared.dxgi_resizebuffers,8), inttohex(shared.dxgi_newresizebuffers,8),  inttohex(shared.dxgi_originalresizebuffers,8), '19');
 
 
-       // clipboard.AsText:=s.text;
-
-        //if there is a script execute it.
         if (s.count>0) and (autoassemble(s,false)=false) then
         begin
-          //on error write the script to the clipboard
-          clipboard.AsText:=s.text; //debug
+
+          clipboard.AsText:=s.text;
         end;
 
         shared.initialized:=$dbcedbce;
@@ -1783,7 +1743,7 @@ begin
 end;
 
 function safed3dhook(size: integer=16*1024*1024; hookwindow: boolean=true): TD3DHook;
-//Calls the d3dhook constructor but captures exceptions
+
 var wr: DWORD;
 begin
   if d3dhook=nil then
@@ -1796,7 +1756,7 @@ begin
   end
   else
   begin
-    if d3dhook.processid<>processid then //different process
+    if d3dhook.processid<>processid then
     begin
       d3dhook.Free;
       try
@@ -1807,9 +1767,9 @@ begin
     end
     else
     begin
-      //same process
+
       wr:=WaitForSingleObject(processhandle, 0);
-      if wr<>WAIT_TIMEOUT then //not alive anymore
+      if wr<>WAIT_TIMEOUT then
         freeandnil(d3dhook);
 
     end;

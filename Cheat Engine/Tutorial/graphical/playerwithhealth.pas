@@ -18,7 +18,7 @@ type
     fwidth: single; static;
     fheight: single; static;
     fEnemyCharged: boolean;
-    isenemy: boolean; //just to make it easier for people who want to hack this
+    isenemy: boolean;
   protected
     function getWidth:single; override;
     function getHeight:single; override;
@@ -35,12 +35,12 @@ implementation
 
 function TPlayerWithHealth.getWidth:single;
 begin
-  result:=0.2; //fwidth;
+  result:=0.2;
 end;
 
 function TPlayerWithHealth.getHeight:single;
 begin
-  result:=0.2*1.52; //height
+  result:=0.2*1.52;
 end;
 
 function TPlayerWithHealth.getTexture: integer;
@@ -55,7 +55,6 @@ begin
   else
     result:=ftexture;
 end;
-
 
 
 constructor TPlayerWithHealth.create(enemy: boolean);
@@ -76,7 +75,6 @@ begin
     glBindTexture(GL_TEXTURE_2D, ftexture);
     glActiveTexture(GL_TEXTURE0);
 
-    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_FLOAT, @pixels[0]);
 
     pp:=img.BITMAP.RawImage.Data;
 
@@ -98,7 +96,6 @@ begin
     glBindTexture(GL_TEXTURE_2D, ftextureEnemy);
     glActiveTexture(GL_TEXTURE0);
 
-    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_FLOAT, @pixels[0]);
 
     pp:=img.BITMAP.RawImage.Data;
 
@@ -121,7 +118,6 @@ begin
     glBindTexture(GL_TEXTURE_2D, ftextureEnemyCharged);
     glActiveTexture(GL_TEXTURE0);
 
-    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_FLOAT, @pixels[0]);
 
     pp:=img.BITMAP.RawImage.Data;
 
@@ -143,7 +139,7 @@ end;
 destructor TPlayerWithHealth.destroy;
 begin
   dec(instances);
-  if instances=0 then //destroy the textures
+  if instances=0 then
   begin
     glDeleteTextures(1,@ftexture);
     glDeleteTextures(1,@ftextureEnemy);

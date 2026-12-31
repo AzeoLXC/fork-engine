@@ -1,17 +1,12 @@
 unit CustomTypeHandler;
 
 {$mode delphi}
-{
-This class is used as a wrapper for different kinds of custom types
-}
+
 
 interface
 
 
-
-
-
-{$ifdef jni} //not yet implemented, but the interface is available
+{$ifdef jni}
 uses
   Classes, SysUtils, math;
 
@@ -26,7 +21,7 @@ type
   TConversionRoutine=function(data: pointer):integer; stdcall;
   TReverseConversionRoutine=procedure(i: integer; output: pointer); stdcall;
 
-//I should have used cdecl from the start
+
   TConversionRoutine2=function(data: pointer; address: ptruint):integer; cdecl;
   TReverseConversionRoutine2=procedure(i: integer; address: ptruint; output: pointer); cdecl;
 
@@ -40,11 +35,11 @@ type
   TCustomType=class
   private
     fname: string;
-    ffunctiontypename: string; //lua
+    ffunctiontypename: string;
 
     lua_bytestovaluefunctionid: integer;
     lua_valuetobytesfunctionid: integer;
-    lua_bytestovalue: string; //help string that contains the functionname so it doesn't have to build up this string at runtime
+    lua_bytestovalue: string;
     lua_valuetobytes: string;
 
 
@@ -52,15 +47,15 @@ type
     reverseroutine: pointer;
 
     currentscript: tstringlist;
-    fCustomTypeType: TCustomTypeType; //plugins set this to cttPlugin
+    fCustomTypeType: TCustomTypeType;
     fScriptUsesFloat: boolean;
     fScriptUsesCDecl: boolean;
     fScriptUsesString: boolean;
 
-    disableinfo: tobject;//Tdisableinfo;
+    disableinfo: tobject;
 
 
-    textbuffersize: integer; //size of string to pass to AA script versions
+    textbuffersize: integer;
 
     procedure unloadscript;
     procedure setName(n: string);
@@ -70,7 +65,7 @@ type
     bytesize: integer;
     preferedAlignment: integer;
 
-    //these 4 functions are just to make it easier
+
     procedure ConvertToData(f: single; output: pointer; address: ptruint); overload;
     procedure ConvertToData(i: integer; output: pointer; address: ptruint); overload;
     procedure ConvertToData(s: pchar; output: pointer; address: ptruint); overload;
@@ -91,19 +86,17 @@ type
     procedure ConvertStringToDataLua(s: pchar; output: pbytearray; address: ptruint);
 
 
-
-
     function getScript:string;
     procedure setScript(script:string; luascript: boolean=false);
     constructor CreateTypeFromAutoAssemblerScript(script: string);
     constructor CreateTypeFromLuaScript(script: string);
     destructor destroy; override;
 
-    procedure remove;  //call this instead of destroy
+    procedure remove;
     procedure showDebugInfo;
   published
     property name: string read fName write setName;
-    property functiontypename: string read ffunctiontypename write setfunctiontypename; //lua
+    property functiontypename: string read ffunctiontypename write setfunctiontypename;
     property CustomTypeType: TCustomTypeType read fCustomTypeType;
     property script: string read getScript write setScript;
     property scriptUsesFloat: boolean read fScriptUsesFloat write fScriptUsesFloat;
@@ -111,14 +104,14 @@ type
   end;
   PCustomType=^TCustomType;
 
-function GetCustomTypeFromName(name:string):TCustomType; //global function to retrieve a custom type
+function GetCustomTypeFromName(name:string):TCustomType;
 
 
 function registerCustomTypeLua(L: PLua_State): integer; cdecl;
 function registerCustomTypeAutoAssembler(L: PLua_State): integer; cdecl;
 
-var customTypes: TList; //list holding all the custom types
-//    AllIncludesCustomType: boolean;
+var customTypes: TList;
+
     MaxCustomTypeSize: integer;
 
 implementation
@@ -161,7 +154,7 @@ end;
 procedure TCustomType.setName(n: string);
 var i: integer;
 begin
-  //check if there is already a script with this name (and not this one)
+
   for i:=0 to customtypes.count-1 do
     if uppercase(TCustomType(customtypes[i]).name)=uppercase(n) then
     begin
@@ -175,7 +168,7 @@ end;
 procedure TCustomType.setfunctiontypename(n: string);
 var i: integer;
 begin
-  //check if there is already a script with this functiontype name (and not this one)
+
   for i:=0 to customtypes.count-1 do
     if uppercase(TCustomType(customtypes[i]).functiontypename)=uppercase(n) then
     begin
@@ -245,7 +238,7 @@ var f: single;
 begin
   if fScriptUsesString then exit;
 
-  if scriptUsesFloat then //convert to a float and pass that
+  if scriptUsesFloat then
   begin
     f:=i;
     i:=pdword(@f)^;
@@ -260,13 +253,13 @@ begin
   end
   else
   begin
-    //possible lua
+
     if fCustomTypeType=cttLuaScript then
       ConvertIntegerToDataLua(i, output, address);
   end;
 end;
 
-function TCustomType.ConvertDataToIntegerLua(data: pbytearray; address: ptruint): integer; //split up for speed
+function TCustomType.ConvertDataToIntegerLua(data: pbytearray; address: ptruint): integer;
 var
   L: PLua_State;
   i: integer;
@@ -284,11 +277,7 @@ begin
   end;
 
 
- // messagebox(0,'going to call rawgeti','bla',0);
   lua_rawgeti(Luavm, LUA_REGISTRYINDEX, lua_bytestovaluefunctionid);
-
-
- // messagebox(0,'after call rawgeti','bla',0);
 
 
   for i:=0 to bytesize-1 do
@@ -306,7 +295,6 @@ begin
 end;
 
 
-
 function TCustomType.ConvertDataToInteger(data: pointer; address: ptruint): integer;
 var
   i: dword;
@@ -322,14 +310,14 @@ begin
   end
   else
   begin
-    //possible lua
+
     if fCustomTypeType=cttLuaScript then
       result:=ConvertDataToIntegerLua(data, address)
     else
       result:=0;
   end;
 
-  if fScriptUsesFloat then //the result is still in float state
+  if fScriptUsesFloat then
   begin
     i:=result;
     result:=trunc(f);
@@ -338,7 +326,7 @@ end;
 
 
 procedure TCustomType.ConvertFloatToDataLua(f: single; output: pbytearray; address: ptruint);
-//I REALLY doubt anyone in their right mind would use lua to encode a float as bytes, but it's here...
+
 var
   L: PLua_State;
   r: integer;
@@ -388,9 +376,9 @@ var i: integer;
 begin
   if fScriptUsesString then exit;
 
-  i:=pdword(@f)^; //convert the f to a integer without conversion (reverseroutine takes an integer, but could be any 32-bit value really)
+  i:=pdword(@f)^;
 
-  if not scriptUsesFloat then //WHY even call this ?
+  if not scriptUsesFloat then
     i:=trunc(f);
 
   if assigned(reverseroutine) then
@@ -402,14 +390,14 @@ begin
   end
   else
   begin
-    //possible lua
+
     if fCustomTypeType=cttLuaScript then
       ConvertFloatToDataLua(f, output, address);
   end;
 end;
 
 function TCustomType.ConvertDataToFloatLua(data: PByteArray; address: ptruint): single;
-//again, why would anyone use lua for this ?
+
 var
   L: PLua_State;
   i: integer;
@@ -443,7 +431,6 @@ begin
 end;
 
 
-
 function TCustomType.ConvertDataToFloat(data: pointer; address: ptruint): single;
 var
   i: dword;
@@ -458,12 +445,12 @@ begin
     else
       i:=TConversionRoutine(routine)(data);
 
-    if not fScriptUsesFloat then //the result is in integer format ,
-      f:=i; //convert the integer to float
+    if not fScriptUsesFloat then
+      f:=i;
   end
   else
   begin
-    //possible lua
+
     if fCustomTypeType=cttLuaScript then
       f:=ConvertDataToFloatLua(data, address)
     else
@@ -474,7 +461,6 @@ begin
 end;
 
 
-//string
 function TCustomType.ConvertDataToString(data: pointer; address: ptruint): string;
 var
   output: pchar;
@@ -493,7 +479,7 @@ begin
   end
   else
   begin
-    //possible lua
+
     if fCustomTypeType=cttLuaScript then
       exit(ConvertDataToStringLua(data, address))
     else
@@ -539,7 +525,7 @@ begin
     TReverseConversionRoutineString(reverseroutine)(s, address,output)
   else
   begin
-    //possible lua
+
     if fCustomTypeType=cttLuaScript then
       ConvertStringToDataLua(s, output, address);
   end;
@@ -547,7 +533,7 @@ end;
 
 
 procedure TCustomType.ConvertStringToDataLua(s: pchar; output: pbytearray; address: ptruint);
-//I REALLY doubt anyone in their right mind would use lua to encode a float as bytes, but it's here...
+
 var
   L: PLua_State;
   r: integer;
@@ -590,7 +576,7 @@ begin
 
   {$ENDIF}
 end;
-//
+
 
 procedure TCustomType.ConvertToData(s: pchar; output: pointer; address: ptruint);
 begin
@@ -606,7 +592,6 @@ procedure TCustomType.ConvertToData(i: integer; output: pointer; address: ptruin
 begin
   ConvertIntegerToData(i, output, address);
 end;
-
 
 
 procedure TCustomType.unloadscript;
@@ -637,10 +622,9 @@ var i: integer;
   s: tstringlist;
   error:pchar;
 
-  //lua vars
+
   returncount: integer;
 
-//  templua: Plua_State;
 
   ftn,tn: pchar;
 
@@ -672,7 +656,7 @@ begin
   oldstringsize:=textbuffersize;;
 
   try
-    //if anything goes wrong the old values get set back
+
 
     if not luascript then
     begin
@@ -690,7 +674,7 @@ begin
           newScriptUsesCDecl:=false;
           newScriptUsesString:=false;
 
-          //find alloc "ConvertRoutine"
+
           for i:=0 to length(newdisableinfo.allocs)-1 do
           begin
             if uppercase(newdisableinfo.allocs[i].varname)='TYPENAME' then
@@ -726,11 +710,9 @@ begin
             newpreferedalignment:=newbytesize;
 
 
+          unloadscript;
 
-          //still here
-          unloadscript; //unload the old script
 
-          //and now set the new values
           bytesize:=newbytesize;
           textbuffersize:=newstringsize;
 
@@ -764,7 +746,7 @@ begin
     begin
       try
         lua_pop(luavm, lua_gettop(luavm));
-        if lua_dostring(luavm, pchar(script))=0 then //success, lua script loaded
+        if lua_dostring(luavm, pchar(script))=0 then
         begin
           returncount:=lua_gettop(luavm);
           if returncount<3 then
@@ -792,7 +774,7 @@ begin
         end
         else
         begin
-          //something went wrong
+
           if lua_gettop(luavm)>0 then
           begin
             error:=lua.lua_tostring(luavm,-1);
@@ -803,7 +785,7 @@ begin
       finally
         lua_pop(luavm, lua_gettop(luavm));
       end;
-      //still here so the script got loaded and passed the tests
+
 
       fCustomTypeType:=cttLuaScript;
       if currentscript=nil then
@@ -825,7 +807,7 @@ begin
   except
     on e: exception do
     begin
-      //restore the old state if there is any
+
       fname:=oldname;
       ffunctiontypename:=oldfunctiontypename;
       routine:=oldroutine;
@@ -838,8 +820,7 @@ begin
       fScriptUsesString:=oldScriptUsesString;
 
 
-
-      raise TCustomTypeException.create(e.Message); //and now raise the error
+      raise TCustomTypeException.create(e.Message);
     end;
   end;
   {$ENDIF}
@@ -854,7 +835,7 @@ begin
 
   setScript(script,true);
 
-  //still here so everything ok
+
   customtypes.Add(self);
   MaxCustomTypeSize:=max(MaxCustomTypeSize, bytesize);
 end;
@@ -868,7 +849,7 @@ begin
 
   setScript(script);
 
-  //still here so everything ok
+
   customtypes.Add(self);
 
   MaxCustomTypeSize:=max(MaxCustomTypeSize, bytesize);
@@ -879,14 +860,12 @@ var i: integer;
 begin
   unloadscript;
 
-  //remove self from array
+
   i:=customTypes.IndexOf(self);
   if i<>-1 then
     customTypes.Delete(i);
 
 
-
-  //get a new max
   MaxCustomTypeSize:=0;
   for i:=0 to customTypes.count-1 do
     MaxCustomTypeSize:=max(MaxCustomTypeSize, TCustomType(customTypes[i]).bytesize);
@@ -909,12 +888,11 @@ destructor TCustomType.destroy;
 begin
   remove;
 
-  //call destroy watchers
 
   inherited destroy;
 end;
 
-//lua
+
 function registerCustomTypeLua(L: PLua_State): integer; cdecl;
 var
   parameters: integer;
@@ -965,7 +943,7 @@ begin
       lua_pushvalue(L, 4);
       f_valuetobytes:=luaL_ref(L,LUA_REGISTRYINDEX);
 
-      //f_bytestovalue:=luaL_ref(L,LUA_REGISTRYINDEX);
+
     end
     else
     if lua_isstring(L,4) then
@@ -989,8 +967,8 @@ begin
 
     lua_pop(L, parameters);
 
-    ct:=GetCustomTypeFromName(typename); //see if one with this name altready exists.
-    if ct=nil then //if not, create it
+    ct:=GetCustomTypeFromName(typename);
+    if ct=nil then
       ct:=TCustomType.Create;
 
     ct.fCustomTypeType:=cttLuaScript;
@@ -1056,7 +1034,7 @@ begin
     end;
   end;
 
-  if parameters=3 then //old version support
+  if parameters=3 then
   begin
     ct.name:=typename;
     ct.bytesize:=bytecount;

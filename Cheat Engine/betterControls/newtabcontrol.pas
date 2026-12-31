@@ -1,6 +1,5 @@
 unit newTabControl;
 
-//ugh
 
 {$mode objfpc}{$H+}
 
@@ -54,7 +53,7 @@ begin
   c.Brush.color:=color;
   c.FillRect(dis^.rcItem);
 
-  c.Font.color:=font.color; //clWindowText;
+  c.Font.color:=font.color;
   ts:=c.TextStyle;
   ts.Alignment:=taCenter;
   ts.Layout:=tlCenter;
@@ -92,7 +91,7 @@ begin
     c.brush.color:=ColorSet.TextBackground;
     c.FillRect(c.ClipRect);
 
-    //c.pen.color:=clBlue;
+
     c.Rectangle(rect(0,0,ClientWidth,ClientHeight));
 
     c.free;

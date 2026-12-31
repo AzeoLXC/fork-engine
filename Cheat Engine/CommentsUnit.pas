@@ -13,7 +13,6 @@ uses
 
 type
 
-  { TComments }
 
   TComments = class(TForm)
     Memo1: TMemo;
@@ -30,12 +29,12 @@ type
     procedure Panel1Resize(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   private
-    { Private declarations }
+
     {$ifdef windows}
     procedure WMGetMinMaxInfo(var Message: TMessage); message WM_GETMINMAXINFO;
     {$endif}
   public
-    { Public declarations }
+
   end;
 
 var
@@ -48,7 +47,7 @@ uses LuaHandler, MainUnit;
 {$ifdef windows}
 procedure TComments.WMGetMinMaxInfo(var Message: TMessage);
 var MMInfo: ^MINMAXINFO;
-begin //the constraint function of the form behaves weird when draging from the top or left side, so I have to do this myself.
+begin
   MMInfo:=pointer(message.LParam);
   MMInfo.ptMinTrackSize:=point(300,240);
 end;
@@ -98,7 +97,7 @@ begin
   if (memo1.Lines.Count>0) then
     mainform.Commentbutton.font.style:=mainform.Commentbutton.font.style+[fsBold]
   else
-    mainform.Commentbutton.font.style:=mainform.Commentbutton.font.style-[fsBold]  
+    mainform.Commentbutton.font.style:=mainform.Commentbutton.font.style-[fsBold]
 end;
 
 initialization

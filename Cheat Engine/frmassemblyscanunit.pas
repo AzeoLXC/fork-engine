@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmAssemblyScan }
 
   TfrmAssemblyScan = class(TForm)
     btnOk: TButton;
@@ -25,9 +24,9 @@ type
     procedure btnOkClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     startaddress: ptruint;
     stopaddress: ptruint;
   end;
@@ -40,7 +39,6 @@ uses LCLType, LCLIntf;
 
 {$R *.lfm}
 
-{ TfrmAssemblyScan }
 
 procedure TfrmAssemblyScan.btnOkClick(Sender: TObject);
 begin
@@ -57,7 +55,7 @@ begin
   end;
 
   if startaddress>stopaddress then
-  begin  //xor swap
+  begin
     startaddress:=startaddress xor stopaddress;
     stopaddress:=stopaddress xor startaddress;
     startaddress:=startaddress xor stopaddress;
@@ -72,8 +70,8 @@ var DC: hDC;
 begin
   if processhandler.is64bit then
   begin
-    //init just once if needed
-    if (edtto.Text = '') or (edtfrom.Text = '') then   // if not initialized
+
+    if (edtto.Text = '') or (edtfrom.Text = '') then
      begin
         edtto.text:='7FFFFFFFFFFFFFFF';
         edtfrom.Text:='0000000000000000';
@@ -81,8 +79,8 @@ begin
   end
   else
   begin
-    //init just once if needed
-    if (edtto.Text = '') or (edtfrom.Text = '') then   // if not initialized
+
+    if (edtto.Text = '') or (edtfrom.Text = '') then
     begin
        edtto.text:='7FFFFFFF';
        edtfrom.Text:='00000000';

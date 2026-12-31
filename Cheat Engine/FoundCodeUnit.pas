@@ -62,7 +62,7 @@ end;
 
 type
 
-  { TFoundCodeDialog }
+
   TFoundCodeDialog=class;
 
   {$ifdef windows}
@@ -138,7 +138,7 @@ type
     procedure Copyselectiontoclipboard1Click(Sender: TObject);
     procedure timerEntryInfoUpdateTimer(Sender: TObject);
   private
-    { Private declarations }
+
     loadedPosition: boolean;
     setcountwidth: boolean;
     fdebuggerinterfacewatchid: integer;
@@ -146,7 +146,7 @@ type
     dbvmwatchpollthread: TDBVMWatchPollThread;
     {$endif}
 
-    usedmiFindWhatAccesses: boolean; //debug
+    usedmiFindWhatAccesses: boolean;
 
     countsortdirection: integer;
     addresssortdirection: integer;
@@ -157,7 +157,7 @@ type
     procedure setdebuggerinterfacewatchid(id: integer);
     procedure ChangedAddressClose(Sender: TObject; var CloseAction: TCloseAction);
   public
-    { Public declarations }
+
     addresswatched: ptruint;
     useexceptions: boolean;
     usesdebugregs: boolean;
@@ -167,12 +167,12 @@ type
 
 
     addRecord_Address: ptruint;
-    iptlog: pointer; //do not free this.  owned by the debugthreadhandler
+    iptlog: pointer;
     iptlogsize: integer;
     breakpoint: pointer;
 
-    seenAddressListCS: TCriticalSection; //should only be accessed by the debugger thread, but just in case...
-    seenAddressList: TMap; //list for the debugger thread to determine if it should be added to the list
+    seenAddressListCS: TCriticalSection;
+    seenAddressList: TMap;
 
     procedure AddRecord;
     procedure setChangedAddressCount(address :ptruint);
@@ -184,8 +184,6 @@ resourcestring
   strClose='Close';
   rsFCThesWillSetASiftwareBreakpointInt3OnEverySingleOpcodeEtc = 'This will set a Software Breakpoint (int3) on every single opcode that will be reported here. Are you sure ?';
 
-//var
-//  FoundCodeDialog: TFoundCodeDialog;
 
 implementation
 
@@ -193,7 +191,6 @@ uses CEFuncProc, CEDebugger,debughelper, debugeventhandler, MemoryBrowserFormUni
      MainUnit,kerneldebugger, AdvancedOptionsUnit ,formFoundcodeListExtraUnit,
      MainUnit2, ProcessHandlerUnit, Globals, Parsers, DBK32functions, symbolhandler,
      DebuggerInterfaceAPIWrapper, DBVMDebuggerInterface, breakpointtypedef;
-
 
 
 {$IFDEF windows}
@@ -214,14 +211,11 @@ begin
       i:=dbvm_watch_retrievelog(id, results, size);
       if i=0 then
       begin
-      //  OutputDebugString('TDBVMWatchPollThread returned 0');
-      //  OutputDebugString('results^.numberOfEntries='+inttostr(results^.numberOfEntries));
-      //  OutputDebugString('results^.maxSize='+inttostr(results^.maxSize));
 
-        //process data
+
         if results^.numberOfEntries>0 then
         begin
-      //    OutputDebugString('calling addEntriesToList');
+
           synchronize(addEntriesToList);
           sleep(10);
         end
@@ -231,8 +225,8 @@ begin
       else
       if i=2 then
       begin
-        //not enough memory. Allocate twice the needed amount
-     //   outputdebugstring(inttostr(resultsize)+' is too small for the buffer. It needs to be at least '+inttostr(size));
+
+
         freememandnil(results);
 
 
@@ -240,7 +234,7 @@ begin
         getmem(results, resultsize);
         zeromemory(results,resultsize);
 
-        continue; //try again, no sleep
+        continue;
       end else
       begin
         outputdebugstring('dbvm_watch_retrievelog returned '+inttostr(i)+' which is not supported');
@@ -330,13 +324,13 @@ begin
       address:=basicinfo.RIP;
       outputdebugstring('testing entry '+inttostr(i)+'('+inttohex(address,8)+') - basicinfo.Count='+inttostr(basicinfo.Count+1));
 
-      //check if this address is inside the list
+
       skip:=false;
       for j:=0 to fcd.foundcodelist.Items.Count-1 do
       begin
         if TCodeRecord(fcd.foundcodelist.Items[j].data).address=address then
         begin
-          //it's already in the list
+
           if fcd.multiplerip=false then
           begin
             OutputDebugString(inttostr(j)+':Already in the list');
@@ -348,7 +342,7 @@ begin
           end
           else
           begin
-            //check the other registers
+
             if (basicinfo.RAX=TCodeRecord(fcd.foundcodelist.Items[j].data).dbvmcontextbasic^.RAX) and
                (basicinfo.RBX=TCodeRecord(fcd.foundcodelist.Items[j].data).dbvmcontextbasic^.RBX) and
                (basicinfo.RCX=TCodeRecord(fcd.foundcodelist.Items[j].data).dbvmcontextbasic^.RCX) and
@@ -390,20 +384,19 @@ begin
       coderecord.dbvmcontextbasic^:=basicinfo;
 
 
-
       outputdebugstring('created coderecord and  dbvmcontextbasic');
 
       case results^.entryType of
 
-        0: ; //already done
+        0: ;
 
-        1: //extended
+        1:
         begin
           copymemory(@c^.{$ifdef cpu64}FltSave{$else}ext{$endif}, @extended^[i].fpudata, sizeof(c^.{$ifdef cpu64}FltSave{$else}ext{$endif}));
 
         end;
 
-        2: //basic with stack
+        2:
         begin
           coderecord.stack.savedsize:=4096;
           getmem(coderecord.stack.stack, 4096);
@@ -411,7 +404,7 @@ begin
           copymemory(coderecord.stack.stack, @basics^[i].stack[0], 4096);
         end;
 
-        3: //extended with stack
+        3:
         begin
           copymemory(@c^.{$ifdef cpu64}FltSave{$else}ext{$endif}, @extendeds^[i].fpudata, sizeof(c^.{$ifdef cpu64}FltSave{$else}ext{$endif}));
           coderecord.stack.savedsize:=4096;
@@ -422,7 +415,7 @@ begin
 
         else
         begin
-          //error
+
           outputdebugstring('unexpected type');
           freememandnil(coderecord.dbvmcontextbasic);
           freeandnil(coderecord);
@@ -449,7 +442,7 @@ begin
       coderecord.LastDisassembleData:=ldi;
       coderecord.hitcount:=coderecord.dbvmcontextbasic^.Count;
 
-      //make compatible with older code:
+
       OutputDebugString('setting up compatibility context');
 
       c^.{$ifdef cpu64}Rax{$else}Eax{$endif}:=coderecord.dbvmcontextbasic^.RAX;
@@ -531,17 +524,15 @@ begin
 
   if ReadProcessMemory(processhandle, pointer(base), stack.stack, savedStackSize, stack.savedsize)=false then
   begin
-    //for some reason this sometimes returns 0 bytes read even if some of the bytes are readable.
+
     stack.savedsize:=4096-(base mod 4096);
     ReadProcessMemory(processhandle, pointer(base), stack.stack, stack.savedsize, stack.savedsize);
   end;
 end;
 
 procedure TFoundCodeDialog.AddRecord;
-{
-Invoked by the debugger thread
-It takes the data from the current thread and stores it in the processlist
-}
+
+
 var currentthread: TDebugThreadHandler;
   opcode: string;
   ldi: TLastDisassembleData;
@@ -559,7 +550,7 @@ begin
   currentthread:=debuggerthread.CurrentThread;
   address:=addRecord_Address;
 
-  //disassemble to get the opcode and size
+
   address2:=address;
   d:=TDisassembler.Create;
   opcode:=d.disassemble(address2,desc);
@@ -572,7 +563,7 @@ begin
   coderecord.size:=address2-address;
   coderecord.opcode:=opcode;
   coderecord.description:=desc;
-  coderecord.context:=currentthread.context;  //this makes a copy, so no worries about pointers
+  coderecord.context:=currentthread.context;
   coderecord.LastDisassembleData:=ldi;
   coderecord.savestack;
   coderecord.hitcount:=1;
@@ -593,7 +584,7 @@ begin
   try
     seenAddressList.Add(address, coderecord);
   except
-    //should NEVER happen as AddRecord is only called when it's not in the list, but just to be sure...
+
   end;
   seenAddressListCS.Leave;
 
@@ -602,8 +593,8 @@ begin
   li.SubItems.add(opcode);
   li.data:=coderecord;
 
-  if miFindWhatAccesses.Checked then //add it
-    coderecord.formChangedAddresses:=debuggerthread.FindWhatCodeAccesses(address, self);  //ffffffuuuuuuuuuu. Rebuild again
+  if miFindWhatAccesses.Checked then
+    coderecord.formChangedAddresses:=debuggerthread.FindWhatCodeAccesses(address, self);
 
   debuggerthread.guiupdate:=true;
 end;
@@ -660,7 +651,7 @@ begin
   for i:=0 to foundcodelist.Items.Count-1 do
     if TCodeRecord(foundcodelist.Items[i].data).address=address then
     begin
-      //increase the counter
+
       inc(TCodeRecord(foundcodelist.Items[i].data).diffcount);
       FoundcodeList.items[i].caption:=inttostr(TCodeRecord(foundcodelist.Items[i].data).hitcount)+' ('+inttostr(TCodeRecord(foundcodelist.Items[i].data).diffcount)+')';
       exit;
@@ -729,7 +720,6 @@ begin
     minfo.lines.add('Last seen:'+TimeToStr(coderecord.lastSeen));
 
 
-
   finally
     minfo.lines.EndUpdate;
   end;
@@ -765,13 +755,12 @@ var
     firstchar: string;
 
 
-
     w: integer;
 
     FormFoundCodeListExtra: TFormFoundCodeListExtra;
 
-    ew: trect; //extra window rect
-    cw: trect; //changed address window rect
+    ew: trect;
+    cw: trect;
 
     offset: integer;
 
@@ -796,13 +785,9 @@ begin
     coderecord:=TCodeRecord(foundcodelist.items[itemindex].data);
     if coderecord.formChangedAddresses<>nil then
     begin
-      if not coderecord.formChangedAddresses.visible then //override userdefined positioning
+      if not coderecord.formChangedAddresses.visible then
       begin
-        //LCLIntf.GetWindowRect(coderecord.formChangedAddresses.handle, cw);
-        //LCLIntf.GetWindowRect(FormFoundCodeListExtra.handle, ew);
 
-        //coderecord.formChangedAddresses.left:=(ew.Left-(cw.Right-cw.left));
-        //coderecord.formChangedAddresses.top:=FormFoundCodeListExtra.top;
 
       end;
 
@@ -868,9 +853,6 @@ begin
     freeandnil(d);
 
 
-
-    //convert disassembled strings to address+opcode only (no bytes)
-    //xxxxxxxx - xx xx xx - opcode
     temp:=copy(disassembled[1].s,pos('-',disassembled[1].s)+2,length(disassembled[1].s));
     temp:=copy(temp,pos('-',temp)+2,length(temp));
     disassembled[1].s:=copy(disassembled[1].s,1,pos('-',disassembled[1].s))+' '+temp;
@@ -890,7 +872,6 @@ begin
     temp:=copy(disassembled[5].s,pos('-',disassembled[5].s)+2,length(disassembled[5].s));
     temp:=copy(temp,pos('-',temp)+2,length(temp));
     disassembled[5].s:=copy(disassembled[5].s,1,pos('-',disassembled[5].s))+' '+temp;
-
 
 
     with FormFoundCodeListExtra do
@@ -917,9 +898,6 @@ begin
       while pnlRegisters.ControlCount>0 do
         pnlRegisters.Controls[0].Destroy;
 
-      //controlsPerLine:
-      //9 - 8 digit registers = 3 controls/line  (3 rows)  (3x3)      (24 digits/row)
-      //16 - 16 digit registers = registers = 5
 
       gplist:=coderecord.contexthandler.getGeneralPurposeRegisters;
       if gplist<>nil then
@@ -936,230 +914,10 @@ begin
         end;
       end;
       EndFormUpdate;
-     (*
-      if processhandler.SystemArchitecture=archarm then
-      begin
-        formfoundcodelistextra.label17.caption:='';
 
-        if processhandler.is64Bit then
-        begin
-          //just start from scratch
-          while pnlRegisters.ControlCount>0 do
-            pnlRegisters.Controls[0].Destroy;
 
-          pnlRegisters.ChildSizing.ControlsPerLine:=6;
-
-          for i:=0 to 30 do
-          begin
-            lbl:=tlabel.create(FormFoundCodeListExtra);
-            lbl.Caption:=format('X%d=%.8x',[i,coderecord.arm64context.regs.X[i]]);
-            lbl.parent:=pnlRegisters;
-            lbl.OnMouseDown:=registerMouseDown;
-            lbl.OnDblClick:=RegisterDblClick;
-          end;
-
-          lbl:=tlabel.create(FormFoundCodeListExtra);
-          lbl.Caption:=format('SP=%.8x',[coderecord.arm64context.SP]);
-          lbl.parent:=pnlRegisters;
-          lbl.OnMouseDown:=registerMouseDown;
-          lbl.OnDblClick:=RegisterDblClick;
-
-          lbl:=tlabel.create(FormFoundCodeListExtra);
-          lbl.Caption:=format('PC=%.8x',[coderecord.arm64context.PC]);
-          lbl.parent:=pnlRegisters;
-          lbl.OnMouseDown:=registerMouseDown;
-          lbl.OnDblClick:=RegisterDblClick;
-
-          lbl:=tlabel.create(FormFoundCodeListExtra);
-          lbl.Caption:=format('PSTATE=%.8x',[coderecord.arm64context.PSTATE]);
-          lbl.parent:=pnlRegisters;
-          lbl.OnMouseDown:=registerMouseDown;
-          lbl.OnDblClick:=RegisterDblClick;
-        end
-        else
-        begin
-          //repurpose the x86 32-bit labels
-          lblRAX.caption:=' R0='+IntToHex(coderecord.armcontext.R0,8);
-          lblRDX.caption:=' R1='+IntToHex(coderecord.armcontext.R1,8);
-          lblRBP.caption:=' R2='+IntToHex(coderecord.armcontext.R2,8);
-          lblRBX.caption:=' R3='+IntToHex(coderecord.armcontext.R3,8);
-          lblRSI.caption:=' R4='+IntToHex(coderecord.armcontext.R4,8);
-          lblRSP.caption:=' R5='+IntToHex(coderecord.armcontext.R5,8);
-          lblRCX.caption:=' R6='+IntToHex(coderecord.armcontext.R6,8);
-          lblRDI.caption:=' R7='+IntToHex(coderecord.armcontext.R7,8);
-          lblRIP.caption:=' R8='+IntToHex(coderecord.armcontext.R8,8);
-
-          lblR9:=tlabel.Create(FormFoundCodeListExtra);
-          lblR9.caption:=' R9='+IntToHex(coderecord.armcontext.R9,8);
-          lblR9.parent:=pnlRegisters;
-          lblR9.OnMouseDown:=registerMouseDown;
-          lblR9.OnDblClick:=RegisterDblClick;
-
-          lblR10:=tlabel.Create(FormFoundCodeListExtra);
-          lblR10.caption:='R10='+IntToHex(coderecord.armcontext.R10,8);
-          lblR10.parent:=pnlRegisters;
-          lblR10.OnMouseDown:=registerMouseDown;
-          lblR10.OnDblClick:=RegisterDblClick;
-
-          lblR11:=tlabel.Create(FormFoundCodeListExtra);
-          lblR11.caption:=' FP='+IntToHex(coderecord.armcontext.FP,8);
-          lblR11.parent:=pnlRegisters;
-          lblR11.OnMouseDown:=registerMouseDown;
-          lblR11.OnDblClick:=RegisterDblClick;
-                  //new row
-          lblR12:=tlabel.Create(FormFoundCodeListExtra);
-          lblR12.caption:=' IP='+IntToHex(coderecord.armcontext.IP,8);
-          lblR12.parent:=pnlRegisters;
-          lblR12.OnMouseDown:=registerMouseDown;
-          lblR12.OnDblClick:=RegisterDblClick;
-
-          lblR13:=tlabel.Create(FormFoundCodeListExtra);
-          lblR13.caption:=' SP='+IntToHex(coderecord.armcontext.SP,8);
-          lblR13.parent:=pnlRegisters;
-          lblR13.OnMouseDown:=registerMouseDown;
-          lblR13.OnDblClick:=RegisterDblClick;
-
-          lblR14:=tlabel.Create(FormFoundCodeListExtra);
-          lblR14.caption:=' LR='+IntToHex(coderecord.armcontext.LR,8);
-          lblR14.parent:=pnlRegisters;
-          lblR14.OnMouseDown:=registerMouseDown;
-          lblR14.OnDblClick:=RegisterDblClick;
-          //new line
-
-          lblR15:=tlabel.Create(FormFoundCodeListExtra);
-          lblR15.caption:=' PC='+IntToHex(coderecord.armcontext.PC,8);
-          lblR15.parent:=pnlRegisters;
-          lblR15.OnMouseDown:=registerMouseDown;
-          lblR15.OnDblClick:=RegisterDblClick;
-
-          lblR16:=tlabel.Create(FormFoundCodeListExtra);
-          lblR16.caption:=' CPSR='+IntToHex(coderecord.armcontext.CPSR,8);
-          lblR16.parent:=pnlRegisters;
-          lblR16.OnMouseDown:=registerMouseDown;
-          lblR16.OnDblClick:=RegisterDblClick;
-
-          lblR17:=tlabel.Create(FormFoundCodeListExtra);
-          lblR17.caption:=' ORIG_R0='+IntToHex(coderecord.armcontext.ORIG_R0,8);
-          lblR17.parent:=pnlRegisters;
-          lblR17.OnMouseDown:=registerMouseDown;
-          lblR17.OnDblClick:=RegisterDblClick;
-        end;
-        {Constraints.MinHeight:=panel6.top+(lblR17.top+lblR17.height)+16+panel5.height;
-        if height<Constraints.MinHeight then
-          height:=Constraints.MinHeight;   }
-      end
-      else *)
       begin
 
-
-        (*
-
-        lblRAX.caption:=firstchar+'AX='+IntToHex(coderecord.context.{$ifdef cpu64}Rax{$else}Eax{$endif},8);
-        lblRBX.caption:=firstchar+'BX='+IntToHex(coderecord.context.{$ifdef cpu64}Rbx{$else}Ebx{$endif},8);
-        lblRCX.caption:=firstchar+'CX='+IntToHex(coderecord.context.{$ifdef cpu64}Rcx{$else}Ecx{$endif},8);
-        lblRDX.caption:=firstchar+'DX='+IntToHex(coderecord.context.{$ifdef cpu64}Rdx{$else}Edx{$endif},8);
-        lblRSI.caption:=firstchar+'SI='+IntToHex(coderecord.context.{$ifdef cpu64}Rsi{$else}Esi{$endif},8);
-        lblRDI.caption:=firstchar+'DI='+IntToHex(coderecord.context.{$ifdef cpu64}Rdi{$else}Edi{$endif},8);
-        lblRSP.caption:=firstchar+'SP='+IntToHex(coderecord.context.{$ifdef cpu64}Rsp{$else}Esp{$endif},8);
-        lblRBP.caption:=firstchar+'BP='+IntToHex(coderecord.context.{$ifdef cpu64}Rbp{$else}Ebp{$endif},8);
-        lblRIP.caption:=firstchar+'IP='+IntToHex(coderecord.context.{$ifdef cpu64}Rip{$else}Eip{$endif},8);
-
-        {$ifdef cpu64}
-        if processhandler.is64bit then
-        begin
-          pnlRegisters.ChildSizing.ControlsPerLine:=5;
-
-          lblR8:=tlabel.Create(FormFoundCodeListExtra);
-          lblR8.caption:=' R8='+IntToHex(coderecord.context.r8,8);
-          lblR8.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR8.OnMouseDown:=registerMouseDown;
-          lblR8.OnDblClick:=RegisterDblClick;
-          lblR8.Align:=lblrcx.Align;
-          lblR8.Color:=lblRAX.Color;
-          lblR8.Name:='lblR8';
-
-
-
-          lblR9:=tlabel.Create(FormFoundCodeListExtra);
-          lblR9.caption:=' R9='+IntToHex(coderecord.context.r9,8);
-          lblR9.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR9.OnMouseDown:=registerMouseDown;
-          lblR9.OnDblClick:=RegisterDblClick;
-          lblR9.Align:=lblrcx.Align;
-          lblR9.Color:=lblRAX.Color;
-
-
-          lblR10:=tlabel.Create(FormFoundCodeListExtra);
-          lblR10.caption:='R10='+IntToHex(coderecord.context.r10,8);
-          lblR10.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR10.OnMouseDown:=registerMouseDown;
-          lblR10.OnDblClick:=RegisterDblClick;
-          lblR10.Align:=lblrcx.Align;
-          lblR10.Color:=lblRAX.Color;
-
-
-          lblR11:=tlabel.Create(FormFoundCodeListExtra);
-          lblR11.caption:='R11='+IntToHex(coderecord.context.r11,8);
-          lblR11.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR11.OnMouseDown:=registerMouseDown;
-          lblR11.OnDblClick:=RegisterDblClick;
-          lblR11.Align:=lblrcx.Align;
-          lblR11.Color:=lblRAX.Color;
-
-
-          lblR12:=tlabel.Create(FormFoundCodeListExtra);
-          lblR12.caption:='R12='+IntToHex(coderecord.context.r12,8);
-          lblR12.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR12.OnMouseDown:=registerMouseDown;
-          lblR12.OnDblClick:=RegisterDblClick;
-          lblR12.Align:=lblrcx.Align;
-          lblR12.Color:=lblRAX.Color;
-
-
-          lblR13:=tlabel.Create(FormFoundCodeListExtra);
-          lblR13.caption:='R13='+IntToHex(coderecord.context.r13,8);
-          lblR13.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR13.OnMouseDown:=registerMouseDown;
-          lblR13.OnDblClick:=RegisterDblClick;
-          lblR13.Align:=lblrcx.Align;
-          lblR13.Color:=lblRAX.Color;
-
-
-          lblR14:=tlabel.Create(FormFoundCodeListExtra);
-          lblR14.caption:='R14='+IntToHex(coderecord.context.r14,8);
-          lblR14.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR14.OnMouseDown:=registerMouseDown;
-          lblR14.OnDblClick:=RegisterDblClick;
-          lblR14.Align:=lblrcx.Align;
-          lblR14.Color:=lblRAX.Color;
-
-
-
-          lblR15:=tlabel.Create(FormFoundCodeListExtra);
-          lblR15.caption:='R15='+IntToHex(coderecord.context.r15,8);
-          lblR15.parent:=FormFoundCodeListExtra.pnlRegisters;
-          lblR15.OnMouseDown:=registerMouseDown;
-          lblR15.OnDblClick:=RegisterDblClick;
-          lblR15.Align:=lblrcx.Align;
-          lblR15.Color:=lblRAX.Color;
-
-          if (currentdebuggerinterface is TDBVMDebugInterface) and (coderecord.context.P2Home<>0) then
-          begin
-            lblR16:=tlabel.Create(FormFoundCodeListExtra);
-            lblR16.caption:=' CR3='+IntToHex(coderecord.context.P2Home,8);
-            lblR16.parent:=FormFoundCodeListExtra.pnlRegisters;
-            lblR16.OnMouseDown:=registerMouseDown;
-            lblR16.OnDblClick:=RegisterDblClick;
-            lblR16.Align:=lblrcx.Align;
-            lblR16.Color:=lblRAX.Color;
-          end;
-
-          lblRBP.BringToFront;
-          lblRSP.BringToFront;
-          lblRIP.BringToFront;
-        end;
-        {$endif}
-        *)
 
         if coderecord.dbvmcontextbasic<>nil then
         begin
@@ -1177,8 +935,6 @@ begin
       label6.Caption:=coderecord.description;
     end;
 
-    //parse the disassembled[3] string to help the user find the pointer
-    //first find the [xxx]
 
     temp:=lowercase(copy(disassembled[3].s,pos('[',disassembled[3].s)+1,(pos(']',disassembled[3].s)-1)-(pos('[',disassembled[3].s))));
     firstchar:=lowercase(firstchar);
@@ -1187,12 +943,11 @@ begin
 
     if temp<>'' then
     begin
-      //parse
-      //find the biggest value, registers or exact value
+
 
       if ((coderecord.LastDisassembleData.modrmValueType=dvtValue) and (coderecord.LastDisassembleData.hasSib=false)) then
       begin
-        //only a value and no sib (the sib part can get messed up if it's a read)
+
 
         offset:=integer(coderecord.LastDisassembleData.modrmValue);
 
@@ -1203,8 +958,8 @@ begin
       begin
         if processhandler.SystemArchitecture=archX86 then
         begin
-          //todo: contexthandler lookups
-          //try the old code (coderecord.context is
+
+
           if pos(firstchar+'ax',temp)>0 then maxregistervalue:=MaxX(maxregistervalue, pcontext(coderecord.context)^.{$ifdef cpu64}Rax{$else}Eax{$endif});
           if pos(firstchar+'bx',temp)>0 then maxregistervalue:=MaxX(maxregistervalue, pcontext(coderecord.context)^.{$ifdef cpu64}Rbx{$else}Ebx{$endif});
           if pos(firstchar+'cx',temp)>0 then maxregistervalue:=MaxX(maxregistervalue, pcontext(coderecord.context)^.{$ifdef cpu64}Rcx{$else}Ecx{$endif});
@@ -1227,23 +982,19 @@ begin
           end;
           {$endif}
 
-          //the offset is always at the end, so read from back to front
-          //todo: use addresswatched
-
-
 
           temp2:='';
           for i:=length(temp) downto 1 do
             if temp[i] in ['0'..'9','a'..'f'] then temp2:=temp[i]+temp2 else break;
 
-          if temp2<>'' then //I know this isn't completely correct e.g: [eax*4] but even then the 4 will NEVER be bigger than eax (unless it's to cause a crash)
+          if temp2<>'' then
           begin
             p:=StrToQWordEx('$'+temp2);
             if p>maxregistervalue then maxregistervalue:=p;
           end;
 
           formfoundcodelistextra.probably:=maxregistervalue;
-        end;  //todo: arm
+        end;
       end;
     end else formfoundcodelistextra.label17.caption:='';
 
@@ -1338,7 +1089,6 @@ begin
   end;
 
 
-
   FoundCodeList.Clear;
   timerEntryInfoUpdate.Enabled:=false;
 
@@ -1392,7 +1142,7 @@ var
   x: array of integer;
 begin
   if miFindWhatAccesses.Checked then
-    miFindWhatAccesses.Click; //unchecks it
+    miFindWhatAccesses.Click;
 
 
   if btnOK.caption=strStop then
@@ -1400,10 +1150,9 @@ begin
       debuggerthread.CodeFinderStop(self);
 
 
-
   if breakpoint<>nil then
   begin
-    action:=caHide; //don't free. Only when the breakpoint is fully gone free it
+    action:=caHide;
     dec(pbreakpoint(breakpoint)^.referencecount);
   end
   else
@@ -1414,7 +1163,7 @@ begin
   saveformposition(self,x);
 
   try
-    //rename so that the next created dialog can have this name
+
     self.name:=self.name+'_tobedeleted'+inttohex(random(65535),4)+inttohex(random(65535),4)+inttohex(random(65535),4)+inttohex(random(65535),4)+'_'+inttohex(GetTickCount64,1);
   except
   end;
@@ -1441,12 +1190,12 @@ begin
       begin
         coderecord:=TcodeRecord(foundcodelist.items[j].data);
         codelength:=coderecord.size;
-        //add it to the codelist
+
 
         try
           advancedoptions.AddToCodeList(coderecord.address,coderecord.size,false, foundcodelist.SelCount>1);
         except
-          //already in the list, undo
+
         end;
 
         for i:=0 to AdvancedOptions.count-1 do
@@ -1569,17 +1318,7 @@ begin
 
     addinfo(coderecord);
 
-    {
-    for i:=0 to FoundCodeList.Items.Count-1 do
-    begin
-      if foundcodelist.items[i].Selected then
-      begin
-        coderecord:=TCodeRecord(foundcodelist.items[i].data);
-        addinfo(coderecord);
-      end;
-    end;   }
 
-    //minfo.VertScrollBar.Position:=0;
     minfo.SelStart:=0;
     minfo.SelLength:=0;
   end
@@ -1620,7 +1359,7 @@ begin
   begin
     if MessageDlg(rsFCThesWillSetASiftwareBreakpointInt3OnEverySingleOpcodeEtc,mtWarning, [mbyes,mbno],0)=mryes then
     begin
-      //go through all existing entries and set a FindWhatCodeAccesses bp
+
       for i:=0 to FoundCodeList.Items.Count-1 do
       begin
         coderecord:=TCodeRecord(foundcodelist.items[i].data);
@@ -1628,7 +1367,7 @@ begin
         coderecord.formChangedAddresses:=debuggerthread.FindWhatCodeAccesses(coderecord.address, self);
       end;
 
-      if FoundCodeList.Column[0].Width<FoundCodeList.Canvas.TextWidth('9999 (8)') then //make sure it's displayed
+      if FoundCodeList.Column[0].Width<FoundCodeList.Canvas.TextWidth('9999 (8)') then
         FoundCodeList.Column[0].Width:=FoundCodeList.Canvas.TextWidth('9999 (8)');
     end
     else
@@ -1636,14 +1375,14 @@ begin
   end
   else
   begin
-    //deactivate all bp's
-    //go through bplist and remove all bp's
+
+
     for i:=0 to FoundCodeList.Items.Count-1 do
     begin
       coderecord:=TCodeRecord(foundcodelist.items[i].data);
       if coderecord.formChangedAddresses<>nil then
       begin
-        coderecord.formChangedAddresses.Close; //brings reference count to 0, so will autodestroy
+        coderecord.formChangedAddresses.Close;
         coderecord.formChangedAddresses:=nil;
       end;
     end;
@@ -1720,7 +1459,7 @@ begin
       if updateAddressString and (c.addressString='') then
         c.addressString:=symhandler.getNameFromAddress(c.address);
 
-      if gettickcount64-starttime>250 then updateAddressString:=false; //next time better
+      if gettickcount64-starttime>250 then updateAddressString:=false;
 
       if miFindWhatAccesses.checked or (TCodeRecord(foundcodelist.Items[i].data).diffcount<>0) then
         news:=inttostr(c.hitcount)+' ('+inttostr(TCodeRecord(foundcodelist.Items[i].data).diffcount)+')'

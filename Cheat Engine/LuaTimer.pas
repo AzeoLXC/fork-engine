@@ -44,7 +44,7 @@ begin
   begin
     if lua_isinteger(L,1) then
     begin
-      if lua_isfunction(L,2) then  //run once timer
+      if lua_isfunction(L,2) then
       begin
         interval:=lua_tointeger(L,1);
 
@@ -55,7 +55,7 @@ begin
         LuaCaller_setMethodProperty(L, m, 'TNotifyEvent', 2);
         t.OnTimer:=tnotifyevent(m);
 
-        luaclass_newClass(L,t); //will selfdestruct when done
+        luaclass_newClass(L,t);
         t.enabled:=true;
         exit(1);
       end;

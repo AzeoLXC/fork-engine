@@ -2,10 +2,6 @@ unit PEInfounit;
 
 {$MODE Delphi}
 
-{
-Changed title from PE info to Portable Executable (PE) info. I have this feeling
-that 'some people' (idiots) would not understand that it isn't a packet editor
-}
 
 interface
 
@@ -23,7 +19,6 @@ uses
 
 type
 
-  { TfrmPEInfo }
 
   TfrmPEInfo = class(TForm)
     GroupBox2: TGroupBox;
@@ -61,7 +56,7 @@ type
     procedure Button1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
     memorycopy: pbytearray;
     memorycopysize: dword;
     modulebase: dword;
@@ -70,7 +65,7 @@ type
 
     procedure ParseFile(loaded: boolean);
   public
-    { Public declarations }
+
 
   end;
 
@@ -319,11 +314,7 @@ begin
 end;
 
 procedure TfrmPEInfo.ParseFile(loaded: boolean);
-{
-This will parse the memorycopy and fill in the all data
-params:
-  Loaded: Determines if the memory copy is from when it has been loaded or on file (IAT filled in, relocations done, etc...)
-}
+
 
 {$IFDEF windows}
 var MZheader: ttreenode;
@@ -345,8 +336,6 @@ var MZheader: ttreenode;
     ImageCLRRuntimeDirectory: PImageCLRRuntimeDirectory;
 
 
-
-
     sFileType,sCharacteristics, sType: string;
     i, j, k: integer;
     maxaddress: ptrUint;
@@ -354,8 +343,7 @@ var MZheader: ttreenode;
     importaddress: PtrUInt;
     importfunctionname: string;
     importmodulename: string;
-    //ignore: dword;
-    //correctprotection: dword;
+
 
     basedifference: ptrUint;
     basedifference64: INT64;
@@ -388,7 +376,6 @@ begin
 
     if PImageDosHeader(memorycopy)^.e_magic<>IMAGE_DOS_SIGNATURE then
       raise exception.Create(rsThisIsNotAValidImage);
-
 
 
     MZheader:=PEItv.Items.Add(nil,rsPEMzHeader);
@@ -540,12 +527,12 @@ begin
 
     if loaded then
     begin
-      //in memory
+
       loadedmodule:=memorycopy;
 
       if is64bit then
       begin
-        //no use in 5.4- , but let's do it anyhow
+
         basedifference:=ptrUint(loadedmodule)-PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.ImageBase;
         basedifference64:=UINT64(ptrUint(loadedmodule))-PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.ImageBase;
       end
@@ -557,7 +544,7 @@ begin
     end
     else
     begin
-      //from a file
+
       loadedmodule:=virtualalloc(nil,maxaddress, MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE);
       if loadedmodule=nil then raise exception.create(rsPEFailureAtAllocationMemory);
       ZeroMemory(loadedmodule,maxaddress);
@@ -567,13 +554,6 @@ begin
       begin
         CopyMemory(@loadedmodule[ImageSectionHeader.VirtualAddress], @memorycopy[ImageSectionHeader.PointerToRawData], ImageSectionHeader.SizeOfRawData);
 
-     //determine the correct protection
-     //   correctprotection:=0;
-
-     //   VirtualProtect(@ImageSectionHeader[ImageSectionHeader.VirtualAddress], ImageSectionHeader.SizeOfRawData, correctprotection, ignore);
-
-
-        //adjust rva's
 
         inc(ImageSectionHeader);
       end;
@@ -595,8 +575,6 @@ begin
     end;
 
 
-
-    //now it has been mapped the vla and other stuff can be handled
     for i:=0 to numberofrva-1 do
     begin
       case i of
@@ -630,16 +608,14 @@ begin
         tempnode:=PEItv.Items.addchild(datadir,format('%.8x - %.8x - %x (%s)' ,[tempaddress, ImageNTHeader^.OptionalHeader.DataDirectory[i].VirtualAddress, ImageNTHeader^.OptionalHeader.DataDirectory[i].Size, sType]));
 
 
-
-
       if (is64bit and (PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.DataDirectory[i].VirtualAddress=0)) or
          ((not is64bit) and (ImageNTHeader^.OptionalHeader.DataDirectory[i].VirtualAddress=0)) then
-        continue; //don't look into it
+        continue;
 
 
       if i=0 then
       begin
-        //exports
+
         if is64bit then
           ImageExportDirectory:=PImageExportDirectory(ptrUint(loadedmodule)+PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.DataDirectory[i].VirtualAddress)
         else
@@ -664,7 +640,7 @@ begin
         begin
           for j:=0 to ImageExportDirectory.NumberOfFunctions-1 do
           begin
-            //get name ordinal
+
             k:=pwordarray(ptrUint(loadedmodule)+ptrUint(ImageExportDirectory.AddressOfNameOrdinals))[j];
 
             lbExports.Items.Add(format('%x - %s',[pdwordarray(ptrUint(loadedmodule)+ptrUint(ImageExportDirectory.AddressOfFunctions))[k], pchar(ptrUint(loadedmodule)+pdwordarray(ptrUint(loadedmodule)+ptrUint(ImageExportDirectory.AddressOfNames))[j])]));
@@ -672,7 +648,6 @@ begin
 
 
         end;
-
 
 
         for j:=0 to ImageExportDirectory.NumberOfFunctions-1 do
@@ -687,7 +662,7 @@ begin
       end
       else
       if i=1 then
-      begin  //import
+      begin
 
         j:=0;
         if is64bit then
@@ -737,21 +712,21 @@ begin
 
                   if loaded then
                   begin
-                    //lookup
+
                     tempaddress2:=pqwordarray(ptrUint(loadedmodule)+ImageImportDirectory.FirstThunk)[k];
                     importfunctionname:=symhandler.getNameFromAddress(tempaddress2);
 
                     if uppercase(inttohex(tempaddress2,8))=uppercase(importfunctionname) then
                     begin
-                      //failure to convert the address to an import
+
                       inc(k);
                       continue;
                     end;
                   end
                   else
                   begin
-                    //get the name from the file
-//                  tempaddress:=ptrUint(loadedmodule)+pqwordarray(ptrUint(loadedmodule)+ImageImportDirectory.FirstThunk)[k]+2;
+
+
                     tempaddress:=ptrUint(loadedmodule)+pqwordarray(ptrUint(loadedmodule)+ImageImportDirectory.characteristicsOrFirstThunk)[k]+2;
 
                     if InRangeX(tempaddress, ptruint(loadedmodule), ptruint(loadedmodule)+maxaddress-100) then
@@ -789,20 +764,20 @@ begin
                 tempaddress:=ptrUint(loadedmodule)+pdwordarray(ptrUint(loadedmodule)+ImageImportDirectory.FirstThunk)[k]+2;
                 if loaded then
                 begin
-                  //lookup
+
                   tempaddress2:=pdwordarray(ptrUint(loadedmodule)+ImageImportDirectory.FirstThunk)[k];
                   importfunctionname:=symhandler.getNameFromAddress(tempaddress2);
 
                   if uppercase(inttohex(tempaddress2,8))=uppercase(importfunctionname) then
                   begin
-                    //failure to convert the address to an import
+
                     inc(k);
                     continue;
                   end;
                 end
                 else
                 begin
-                  //get the name from the file
+
                   if InRangeX(tempaddress, ptruint(loadedmodule), ptruint(loadedmodule)+memorycopysize-100) then
                   begin
                     setlength(importfunctionname, 100);
@@ -839,7 +814,7 @@ begin
       else
       if i=5 then
       begin
-        // IMAGE_BASE_RELOCATION stuff
+
         if is64bit then
         begin
           ImageBaseRelocation:=PIMAGE_BASE_RELOCATION(ptrUint(loadedmodule)+PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.DataDirectory[i].VirtualAddress);
@@ -864,10 +839,10 @@ begin
 
             if not loaded then
             begin
-              if (ImageBaseRelocation.rel[j] shr 12)=3 then            //replace the address at this address with a relocated one (dword)
+              if (ImageBaseRelocation.rel[j] shr 12)=3 then
                 pdword(ptrUint(loadedmodule)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^:=pdword(ptrUint(loadedmodule)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^+basedifference;
 
-              if (ImageBaseRelocation.rel[j] shr 12)=10 then            //replace the address at this address with a relocated one (dword)
+              if (ImageBaseRelocation.rel[j] shr 12)=10 then
                 PUINT64(ptrUint(loadedmodule)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^:=PUINT64(ptrUint(loadedmodule)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^+basedifference64;
             end;
           end;
@@ -879,7 +854,7 @@ begin
       else
       if i=6 then
       begin
-        //DEBUG INFO
+
         if is64bit then
           ImageDebugDirectory:=PImageDebugDirectory(ptrUint(loadedmodule)+PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.DataDirectory[i].VirtualAddress)
         else
@@ -898,7 +873,6 @@ begin
           else
             PEItv.Items.addchild(tempnode, format(rsPEAddressOfRawData, [ImageDebugDirectory.AddressOfRawData]));
 
-           // PEItv.Items.addchild(tempnode, format('Pointer to raw data = %x', [ImageDebugDirectory.PointerToRawData]));
 
           if ImageDebugDirectory.Type_=IMAGE_DEBUG_TYPE_CODEVIEW then
           begin
@@ -909,7 +883,7 @@ begin
             tempstring[4]:=#0;
             PEItv.Items.addchild(tempnode2, format(rsPESignature,[PDWORD(ptrUint(loadedmodule)+ImageDebugDirectory.AddressOfRawData)^, tempstring]));
 
-            if PDWORD(ptrUint(loadedmodule)+ImageDebugDirectory.AddressOfRawData)^=$53445352 then  //RSDS
+            if PDWORD(ptrUint(loadedmodule)+ImageDebugDirectory.AddressOfRawData)^=$53445352 then
             begin
               PEItv.Items.addchild(tempnode2, format(rsPEDebugfile,[pchar(ptrUint(loadedmodule)+ImageDebugDirectory.AddressOfRawData+$18)]));
 
@@ -923,7 +897,7 @@ begin
       else
       if i=14 then
       begin
-        //parse CLR info
+
         if is64bit then
           ImageCLRRuntimeDirectory:=PImageCLRRuntimeDirectory(ptrUint(loadedmodule)+PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.DataDirectory[i].VirtualAddress)
         else
@@ -978,7 +952,7 @@ begin
   begin
     label1.Caption:=extractfilename(opendialog1.filename);
 
-    //open the file and read mem
+
     f:=tfilestream.Create(opendialog1.filename, fmOpenRead or fmShareDenyNone	);
     try
       if memorycopy<>nil then
@@ -998,7 +972,7 @@ begin
       f.free;
     end;
 
-    //and parse it
+
     ParseFile(false);
   end;
 end;
@@ -1112,7 +1086,7 @@ begin
   DPIHelper.AdjustSpeedButtonSize(LoadButton);
   modulelist.height:=canvas.TextHeight('Qj')*10;
 
-  if autosize then //first run
+  if autosize then
   begin
     autosize:=false;
 
@@ -1139,7 +1113,7 @@ begin
   try
     address:=StrToQWordEx('$'+edtAddress.text);
   except
-    beep; //beeeeeeeeeeeeping idiot
+    beep;
     exit;
   end;
 
@@ -1187,7 +1161,7 @@ begin
 
   actualread:=0;
   check:=readprocessmemory(processhandle,pointer(address),memorycopy,imagesize,actualread);
-  if actualread>0 then //work with this
+  if actualread>0 then
   begin
     if not check then
       messagedlg(rsPENotAllMemoryCouldBeReadWorkingWithaPartialCopyHere,mtwarning,[mbok],0);
@@ -1211,9 +1185,4 @@ initialization
   {$i PEInfounit.lrs}
 
 end.
-
-
-
-
-
 

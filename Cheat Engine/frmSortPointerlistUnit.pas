@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmSortPointerlist }
 
   TPointerListSortThread=class(tthread)
   private
@@ -33,7 +32,6 @@ type
   end;
 
 
-
   TfrmSortPointerlist = class(TForm)
     Button1: TButton;
     Label1: TLabel;
@@ -45,12 +43,12 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
     sorter: TPointerListSortThread;
     procedure done(sender: TObject);
     procedure error(sender: TObject);
   public
-    { public declarations }
+
     function dowork(column: integer; ptrfile: string; var tempname: string; tempfilelist: tstrings): boolean;
   end;
 
@@ -105,7 +103,7 @@ begin
     if column=0 then
       keytype:=ituPtrSize
     else
-      keytype:=its4; //max offset size (signed 32-bit, max relative address)
+      keytype:=its4;
 
     files:=tmap.Create(keytype, sizeof(TFilestream));
     tempname:=Pointerscanresults.filename+'.sorted';
@@ -125,7 +123,7 @@ begin
 
         p:=pointerscanresults.getPointer(i);
 
-        if column=0 then //modules are limited to 32-bit length, so seperate them by the modulenr
+        if column=0 then
         begin
           if p.modulenr>=0 then
           begin
@@ -139,17 +137,16 @@ begin
             v:=p.moduleoffset;
 
 
-
         end
         else
         begin
           if column>p.offsetcount then
-            v:=p.offsetcount-column //-1 //p.offsets[0]
+            v:=p.offsetcount-column
           else
             v:=p.offsets[p.offsetcount-column];
         end;
 
-        if files.GetData(v, f)=false then  //create this pointerfile.
+        if files.GetData(v, f)=false then
         begin
           f:=tfilestream.Create(tempname+'.'+inttohex(v,1), fmcreate);
           files.Add(v, f);
@@ -241,7 +238,7 @@ begin
     if sorter.position>10 then
     begin
       timeperpos:=difftime/sorter.position;
-      totaltime:=ceil(timeperpos*(sorter.maxposition-sorter.position)); //time that it will take for the rest
+      totaltime:=ceil(timeperpos*(sorter.maxposition-sorter.position));
 
       progressbar1.position:=ceil(sorter.position/sorter.maxposition*100);
 

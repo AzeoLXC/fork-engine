@@ -17,20 +17,20 @@ uses
 
 type thotkeyitem=record
   {$ifdef darwin}
-  machk: pointer; //needed for unregister
+  machk: pointer;
   {$endif}
   keys: TKeyCombo;
   windowtonotify: thandle;
   id: integer;
-  memrechotkey: pointer; //if set this gets passed down to the hotkey handler in the message
+  memrechotkey: pointer;
   genericHotkey: TGenericHotkey;
 
-  //extra
+
   fuModifiers: word;
   uVirtKey:word;
   handler2:boolean;
-  lastactivate: dword; //determines when the last time this hotkey was activated
-  delayBetweenActivate: integer; //If not 0 this is a userdefined delay for a hotkey, so you have have fast responding and slow responding hotkeys at the same time
+  lastactivate: dword;
+  delayBetweenActivate: integer;
 end;
 
 type
@@ -68,7 +68,7 @@ function UnregisterAddressHotkey(memrechotkey: pointer): boolean;
 function UnregisterGenericHotkey(generichotkey: TGenericHotkey): boolean;
 function GetGenericHotkeyKeyItem(generichotkey: TGenericHotkey): PHotkeyItem;
 
-//function OldUnregisterHotKey(hWnd: HWND; id: Integer): BOOL; stdcall;
+
 function GetKeyComboLength(keycombo: TKeyCombo): integer;
 function CheckKeyCombo(keycombo: tkeycombo; nocache: boolean=false):boolean;
 procedure ConvertOldHotkeyToKeyCombo(fsModifiers, vk: uint; var k: tkeycombo);
@@ -99,12 +99,11 @@ uses MemoryRecordUnit, {$ifdef windows}xinput,winsapi,{$endif} MainUnit;
 type tkeystate=(ks_undefined=0, ks_pressed=1, ks_notpressed=2);
 
 var
-    keystate: array [0..255] of tkeystate;  //0=undefined, 1=pressed, 2-not pressed
+    keystate: array [0..255] of tkeystate;
     ksCS: TCriticalSection;
     {$ifdef windows}
     ControllerState: XINPUT_STATE;
     {$endif}
-
 
 
 function IsKeyPressed(key: integer; nocache: boolean=false):boolean;
@@ -113,17 +112,17 @@ var
     sks: short;
 begin
   result:=false;
-  if key>255 then //not inside the list... (doubt it's valid)
+  if key>255 then
   begin
-    //anyhow, check if it is currently pressed
+
 
     {$ifdef windows}
     if (key>=VK_PAD_A) and (key<=VK_PAD_RTHUMB_DOWNLEFT) then
     begin
-      //controller key
+
       if InitXinput then
       begin
-        if ControllerState.dwPacketNumber=0 then   //needs an update
+        if ControllerState.dwPacketNumber=0 then
           if XInputGetState(0, ControllerState)<>0 then exit;
 
         case key of
@@ -178,14 +177,13 @@ begin
     exit;
   end;
 
-  //look up in the list
+
   sks:=0;
   ksCS.enter;
   if keystate[key]=ks_undefined then
   begin
 
     sks:=getasynckeystate(longint(key));
-
 
 
     if ((sks and 1)=1) then
@@ -206,7 +204,7 @@ begin
       begin
 
 
-        keystate[key]:=ks_notpressed; //not pressed at all
+        keystate[key]:=ks_notpressed;
       end;
     end;
   end;
@@ -244,7 +242,7 @@ begin
   ksCS.enter;
   zeromemory(@keystate[0],256*sizeof(tkeystate));
   for i:=0 to 255 do
-    getasynckeystate(i); //clears the last call flag
+    getasynckeystate(i);
 
   {$ifdef windows}
   ControllerState.dwPacketNumber:=0;
@@ -253,9 +251,8 @@ begin
 end;
 
 procedure hotkeyTargetWindowHandleChanged(oldhandle, newhandle: thandle);
-{
-Called when the handle of a window is changed. This will update all associated hotkeys
-}
+
+
 var i: integer;
 begin
   cskeys.Enter;
@@ -287,13 +284,12 @@ end;
 procedure ClearHotkeylist;
 begin
   CSKeys.Enter;
-  //it's now safe to clear the list
+
   setlength(hotkeythread.hotkeylist,0);
 
   CSKeys.Leave;
 end;
 
-//get all keystates and store them in a buffer
 
 function GetKeyComboLength(keycombo: TKeyCombo): integer;
 var i: integer;
@@ -319,7 +315,7 @@ begin
 
       if not IsKeyPressed(keycombo[i], nocache) then
       begin
-        //not pressed
+
         result:=false;
         exit;
       end;
@@ -334,7 +330,7 @@ end;
 {$ifdef darwin}
 procedure MacHotkeyCallBackOriginal(sender: TObject; param: pointer);
 begin
-  if (hotkeythread<>nil) and (not (hotkeythread.state in [htsActive,htsNoMemrec])) then exit; //ignore
+  if (hotkeythread<>nil) and (not (hotkeythread.state in [htsActive,htsNoMemrec])) then exit;
 
   mainform.hotkey2(integer(param));
 end;
@@ -343,7 +339,7 @@ end;
 {$ifdef darwin}
 procedure MacHotkeyCallBackMemRecHotkey(sender: TObject; param: pointer);
 begin
-  if (hotkeythread<>nil) and (not (hotkeythread.state in [htsActive,htsMemrecOnly])) then exit; //ignore
+  if (hotkeythread<>nil) and (not (hotkeythread.state in [htsActive,htsMemrecOnly])) then exit;
 
   TMemoryRecordHotkey(param).DoHotkey;
 end;
@@ -352,7 +348,7 @@ end;
 {$ifdef darwin}
 procedure MacHotkeyCallBackGenericHotkey(sender: TObject; param: pointer);
 begin
-  if (hotkeythread<>nil) and (not (hotkeythread.state in [htsActive,htsNoMemrec])) then exit; //ignore
+  if (hotkeythread<>nil) and (not (hotkeythread.state in [htsActive,htsNoMemrec])) then exit;
 
   if assigned(TGenericHotkey(param).onNotify) then
     TGenericHotkey(param).onNotify(tobject(param));
@@ -396,8 +392,6 @@ begin
     CSKeys.Leave;
   end;
 end;
-
-
 
 
 function RegisterHotKey2(hWnd: HWND; id: Integer; keys: TKeyCombo; memrechotkey: pointer=nil; genericHotkey: TGenericHotkey=nil): boolean;
@@ -460,10 +454,8 @@ begin
 end;
 
 procedure ConvertOldHotkeyToKeyCombo(fsModifiers, vk: uint; var k: tkeycombo);
-{
-Function will take the fsmodifier and vk of the normal registerhotkey call and
-fill it in into a TKeyCombo type array used by ce's hotkey handler
-}
+
+
 var i: integer;
 begin
   k[0]:=vk;
@@ -491,7 +483,7 @@ begin
 end;
 
 function getGenericHotkeyKeyItem(generichotkey: TGenericHotkey): PHotkeyItem;
-//pre: ONLY call this when the CSKeys critical section has been acquired
+
 var i: integer;
 begin
   result:=nil;
@@ -499,7 +491,7 @@ begin
   begin
     if hotkeythread.hotkeylist[i].genericHotkey=genericHotkey then
     begin
-      //found, so delete it
+
       result:=@hotkeythread.hotkeylist[i];
       exit;
     end;
@@ -517,7 +509,7 @@ begin
     begin
       if hotkeythread.hotkeylist[i].genericHotkey=genericHotkey then
       begin
-        //found, so delete it
+
         {$ifdef darwin}
         UnregisterHotkeyMac(hotkeythread.hotkeylist[i].machk);
         {$endif}
@@ -547,7 +539,7 @@ begin
     begin
       if hotkeythread.hotkeylist[i].memrechotkey=memrechotkey then
       begin
-        //found, so delete it
+
         {$ifdef darwin}
         UnregisterHotkeyMac(hotkeythread.hotkeylist[i].machk);
         {$endif}
@@ -591,11 +583,10 @@ begin
       end;
     end;
 
-    //still here so not found, try windows
+
     {$ifdef windows}
     result:=windows.UnregisterHotKey(hWnd,id)
     {$endif}
-
 
 
   finally
@@ -605,25 +596,21 @@ end;
 
 constructor THotkeyThread.create(suspended: boolean);
 begin
-  //init
+
   inherited create(suspended);
 end;
 
 procedure Thotkeythread.memrechotkey;
 begin
-//  sendmessage(mainform.handle,integer(cefuncproc.WM_HOTKEY2),0,ptrUint(memrechk));
 
-  //not 100% sure why sendmessage works here but not from within the thread...
-  //but since we're here anyhow:
+
   TMemoryRecordHotkey(memrechk).DoHotkey;
 end;
 
 procedure Thotkeythread.memrechotkeydisable;
 begin
-//  sendmessage(mainform.handle,integer(cefuncproc.WM_HOTKEY2),0,ptrUint(memrechk));
 
-  //not 100% sure why sendmessage works here but not from within the thread...
-  //but since we're here anyhow:
+
   TMemoryRecordHotkey(memrechk).DoHotkeyDisable;
 end;
 
@@ -640,7 +627,7 @@ end;
 
 procedure THotkeyThread.execute;
 type
-  TActiveHotkeyData=record   //structure to hold hotkey and keycount
+  TActiveHotkeyData=record
     hotkeylistItem: PHotkeyItem;
     keycount: integer;
   end;
@@ -659,19 +646,19 @@ begin
   while not terminated do
   begin
     {$ifdef darwin}
-    //using mac hotkeys instead
+
     if loadMacHotkeyFunctions then
     begin
       sleep(1000);
       continue;
     end;
 
-    //else use the getasynckeystate method which can only get function keys and modifiers
+
     {$endif}
     try
       CSKeys.Enter;
       try
-        //get a list of all the activated hotkeys
+
 
         maxActiveKeyCount:=0;
         for i:=0 to length(hotkeylist)-1 do
@@ -683,10 +670,8 @@ begin
 
           then
           begin
-            //OutputDebugString('Hotkey triggered');
 
-            //the hotkey got pressed
-            //6.3: Add it to a list of hotkeys
+
             tempHotkey:=getmem(sizeof(tempHotkey));
 
             tempHotkey.hotkeylistItem:=@hotkeylist[i];
@@ -706,7 +691,7 @@ begin
           end
           else
           begin
-            hotkeylist[i].lastactivate:=0; //not currently down.  The user released the key so repeat can be skipped
+            hotkeylist[i].lastactivate:=0;
             if (hotkeylist[i].memrechotkey<>nil) and TMemoryrecordHotkey(hotkeylist[i].memrechotkey).OnlyWhileDown and TMemoryrecordHotkey(hotkeylist[i].memrechotkey).down then
             begin
               memrechk:=hotkeylist[i].memrechotkey;
@@ -716,58 +701,57 @@ begin
 
         end;
 
-        //now go through the activeHotkeyList looking for a keycount of maxActiveKeyCount
+
         i:=0;
         while i<activeHotkeyList.count do
         begin
-          //OutputDebugString('Handling hotkey');
+
           temphotkey:=PActiveHotkeyData(activeHotkeyList[i]);
-          if temphotkey.keycount=maxActiveKeyCount then //it belongs to the max complex hotkey count
+          if temphotkey.keycount=maxActiveKeyCount then
           begin
-            //OutputDebugString('1');
-            if ((tempHotkey.hotkeylistItem.lastactivate+ifthen(tempHotkey.hotkeylistItem.delaybetweenActivate>0, tempHotkey.hotkeylistItem.delaybetweenActivate, hotkeyIdletime))<GetTickCount) then //check if it can be activated
+
+            if ((tempHotkey.hotkeylistItem.lastactivate+ifthen(tempHotkey.hotkeylistItem.delaybetweenActivate>0, tempHotkey.hotkeylistItem.delaybetweenActivate, hotkeyIdletime))<GetTickCount) then
             begin
               a:=tempHotkey.hotkeylistItem.windowtonotify;
               b:=tempHotkey.hotkeylistItem.id;
               c:=(tempHotkey.hotkeylistItem.uVirtKey shl 16)+tempHotkey.hotkeylistItem.fuModifiers;
-             // OutputDebugString('2');
+
 
               tempHotkey.hotkeylistItem.lastactivate:=gettickcount;
               if tempHotkey.hotkeylistItem.handler2 then
               begin
-                //OutputDebugString('3');
+
                 if tempHotkey.hotkeylistItem.memrechotkey<>nil then
                 begin
-                  //OutputDebugString('4');
+
                   memrechk:=tempHotkey.hotkeylistItem.memrechotkey;
 
                   CSKeys.leave;
-                  //OutputDebugString('5');
+
                   Synchronize(memrechotkey);
-                  //OutputDebugString('6');
+
                   cskeys.enter;
-                  //OutputDebugString('7');
+
                 end
                 else
                 begin
-                  //OutputDebugString('8');
+
                   if tempHotkey.hotkeylistItem.generichotkey<>nil then
                   begin
-                    //OutputDebugString('9');
+
                     generichk:=tempHotkey.hotkeylistItem.genericHotkey;
                     synchronize(handlegenerichotkey);
 
-                    //sendmessage(a,integer(WM_HOTKEY2),1,ptrUint(tempHotkey.hotkeylistItem.genericHotkey))
+
                   end
                   else
                   begin
 
-                   // OutputDebugString('10');
 
                     mainformhotkey2command:=b;
                     synchronize(mainformhotkey2);
 
-                    //sendmessage(a,integer(WM_HOTKEY2),b,0)
+
                   end
                 end;
                 OutputDebugString('11');
@@ -782,7 +766,7 @@ begin
             end;
           end;
 
-          //cleanup the memory as well while we're at it
+
           freememandnil(temphotkey);
           inc(i);
         end;
@@ -791,11 +775,11 @@ begin
       finally
         CSKeys.Leave;
       end;
-      
+
     except
     end;
 
-    clearkeystate; //keys have been handled
+    clearkeystate;
 
     sleep(hotkeyPollInterval);
   end;
@@ -819,7 +803,7 @@ initialization
 finalization
   if hotkeythread<>nil then
     hotkeythread.Terminate;
-    
+
   CSKeys.Free;
 end.
 

@@ -1,12 +1,5 @@
 unit RemoteMemoryManager;
 
-{
-this unit will contain a class that will be used to control remotely allocated memory blocks.
-Specifically designed for smaller allocations. allocate at least systeminfo.dwAllocationGranularity on each real alloc  (64kb)
-
-Speed is not of essence here. Assumed it that only up to 8KB of memory will be used at MOST
-
-}
 
 {$mode delphi}
 
@@ -22,7 +15,7 @@ uses
   syncobjs, Classes, SysUtils, cefuncproc, newkernelhandler;
 
 type
-  TAllocs=record  //record describing each little allocated block of memory
+  TAllocs=record
     address: ptruint;
     size: dword;
   end;
@@ -30,8 +23,8 @@ type
 
 type
   TAllocatedRegion=record
-    remotebase: ptruint; //size is not stored, that is systeminfo.dwAllocationGranularity
-    allocs: Tlist; //sorted list of allocations
+    remotebase: ptruint;
+    allocs: Tlist;
   end;
   PAllocatedRegion=^TAllocatedRegion;
 
@@ -72,14 +65,14 @@ begin
       for j:=0 to ar.allocs.Count-1 do
       begin
         b:=PAllocs(ar.allocs[j]);
-        if b.address>address then //insert the address before this one
+        if b.address>address then
         begin
           ar.allocs.Insert(j,a);
-          exit;  //inserted the alloc data. leave now
+          exit;
         end;
       end;
 
-      //still here, add it to the end
+
       ar.allocs.Add(a);
       break;
     end;
@@ -94,23 +87,23 @@ var i,j: integer;
 begin
   result:=0;
 
-  //scan the regions for a gap of at least size bytes
+
   for i:=0 to allocatedRegions.count-1 do
   begin
     ar:=PAllocatedRegion(allocatedRegions[i]);
     currentTry:=ar.remotebase;
     for j:=0 to ar.allocs.count-1 do
     begin
-      a:=PAllocs(ar.allocs[j]);    //keep in mind: sorted list
-      if ((currentTry+size)>=a.address) then //too big to be used here
-        currentTry:=qword(a.address)+a.size  //not usable, try the next block
-      else //this block seems usable
-        break; //this block seems usable
+      a:=PAllocs(ar.allocs[j]);
+      if ((currentTry+size)>=a.address) then
+        currentTry:=qword(a.address)+a.size
+      else
+        break;
 
     end;
 
-    //check if we're not outside of the allocated region
-    if (currentTry+size)<(ar.remotebase+ systeminfo.dwAllocationGranularity) then  //found a usable block that falls within a allocated region
+
+    if (currentTry+size)<(ar.remotebase+ systeminfo.dwAllocationGranularity) then
     begin
       result:=currentTry;
       break;
@@ -127,14 +120,13 @@ begin
   result:=0;
   if size=0 then exit;
 
-  //make it so size is always at least dividable by 4 (means min size is 4)
 
   i:=size mod 4;
   if i>0 then
     size:=size + (4-i);
 
 
-  if size>=systeminfo.dwAllocationGranularity then //can't be handled with the small handler
+  if size>=systeminfo.dwAllocationGranularity then
   begin
     result:=ptruint(VirtualAllocEx(processhandle,nil,size,MEM_COMMIT or MEM_RESERVE,PAGE_EXECUTE_READWRITE));
     if result<>0 then
@@ -146,14 +138,14 @@ begin
   end
   else
   begin
-    //small enough
+
     cs.enter;
     try
       result:=findFreeRegion(size);
 
       if result=0 then
       begin
-        //no free region found
+
         result:=ptruint(VirtualAllocEx(processhandle,nil,systeminfo.dwAllocationGranularity,MEM_COMMIT or MEM_RESERVE,PAGE_EXECUTE_READWRITE));
         if result<>0 then
         begin
@@ -189,13 +181,13 @@ begin
         for j:=0 to ar.allocs.Count-1 do
         begin
           b:=PAllocs(ar.allocs[j]);
-          if address=b.address then //insert the address before this one
+          if address=b.address then
           begin
-            //found it
+
             FreeMemAndNil(b);
             ar.allocs.Delete(j);
 
-            if ar.allocs.Count=0 then //completely freed this region
+            if ar.allocs.Count=0 then
             begin
               virtualfreeex(processhandle,pointer(ar.remotebase),0,MEM_RELEASE);
               freeandnil(ar.allocs);
@@ -209,7 +201,7 @@ begin
       end;
     end;
 
-    //not found, check the big alloc region
+
     i:=bigallocs.IndexOf(pointer(address));
     if i<>-1 then
     begin
@@ -232,7 +224,7 @@ end;
 destructor TRemoteMemoryManager.destroy;
 var i,j: integer;
 begin
-  //don't dealloc the memory, but do free the structures allocated here
+
   for i:=0 to allocatedRegions.count-1 do
   begin
     for j:=0 to PAllocatedRegion(allocatedRegions[i]).allocs.Count-1 do

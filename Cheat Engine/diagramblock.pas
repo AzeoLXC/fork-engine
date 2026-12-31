@@ -14,7 +14,7 @@ type
   TDiagramBlockSideDescriptor=record
     block: TDiagramBlock;
     side: TDiagramBlockSide;
-    sideposition: integer; //0 is center, -1 is one pixel to the left, 1 is one pixel to the rigth
+    sideposition: integer;
   end;
 
   TDBCustomDrawEvent=procedure(Sender: TDiagramBlock; const ARect: TRect; beforePaint: boolean; var DefaultDraw: Boolean) of object;
@@ -52,7 +52,7 @@ type
     preferedWidth, preferedHeight: integer;
 
     hasChanged: boolean;
-    cachedBlock: TBitmap; //Cache the block image and only update when changes happen
+    cachedBlock: TBitmap;
     {$ifdef windows}
     ftexture: glint;
     {$endif}
@@ -90,7 +90,6 @@ type
   public
 
 
-
     function getData: TStrings;
     procedure setData(s: TStrings);
     procedure dblClick(xpos,ypos: integer);
@@ -114,7 +113,7 @@ type
     procedure render;
     property OnDestroy: TNotifyEvent read fOnDestroy write fOnDestroy;
     property BlockRect: TRect read getRect write setRect;
-    property BlockID: integer read fBlockId write fBlockId; //used for saving/loading. set by diagram
+    property BlockID: integer read fBlockId write fBlockId;
     constructor create(graphConfig: TDiagramConfig);
     constructor createFromStream(graphConfig: TDiagramConfig; f: TStream);
     destructor destroy; override;
@@ -150,7 +149,7 @@ implementation
 
 uses math;
 
-//http://www.delphipages.com/tip/test_if_2_lines_cross_and_find_intersection-10800.html
+
 function LinesCross(LineAP1, LineAP2, LineBP1, LineBP2 : TPoint) : boolean;
 Var
   diffLA, diffLB : TPoint;
@@ -159,8 +158,8 @@ begin
   Result := False;
 
 
-  diffLA := LineAP2.Subtract(LineAP1); //Subtract(LineAP2, LineAP1);
-  diffLB := LineBP2.Subtract(LineBP1); //Subtract(LineBP2, LineBP1);
+  diffLA := LineAP2.Subtract(LineAP1);
+  diffLB := LineBP2.Subtract(LineBP1);
 
   CompareA := diffLA.X*LineAP1.Y - diffLA.Y*LineAP1.X;
   CompareB := diffLB.X*LineBP1.Y - diffLB.Y*LineBP1.X;
@@ -180,8 +179,8 @@ begin
   LDetLineA := LineAP1.X*LineAP2.Y - LineAP1.Y*LineAP2.X;
   LDetLineB := LineBP1.X*LineBP2.Y - LineBP1.Y*LineBP2.X;
 
-  LDiffLA := LineAP1.Subtract(LineAP2); // Subtract(LineAP1, LineAP2);
-  LDiffLB := LineBP1.Subtract(LineBP2); // Subtract(LineBP1, LineBP2);
+  LDiffLA := LineAP1.Subtract(LineAP2);
+  LDiffLB := LineBP1.Subtract(LineBP2);
 
   LDetDivInv := 1 / ((LDiffLA.X*LDiffLB.Y) - (LDiffLA.Y*LDiffLB.X));
 
@@ -203,7 +202,7 @@ var
   startpointf: tpointf;
 
 begin
-  //check from where to where it goes and pick a
+
   r:=getRect;
 
   startpointf.x:=startpoint.x;
@@ -212,7 +211,7 @@ begin
   best.distance:=0;
   result:=false;
 
-  if LinesCross(startpoint,endpoint,point(r.left,r.top),point(r.right,r.top)) then //top
+  if LinesCross(startpoint,endpoint,point(r.left,r.top),point(r.right,r.top)) then
   begin
     ip:=LineIntersect(startpoint,endpoint,point(r.left,r.top),point(r.right,r.top));
 
@@ -221,7 +220,7 @@ begin
     result:=true;
   end;
 
-  if LinesCross(startpoint,endpoint,point(r.right,r.top),point(r.right,r.bottom)) then //right
+  if LinesCross(startpoint,endpoint,point(r.right,r.top),point(r.right,r.bottom)) then
   begin
     ip:=LineIntersect(startpoint,endpoint,point(r.right,r.top),point(r.right,r.bottom));
     distance:=ip.Distance(startpointf);
@@ -234,7 +233,7 @@ begin
     result:=true;
   end;
 
-  if LinesCross(startpoint,endpoint,point(r.left,r.bottom),point(r.right,r.bottom)) then //bottom
+  if LinesCross(startpoint,endpoint,point(r.left,r.bottom),point(r.right,r.bottom)) then
   begin
     ip:=LineIntersect(startpoint,endpoint,point(r.left,r.bottom),point(r.right,r.bottom));
     distance:=ip.Distance(startpointf);
@@ -247,7 +246,7 @@ begin
     result:=true;
   end;
 
-  if LinesCross(startpoint,endpoint,point(r.left,r.top),point(r.left,r.bottom)) then //left
+  if LinesCross(startpoint,endpoint,point(r.left,r.top),point(r.left,r.bottom)) then
   begin
     ip:=LineIntersect(startpoint,endpoint,point(r.left,r.top),point(r.left,r.bottom));
     distance:=ip.Distance(startpointf);
@@ -437,8 +436,8 @@ var
 
   pp: PByte;
 begin
-  //render the block at the given location
-  //if config.canvas=nil then exit;
+
+
   cr.Left:=0;
   cr.Top:=0;
   cr.Width:=0;
@@ -449,11 +448,9 @@ begin
   tr.height:=0;
 
 
-
-
   if hasChanged {$ifdef windows} or (config.UseOpenGL and (ftexture=0)) {$endif} then
   begin
-    //render
+
     if cachedBlock=nil then
     begin
       cachedblock:=tbitmap.Create;
@@ -488,7 +485,6 @@ begin
       captionheight:=0;
 
 
-
     oldfontcolor:=c.font.color;
     c.font.color:=TextColor;
 
@@ -518,7 +514,6 @@ begin
       if assigned(fOnRenderBody) then
         fOnRenderBody(self,rect(0,0,width-1,captionheight),false, renderOriginal);
     end;
-
 
 
     preferedwidth:=cr.Width;
@@ -551,17 +546,17 @@ begin
     {$endif}
   end;
 
-  //draw the cached block
+
   {$ifdef windows}
   if config.UseOpenGL then
   begin
     if ftexture=0 then
     begin
       haschanged:=true;
-      exit; //should never happen
+      exit;
     end;
 
-    //render a quad with this texture
+
     glBindTexture(GL_TEXTURE_2D, ftexture);
     glActiveTexture(GL_TEXTURE0);
 
@@ -572,7 +567,7 @@ begin
     glTranslatef(-config.scrollx,-config.scrolly,0);
 
 
-    glBegin(GL_QUADS);              // Each set of 4 vertices form a quad
+    glBegin(GL_QUADS);
 
     glTexCoord2f(0,0);
     glVertex2f(x,y);
@@ -595,7 +590,7 @@ begin
   {$endif}
   begin
     config.canvas.StretchDraw(rect(trunc((x-config.scrollx)*config.zoom),trunc((y-config.scrolly)*config.zoom),ceil(((x-config.scrollx)+width)*config.zoom),ceil(((y-config.scrolly)+Height)*config.zoom)),cachedblock);
-    //config.canvas.Draw(x-config.scrollx,y-config.scrolly,cachedBlock);
+
   end;
 end;
 
@@ -676,9 +671,9 @@ begin
   result:=false;
   borderthickness:=3;
 
-  if PtInRect(rect(x-borderthickness,y-borderthickness,x+width+borderthickness,y+height+borderthickness),point(xpos,ypos))=false then exit; //not even within the range
+  if PtInRect(rect(x-borderthickness,y-borderthickness,x+width+borderthickness,y+height+borderthickness),point(xpos,ypos))=false then exit;
 
-  //still here so it's within the region
+
   if PtInRect(rect(x-borderthickness,y-borderthickness, x+borderthickness,y+borderthickness),point(xpos,ypos)) then
   begin
     side:=dbsTopLeft;
@@ -743,25 +738,24 @@ begin
   cx:=x+width div 2;
   cy:=y+height div 2;
 
-  //calculate the side and position closest to the given x/ypos
 
   if ypos<y then
   begin
-    //top
+
     if xpos<x then
     begin
-      //topleft
+
       r.side:=dbsTopLeft;
     end
     else
     if xpos>x+width then
     begin
-      //topright
+
       r.side:=dbsTopRight;
     end
     else
     begin
-      //top
+
       r.side:=dbsTop;
       r.sideposition:=xpos-cx;
     end;
@@ -769,53 +763,51 @@ begin
   else
   if ypos>y+height then
   begin
-    //bottom
+
     if xpos<x then
     begin
-      //bottomleft
+
       r.side:=dbsBottomLeft;
     end
     else
     if xpos>x+width then
     begin
-      //bottomright
+
       r.side:=dbsBottomRight;
     end
     else
     begin
-      //bottom
+
       r.side:=dbsBottom;
       r.sideposition:=xpos-cx;
     end;
   end
   else
   begin
-    //left/right
+
     if xpos<x then
     begin
-      //left
+
       r.side:=dbsLeft;
       r.sideposition:=ypos-cy;
     end
     else
     if xpos>x+width then
     begin
-      //right
+
       r.side:=dbsRight;
       r.sideposition:=ypos-cy;
     end
     else
     begin
-      //inside
-      //calculate which side is closest
-      //top
+
+
       p:=point(xpos,ypos);
       closestpointdistance:=point(xpos,y).Distance(p);
       r.side:=dbsTop;
       r.sideposition:=xpos-cx;
 
 
-      //topright
       distance:=point(x+width,y).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -824,7 +816,7 @@ begin
         r.sideposition:=0;
       end;
 
-      //right
+
       distance:=point(x+width,ypos).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -833,7 +825,7 @@ begin
         r.sideposition:=ypos-cy;
       end;
 
-      //bottomright
+
       distance:=point(x+width,y+height).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -842,7 +834,7 @@ begin
         r.sideposition:=0;
       end;
 
-      //bottom
+
       distance:=point(xpos,y+height).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -851,7 +843,7 @@ begin
         r.sideposition:=xpos-cx;
       end;
 
-      //bottomleft
+
       distance:=point(x,y+height).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -860,7 +852,7 @@ begin
         r.sideposition:=0;
       end;
 
-      //left
+
       distance:=point(x,ypos).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -869,7 +861,7 @@ begin
         r.sideposition:=ypos-cy;
       end;
 
-      //topleft
+
       distance:=point(x,y).Distance(p);
       if distance<closestpointdistance then
       begin
@@ -884,7 +876,7 @@ begin
 end;
 
 function TDiagramBlock.getConnectPosition(side: TDiagramBlockSide; position: integer=0): tpoint;
-//returns the canvas x,y position of the specified side's center, offset by the given position up to the max length of the side
+
 var
   hc,vc: integer;
 begin
@@ -1036,7 +1028,6 @@ begin
   if assigned(OnDestroy) then
     OnDestroy(self);
 
-  //owner.NotifyBlockDestroy(self);
 
   if data<>nil then
     freeandnil(data);
@@ -1048,7 +1039,5 @@ begin
 end;
 
 
-
 end.
-
 

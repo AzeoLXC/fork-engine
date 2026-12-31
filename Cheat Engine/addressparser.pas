@@ -12,7 +12,7 @@ resourcestring
   rsAPThisIsNotAValidAddress = 'This is not a valid address';
 
 type
-  TSeperator = (plus,minus,multiply); //the things the disassembler shows (NO DIVIDE)
+  TSeperator = (plus,minus,multiply);
 
   TAddressParser=class
   private
@@ -21,12 +21,11 @@ type
     ch: integer;
     address: ptruint;
     increase: boolean;
-    total: array of byte; //0=seperator 1=value
+    total: array of byte;
     values: array of int64;
     seperators: array of TSeperator;
 
     SpecialContext: PContext;
-
 
 
     procedure seperator;
@@ -51,7 +50,7 @@ type
 
 var mainthreadAddressParser: TAddressParser;
 
-function getaddress(S: string):ptrUint; //for old code
+function getaddress(S: string):ptrUint;
 
 implementation
 
@@ -59,7 +58,7 @@ uses memorybrowserformunit, StrUtils, ProcessHandlerUnit;
 
 
 procedure TAddressParser.seperator;
-//sets the seperator
+
 begin
 
   setlength(total,length(total)+1);
@@ -75,7 +74,7 @@ begin
 end;
 
 procedure TAddressParser.value;
-//copy all characters of 0 to 9 in tempstr
+
 var tmp: ptruint;
     strp: pchar;
     count: integer;
@@ -85,13 +84,13 @@ begin
   val('$'+string(strp),tmp,count);
 
   setlength(total,length(total)+1);
-  total[length(total)-1]:=1;  //value
+  total[length(total)-1]:=1;
 
   setlength(values,length(values)+1);
   values[length(values)-1]:=tmp;
 
   inc(ch,count-2);
-  if count=0 then ch:=length(str)+1;   //it went to the end
+  if count=0 then ch:=length(str)+1;
 end;
 
 procedure TAddressParser.armregister;
@@ -130,7 +129,7 @@ begin
   if regnr<>-1 then
   begin
     setlength(total,length(total)+1);
-    total[length(total)-1]:=1;  //value
+    total[length(total)-1]:=1;
 
     setlength(values,length(values)+1);
     values[length(values)-1]:=ptruint(@c^.R0)+sizeof(dword)*regnr;
@@ -169,7 +168,7 @@ begin
   if regnr<>-1 then
   begin
     setlength(total,length(total)+1);
-    total[length(total)-1]:=1;  //value
+    total[length(total)-1]:=1;
 
     setlength(values,length(values)+1);
     values[length(values)-1]:=ptruint(@c^.R0)+sizeof(dword)*regnr;
@@ -208,7 +207,7 @@ begin
       xregnr:=xregnrstr.ToInteger;
 
       setlength(total,length(total)+1);
-      total[length(total)-1]:=1;  //value
+      total[length(total)-1]:=1;
 
       setlength(values,length(values)+1);
       values[length(values)-1]:=pptruint(@c^.{$ifdef cpu64}FltSave.XmmRegisters[xregnr]{$else}ext.XMMRegisters[xregnr]{$endif})^;
@@ -257,7 +256,7 @@ begin
     ;
   end;
   setlength(total,length(total)+1);
-  total[length(total)-1]:=1;  //value
+  total[length(total)-1]:=1;
 
   setlength(values,length(values)+1);
   values[length(values)-1]:=tmp;
@@ -268,10 +267,10 @@ end;
 
 procedure TAddressParser.arm_F;
 begin
-  if (ch+1<=length(str)) then  //could be FP
+  if (ch+1<=length(str)) then
   begin
     case str[ch+1] of
-      'P' :armregister; //FP
+      'P' :armregister;
       else value;
     end;
   end
@@ -279,9 +278,9 @@ begin
 end;
 
 procedure TAddressParser.E;
-//find out if this is a register or a value
+
 begin
-  if (ch+2<=length(str)) then  //the 3th char of a reg is a X,I or P , so no A to F
+  if (ch+2<=length(str)) then
   begin
     case str[ch+2] of
       'X','I','P' :x86register;
@@ -295,14 +294,14 @@ function TAddressParser.simplify3: boolean;
 var scount,vcount: integer;
     i,j: integer;
 begin
-  //calculate the *'s
+
   result:=false;
   scount:=0;
   vcount:=0;
   for i:=0 to length(total)-1 do
   begin
     if total[i]=0 then
-    begin  //at a * multiplie the value before and after. (start from left to right)
+    begin
       if seperators[scount]=multiply then
       begin
         for j:=scount to length(seperators)-2 do
@@ -314,8 +313,8 @@ begin
           values[j]:=values[j+1];
         setlength(values,length(values)-1);
 
-        //now remove the seperator and value after it
-        for j:=i to length(total)-4 do      //DUH!!!!!!! 0101010101  (i could just cut the last 2 of...)
+
+        for j:=i to length(total)-4 do
         begin
           total[j]:=total[j+2];
           total[j+1]:=total[j+3];
@@ -337,14 +336,14 @@ function TAddressParser.simplify2: boolean;
 var scount: integer;
     i,j: integer;
 begin
-  //find the spots that have 2 seperators next to eachother and remove the + from it
+
   scount:=0;
   result:=false;
   for i:=0 to length(total)-2 do
   begin
     if total[i]=0 then
     begin
-      if total[i+1]=0 then //2 separators next to eachother
+      if total[i+1]=0 then
       begin
         if seperators[scount]=plus then
         begin
@@ -358,7 +357,7 @@ begin
           result:=true;
           exit;
         end else
-        begin  //this'll take care of ** too
+        begin
           for j:=scount+1 to length(seperators)-2 do
             seperators[j]:=seperators[j+1];
           setlength(seperators,length(seperators)-1);
@@ -380,8 +379,8 @@ function TAddressParser.simplify1: boolean;
 var scount,vcount: integer;
     i,j: integer;
 begin
-  //find a - and remove it
-  //then do valueafter:=-valueafter
+
+
   scount:=0;
   vcount:=0;
   for i:=0 to length(total)-1 do
@@ -425,10 +424,10 @@ begin
   setlength(total,2);
   setlength(values,1);
   setlength(seperators,1);
-  values[0]:=0;             //0+
+  values[0]:=0;
   seperators[0]:=plus;
-  total[0]:=1; //value
-  total[1]:=0; //seperator
+  total[0]:=1;
+  total[1]:=0;
 
 
   ch:=1;
@@ -459,10 +458,10 @@ begin
   end
   else
   begin
-    //ARM
+
     if processhandler.is64Bit then
     begin
-      //arm64
+
       while ch<=length(s) do
       begin
         case str[ch] of
@@ -472,7 +471,7 @@ begin
                     end;
         '0'..'9' :  value;
         'A'..'F' :  value;
-        'X','S'  :  arm64register;  //X##, SP
+        'X','S'  :  arm64register;
         '+','-','*' :  seperator;
         else        raise exception.Create(rsAPThisIsNotAValidAddress);
 
@@ -481,7 +480,7 @@ begin
     end
     else
     begin
-      //arm32
+
       while ch<=length(s) do
       begin
         case str[ch] of
@@ -492,7 +491,7 @@ begin
         '0'..'9' :  value;
         'A'..'E' :  value;
         'F':        arm_F;
-        'R','S','L', 'P': armregister;  //R##, SP, LR, PC
+        'R','S','L', 'P': armregister;
         '+','-','*' :  seperator;
         else        raise exception.Create(rsAPThisIsNotAValidAddress);
 
@@ -501,10 +500,10 @@ begin
     end;
   end;
 
-  //total should now be filled with a string consisting of 0 and 1
-  while simplify1 do ; //remove the - seperators
-  while simplify2 do ; //remove double seperators
-  while simplify3 do ; //remove the * by replacing the values with the multiplied value
+
+  while simplify1 do ;
+  while simplify2 do ;
+  while simplify3 do ;
 
   for i:=0 to length(values)-1 do inc(address,values[i]);
   result:=address;
@@ -516,14 +515,14 @@ var maxvalue: ptruint;
     i: integer;
     part: string;
 begin
-  //strip of the +XXXX part if XXXX is a hexadecimal value
+
   i:=RPos('+',s);
   if i>0 then
   begin
     part:=copy(s,i+1);
     try
       strtoint('$'+part);
-      //still here so yes
+
       s:=copy(s,1,i-1);
       exit(getAddress(s,true));
     except
@@ -531,7 +530,6 @@ begin
     end;
   end;
 
-  //still here, use the 'old' method
 
   getaddress(s, true);
   maxvalue:=0;

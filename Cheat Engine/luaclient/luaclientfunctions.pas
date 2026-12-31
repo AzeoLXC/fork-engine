@@ -23,7 +23,6 @@ var
   cs: TCriticalSection;
 
 
-
 procedure CELUA_Error;
 begin
   closehandle(pipe);
@@ -83,7 +82,7 @@ begin
             returncount:=1;
             if writefile(pipe, returncount, sizeof(returncount),bw,nil) then
             begin
-              //the lua function is being called now
+
               if readfile(pipe, returncount, sizeof(returncount), bw, nil) then
               begin
                 if returncount>0 then
@@ -152,7 +151,7 @@ var
   command: byte;
   bw: dword;
   l: integer;
-  p: qword; //biggest common denominator
+  p: qword;
   r: qword;
 begin
   if pipe=INVALID_HANDLE_VALUE then
@@ -166,9 +165,9 @@ begin
     if pipe<>INVALID_HANDLE_VALUE then
     begin
       if async then
-        command:=4 //async
+        command:=4
       else
-        command:=1; //sync
+        command:=1;
 
       if writefile(pipe, command,sizeof(command), bw, nil) then
       begin
@@ -180,7 +179,7 @@ begin
             p:=parameters;
             if writefile(pipe, p, sizeof(p), bw, nil) then
             begin
-              //get the result (also 8 bytes, even for a 32-bit app)
+
               if ReadFile(pipe, r, sizeof(r), bw, nil) then
                 result:=r
               else
@@ -217,7 +216,6 @@ function CELUA_GetFunctionReferenceFromName(functionname: pchar): integer; stdca
 begin
   result:=CELUA_ExecuteFunction(pchar('return createRef('+functionname+')'), 0);
 end;
-
 
 
 function CELUA_Initialize(pipename: pchar): BOOL; stdcall;

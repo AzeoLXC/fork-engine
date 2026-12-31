@@ -1,6 +1,6 @@
 unit MainUnit;
 
-//{$MODE Delphi}
+
 {$mode objfpc}{$H+}
 
 interface
@@ -21,7 +21,7 @@ uses
   , macport,LCLVersion, UTF8Process, macportdefines, fgl, networkInterfaceApi,
   networkInterface,
 
-  betterControls;     //last one
+  betterControls;
   {$endif}
 
   {$ifdef windows}
@@ -37,7 +37,7 @@ uses
   frmRegistersunit, ctypes, addresslist, addresslisthandlerunit, memoryrecordunit,
   windows7taskbar, tablist, DebuggerInterface, vehdebugger, tableconverter,
   customtypehandler, lua, luahandler, lauxlib, lualib, frmSelectionlistunit,
-  htmlhelp, win32int, {defaulttranslator,} fileaccess, formdesignerunit,
+  htmlhelp, win32int,  fileaccess, formdesignerunit,
   ceguicomponents, frmautoinjectunit, trainergenerator, genericHotkey,
   luafile, xmplayer_server, sharedMemory{$ifdef windows}, win32proc{$endif},
   vmxfunctions, FileUtil, networkInterfaceApi, networkconfig, d3dhookUnit, PNGcomn,
@@ -47,8 +47,6 @@ uses
   FrmMemoryRecordDropdownSettingsUnit, xmlutils, zstream, zstreamext, commonTypeDefs,
   VirtualQueryExCache, LazLogger, LazUTF8, LCLVersion, fgl, betterControls, forkupdate;
   {$endif}
-//the following are just for compatibility
-
 
 
 const
@@ -58,12 +56,12 @@ const
   wm_freedebugger = WM_USER + 1;
 
 const
-  //wm_scandone = WM_USER + 2;
+
   wm_pluginsync = WM_USER + 3;
 
   wm_showerror = WM_USER + 4;
 
-//scantabs
+
 type
   TProcessOpenedEvent=procedure(processid: THandle; processhandle: DWORD; caption: string) of object;
 
@@ -71,7 +69,7 @@ type
   TScanState = record
     alignsizechangedbyuser: boolean;
     compareToSavedScan: boolean;
-    currentlySelectedSavedResultname: string; //I love long variable names
+    currentlySelectedSavedResultname: string;
 
     compareToColumn: integer;
 
@@ -82,8 +80,6 @@ type
       Caption: string;
       Visible: boolean;
     end;
-
-
 
 
     FromAddress: record
@@ -189,7 +185,7 @@ type
     end;
 
     vartype: record
-      //options: TStringList;
+
       ItemIndex: integer;
       Enabled: boolean;
     end;
@@ -266,14 +262,12 @@ type
   end;
 
 
-
 type
   grouptype = array[1..6] of boolean;
 
 
 type
 
-  { TMainForm }
 
   TFreezeThread=class(TThread)
   private
@@ -285,7 +279,6 @@ type
     constructor Create(AddressList: TAddresslist; interval: integer);
   end;
 
-  //TPreviousResultList=specialize TFPGList<TSavedScanHandler>;
 
   TMainForm = class(TForm)
     actOpenLuaEngine: TAction;
@@ -777,12 +770,12 @@ type
     procedure Type1Click(Sender: TObject);
   private
     repeatscantimer: TTimer;
-    onetimeonly: boolean; //to protect against make mainform visible (.show)
+    onetimeonly: boolean;
 
     scantimestart, scantimefinish: int64;
 
     tabcounter: integer;
-    //variable that only goes up, doesn't go down when a tab is deleted
+
     scantablist: TTablist;
 
     oldscanvalue2text: string;
@@ -790,9 +783,9 @@ type
     hotkeypressed: integer;
 
     cancelbutton: TButton;
-    //cancel button that spawns during a scan, disabled initially to prevent doubleclick accidents
+
     cancelbuttonenabler: TTimer;
-    //timer that will enable the cancelbutton after 3 seconds
+
 
     groupconfigbutton: TButton;
 
@@ -810,22 +803,20 @@ type
     unrandomize: Tunrandomize;
 
 
-
     reinterpretcheck: integer;
 
     ffoundcount: int64;
-    foundlistDisplayOverride: integer; //a number specifying what type to display (0=default)
+    foundlistDisplayOverride: integer;
 
     SaveFirstScanThread: TSaveFirstScanThread;
 
     foundlist: Tfoundlist;
 
     compareToSavedScan: boolean;
-    fActivePreviousResultColumn: integer; //the column index which is going to be compared against
-    currentlySelectedSavedResultname: string; //I love long variable names
+    fActivePreviousResultColumn: integer;
+    currentlySelectedSavedResultname: string;
 
     PreviousResultList: Tlist;
-
 
 
     lastscantype: integer;
@@ -837,7 +828,7 @@ type
     fIsProtected: boolean;
     fOnProcessOpened: TProcessOpenedEvent;
 
-    overlayid: integer;   //debug
+    overlayid: integer;
     lastAdded: record
       Address: string;
       vartype: TVariableType;
@@ -853,9 +844,9 @@ type
     end;
 
 
-    saveGotCanceled: boolean; //set to true if the last save button click was canceled
+    saveGotCanceled: boolean;
 
-    UserDefinedTableName: string; //set when a user opens a table (when set the filename prediction will be turned off)
+    UserDefinedTableName: string;
 
     speedhackDisableTimer: TTimer;
     boundsupdater: TTimer;
@@ -909,10 +900,10 @@ type
 
     procedure changeScriptCallback(memrec: TMemoryRecord; script: string; scriptchanged: boolean);
 
-    //processlist
+
     procedure ProcessItemClick(Sender: TObject);
 
-    //property functions
+
     function GetRoundingType: TRoundingType;
     procedure SetRoundingType(rt: TRoundingType);
     function getScanStart: ptruint;
@@ -935,7 +926,7 @@ type
 
     procedure UpdateFloatRelatedPositions;
 
-    //custom type:
+
     procedure CreateCustomType(customtype: TCustomtype; script: string;
       scriptchanged: boolean; lua: boolean = False);
 
@@ -952,7 +943,7 @@ type
     function convertvalue(ovartype, nvartype: integer; oldvalue: string;
       washexadecimal, ishexadecimal: boolean): string;
 
-    //designer functions
+
     procedure RenameFileClick(Sender: TObject);
     procedure SaveFileClick(Sender: TObject);
     procedure DeleteFileClick(Sender: TObject);
@@ -983,15 +974,15 @@ type
     procedure reloadPreviousResults;
     procedure cleanupPreviousResults;
   public
-    { Public declarations }
+
     addresslist: TAddresslist;
 
-    //test: single;
+
     itemshavechanged: boolean;
 
     debugproc: boolean;
     autoopen: boolean;
-    //boolean set when table is opened by other means than user file picker
+
 
     Priority: Dword;
     memimage: TMemorystream;
@@ -1004,12 +995,11 @@ type
     fronttext: string;
 
 
-
     editedsincelastsave: boolean;
 
     autoattachlist: TStringList;
     extraautoattachlist: TStringList;
-    //modifed by plugins and scripts, not affected by settings changes
+
     oldcodelistcount: integer;
 
     memscan: tmemscan;
@@ -1025,7 +1015,6 @@ type
     imgSignature: TImage;
 
 
-
     {$ifdef darwin}
     cbDirty: TCheckbox;
     {$endif}
@@ -1037,7 +1026,7 @@ type
     procedure updated3dgui;
     procedure RefreshCustomTypes;
 
-    procedure autoattachcheck(pl: TStringList = nil); // can be called by AutoAttachTimer or AutoAttachThread
+    procedure autoattachcheck(pl: TStringList = nil);
     function openprocessPrologue: boolean;
     procedure openProcessEpilogue(oldprocessname: string; oldprocess: dword;
       oldprocesshandle: dword; autoattachopen: boolean = False);
@@ -1435,7 +1424,6 @@ begin
 end;
 
 
-//--------------TFreezeThread------------
 procedure TFreezeThread.applyFreeze;
 begin
   faddresslist.ApplyFreeze;
@@ -1445,7 +1433,7 @@ procedure TFreezeThread.Execute;
 begin
   while not terminated do
   begin
-    synchronize(@applyFreeze); //has to be synchronized as the addreslist records are accessed by treenode indexes, which are GUI based
+    synchronize(@applyFreeze);
     sleep(freezeInterval);
   end;
 end;
@@ -1457,7 +1445,6 @@ begin
   inherited create(false);
 end;
 
-//--------------TMainThread------------
 
 procedure TMainForm.recentFilesUpdate(filepath: string);
 var i: integer;
@@ -1465,13 +1452,13 @@ begin
   i:=recentfiles.IndexOf(filepath);
   if i<>-1 then
   begin
-    //move the old entry to the top
+
     recentfiles.Delete(i);
     recentfiles.Insert(0,filepath);
   end
   else
   begin
-    //new entry
+
     recentfiles.insert(0, filepath);
     while recentfiles.count>20 do
       recentfiles.Delete(recentfiles.count-1);
@@ -1488,7 +1475,7 @@ procedure TMainForm.setUseThreadToFreeze(state: boolean);
 begin
   if freezethread<>nil then
   begin
-    if state then //update?
+    if state then
     begin
       if freezethread.freezeInterval<>freezetimer.interval then
         freezethread.freezeInterval:=freezetimer.interval;
@@ -1503,12 +1490,11 @@ begin
   end;
 
 
-
   freezetimer.enabled:=not state;
 end;
 
-procedure TMainForm.setIsProtected(p: boolean); //super unhackable protection yeeeeeh
-//I'll sue you for DMCA violations if you edit this code!!!! Really! I mean it! I do!!!!
+procedure TMainForm.setIsProtected(p: boolean);
+
 var
   i: integer;
 begin
@@ -1517,7 +1503,7 @@ begin
   if p then
   begin
 
-    //It's fucking time!!!!
+
     FreeAndNil(advancedoptions);
     FreeAndNil(actionlist1);
 
@@ -1547,7 +1533,7 @@ var
   s: integer;
   down: boolean;
 begin
-//  if speed
+
   s:=ttimer(sender).tag;
   down:=false;
 
@@ -1595,7 +1581,7 @@ begin
       end;
       1:
       begin
-        //popup/hide CE
+
         {$ifdef windows}
         if advancedoptions.Pausebutton.Down then
         begin
@@ -1665,7 +1651,7 @@ begin
         {$endif}
       end;
 
-      2: //Pause
+      2:
       begin
         with advancedoptions do
         begin
@@ -1676,7 +1662,7 @@ begin
         end;
       end;
 
-      3: //speedhack
+      3:
       begin
         if cbSpeedhack.Enabled then
         begin
@@ -1690,7 +1676,7 @@ begin
         end;
       end;
 
-      //3..7=set speedhack speed
+
       4:
       begin
         if cbspeedhack.Enabled then
@@ -1700,12 +1686,12 @@ begin
 
             if cbspeedhack.Checked then
             begin
-              editsh2.Text := format('%.3f', [speedhackspeed1.speed]);  //Just rebuild. I wish this would get fixed in fpc someday...
+              editsh2.Text := format('%.3f', [speedhackspeed1.speed]);
               btnSetSpeedhack2.Click;
 
               if speedhackspeed1.disablewhenreleased then
               begin
-                //spawn a timer
+
                 if speedhackDisableTimer=nil then
                 begin
                   speedhackDisableTimer:=TTimer.create(self);
@@ -1736,7 +1722,7 @@ begin
 
             if speedhackspeed2.disablewhenreleased then
             begin
-              //spawn a timer
+
               if speedhackDisableTimer=nil then
               begin
                 speedhackDisableTimer:=TTimer.create(self);
@@ -1763,7 +1749,7 @@ begin
 
             if speedhackspeed3.disablewhenreleased then
             begin
-              //spawn a timer
+
               if speedhackDisableTimer=nil then
               begin
                 speedhackDisableTimer:=TTimer.create(self);
@@ -1790,7 +1776,7 @@ begin
 
             if speedhackspeed4.disablewhenreleased then
             begin
-              //spawn a timer
+
               if speedhackDisableTimer=nil then
               begin
                 speedhackDisableTimer:=TTimer.create(self);
@@ -1817,7 +1803,7 @@ begin
 
             if speedhackspeed5.disablewhenreleased then
             begin
-              //spawn a timer
+
               if speedhackDisableTimer=nil then
               begin
                 speedhackDisableTimer:=TTimer.create(self);
@@ -1834,7 +1820,7 @@ begin
 
       9:
       begin
-        //increase speed
+
         try
           if cbspeedhack.Enabled then
           begin
@@ -1855,7 +1841,7 @@ begin
 
       10:
       begin
-        //decrease speed
+
         try
           if cbspeedhack.Enabled then
           begin
@@ -1873,7 +1859,7 @@ begin
         end;
       end;
 
-      11..19: //Change type (if possible)
+      11..19:
       begin
         if vartype.Enabled then
           vartype.ItemIndex := command-11
@@ -1883,22 +1869,22 @@ begin
         end;
       end;
 
-      20://new scan
+      20:
       begin
 
         if not btnNewScan.Enabled then
-          exit; //only when no process is opened
+          exit;
 
         i := vartype.ItemIndex;
 
         if btnNewScan.Caption = strNewScan then
-          btnNewScan.Click; //start new scan
+          btnNewScan.Click;
 
         vartype.ItemIndex := i;
-        vartype.OnChange(vartype); //set previous type
+        vartype.OnChange(vartype);
       end;
 
-      21: //new scan Exact value
+      21:
       begin
 
         if not btnNewScan.Enabled then
@@ -1910,16 +1896,16 @@ begin
           exit;
 
         if btnNewScan.Caption = strNewScan then
-          btnNewScan.Click; //start new scan
+          btnNewScan.Click;
 
         vartype.ItemIndex := i;
-        vartype.OnChange(vartype); //set previous type
+        vartype.OnChange(vartype);
 
         scanvalue.Text := s;
         btnNewScan.Click;
       end;
 
-      22: //new scan unknown initial value
+      22:
       begin
 
         if not btnNewScan.Enabled then
@@ -1928,7 +1914,7 @@ begin
         i := vartype.ItemIndex;
 
         if btnNewScan.Caption = strNewScan then
-          btnNewScan.Click; //start new scan
+          btnNewScan.Click;
 
         vartype.ItemIndex := i;
         vartype.OnChange(vartype);
@@ -1939,7 +1925,7 @@ begin
         btnNewScan.Click;
       end;
 
-      23: //next scan Exact value
+      23:
       begin
 
         if not btnNewScan.Enabled then
@@ -1957,7 +1943,7 @@ begin
           Errorbeep;
       end;
 
-      24: //next scan IncreasedValue
+      24:
       begin
 
         if not btnNewScan.Enabled then
@@ -1975,7 +1961,7 @@ begin
           Errorbeep;
       end;
 
-      25: //next scan DecreasedValue
+      25:
       begin
 
         if not btnNewScan.Enabled then
@@ -1993,7 +1979,7 @@ begin
           Errorbeep;
       end;
 
-      26: //next scan ChangedValue
+      26:
       begin
 
         if not btnNewScan.Enabled then
@@ -2015,7 +2001,7 @@ begin
           Errorbeep;
       end;
 
-      27: //next scan unchangedValue
+      27:
       begin
 
         if not btnNewScan.Enabled then
@@ -2037,13 +2023,13 @@ begin
           Errorbeep;
       end;
 
-      28: //next scan same as first
+      28:
       begin
         if cbCompareToSavedScan.enabled then
           cbCompareToSavedScan.checked:=not cbCompareToSavedScan.checked;
       end;
 
-      29: //undo lastscan
+      29:
       begin
 
         if not btnNewScan.Enabled then
@@ -2056,13 +2042,13 @@ begin
           Errorbeep;
       end;
 
-      30: //cancel current scan
+      30:
       begin
         if cancelbutton <> nil then
           cancelbutton.Click;
       end;
 
-      31: //debug->run
+      31:
       begin
 
         if memorybrowser.miDebugRun.enabled then
@@ -2075,7 +2061,7 @@ begin
 end;
 
 procedure TMainForm.hotkey(var Message: TMessage);
-//stays because the old hotkeyhandler is still used in some places
+
 begin
   {$ifdef windows}
 
@@ -2084,7 +2070,7 @@ begin
 
   if Message.wparam = 0 then
   begin
-    //bring to front
+
     try
       unregisterhotkey(mainform.handle, 0);
 
@@ -2105,7 +2091,6 @@ begin
       begin
         ToggleWindow;
 
-        //      ToggleOtherWindows;
 
         if formsettings.frameHotkeyConfig.cbCenterOnPopup.Checked then
           if not allwindowsareback then
@@ -2118,7 +2103,7 @@ begin
         else
         begin
           setforegroundwindow(lastforeground);
-          //   setactivewindow(lastactive);
+
         end;
 
         adjustbringtofronttext;
@@ -2126,7 +2111,6 @@ begin
       end;
 
 
-      // if length(windowlist)<>0 then
       application.BringToFront;
 
       if formsettings.frameHotkeyConfig.cbCenterOnPopup.Checked then
@@ -2138,12 +2122,12 @@ begin
 
     finally
       registerhotkey(mainform.handle, 0, message.lparamlo, message.LParamHi);
-      //restore the hotkey
+
     end;
   end;
 
 
-  if message.WParam = 2 then //toggle speedhack
+  if message.WParam = 2 then
   begin
 
     try
@@ -2155,7 +2139,7 @@ begin
       end;
     finally
       registerhotkey(mainform.handle, 2, message.lparamlo, message.LParamHi);
-      //restore the hotkey
+
     end;
 
   end;
@@ -2199,7 +2183,6 @@ begin
     end;
 
 
-
     fn:='ExceptionAutoSave_'+fn;
     fn:=path+fn;
     SaveTable(fn);
@@ -2219,10 +2202,9 @@ begin
 
 end;
 
-//----------------------------------
 
 function TMainForm.getSelectedVariableType: TVariableType;
-  {wrapper for the new getVarType2 in the new scanroutine}
+
 begin
   Result := getVarType2;
 end;
@@ -2267,10 +2249,8 @@ begin
 end;
 
 
-
-
 function TMainForm.GetRoundingType: TRoundingType;
-  {Property function to get the current rounding type}
+
 begin
   Result := rtTruncated;
   if rt1.Checked then
@@ -2284,7 +2264,7 @@ begin
 end;
 
 procedure TMainForm.SetRoundingType(rt: TRoundingType);
-{Property function to set the current rounding type}
+
 begin
   case rt of
     rtRounded: rt1.Checked;
@@ -2324,7 +2304,7 @@ begin
     Caption := rsCancel;
     onclick := @cancelbuttonclick;
     Enabled := False;
-    tag := 0; //0=normal 1=force
+    tag := 0;
 
     Hint := rsThisButtonWillTryToCancelTheCurrentScanClickTwiceT;
     ParentShowHint := False;
@@ -2344,7 +2324,7 @@ begin
 
   with cancelbuttonenabler do
   begin
-    interval := 2000; //2 seconds
+    interval := 2000;
     OnTimer := @cancelbuttonenablerinterval;
     Enabled := True;
   end;
@@ -2352,10 +2332,8 @@ end;
 
 
 procedure TMainForm.disableGui;
-{
-This procedure will disable the gui. E.g while scanning the memory with no wait
-screen.
-}
+
+
 begin
   setGbScanOptionsEnabled(False);
 
@@ -2389,11 +2367,8 @@ begin
 end;
 
 procedure TMainForm.enableGui(isnextscan: boolean);
-{
-Enables the gui options according to what type of scan is currently used
-no scan, enable everything
-already scanning, disable the group and type
-}
+
+
 var
   scanstarted: boolean;
 begin
@@ -2414,7 +2389,7 @@ begin
   end;
   btnNewScan.Enabled := True;
 
-  undoscan.Enabled := isnextscan and memscan.canUndo; //nextscan was already enabled
+  undoscan.Enabled := isnextscan and memscan.canUndo;
   btnNextScan.Enabled := scanstarted;
   vartype.Enabled := not scanstarted;
   scantype.Enabled := True;
@@ -2434,9 +2409,7 @@ begin
   Updatescantype;
   Scantype.ItemIndex := 0;
 
-  //-----------------------
-  //Get the expectedFilename
-  //-----------------------
+
   SetExpectedTableName;
 
   cbspeedhack.Enabled := True;
@@ -2447,7 +2420,6 @@ begin
     scantablist.Enabled:=true;
 
 end;
-
 
 
 procedure TMainForm.toggleWindow;
@@ -2473,7 +2445,7 @@ var
   s: string;
   op: string;
 begin
-  //unhandled exeption. Also clean lua stack
+
   s:={$ifdef THREADNAMESUPPORT}GetThreadName+': '+{$endif}'Unhandled exception: '+e.message+' (Exception class '+ e.ClassName+')';
 
 
@@ -2502,11 +2474,11 @@ begin
     s:=s+#13#10'Please send the cedebug.txt file to Dark Byte. Thanks';
   end;
 
-  if showingException then exit; //don't bother showing another one. Just read the log
+  if showingException then exit;
 
-  if exceptionerrorcs.TryEnter then //it's not important if it's already showing another error
+  if exceptionerrorcs.TryEnter then
   begin
-    if showingException=false then //should be the case, but check anyhow
+    if showingException=false then
     begin
       currentexceptionerror:=s;
 
@@ -2524,12 +2496,11 @@ begin
 end;
 
 
-
 function TMainForm.CheckIfSaved: boolean;
 var
   help: word;
 begin
-  //result:=true;
+
   Result := not editedsincelastsave;
 
 
@@ -2554,15 +2525,11 @@ begin
 end;
 
 
-
-
-
-//--------------------------cbpercentage--------------
 procedure TMainForm.cbPercentageOnChange(Sender: TObject);
 begin
   if cbpercentage.Checked then
   begin
-    //turn this into a double value scan like "value between"
+
     CreateScanValue2;
     ScanText.Caption := rsValue;
     ScanText2.Caption := rsValue;
@@ -2571,7 +2538,7 @@ begin
   begin
     if ScanType.Text <> strValueBetween then
     begin
-      //single value scan
+
       ScanText.Caption := strScantextcaptiontoValue;
       DestroyScanValue2;
     end
@@ -2599,7 +2566,7 @@ procedure TMainForm.DestroyCbPercentage;
 begin
   cbpercentage.Visible:=false;
 end;
-//------------------
+
 
 procedure TMainForm.CreateScanValue2;
 begin
@@ -2646,15 +2613,14 @@ begin
     ScanText.Caption := strScantextcaptiontoValue;
 
 
-
     if (varType.ItemIndex in [VARTYPE_INDEX_BYTE, VARTYPE_INDEX_WORD, VARTYPE_INDEX_DWORD, VARTYPE_INDEX_QWORD,
                               VARTYPE_INDEX_SINGLE, VARTYPE_INDEX_DOUBLE, VARTYPE_INDEX_ALL,VARTYPE_INDEX_GROUPED]) or
        (vartype.ItemIndex >= VARTYPE_INDEX_CUSTOMBASE) then
-      //byte-word-dword--8bytes-float-double-all   - custom
+
     begin
       if (ct<>nil) and ct.scriptUsesString then
       begin
-        //same as stringscan
+
         ScanText.Caption := strScanTextCaptionToText;
         ScanType.Items.Add(strSearchForText);
         hexvis := False;
@@ -2662,12 +2628,12 @@ begin
       else
       begin
 
-        if (vartype.ItemIndex in [VARTYPE_INDEX_SINGLE, VARTYPE_INDEX_DOUBLE, VARTYPE_INDEX_ALL, VARTYPE_INDEX_GROUPED]) or (vartype.ItemIndex >= VARTYPE_INDEX_CUSTOMBASE) then //float/all/grouped, custom
+        if (vartype.ItemIndex in [VARTYPE_INDEX_SINGLE, VARTYPE_INDEX_DOUBLE, VARTYPE_INDEX_ALL, VARTYPE_INDEX_GROUPED]) or (vartype.ItemIndex >= VARTYPE_INDEX_CUSTOMBASE) then
         begin
 
           if (ct=nil) or (ct.scriptUsesFloat) then
           begin
-            //handle as a float value
+
             if oldindex = 0 then
               floatvis := True;
 
@@ -2718,18 +2684,17 @@ begin
         end;
 
 
-
         VARTYPE_INDEX_TEXT:
-        begin  //text
+        begin
           ScanText.Caption := strScanTextCaptionToText;
           ScanType.Items.Add(strSearchForText);
-          //perhaps also a changed value and unchanged value scan
+
 
           hexvis := False;
         end;
 
         VARTYPE_INDEX_AOB:
-        begin  //array of bytes
+        begin
           ScanText.Caption := vartype.Items[8];
           ScanType.Items.Add(strSearchforarray);
 
@@ -2737,7 +2702,6 @@ begin
 
       end;
     Scantype.DropDownCount := Scantype.items.Count;
-
 
 
     if (oldtext = strUnknownInitialValue) and (btnNextScan.Enabled) then
@@ -2790,7 +2754,6 @@ begin
     pnlScanValueOptions.visible:=(cbHexadecimal.Visible or rbDec.visible or rbBit.Visible);
 
 
-    //save the last scantype (if it wasn't the option to change between first/last)
     if (scantype.ItemIndex <> -1) and (scantype.ItemIndex < scantype.Items.Count) then
     begin
       if not ((scantype.items[scantype.ItemIndex] = strcompareToSavedScan) or
@@ -2798,7 +2761,7 @@ begin
         lastscantype := scantype.ItemIndex;
     end;
 
-    if (not cbHexadecimal.Visible) and (cbHexadecimal.checked) then //not visible but checked
+    if (not cbHexadecimal.Visible) and (cbHexadecimal.checked) then
     begin
       cbHexadecimal.checked:=hexvis;
     end;
@@ -2822,7 +2785,6 @@ begin
   if addresslist <> nil then
     addresslist.ReinterpretAddresses;
 end;
-
 
 
 procedure TMainForm.AddAutoAssembleScript(script: string);
@@ -2853,7 +2815,7 @@ var
   value: string;
 begin
 
-  //first check if this address is already in the list!
+
   customname := '';
   l := 0;
   startbit := 0;
@@ -2863,13 +2825,13 @@ begin
   ga:=nil;
 
   vt := getvartype;
-  if vt = vtBinary then //binary
+  if vt = vtBinary then
   begin
     startbit := foundlist.getstartbit(line);
     l := memscan.Getbinarysize;
   end
   else
-  if vt = vtAll then //all
+  if vt = vtAll then
   begin
     address:=foundlist.GetAddress(line, extra, Value);
 
@@ -2888,7 +2850,7 @@ begin
 
   end
   else
-  if vt=vtCustom then //custom
+  if vt=vtCustom then
   begin
     ct := TCustomType(vartype.items.objects[vartype.ItemIndex]);
     customname := ct.Name;
@@ -2908,7 +2870,7 @@ begin
 
   if vt=vtGrouped then
   begin
-    //add as a group
+
     ga:=foundlist.GetGroupAddress(line);
     if ga=nil then
       raise exception.create(rsGroupscanDataInvalid);
@@ -2973,15 +2935,14 @@ begin
     length(processLabel.Caption));
 
 
-  if (length(fname)>3) and (FName[length(FName) - 3] = '.') then  //it's a filename
+  if (length(fname)>3) and (FName[length(FName) - 3] = '.') then
     expectedFilename := copy(FName, 1, length(FName) - 4)
-  else //it's a normal title;
+  else
     expectedFilename := FName;
 
   savedialog1.FileName := expectedFilename;
   Opendialog1.FileName := expectedFilename;
 end;
-
 
 
 function TMainForm.openprocessPrologue: boolean;
@@ -3010,7 +2971,7 @@ var
 
   wasActive: boolean;
   DoNotOpenAssociatedTable: boolean;
-  //set to true if the table had AA scripts enabled or the code list had nopped instruction
+
 begin
   if MainThreadID <> GetCurrentThreadId then
   begin
@@ -3031,16 +2992,16 @@ begin
     symhandler.DeleteAllUserdefinedSymbols;
 
   if SyncSymbols then
-    SyncSymbolsNow(true); //get the latest symbols
+    SyncSymbolsNow(true);
 
   symhandler.reinitialize(true);
-//  symhandler.waitforsymbolsloaded;
+
 
   reinterpretaddresses;
 
   miNetwork.visible:=processhandler.isNetwork;
 
-  if oldprocess = 0 then //set disassembler and hexview of membrowser to what the main header says
+  if oldprocess = 0 then
     memorybrowser.setcodeanddatabase;
 
   outputdebugstring('After setcodeanddatabase');
@@ -3057,11 +3018,11 @@ begin
       cbsaferPhysicalMemory:=tcheckbox.create(self);
       cbsaferPhysicalMemory.Caption:=strSaferPhysicalMemory;
       cbsaferPhysicalMemory.Checked:={$ifdef windows}dbk32functions.saferQueryPhysicalMemory{$else}false{$endif};
-      cbsaferPhysicalMemory.AnchorSame(akTop,cbPauseWhileScanning);                    // trick with AnchorSame
+      cbsaferPhysicalMemory.AnchorSame(akTop,cbPauseWhileScanning);
       cbsaferPhysicalMemory.AnchorSame(akLeft,cbPauseWhileScanning);
       cbsaferPhysicalMemory.AnchorSame(akRight,cbPauseWhileScanning);
       cbsaferPhysicalMemory.AnchorSame(akBottom,cbPauseWhileScanning);
-      cbsaferPhysicalMemory.BorderSpacing.Assign(cbPauseWhileScanning.BorderSpacing);  // clone spacing
+      cbsaferPhysicalMemory.BorderSpacing.Assign(cbPauseWhileScanning.BorderSpacing);
       cbsaferPhysicalMemory.OnChange:=@cbSaferPhysicalMemoryChange;
       cbsaferPhysicalMemory.Parent:=cbPauseWhileScanning.Parent;
       cbsaferPhysicalMemory.Name:='cbsaferPhysicalMemory';
@@ -3069,14 +3030,13 @@ begin
   end
   else
   begin
-    //restore cbPauseWhileScanning if it was replaced
+
     if cbSaferPhysicalMemory<>nil then
     begin
       freeandnil(cbsaferPhysicalMemory);
       cbPauseWhileScanning.Visible:=true;
     end;
   end;
-
 
 
   if (processhandle = 0) then
@@ -3086,7 +3046,6 @@ begin
     if btnNewScan.Caption = strNewScan then
       btnNewScan.click;
 
-    //disable everything
 
     foundcount := 0;
     if foundlist<>nil then
@@ -3134,7 +3093,6 @@ begin
     UpdateScanType;
 
 
-    //apply this for all tabs
     if scantablist <> nil then
       for i := 0 to scantablist.Count - 1 do
         SaveCurrentState(PScanState(scantablist.TabData[i]), true);
@@ -3146,7 +3104,7 @@ begin
 
   outputdebugstring('oldprocessid != processid');
 
-  //a new process has been selected
+
   cbspeedhack.Enabled := True;
   cbunrandomizer.Enabled := True;
 
@@ -3161,10 +3119,10 @@ begin
       end
       else
       begin
-        //yes, so keep the list
-        //go through the list and chek for auto assemble entries, and check if one is enabled. If so, ask to disable (withotu actually disabling)
+
+
         wasActive := False;
-        DoNotOpenAssociatedTable:=true; //user kept the list, do not load the associated table
+        DoNotOpenAssociatedTable:=true;
 
         for i := 0 to addresslist.Count - 1 do
           if (addresslist[i].VarType = vtAutoAssembler) and (addresslist[i].active) then
@@ -3215,11 +3173,10 @@ begin
   Fname := copy(processlabel.Caption, pos('-', processlabel.Caption) +
     1, length(processLabel.Caption));
 
-  if (length(fname)>3) and (FName[length(FName) - 3] = '.') then  //it's a filename
+  if (length(fname)>3) and (FName[length(FName) - 3] = '.') then
     expectedFilename := copy(FName, 1, length(FName) - 4) + '.ct'
-  else //it's a normal title;
+  else
     expectedFilename := FName + '.ct';
-
 
 
   if not (autoattachopen or DoNotOpenAssociatedTable) then
@@ -3269,7 +3226,6 @@ begin
 
   outputdebugstring('openProcessEpilogue exit');
 
- // miDotNET.visible:=symhandler.hasDotNetAccess; //too slow to use. You're free to uncomment it but don't bitch about having to wait 2 and a half hour
 
   if assigned(fOnProcessOpened) then
     fOnProcessOpened(processid, processhandle, processlabel.Caption);
@@ -3327,7 +3283,6 @@ begin
   else
     savetable(savedialog1.FileName);
 end;
-
 
 
 procedure TMainForm.Description1Click(Sender: TObject);
@@ -3415,7 +3370,7 @@ var r: trect;
 
   sic: integer;
 begin
-  //apparently the SubItem field includes the main item as well at index 0   (lazarus bug? Will be fixed someday? If so, expect crashes here)
+
   if subitem=0 then exit;
   subitem:=subitem-1;
 
@@ -3428,14 +3383,14 @@ begin
     if (subitemCompareIndex>=sic) or (subitem>=sic) or (sic=0) then
       exit;
 
-    if subitem=0 then //current value
+    if subitem=0 then
     begin
-      //compare it against the currently selected compareto selection
+
       _changed:=(item.subItems[subitemCompareIndex]<>rsPleaseWait) and (item.subitems[0]<>item.subitems[subitemCompareIndex]);
     end
     else
     begin
-      //compare against the current value
+
       _changed:=(item.subItems[subitem]<>rsPleaseWait) and (item.subitems[0]<>item.subitems[subitem]);
     end;
 
@@ -3448,8 +3403,8 @@ begin
       drawn:=true;
 
       {$ifdef darwin}
-      //no color or customdrawn support
-      //item.subitems[0]:='* '+item.subitems[0]+' *';
+
+
       {$endif}
     end;
   end;
@@ -3479,8 +3434,8 @@ begin
       selindex:=-1;
       if (memscan.getsavedresults(s) > 1) then
       begin
-        //popup a window where the user can select the scanresults
-        //currentlySelectedSavedResultname
+
+
         l := TfrmSelectionList.Create(self, s);
         l.Caption := rsSavedScanResults;
         l.label1.Caption := rsSelectTheSavedScanResultFromTheListBelow;
@@ -3496,9 +3451,7 @@ begin
       else
         currentlySelectedSavedResultname := rsFirst;
 
-      //compareToSavedScan := True;
-      //lblcompareToSavedScan.Visible := s.Count>1;
-      //lblcompareToSavedScan.Caption := '('+currentlySelectedSavedResultname+')';
+
     finally
       freeandnil(s);
     end;
@@ -3514,17 +3467,17 @@ begin
       end;
     end;
 
-    //language issues...
+
     if selindex<>-1 then
       ActivePreviousResultColumn:=2+selindex;
   end
   else
   begin
-    //unchecked, so compare against the last scan results
+
     compareToSavedScan := False;
     lblcompareToSavedScan.Visible := False;
 
-    ActivePreviousResultColumn:=2; //the TMP one
+    ActivePreviousResultColumn:=2;
     foundlist3.Refresh;
   end;
 end;
@@ -3584,7 +3537,7 @@ begin
   llf:=GetDebugLogger;
   if llf<>nil then
   begin
-    llf.CloseLogFileBetweenWrites:=true; // change LazLogger to use non-buffered output
+    llf.CloseLogFileBetweenWrites:=true;
     if miEnableLCLDebug.checked then
     begin
       deletefile('cedebug.txt');
@@ -3621,7 +3574,7 @@ begin
        (addresslist.selectedRecord.VarType<>vtAutoAssembler)
     then
     begin
-      //add this address if it's not yet in the list
+
       found:=false;
 
       address:=addresslist.selectedRecord.GetRealAddress;
@@ -3646,10 +3599,10 @@ begin
   end
   else
   begin
-    //create it
+
     with tfrmstructures2.create(application) do
     begin
-      //fill in the selected memoryrecord if there is one, else use the memoryview hexview address
+
       initialaddress:=MemoryBrowser.hexview.address;
 
       if (addresslist.selectedRecord<>nil) and
@@ -3686,7 +3639,7 @@ var
   Count: integer;
   withAddress: boolean;
 begin
-  //in rare cases you can use the treeview data data if you request so
+
   Count := 0;
   for i := 0 to addresslist.Items.Count - 1 do
     if TMemoryRecord(addresslist.Items[i].Data).isGroupHeader then
@@ -3742,16 +3695,7 @@ begin
   t:=ttestthread.Create(true);
 
 
-  //t.FreeOnTerminate:=true;
   t.Start;
-  {
-  while t.Finished=false do
-    sleep(100);
-
-  if t.FatalException=nil then
-    showmessage('all ok')
-  else
-    showmessage('error');  }
 
 
 end;
@@ -3772,7 +3716,7 @@ begin
   {$ifdef darwin}
   p:=TProcessUTF8.Create(self);
   path:=ExtractFilePath(application.ExeName)+'tutorial-aarch64.app/Contents/MacOS/tutorial-aarch64';
-  //OutputDebugString('path='+path);
+
   p.Executable:=(path);
   p.Execute;
   {$endif}
@@ -3817,7 +3761,7 @@ begin
 
   if fileexists(nexttut) then
   begin
-    //launch the graphical tutorial
+
     ShellExecute(0, PChar('open'), PChar(nexttut),PChar(''), PChar(extractfilepath(nexttut)), SW_SHOW);
     exit;
   end;
@@ -3831,13 +3775,12 @@ begin
 
     if fileexists(nexttut) then
     begin
-      //launch the graphical tutorial
+
       ShellExecute(0, PChar('open'), PChar(nexttut),PChar(''), PChar(extractfilepath(nexttut)), SW_SHOW);
       exit;
     end;
   end;
 end;
-
 
 
 procedure TMainForm.miDeleteSavedScanResultsClick(Sender: TObject);
@@ -3905,7 +3848,6 @@ begin
     AddressListOverrideFontSize:=f.UseThisFontSize;
 
 
-
     reg := Tregistry.Create;
     try
       Reg.RootKey := HKEY_CURRENT_USER;
@@ -3960,7 +3902,7 @@ begin
 
   cleanupPreviousResults;
 
-  foundlist.Deinitialize; //unlock file handles
+  foundlist.Deinitialize;
 
   if cbPauseWhileScanning.Checked then
   begin
@@ -3989,7 +3931,6 @@ begin
   frmDotNetObjectList.loadlist;
   {$endif}
 end;
-
 
 
 procedure TMainForm.miSignTableClick(Sender: TObject);
@@ -4063,7 +4004,7 @@ end;
 
 procedure TMainForm.miChangeDisplayTypeClick(Sender: TObject);
 begin
-  //set the display type to override the default with
+
   foundlistDisplayOverride:=TMenuItem(sender).Tag;
   foundlist3.Refresh;
 end;
@@ -4105,7 +4046,7 @@ begin
   if addresslist.selectedrecord<>nil then
   begin
     memrec:=addresslist.SelectedRecord;
-    //random text here
+
     f:=TFrmMemoryRecordDropdownSettings.create(memrec, addresslist);
     f.ShowModal;
   end;
@@ -4127,8 +4068,6 @@ begin
   end;
 
 end;
-
-
 
 
 procedure TMainForm.MenuItem1Click(Sender: TObject);
@@ -4188,7 +4127,7 @@ begin
     frmSnapshotHandler:=tfrmSnapshotHandler.Create(application);
     frmSnapshotHandler.show;
     if D3DHook<>nil then
-      frmSnapshotHandler.miConfig.click; //configure it if needed
+      frmSnapshotHandler.miConfig.click;
   end
   else
     frmSnapshotHandler.show;
@@ -4291,7 +4230,7 @@ begin
   if messagedlg(rsAreYouSureYouWantToDeleteThisForm, mtConfirmation,
     [mbYes, mbNo], 0) = mrYes then
   begin
-    if LuaForms.Count = 1 then //close the designerform when it's the last object
+    if LuaForms.Count = 1 then
       if FormDesigner <> nil then
         FormDesigner.Close;
 
@@ -4316,7 +4255,7 @@ begin
   if formdesigner = nil then
     createFormdesigner;
 
-  formdesigner.designForm(f);      //opendialog my .ss
+  formdesigner.designForm(f);
 
   formdesigner.Show;
 
@@ -4409,7 +4348,7 @@ var
   m: tmemorystream;
   b: tbitmap;
 begin
-  miLuaFormsSeperator.Visible := True; //LuaForms.Count>0;
+  miLuaFormsSeperator.Visible := True;
 
 
   while miTable.Count > 5 do
@@ -4425,22 +4364,6 @@ begin
     mi := tmenuitem.Create(miTable);
 
     f := tceform(LuaForms[i]);
-    {
-    //this currently won't work
-    if f.icon<>nil then
-    begin
-      b:=tbitmap.create;
-      b.Width := f.Icon.Width;
-      b.Height := f.Icon.Height;
-      b.Canvas.Draw(0, 0, f.Icon ) ;
-
-      m:=tmemorystream.create;
-      b.SaveToStream(m);
-      m.position:=0;
-      mi.Bitmap.LoadFromStream(m);
-      m.free;
-      b.free;
-    end;}
 
 
     mi.Caption := f.Name;
@@ -4476,7 +4399,6 @@ begin
   end;
 
 
-  //and now the files
   while miTable.Count > miTable.indexOf(miAddFile) + 1 do
     miTable[miTable.indexOf(miAddFile) + 1].free;
 
@@ -4541,7 +4463,7 @@ begin
   f.autosize := False;
 
   j := 1;
-  //found out a unique name for this form
+
   for i := 0 to LuaForms.Count - 1 do
   begin
     s := copy(tceform(LuaForms[i]).Name, 1, 3);
@@ -4560,8 +4482,6 @@ begin
 
   f.Name := 'UDF' + IntToStr(j);
   luaforms.add(f);
-
-
 
 
   if formdesigner = nil then
@@ -4612,7 +4532,7 @@ begin
   {$else}
   FromAddress.Text := '00000000';
   if Is64bitOS then
-    ToAddress.Text := 'ffffffff' //games with 3GB aware will use this in 64-bit os's
+    ToAddress.Text := 'ffffffff'
   else
     ToAddress.Text := '7fffffff';
   {$endif}
@@ -4631,8 +4551,6 @@ begin
           addresslist[i].color := colordialog1.Color;
   end;
 end;
-
-
 
 
 procedure TMainForm.miBindActivationClick(Sender: TObject);
@@ -4669,9 +4587,6 @@ begin
     memorybrowser.Show;
   end;
 end;
-
-
-
 
 
 procedure TMainForm.miHideChildrenClick(Sender: TObject);
@@ -4718,7 +4633,7 @@ begin
   reg := tregistry.Create;
   oldpos:=vartype.ItemIndex;
   vartype.OnChange := nil;
-  //disable the onchange event so CreateCustomType doesn't keep setting it
+
   try
     if reg.OpenKey('\Software\'+strCheatEngine+'\CustomTypes\', False) then
     begin
@@ -4744,7 +4659,7 @@ begin
         end;
 
       except
-        //empty customtype
+
       end;
       freeandnil(CustomTypes);
     end;
@@ -4752,14 +4667,13 @@ begin
     RefreshCustomTypes;
   finally
     vartype.itemindex:=oldpos;
-    vartype.OnChange := @VarTypeChange;   //set the onchange event back
+    vartype.OnChange := @VarTypeChange;
   end;
 end;
 
 procedure TMainForm.RefreshCustomTypes;
-{
-In short: remove all custom scan types and add them back
-}
+
+
 var
   i: integer;
 begin
@@ -4772,7 +4686,7 @@ begin
     for i := 0 to customTypes.Count - 1 do
       vartype.Items.AddObject(TCustomType(customTypes[i]).Name, tobject(customTypes[i]));
 
-    //set to default (4 bytes) if not selected anything anymore
+
     if (vartype.ItemIndex = -1) or (vartype.ItemIndex >= VarType.Items.Count) then
       vartype.ItemIndex := 3;
 
@@ -4827,16 +4741,16 @@ begin
     end
     else
     begin
-      //edited script
+
 
       ct := customtype;
       oldname := ct.Name;
       ct.setScript(script, lua);
 
-      //if the new script has a different name then delete the old one
+
       if oldname <> ct.Name then
       begin
-        //delete the old one
+
         reg := Tregistry.Create;
         reg.DeleteKey('\Software\'+strCheatEngine+'\CustomTypes\' + oldname);
         freeandnil(reg);
@@ -4844,8 +4758,6 @@ begin
     end;
 
 
-
-    //Add/change this to the registry
     reg := Tregistry.Create;
     if Reg.OpenKey('\Software\'+strCheatEngine+'\CustomTypes\' + ct.Name, True) then
     begin
@@ -4859,14 +4771,14 @@ begin
 
     RefreshCustomTypes;
 
-    //now set the type to the current type
+
     if (ct <> nil) then
     begin
       for i := 0 to vartype.Items.Count - 1 do
         if TCustomType(vartype.items.objects[i]) = ct then
         begin
           vartype.ItemIndex := i;
-          if assigned(vartype.OnChange) then  //force an onchange (lazarus bug)
+          if assigned(vartype.OnChange) then
             vartype.OnChange(vartype);
           break;
         end;
@@ -4874,7 +4786,6 @@ begin
 
   end;
 end;
-
 
 
 procedure TMainForm.miEditCustomTypeClick(Sender: TObject);
@@ -5022,9 +4933,9 @@ begin
       add('[32-bit]');
       Add('//jmp dllname.functionname');
       Add('//or manual:');
-      Add('//parameters: (32-bit)'); //[esp]=return [esp+4]=input
-      Add('push ebp');  //[esp]=ebp , [esp+4]=return [esp+8]=input
-      Add('mov ebp,esp');  //[ebp]=ebp , [esp+4]=return [esp+8]=input
+      Add('//parameters: (32-bit)');
+      Add('push ebp');
+      Add('mov ebp,esp');
       Add('//[ebp+8]=address of input');
       Add('//[ebp+c]=address');
       Add('//example:');
@@ -5064,9 +4975,9 @@ begin
       add('');
 {$ifndef darwin}
       Add('[32-bit]');
-      Add('//parameters: (32-bit)'); //[esp]=return [esp+4]=input
-      Add('push ebp');  //[esp]=ebp , [esp+4]=return [esp+8]=input
-      Add('mov ebp,esp');  //[ebp]=ebp , [esp+4]=return [esp+8]=input
+      Add('//parameters: (32-bit)');
+      Add('push ebp');
+      Add('mov ebp,esp');
       Add('//[ebp+8]=input');
       Add('//[ebp+c]=address');
       Add('//[ebp+10]=address of output');
@@ -5117,10 +5028,9 @@ begin
 end;
 
 
-
 procedure TMainForm.SaveCurrentState(scanstate: PScanState; skipuservalues: boolean=false);
 begin
-  //save the current state
+
   scanstate^.alignsizechangedbyuser := alignsizechangedbyuser;
 
   scanstate^.compareToSavedScan := comparetosavedscan;
@@ -5131,7 +5041,6 @@ begin
 
   scanstate^.lblcompareToSavedScan.Caption := lblcompareToSavedScan.Caption;
   scanstate^.lblcompareToSavedScan.Visible := lblcompareToSavedScan.Visible;
-
 
 
   if not skipuservalues then
@@ -5169,7 +5078,7 @@ begin
   scanstate^.scantype.ItemIndex := scantype.ItemIndex;
   scanstate^.scantype.dropdowncount := scantype.DropDownCount;
 
-  //scanstate^.vartype.options := vartype.Items;
+
   scanstate^.vartype.Enabled := vartype.Enabled;
   scanstate^.vartype.ItemIndex := vartype.ItemIndex;
 
@@ -5233,11 +5142,6 @@ begin
   scanstate^.cbfloatSimple.Checked:=cbFloatSimple.checked
 
 
-{
-  if foundlist3.TopItem<>nil then
-    scanstate^.foundlist3.topitemindex:=foundlist3.topitem.Index
-  else
-    scanstate^.foundlist3.topitemindex:=-1;    }
 end;
 
 procedure TMainForm.SetupInitialScanTabState(scanstate: PScanState;
@@ -5255,7 +5159,7 @@ begin
     scanstate^.memscan := tmemscan.Create(ProgressBar);
     scanstate^.memscan.GuiScanner:=true;
     scanstate^.memscan.OnGuiUpdate:=@MemscanGuiUpdate;
-    scanstate^.foundlist := TFoundList.Create(foundlist3, scanstate^.memscan);    //build again
+    scanstate^.foundlist := TFoundList.Create(foundlist3, scanstate^.memscan);
     scanstate^.memscan.OnInitialScanDone:=memscan.OnInitialScanDone;
     scanstate^.memscan.OnScanDone:=memscan.OnScanDone;
     scanstate^.memscan.OnScanStart:=memscan.OnScanStart;
@@ -5275,10 +5179,10 @@ begin
 
   savecurrentstate(oldstate);
 
-  //load the new state
+
   if newstate <> nil then
   begin
-    //load
+
     mainform.BeginFormUpdate;
     foundlist3.beginupdate;
     foundlist.Deinitialize;
@@ -5291,9 +5195,6 @@ begin
     rbdec.Onclick := nil;
     cbHexadecimal.OnClick := nil;
 
-    //cleanupPreviousResults;
-
-
 
     scanvalue.Text := newstate^.scanvalue.Text;
     scanvalue.Visible := newstate^.scanvalue.Visible;
@@ -5305,14 +5206,14 @@ begin
     end
     else
     begin
-      //destroy if it exists
+
       DestroyScanValue2;
     end;
 
     alignsizechangedbyuser := newstate^.alignsizechangedbyuser;
     comparetosavedscan := newstate^.compareToSavedScan;
     currentlySelectedSavedResultname := newstate^.currentlySelectedSavedResultname;
-    //I love long variable names
+
 
     cbCompareToSavedScan.visible := newstate^.cbCompareToSavedScan.visible;
 
@@ -5325,7 +5226,7 @@ begin
     scantype.ItemIndex := newstate^.scantype.ItemIndex;
     scantype.DropDownCount := newstate^.scantype.dropdowncount;
 
-   // vartype.items.Text := newstate^.vartype.options;
+
     vartype.Enabled := newstate^.vartype.Enabled;
     vartype.ItemIndex := newstate^.vartype.ItemIndex;
 
@@ -5352,9 +5253,6 @@ begin
     rt1.Checked := newstate^.floatpanel.rounded;
     rt2.Checked := newstate^.floatpanel.roundedextreme;
     rt3.Checked := newstate^.floatpanel.truncated;
-
-
-
 
 
     rbbit.Visible := newstate^.rbbit.Visible;
@@ -5386,12 +5284,6 @@ begin
     cbHexadecimal.OnClick := @cbHexadecimalClick;
 
 
-
-
-
-
-
-
     memscan := newstate^.memscan;
     foundlist := newstate^.foundlist;
 
@@ -5410,7 +5302,6 @@ begin
     end;
 
     UpdateScanType;
-
 
 
     foundcount := foundlist.Initialize(getvartype, memscan.customtype);
@@ -5438,14 +5329,13 @@ begin
 
     if (newstate^.foundlist3.ItemIndex < foundcount) then
     begin
-      foundlist3.multiselect:=false;   //laz2.0.0: If multiselect is true when itemindex gets set ALL entries get deselected one by one (+each one triggering ondata)
+      foundlist3.multiselect:=false;
       foundlist3.ItemIndex := newstate^.foundlist3.ItemIndex;
       foundlist3.Items[newstate^.foundlist3.ItemIndex].Selected := True;
       foundlist3.Items[newstate^.foundlist3.ItemIndex].MakeVisible(False);
       foundlist3.Items[newstate^.foundlist3.ItemIndex].Top := 0;
       foundlist3.multiselect:=true;
     end;
-
 
 
     foundlistDisplayOverride:=newstate^.foundlistDisplayOverride;
@@ -5458,14 +5348,14 @@ begin
     reloadPreviousResults;
     ActivePreviousResultColumn:=newstate^.compareToColumn;
 
-   // Panel5Resize(nil);
+
     foundlist3.endupdate;
 
     mainform.EndFormUpdate;
 
-    //    foundlist3.TopItem:=foundlist3.items[newstate^.foundlist.itemindex];
+
   end;
-  //else leave empty
+
 end;
 
 procedure TMainForm.miAddTabClick(Sender: TObject);
@@ -5499,13 +5389,13 @@ begin
     if scantabtopcontrol.Top+scantabtopcontrol.Height<(logopanel.Height-4) then
       scantablist.AnchorSideRight.Side:=asrLeft
     else
-      scantablist.AnchorSideRight.Side:=asrRight; //it can go under the logo
+      scantablist.AnchorSideRight.Side:=asrRight;
 
     scantablist.BorderSpacing.Top:=4;
 
 
     scantablist.PopupMenu := pmTablist;
-    scantablist.color := panel5.GetRGBColorResolvingParent; //Color;
+    scantablist.color := panel5.GetRGBColorResolvingParent;
     scantablist.Parent:=panel5;
     scantablist.Anchors := [akTop, akLeft, akRight];
 
@@ -5514,16 +5404,13 @@ begin
     label6.AnchorSideTop.Control:=scantablist;
 
 
-    //lblcompareToSavedScan.AnchorSideTop.Control:=scantablist;
-
-
-    i := scantablist.AddTab(rsScan + ' 1'); //original scan
+    i := scantablist.AddTab(rsScan + ' 1');
 
     getmem(newstate, sizeof(TScanState));
     SetupInitialScanTabState(newstate, True);
     scantablist.TabData[i] := newstate;
 
-    i := scantablist.AddTab(rsScan + ' 2'); //first new scan
+    i := scantablist.AddTab(rsScan + ' 2');
     getmem(newstate, sizeof(TScanState));
     SetupInitialScanTabState(newstate, False);
     scantablist.TabData[i] := newstate;
@@ -5535,9 +5422,7 @@ begin
     tabcounter := 3;
 
 
-    //scantablist.Color := clBtnFace;
     scantablist.Brush.Color := panel5.color;
-
 
 
     foundlist3.Height := btnMemoryView.top - foundlist3.top - foundlistheightdiff;
@@ -5567,11 +5452,11 @@ var
 begin
   if (scantablist <> nil) and (scantablist.Count > 1) then
   begin
-    //since rightclicking a tab selects it, delete the currently selected tab
+
     oldindex := scantablist.SelectedTab;
     oldscanstate := scantablist.TabData[scantablist.SelectedTab];
 
-    //switch the currently selected tab to the right one if possible, else the lef tone
+
     if oldindex < scantablist.Count - 1 then
       scantablist.SelectedTab := oldindex + 1
     else
@@ -5579,7 +5464,7 @@ begin
 
     scantablist.RemoveTab(oldindex);
 
-    //now we can delete the tabdata
+
     freeandnil(oldscanstate^.foundlist);
     freeandnil(oldscanstate^.memscan);
     freememandnil(oldscanstate);
@@ -5590,20 +5475,17 @@ procedure TMainForm.UpdateFloatRelatedPositions;
 begin
   if pnlFloat.visible then
   begin
- //   cbFloatSimple.Top:=pnlFloat.Top+pnlFloat.Height;
-   // cbUnrandomizer.top:=cbFloatSimple.Top+cbFloatSimple.Height;
+
+
     cbFloatSimple.visible:=true;
   end
   else
   begin
- //   cbFloatSimple.top:=pnlFloat.top;
-   // cbUnrandomizer.top:=gbScanOptions.top;
+
 
     cbFloatSimple.visible:=(getVarType in [vtSingle, vtDouble, vtAll]) and (GetScanType<>soUnknownValue);
   end;
 
-//  if cbpercentage<>nil then
-//    cbFloatSimple.Top:=cbpercentage.top+cbpercentage.Height;
 
 end;
 
@@ -5684,7 +5566,7 @@ var
 
   f: double;
 begin
- // scanvalue2.width:=(((panel5.width-5)-scanvalue.left+((andlabel.width+10) div 2)) div 2);
+
   if sender<>nil then
   begin
     w:=(panel5.clientwidth-scanvalue.left)-5 ;
@@ -5692,14 +5574,14 @@ begin
     scanvalue2.width:=(w div 2) - (aw div 2);
   end;
 
-  //resize the foundlist columns. Do NOT do this in the onresize of the foundlist
+
   widthleft:=foundlist3.clientwidth-foundlist3.Columns[0].Width;
 
   if miShowPreviousValue.checked then
   begin
     if miOnlyShowCurrentCompareToColumn.checked then
     begin
-      //old method
+
       w:=widthleft div 2;
       foundlist3.columns[1].width:=ceil(w*1.1);
       for i:=2 to foundlist3.columns.count-1 do
@@ -5716,7 +5598,7 @@ begin
       else
         w:=4;
 
-      //column 1 will get a %10 longer size than the compare against columns
+
       f:=w*1.1;
       foundlist3.columns[1].width:=ceil(f);
 
@@ -5741,7 +5623,7 @@ procedure TMainForm.pmTablistPopup(Sender: TObject);
 var
   x, y: integer;
 begin
-  if scantablist <> nil then //should always be true
+  if scantablist <> nil then
   begin
     x := scantablist.ScreenToClient(mouse.cursorpos).x;
     y := scantablist.ScreenToClient(mouse.cursorpos).y;
@@ -5774,8 +5656,7 @@ var
   reg: Tregistry;
   i: integer;
 begin
-  //Show/Hide the previousValue column
-  //
+
 
   if miShowPreviousValue.checked then
   begin
@@ -5807,11 +5688,10 @@ begin
 end;
 
 
-
 procedure TMainForm.doNewScan;
 var c: TListColumn ;
 begin
-  if SaveFirstScanThread <> nil then //stop saving the results of the fist scan
+  if SaveFirstScanThread <> nil then
   begin
     SaveFirstScanThread.Terminate;
     SaveFirstScanThread.WaitFor;
@@ -5819,7 +5699,7 @@ begin
   end;
 
   cleanupPreviousResults;
-  //create a dummy previous column
+
   c:=foundlist3.Columns.Add;
   c.caption:=rsPrevious;
   c.tag:=foundlistColors.CompareToHeaderColor;
@@ -5827,7 +5707,7 @@ begin
 
 
   fastscan := formsettings.cbFastscan.Checked;
-  //close files in case of a bug i might have missed...
+
 
   vartype.Visible := True;
 
@@ -5845,7 +5725,7 @@ begin
   Updatescantype;
   Scantype.ItemIndex := 0;
 
-  //enable the memory scan groupbox
+
   setGbScanOptionsEnabled(True);
 
   VartypeChange(vartype);
@@ -5875,7 +5755,7 @@ end;
 
 procedure TMainForm.btnNewScanClick(Sender: TObject);
 begin
-  btnFirst.click; //now completely replaced
+  btnFirst.click;
 end;
 
 procedure TMainForm.btnNextScanClick(Sender: TObject);
@@ -5889,7 +5769,6 @@ begin
   if memorybrowser.WindowState=wsMinimized then
     memorybrowser.WindowState:=wsNormal;
 end;
-
 
 
 function TMainForm.onhelp(Command: word; Data: PtrInt; var CallHelp: boolean): boolean;
@@ -5909,14 +5788,14 @@ begin
       1:    wikiurl:='Home';
       2:    wikiurl:='About';
       4:    wikiurl:='Attach-to-Process';
-      7,9:  wikiurl:='Home'; //scan value/scan type controls
+      7,9:  wikiurl:='Home';
       11:   wikiurl:='Table-Extras';
       12:   wikiurl:='Memory-View';
       19:   wikiurl:='Lua';
       1089: wikiurl:='Auto-Assembler';
     end;
 
-    if wikiurl='' then //no specific page, use the wiki home instead of the old .chm help
+    if wikiurl='' then
       wikiurl:='Home';
     ShellExecute(0,'open',pchar(wikipath+wikiurl),nil,nil,SW_SHOW);
 
@@ -5940,7 +5819,7 @@ var
 
   errormode: dword;
   minworkingsize, maxworkingsize: ptruint;
-  //reg: tregistry;
+
 
   PODirectory, Lang, FallbackLang: string;
 
@@ -5960,17 +5839,10 @@ begin
   PreviousResultList:=Tlist.Create;
 
 
-
   {$if (LCL_FULLVERSION > 1060400) and (lcl_fullversion <=1080200)}
-  Foundlist3.Dragmode:=dmManual; //perhaps this gets fixed in later lcl versions, but for now, it sucks
+  Foundlist3.Dragmode:=dmManual;
   {$endif}
 
-//Self.AutoAdjustLayout(lapAutoAdjustForDPI, Self.DesignTimeDPI, Screen.PixelsPerInch, Self.Width, ScaleX(Self.Width, Self.DesignTimeDPI));
-//  Self.AutoAdjustLayout(lapAutoAdjustForDPI, Self.DesignTimeDPI, 200, Self.Width, ScaleX(Self.Width, Self.DesignTimeDPI));
-  { font.size:=20;
-  i:=FromAddress.Font.Size;
-  FromAddress.Font.Size:=font.size;
-  if i=0 then beep;  }
 
   lastAdded.vartype:=vtDword;
 
@@ -5993,7 +5865,7 @@ begin
 
   {$ifdef windows}
   {$ifdef cpu64}
-  //lazarus bug bypass
+
   if WindowsVersion = wvVista then
     foundlist3.OnCustomDrawItem := nil;
   {$endif}
@@ -6004,11 +5876,11 @@ begin
   SetSSECSR($1f80);
   {$endif}
 
-  //FormDropFiles fix for win7, win8 and later (window message filter update)
+
   {$ifdef windows}
   if (WindowsVersion>=wv7) and assigned(ChangeWindowMessageFilter) then
   try
-   //WM_COPYGLOBALDATA = 73; MSGFLT_ADD = 1
+
    ChangeWindowMessageFilter(73, 1);
    ChangeWindowMessageFilter(WM_DROPFILES, 1);
   except;
@@ -6042,10 +5914,6 @@ begin
   OpenDialog1.InitialDir:=dir;
 
 
-
-
-
-//  if FileExists();
   s:=ChangeFileExt(application.exename,'.DBG');
   if FileExists(s) then
   begin
@@ -6062,7 +5930,6 @@ begin
 
 
   application.OnHelp := @onhelp;
-
 
 
   Forms.Application.ShowButtonGlyphs := sbgNever;
@@ -6085,7 +5952,6 @@ begin
   hotkeypressed := -1;
 
 
-
   tokenhandle := 0;
   {$ifdef windows}
   if ownprocesshandle <> 0 then
@@ -6098,7 +5964,7 @@ begin
       if lookupPrivilegeValue(nil, 'SeDebugPrivilege', tp.Privileges[0].Luid) then
       begin
         tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-        tp.PrivilegeCount := 1; // One privilege to set
+        tp.PrivilegeCount := 1;
         if not AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp),
           prev, returnlength) then
           ShowMessage(rsFailureSettingTheDebugPrivilege);
@@ -6107,7 +5973,7 @@ begin
       if lookupPrivilegeValue(nil, 'SeTcbPrivilege', tp.Privileges[0].Luid) then
       begin
         tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-        tp.PrivilegeCount := 1; // One privilege to set
+        tp.PrivilegeCount := 1;
         if not AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp),
           prev, returnlength) then
           ShowMessage(rsFailureSettingTheSeTcbPrivilegePrivilege);
@@ -6116,7 +5982,7 @@ begin
       if lookupPrivilegeValue(nil, 'SeTcbPrivilege', tp.Privileges[0].Luid) then
       begin
         tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-        tp.PrivilegeCount := 1; // One privilege to set
+        tp.PrivilegeCount := 1;
         if not AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp),
           prev, returnlength) then
           ShowMessage(rsFailureSettingTheSeTcbPrivilegePrivilege);
@@ -6127,13 +5993,11 @@ begin
       if lookupPrivilegeValue(nil, SE_LOAD_DRIVER_NAME, tp.Privileges[0].Luid) then
       begin
         tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-        tp.PrivilegeCount := 1; // One privilege to set
+        tp.PrivilegeCount := 1;
         if not AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp),
           prev, returnlength) then
           ShowMessage(rsFailureSettingTheLoadDriverPrivilege);
       end;
-
-
 
 
       if GetSystemType >= 7 then
@@ -6143,12 +6007,11 @@ begin
           tp.Privileges[0].Luid) then
         begin
           tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-          tp.PrivilegeCount := 1; // One privilege to set
+          tp.PrivilegeCount := 1;
           if not AdjustTokenPrivileges(tokenhandle, False, tp,
             sizeof(tp), prev, returnlength) then
             ShowMessage(rsFailureSettingTheCreateGlobalPrivilege);
         end;
-
 
 
         {$ifdef cpu64}
@@ -6158,7 +6021,7 @@ begin
         if lookupPrivilegeValue(nil, SE_LOCK_MEMORY_NAME, tp.Privileges[0].Luid) then
         begin
           tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-          tp.PrivilegeCount := 1; // One privilege to set
+          tp.PrivilegeCount := 1;
           AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
 
         end;
@@ -6173,7 +6036,7 @@ begin
         tp.Privileges[0].Luid) then
       begin
         tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-        tp.PrivilegeCount := 1; // One privilege to set
+        tp.PrivilegeCount := 1;
         AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
       end;
 
@@ -6184,7 +6047,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeSecurityPrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6194,7 +6057,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeTakeOwnershipPrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6203,7 +6066,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeManageVolumePrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6212,7 +6075,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeBackupPrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6221,7 +6084,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeCreatePagefilePrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6230,7 +6093,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeShutdownPrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6239,7 +6102,7 @@ begin
     if lookupPrivilegeValue(nil, 'SeRestorePrivilege', tp.Privileges[0].Luid) then
     begin
       tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-      tp.PrivilegeCount := 1; // One privilege to set
+      tp.PrivilegeCount := 1;
       AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp), prev, returnlength);
     end;
 
@@ -6256,15 +6119,6 @@ begin
 
   scanvalue.Text := '';
 
-(* removed because it uses symhandler now
-  {$ifdef cpu64}
-  fromaddress.MaxLength := 16;
-  toaddress.MaxLength := 16;
-  {$else}
-  fromaddress.MaxLength := 8;
-  toaddress.MaxLength := 8;
-  {$endif}
-*)
 
   miResetRange.click;
 
@@ -6276,10 +6130,9 @@ begin
   {$endif}
 
 
-
   debugproc := False;
 
-  //get current screen resolution (when switching back for debug)
+
   originalwidth := screen.Width;
   originalheight := screen.Height;
 
@@ -6305,7 +6158,7 @@ begin
   btnNewScan.Caption := strFirstScan;
   hookedin := False;
 
-  //allignment fixes for some window style's that mess up with thick borders (like vista)
+
   differentWidth := logopanel.left - (clientwidth - logopanel.Width);
   btnAddAddressManually.Left := clientwidth - btnAddAddressManually.Width;
   commentbutton.left := clientwidth - commentbutton.Width;
@@ -6313,29 +6166,27 @@ begin
   ProgressBar.Width := ProgressBar.Width - differentwidth;
   undoscan.left := undoscan.left - differentwidth;
 
-  //create object for the auto attach list
+
   autoattachlist := TStringList.Create;
-  autoattachlist.CaseSensitive := False; //set it up as not case sensitive
+  autoattachlist.CaseSensitive := False;
   autoattachlist.Delimiter := ';';
 
   extraautoattachlist := TStringList.Create;
-  extraautoattachlist.CaseSensitive := False; //set it up as not case sensitive
+  extraautoattachlist.CaseSensitive := False;
   extraautoattachlist.Delimiter := ';';
   extraautoattachlist.Duplicates := dupIgnore;
 
   randomize;
 
 
-
 {$ifdef ceasinjectabledll}
-  //panel7.Visible:=false;
+
   sbOpenProcess.Enabled := False;
   processid := getcurrentprocessid;
   processhandle := getcurrentprocess;
   enableGui;
   processlabel.Caption := Inttohex(processid, 8) + ' : ' + rsCurrentProcess;
 {$endif}
-
 
 
   oldhandle := mainform.handle;
@@ -6370,10 +6221,9 @@ begin
   mainform:=self;
 
 
-
   pluginhandler := TPluginhandler.Create;
 
-  //custom types
+
   LoadCustomTypesFromRegistry;
 
 
@@ -6438,9 +6288,8 @@ end;
 
 procedure TMainForm.ChangedHandle(Sender: TObject);
 begin
- // memscan.setScanDoneCallback(mainform.handle, wm_scandone);
 
-  //reset the hotkeys
+
   hotkeyTargetWindowHandleChanged(oldhandle, mainform.handle);
   oldhandle := mainform.handle;
 end;
@@ -6537,16 +6386,11 @@ begin
 end;
 
 
-
-
-//vars for changevalue
 var
   differentsizesanswer: boolean;
   terminatewith0answer: boolean;
   askfordifferentsizesonce: boolean;
   asked: boolean;
-
-
 
 
 procedure TMainForm.Browsethismemoryregion1Click(Sender: TObject);
@@ -6580,7 +6424,6 @@ begin
 end;
 
 
-
 procedure TMainForm.Calculatenewvaluepart21Click(Sender: TObject);
 var
   _newaddress: ptrUint;
@@ -6599,7 +6442,7 @@ var
 
   updatelist: Tlist;
   tn: TTreenode;
-  minlevel: integer; //if the scan for entries goes below this, it means it got outside the current node
+  minlevel: integer;
 
 begin
   if (addresslist.Count = 0) or (addresslist.SelCount=0) then
@@ -6608,7 +6451,7 @@ begin
 
   res := -1;
 
-  //first find out how many where selected.
+
   i := 0;
   selectedi := addresslist.SelCount;
 
@@ -6628,7 +6471,7 @@ begin
 
   if selectedi > 1 then
   begin
-    //see if there are (other) pointers selected
+
     for i := 0 to addresslist.Count - 1 do
       if (addresslist[i] <> sel) and (addresslist[i].isselected) and
         (addresslist[i].IsPointer) then
@@ -6643,7 +6486,7 @@ begin
   end
   else
   begin
-    //all addresses
+
     for i := 0 to addresslist.Count - 1 do
       if (addresslist[i] <> sel) and (addresslist[i].IsPointer) then
       begin
@@ -6655,7 +6498,6 @@ begin
         break;
       end;
   end;
-
 
 
   _newaddress := sel.GetRealAddress;
@@ -6676,19 +6518,18 @@ begin
   calculate := changeoffset.offset;
 
 
-
   updatelist:=TList.create;
-  if (addresslist.SelCount=1) then //recalculate all siblings and their children
+  if (addresslist.SelCount=1) then
   begin
     tn:=addresslist.selectedRecord.treenode.parent;
-    if tn=nil then //everything
+    if tn=nil then
     begin
       for i:=0 to addresslist.count-1 do
         updatelist.Add(addresslist[i]);
     end
     else
     begin
-      //only the siblings and children
+
 
       tn:=tn.Items[0];
       minlevel:=tn.level;
@@ -6703,13 +6544,13 @@ begin
   end
   else
   begin
-    //recalculate all the selected entries
+
     for i:=0 to addresslist.count-1 do
       if addresslist[i].isSelected then
         updatelist.add(addresslist[i]);
   end;
 
-  //now recalculate all the selected entries
+
   for i:=0 to updatelist.count-1 do
   begin
     if not tmemoryrecord(updatelist[i]).isOffset then
@@ -6730,7 +6571,7 @@ begin
   mr:=addresslist.addAddressManually(lastAdded.Address, lastAdded.vartype, lastAdded.CustomTypeName);
   if mr<>nil then
   begin
-    lastAdded.Address:=mr.interpretableaddress; //store the last used string
+    lastAdded.Address:=mr.interpretableaddress;
     lastAdded.vartype:=mr.VarType;
     lastAdded.CustomTypeName:=mr.CustomTypeName;
   end;
@@ -6788,7 +6629,7 @@ begin
       case ovartype of
         0:
         begin
-          //binary
+
           if rbdec.Checked then
             oldvaluei := StrToQWordEx(scanvalue.Text)
           else
@@ -6822,7 +6663,7 @@ begin
           end;
         end;
 
-        7: //generic type,  text or all
+        7:
         begin
           try
             oldvaluei := StrToQWordEx(oldvalue);
@@ -6834,8 +6675,8 @@ begin
         end;
 
         8:
-        begin //convert the aob to an integer if possible (max 8 bytes)
-          //aob
+        begin
+
           setlength(ba, 0);
           ConvertStringToBytes(oldvalue, washexadecimal, ba);
 
@@ -6865,7 +6706,7 @@ begin
         end;
       end;
     except
-      //could not get parsed, if the target is aob then convert the text to an aob, else give up
+
       if nvartype = 8 then
         puretext := True
       else
@@ -6877,10 +6718,10 @@ begin
 
 
     case nvartype of
-      0: //binary
+      0:
       begin
         if wasfloat then
-          oldvaluei := trunc(oldvaluef); //convert the float to an integer
+          oldvaluei := trunc(oldvaluef);
 
         if rbdec.Checked then
           Result := IntToStr(oldvaluei)
@@ -6889,10 +6730,10 @@ begin
 
       end;
 
-      1..4: //integer or custom
+      1..4:
       begin
         if wasfloat then
-          oldvaluei := trunc(oldvaluef); //convert the float to an integer
+          oldvaluei := trunc(oldvaluef);
 
         if ishexadecimal then
           Result := inttohex(oldvaluei, 1)
@@ -6900,7 +6741,7 @@ begin
           Result := IntToStr(oldvaluei);
       end;
 
-      5..6, 9: //float
+      5..6, 9:
       begin
         if wasfloat then
           Result := oldvalue
@@ -6921,12 +6762,12 @@ begin
 
       7:
       begin
-        //text
+
         if wasaob then
         begin
-          //convert the aob to text
+
           s := '';
-          //ba should still be intact:
+
           for i := 0 to length(ba) - 1 do
           begin
             if ba[i] < 0 then
@@ -6943,7 +6784,6 @@ begin
         else
           Result := oldvalue;
       end;
-
 
 
       8:
@@ -6980,7 +6820,6 @@ begin
         end;
 
 
-
         Result := s;
       end;
 
@@ -6989,7 +6828,7 @@ begin
         if nvartype>=11 then
         begin
           if wasfloat then
-            oldvaluei := trunc(oldvaluef); //convert the float to an integer
+            oldvaluei := trunc(oldvaluef);
 
           if ishexadecimal then
             Result := inttohex(oldvaluei, 1)
@@ -7029,7 +6868,7 @@ begin
     groupconfigbutton.AnchorSideRight.Side:=asrRight;
 
 
-    groupconfigbutton.Anchors:=[akTop, akLeft, akRight];// scantype.anchors;
+    groupconfigbutton.Anchors:=[akTop, akLeft, akRight];
 
 
     vartype.AnchorSideTop.Control:=groupconfigbutton;
@@ -7074,7 +6913,7 @@ var
 
   alignsize: integer;
 
-  //----new convertor:
+
   _oldvartype, _newvartype: integer;
 
   washex: boolean;
@@ -7082,7 +6921,7 @@ var
 
   ct: TCustomType;
 begin
-  //todo: rewrite this
+
   oldscantype := scantype.ItemIndex;
   newvartype := vartype.ItemIndex;
 
@@ -7107,7 +6946,7 @@ begin
   begin
     if ct <> nil then
     begin
-      //custom type is ALWAYS the decider
+
       if rbFsmAligned.Checked then
         edtAlignment.Text := inttohex(ct.preferedAlignment, 1);
     end
@@ -7115,10 +6954,10 @@ begin
     begin
       try
         case newvartype of
-          VARTYPE_INDEX_BINARY, VARTYPE_INDEX_BYTE, VARTYPE_INDEX_TEXT, VARTYPE_INDEX_AOB, VARTYPE_INDEX_ALL: alignsize := 1; //byte, aob, string
-          VARTYPE_INDEX_WORD: alignsize := 2; //word
+          VARTYPE_INDEX_BINARY, VARTYPE_INDEX_BYTE, VARTYPE_INDEX_TEXT, VARTYPE_INDEX_AOB, VARTYPE_INDEX_ALL: alignsize := 1;
+          VARTYPE_INDEX_WORD: alignsize := 2;
           else
-            alignsize := 4; //dword, float, single, etc...
+            alignsize := 4;
         end;
 
         if rbFsmAligned.Checked then
@@ -7130,8 +6969,6 @@ begin
   end;
 
 
-
-
   oldvartype := vartype.ItemIndex;
 
   if not (oldscantype in [smallerthan, biggerthan, valueBetween,
@@ -7139,8 +6976,7 @@ begin
     scantype.ItemIndex := 0;
 
 
-
-  if (newvartype in [VARTYPE_INDEX_BYTE, VARTYPE_INDEX_WORD, VARTYPE_INDEX_DWORD, VARTYPE_INDEX_QWORD, VARTYPE_INDEX_ALL]) or (newvartype >= VARTYPE_INDEX_CUSTOMBASE) then //if normal or custom type
+  if (newvartype in [VARTYPE_INDEX_BYTE, VARTYPE_INDEX_WORD, VARTYPE_INDEX_DWORD, VARTYPE_INDEX_QWORD, VARTYPE_INDEX_ALL]) or (newvartype >= VARTYPE_INDEX_CUSTOMBASE) then
   begin
     if (ct<>nil) and (ct.scriptUsesString) then
     begin
@@ -7160,13 +6996,13 @@ begin
       scanvalue.MaxLength := 0;
       cbHexadecimal.Enabled := btnNewScan.Enabled;
     end;
-    //cbHexadecimal.Checked:=hexstateForIntTypes;
+
   end
   else
 
     case newvartype of
       VARTYPE_INDEX_BINARY:
-      begin //binary
+      begin
         rbdec.Checked := True;
         cbHexadecimal.Checked := False;
         cbHexadecimal.Visible := False;
@@ -7175,7 +7011,7 @@ begin
       end;
 
       VARTYPE_INDEX_SINGLE:
-      begin //float;
+      begin
         casevis := False;
 
         cbHexadecimal.Checked := False;
@@ -7184,7 +7020,7 @@ begin
       end;
 
       VARTYPE_INDEX_DOUBLE:
-      begin //double
+      begin
         hexvis := False;
         temp := scanvalue.Text;
 
@@ -7195,7 +7031,7 @@ begin
       end;
 
       VARTYPE_INDEX_TEXT:
-      begin //text
+      begin
         scantype.ItemIndex := 0;
         casevis := True;
         if _oldvartype<>VARTYPE_INDEX_TEXT then
@@ -7209,7 +7045,7 @@ begin
       end;
 
       VARTYPE_INDEX_AOB:
-      begin  //array of byte
+      begin
         scantype.ItemIndex := 0;
         scanvalue.MaxLength := 0;
         cbHexadecimal.Enabled := btnNewScan.Enabled;
@@ -7222,18 +7058,18 @@ begin
 
   cbHexadecimal.Caption := hextext;
 
-  //group code (12/4/2011)
+
   scantype.visible:=newvartype<>10;
   lblscantype.visible:=newvartype<>10;
 
   if newvartype=10 then
   begin
-    //create groupconfig button
+
     createGroupConfigButton;
   end
   else
   begin
-    //destroy button if it exists
+
     destroyGroupConfigButton;
   end;
 
@@ -7245,22 +7081,18 @@ begin
   pnlScanValueOptions.visible:=(cbHexadecimal.Visible or rbDec.visible or rbBit.Visible);
 
 
-
-
   cbunicode.Visible := unicodevis;
   cbCodePage.visible:= unicodevis;
 
   cbCaseSensitive.Visible := casevis;
 
   cbfastscan.Enabled := btnNewScan.Enabled and (not btnNextScan.Enabled);
-  //only enabled when btnNewScan is enabled and nextscan not
-
 
 
   UpdateScanType;
   dontconvert := False;
 
-  //set the old vartype
+
   oldvartype := vartype.ItemIndex;
 
   for i := 0 to panel5.ControlCount - 1 do
@@ -7278,11 +7110,11 @@ begin
     washex, cbhexadecimal.Checked);
 
 
-  panel5.OnResize(panel5); //lazarus, force the scantext left
+  panel5.OnResize(panel5);
 
 
   if ScanType.itemindex=-1 then
-    ScanType.itemindex:=0; //just in case something has set it to -1
+    ScanType.itemindex:=0;
 
   if pnlScanValueOptions.visible then
   begin
@@ -7315,14 +7147,11 @@ begin
 end;
 
 
-
 procedure TMainForm.SpeedButton2Click(Sender: TObject);
 begin
   if messagedlg(strdeleteall, mtConfirmation, [mbNo, mbYes], 0) = mrYes then
     addresslist.Clear;
 end;
-
-
 
 
 procedure TMainForm.AddresslistDropByListview(Sender: TObject;
@@ -7349,7 +7178,6 @@ begin
 end;
 
 
-
 procedure TMainForm.Selectallitems1Click(Sender: TObject);
 var
   i: integer;
@@ -7359,7 +7187,7 @@ begin
 
     for i := 0 to foundlist3.Items.Count - 1 do
     begin
-      //foundlist3.items[i].Selected := True;
+
       foundlist3.Items[i].Selected := True;
     end;
   finally
@@ -7367,7 +7195,6 @@ begin
   end;
 
 end;
-
 
 
 procedure TMainForm.Freezealladdresses2Click(Sender: TObject);
@@ -7382,14 +7209,12 @@ begin
 end;
 
 
-
-
 procedure TMainForm.PopupMenu2Popup(Sender: TObject);
 
 var
   i: integer;
 
-  //6.0
+
   selectionCount: integer;
   selectedrecord: TMemoryRecord;
 
@@ -7450,15 +7275,12 @@ begin
   end;
 
 
-
   SetHotkey1.Visible := (addresslist.selectedRecord <> nil);
   if SetHotkey1.visible and addresslist.selectedRecord.hasHotkeys then
     SetHotkey1.caption:=rsSetChangeHotkeys
   else
     SetHotkey1.caption:=rsSetHotkeys;
 
-
-  //6.1: Groupheaders can also have hotkeys (for toggle hotkeys)
 
   Freezealladdresses2.Visible := (addresslist.selectedRecord <> nil);
 
@@ -7482,7 +7304,7 @@ begin
   Calculatenewvaluepart21.Visible := (addresslist.Count > 0);
   Forcerechecksymbols1.Visible := addresslist.Count > 0;
 
-  //one extra check for recalculate (don't show it when an aa address is selected)
+
   if (addresslist.selectedRecord <> nil) and
     (addresslist.selectedRecord.vartype = vtAutoAssembler) then
     Calculatenewvaluepart21.Visible := False;
@@ -7513,7 +7335,7 @@ begin
 
   miSetDropdownOptions.visible:=addresslist.selcount > 0;
 
-  miDBVMFindWhatWritesOrAccesses.visible:={$ifdef windows}Findoutwhataccessesthisaddress1.Visible and isDBVMCapable{$else}false{$endif}; //02/24/2019: Most cpu's support EPT/NP now
+  miDBVMFindWhatWritesOrAccesses.visible:={$ifdef windows}Findoutwhataccessesthisaddress1.Visible and isDBVMCapable{$else}false{$endif};
   sep2.Visible:=miDBVMFindWhatWritesOrAccesses.Visible;
 
   miDBVMFindWhatWritesOrAccesses.enabled:={$ifdef windows}DBKLoaded or isRunningDBVM{$else}false{$endif};
@@ -7576,11 +7398,11 @@ begin
   miChangeValueBack.enabled:=Browsethismemoryarrea1.enabled and (PreviousResultList.count>0);
   miAddAddress.enabled:=Browsethismemoryarrea1.enabled;
 
-  //updatwe the display override
+
   if memscan<>nil then
     bytesize:=memscan.Getbinarysize div 8
   else
-    bytesize:=1; //should never happen
+    bytesize:=1;
 
   MenuItem19.visible:=(foundlist3.Items.Count>0) and (memscan<>nil);
 
@@ -7594,7 +7416,7 @@ begin
   miDisplayDouble.visible:=(foundlist3.Items.Count>0) and (memscan<>nil) and (bytesize>=8);
   miDisplayHex.visible:=(foundlist3.Items.Count>0) and (memscan<>nil) and (bytesize>=1);
 
-//  miDisplayHex.caption:
+
   if foundlist<>nil then
   begin
     if foundlist.isHexadecimal then
@@ -7604,12 +7426,11 @@ begin
   end;
 
 
-
   if (foundlist3.Items.Count>0) and (memscan<>nil) then
   begin
-    //populate the list with custom types
+
     last:=foundlistpopup.Items.IndexOf(miDisplayDouble)+1;
-    //first delete the current list (new one could have been added)
+
 
     while foundlistpopup.Items.Count>last do
       foundlistpopup.Items.Delete(last);
@@ -7655,7 +7476,7 @@ var
 begin
   if SaveFirstScanThread <> nil then
   begin
-    SaveFirstScanThread.WaitFor; //wait till it's done
+    SaveFirstScanThread.WaitFor;
     FreeAndNil(SaveFirstScanThread);
   end;
 
@@ -7663,7 +7484,7 @@ begin
     TSavedScanHandler(PreviousResultList[i]).deinitialize;
 
 
-  if foundlist3.selcount = 1 then //use itemindex (faster)
+  if foundlist3.selcount = 1 then
   begin
     foundlist.deleteaddress(foundlist3.ItemIndex);
   end
@@ -7675,8 +7496,6 @@ begin
 
     screen.Cursor := crhourglass;
 
-    //MainForm.Caption := CEWait;
-    //Mainform.Refresh;
 
     foundlist3.Items.BeginUpdate;
     try
@@ -7695,7 +7514,7 @@ begin
         foundlist.deleteaddress(selected[i]);
 
     finally
-      //Mainform.Caption := CENorm;
+
       screen.Cursor := crDefault;
       foundlist3.Items.EndUpdate;
     end;
@@ -7707,7 +7526,6 @@ begin
     TSavedScanHandler(PreviousResultList[i]).reinitialize;
 
 end;
-
 
 
 procedure TMainForm.FormClose(Sender: TObject; var cAction: TCloseAction);
@@ -7734,11 +7552,11 @@ begin
       inc(i);
   end;
 
-  //cleanup the user forms
+
   if formdesigner <> nil then
     formdesigner.Close;
 
-  //undo unrandomize
+
   if unrandomize <> nil then
     FreeAndNil(unrandomize);
 
@@ -7755,8 +7573,8 @@ begin
 
     if pointer(@DebugActiveProcessStop) <> pointer(@DebugActiveProcessStopProstitute) then
     begin
-      //detach the debugger
-      //hide;
+
+
       crashcounter := 0;
       if advancedoptions <> nil then
       begin
@@ -7790,7 +7608,7 @@ begin
 
     shutdown;
 
-   // unregisterhotkey(handle, 0);
+
   except
 
   end;
@@ -7828,10 +7646,9 @@ begin
   end;
 
 
-
   if formsettings.cbSaveMemoryregionScanSettings.checked then
   begin
-    //save to the registry
+
     reg:=tregistry.Create;
     try
       Reg.RootKey := HKEY_CURRENT_USER;
@@ -7863,13 +7680,8 @@ begin
 end;
 
 procedure TMainForm.paste(simplecopypaste: boolean);
-{
-this routine will paste a entry from the cplipboard into the addresslist of CE
-If simplecopypaste is false frmPasteTableentry is shown to let the user change
-some stuff before adding the new entry
 
-returns the entry number of the new addresses (first one)
-}
+
 var
   s: string;
 begin
@@ -7935,7 +7747,7 @@ begin
           btnFindWhatWritesPointee.Caption := rsFindWhatAccessesTheAddressPointedAtByThisPointer;
 
           res := showmodal;
-          if res = mrNo then //find what writes to the address pointer at by this pointer
+          if res = mrNo then
             address := addresslist.selectedRecord.GetRealAddress
           else
           if res = mrYes then
@@ -7946,7 +7758,7 @@ begin
         end;
       end;
 
-      //spawn a DBVM watch config screen where the user can select options like lock memory
+
       if frmDBVMWatchConfig=nil then
         frmDBVMWatchConfig:=TfrmDBVMWatchConfig.create(self);
 
@@ -7957,7 +7769,7 @@ begin
 
         if frmDBVMWatchConfig.LockPage then
         begin
-          LoadDBK32; //this does require the driver
+          LoadDBK32;
           unlockaddress:=LockMemory(processid, address and QWORD($fffffffffffff000),4096)
         end
         else
@@ -7974,7 +7786,7 @@ begin
         if (id<>-1) then
         begin
 
-          //spawn a foundcodedialog
+
           fcd:=TFoundCodeDialog.Create(self);
           fcd.multipleRip:=frmDBVMWatchConfig.cbMultipleRIP.Checked;
           fcd.debuggerinterfacewatchid:=id;
@@ -8108,7 +7920,7 @@ var
 
   v: array of string;
 begin
-  //fetch the current available ceserver options, and show them in the menu
+
   while miNetwork.Count>3 do
   begin
     if tobject(miNetwork.items[3].Tag) is TObject then
@@ -8132,7 +7944,7 @@ begin
 
     if ol[i].optiontype=netParent then
     begin
-      //nothing else
+
     end
     else
     begin
@@ -8148,7 +7960,7 @@ begin
         if ol[i].acceptablevalues<>'' then
         begin
           mi.onclick:=nil;
-          //turn the options into subitems
+
           sl:=TStringList.Create;
           sl.LineBreak:=';';
           sl.Text:=ol[i].acceptablevalues;
@@ -8228,7 +8040,7 @@ begin
         btnFindWhatWritesPointee.Caption := rsFindWhatAccessesTheAddressPointedAtByThisPointer;
 
         res := showmodal;
-        if res = mrNo then //find what writes to the address pointer at by this pointer
+        if res = mrNo then
           address := addresslist.selectedRecord.GetRealAddress
         else
         if res = mrYes then
@@ -8240,7 +8052,7 @@ begin
       end;
     end;
 
-    DebuggerThread.FindWhatAccesses(address, addresslist.selectedRecord.bytesize); //byte
+    DebuggerThread.FindWhatAccesses(address, addresslist.selectedRecord.bytesize);
 
   end;
 end;
@@ -8267,7 +8079,7 @@ begin
         btnFindWhatWritesPointee.Caption := rsFindWhatWritesTheAddressPointedAtByThisPointer;
 
         res := showmodal;
-        if res = mrNo then //find what writes to the address pointer at by this pointer
+        if res = mrNo then
           address := addresslist.selectedRecord.GetRealAddress
         else
         if res = mrYes then
@@ -8281,8 +8093,6 @@ begin
 
     DebuggerThread.FindWhatWrites(address, addresslist.selectedRecord.bytesize);
 
-    //debug
-   //debuggerthread.SetOnWriteBreakpoint(address, addresslist.selectedRecord.bytesize, bpmException);
 
   end;
 end;
@@ -8310,7 +8120,7 @@ begin
 
   if cbHexadecimal.Checked then
   begin
-    //convert what is in scanvalue to hexadecimal notation
+
     val(scanvalue.Text, x, i);
     case GetVarType of
       vtByte: scanvalue.Text := IntToHex(byte(x), 2);
@@ -8322,7 +8132,7 @@ begin
   end
   else
   begin
-    //convert to decimal notation
+
     case GetVarType of
       vtByte, vtWord, vtDword, vtQWord:
       begin
@@ -8342,7 +8152,7 @@ end;
 
 procedure TMainForm.SetHotkey1Click(Sender: TObject);
 begin
-  {  HotKeyForm.recnr:=lastselected;}
+
   if addresslist.selectedRecord=nil then exit;
   if addresslist.selectedRecord.isBeingEdited then
     exit;
@@ -8415,8 +8225,6 @@ begin
 end;
 
 
-
-
 procedure TMainForm.FormShow(Sender: TObject);
 
 
@@ -8462,8 +8270,7 @@ begin
     exit;
 
 
-
-  fontmultiplication:=ProcessLabel.Height/15; //normal dpi/font settings have this at 15.
+  fontmultiplication:=ProcessLabel.Height/15;
 
   screen.HintFont:=font;
 
@@ -8482,11 +8289,11 @@ begin
   try
     Reg.RootKey := HKEY_CURRENT_USER;
 
-    if not Reg.OpenKey('\Software\'+strCheatEngine, False) then //can't be opened. Clean install
+    if not Reg.OpenKey('\Software\'+strCheatEngine, False) then
     begin
       if Reg.OpenKey('\Software\'+strCheatEngine, True) then
       begin
-        //write some default data into the registry
+
         reg.WriteBool('Undo', True);
         reg.writeBool('Advanced', True);
 
@@ -8541,8 +8348,6 @@ begin
     miOnlyShowCurrentCompareToColumn.checked:=reg.ReadBool('Only show current compare column');
 
 
-  //  animatewindow(mainform.Handle,10000,AW_CENTER);
-  //mainform.repaint;
   fronttext := rsBringsCheatEngineToFront;
 
   if dontrunshow then
@@ -8550,7 +8355,6 @@ begin
 
   panel7.DoubleBuffered := True;
   flashprocessbutton := tflash.Create(False);
-
 
 
   dontrunshow := True;
@@ -8572,13 +8376,10 @@ begin
     aprilfools := True;
 
 
-
-
-  //Load the table if one was suplied
   overridedebug := False;
 
 
-  if (GetSystemType < 4) {or (is64bitos)} then  //not nt or later
+  if (GetSystemType < 4)  then
   begin
     with formsettings do
     begin
@@ -8594,13 +8395,9 @@ begin
   end;
 
 
-
   vartypechange(vartype);
   adjustbringtofronttext;
 
-   {
-  if aprilfools then
-    Caption := cenorm + ' ' + rsEXPIRED + '!';}
 
   if autoattachtimer.Enabled then
     autoattachcheck
@@ -8608,9 +8405,6 @@ begin
     AutoAttachThread:=TAutoAttachThread.Create(false);
 
 
-
-
-  //SMenu:=GetSystemMenu(handle,false);
   cleanrun:=autosize;
   autosize:=false;
 
@@ -8655,7 +8449,6 @@ begin
   loadbutton.BorderSpacing.Top:=sbOpenProcess.BorderSpacing.Around;
 
 
-  //because the images have no empty border autosize is out of the question as that makes them hug the border. So, scale them manually
   sbOpenProcess.Width:=scalex(sbOpenProcess.Width, 96);
   sbOpenProcess.Height:=scaley(sbOpenProcess.Height, 96);
 
@@ -8793,7 +8586,6 @@ begin
   pnlFloat.Visible:=false;
 
 
-
   pnlScanOptions.Constraints.MinHeight:=gbScanOptions.Top-panel9.top;
   panel10.Constraints.MinWidth:=max(panel14.Width, panel10.Width);
 
@@ -8827,7 +8619,6 @@ begin
     foundlist3.width:=i;
 
 
-
   if speedbutton2.top<btnMemoryView.Top then
     foundlist3.AnchorSideBottom.Control:=speedbutton2;
 
@@ -8850,7 +8641,7 @@ begin
 
   panel9.borderspacing.Top:=(scantype.height div 2)-(cbNot.Height div 2);
 
-  if cleanrun then //clean setup
+  if cleanrun then
   begin
     foundlist3.Column[0].AutoSize:=true;
     foundlist3.Column[1].AutoSize:=true;
@@ -8890,7 +8681,6 @@ begin
     if i>addresslist.headers.Sections[3].Width then addresslist.headers.Sections[3].Width:=i;
 
 
-    //initial state: focus on the addresslist
     panel5.height:=gbScanOptions.top+gbScanOptions.Height;
 
     i:=12*addresslist.Items.Owner.DefaultItemHeight;
@@ -8917,7 +8707,6 @@ begin
   if not memscan.canWriteResults then
     MessageDlg(Format(rsInvalidScanFolder, [memscan.GetScanFolder]), mtError, [mbOk], 0);
 
- // ImageList2.GetBitmap(0);
 
   case cereg.readInteger('Last Rounding Type',1) of
     0: rt1.checked:=true;
@@ -8935,14 +8724,13 @@ begin
 end;
 
 
-
 procedure TMainForm.rbBitClick(Sender: TObject);
 begin
 
   if not isbit then
   begin
     isbit := True;
-    //convert the value to a binary value
+
     try
       if scanvalue.Text = '' then
         scanvalue.Text := '0'
@@ -8962,7 +8750,7 @@ begin
   if isbit then
   begin
     isbit := False;
-    //convert the binary text to a decimal representation
+
     scanvalue.Text := IntToStr(parsers.BinToInt(scanvalue.Text));
   end;
 end;
@@ -9092,7 +8880,7 @@ begin
 
   if not btnNextScan.Enabled then
   begin
-    //memscan can be reset
+
     if memscan <> nil then
     begin
       oldScanDone:=memscan.OnScanDone;
@@ -9267,7 +9055,7 @@ procedure TMainForm.cbUnrandomizerMouseDown(Sender: TObject;
 begin
   if cbunrandomizer.Checked and (button = mbright) then
   begin
-    //show unrandimized addresses
+
     unrandomize.showaddresses;
   end;
 end;
@@ -9311,12 +9099,8 @@ begin
     autoopen := False;
     Extension := uppercase(extractfileext(opendialog1.filename));
     if (Extension <> '.XML') and
-       {(Extension<>'.PTR') and
-       (Extension<>'.AMT') and
-       (Extension<>'.GH') and
-       (Extension<>'.CET') and
-       (Extension<>'.CT2') and
-       (Extension<>'.CT3') and    }
+
+
       (Extension <> '.CT') and (Extension <> '.CETRAINER') then
       raise Exception.Create(strUnknownExtension);
 
@@ -9355,7 +9139,6 @@ begin
 end;
 
 
-
 procedure TMainForm.actSaveExecute(Sender: TObject);
 var
   protect: boolean;
@@ -9365,8 +9148,8 @@ begin
   protect := False;
   if (savedialog1.FileName = '') and (opendialog1.filename <> '') then
   begin
-    //set the filename the table was opened with to the filename you save as default to
-    //and dont forget to change the extension to .CT
+
+
     savedialog1.FileName := ChangeFileExt(opendialog1.FileName, '');
   end;
 
@@ -9398,14 +9181,13 @@ begin
 end;
 
 procedure TMainForm.changeScriptCallback(memrec: TMemoryRecord; script: string; scriptchanged: boolean);
-{
-Gets called when a edit script is done
-}
+
+
 begin
   if scriptchanged then
     memrec.AutoAssemblerData.script.Text := script;
 
-  memrec.endEdit; //release it so the user can delete it if he/she wants to
+  memrec.endEdit;
 end;
 
 function TMainForm.AddressListAutoAssemblerEdit(Sender: TObject; memrec: TMemoryRecord): boolean;
@@ -9413,7 +9195,7 @@ var
   x: TFrmAutoInject;
   y: array of integer;
 begin
-  result:=false;  //not used
+  result:=false;
   if memrec.AsyncProcessing then exit;
 
   if memrec.isBeingEdited then
@@ -9433,7 +9215,7 @@ begin
     x.memrec:=memrec;
     with x do
     begin
-      //name:='AAEditScript';
+
       new1.Enabled := False;
       miNewTab.Visible := false;
 
@@ -9479,7 +9261,7 @@ begin
   outputdebugstring('Forcerechecksymbols');
   symhandler.reinitialize;
   symhandler.waitforsymbolsloaded;
-//  addresslist.needsToReinterpret := True;
+
   addresslist.reinterpretAddresses;
 end;
 
@@ -9621,11 +9403,10 @@ begin
     address := memrec.GetRealAddress;
 
 
-    //default
     frmPointerScanner := tfrmpointerscanner.Create(self);
     frmPointerScanner.Show;
 
-    if frmpointerscannersettings = nil then //used over and over
+    if frmpointerscannersettings = nil then
       frmpointerscannersettings := tfrmpointerscannersettings.Create(self);
 
     frmpointerscannersettings.cbAddress.Text := inttohex(address, 8);
@@ -9634,7 +9415,7 @@ begin
 
     if findpointeroffsets then
     begin
-      //create and fill in the offset list
+
 
       frmpointerscannersettings.cbMustEndWithSpecificOffset.Checked := True;
       TOffsetEntry(frmpointerscannersettings.offsetlist[0]).offset := memrec.offsets[0].offset;
@@ -9689,7 +9470,7 @@ begin
 
 
   getmem(selectedrecord, sizeof(TPlugin0_SelectedRecord));
-  //fill it with data
+
 
   interpretableaddress := addresslist.selectedRecord.interpretableaddress;
 
@@ -9699,7 +9480,7 @@ begin
   selectedrecord^.ispointer := addresslist.selectedRecord.IsPointer;
   selectedrecord^.countoffsets := addresslist.selectedRecord.offsetCount;
 
-  getmem(offsets, selectedrecord^.countoffsets * 4); //don't forget to free
+  getmem(offsets, selectedrecord^.countoffsets * 4);
   selectedrecord^.offsets := offsets;
   for i := 0 to selectedrecord^.countoffsets - 1 do
     pdword(selectedrecord^.offsets)[i] := addresslist.selectedRecord.offsets[i].offset;
@@ -9709,7 +9490,6 @@ begin
 
   selectedrecord^.valuetype := integer(addresslist.selectedRecord.VarType);
   selectedrecord^.size := addresslist.selectedRecord.bytesize;
-
 
 
   x := TPluginfunctionType0(tmenuitem(Sender).Tag);
@@ -9734,12 +9514,12 @@ begin
       byte(t) := selectedrecord^.valuetype;
       addresslist.selectedRecord.VarType := t;
 
-      //load back and free memory
+
       freememandnil(offsets);
-      //using my own var instead the user is lame enough to mess up the pointer
+
       addresslist.selectedRecord.ReinterpretAddress;
     end;
-    //showmessage(inttohex(dword(@x.callback),8));
+
   end;
 
 
@@ -9747,8 +9527,6 @@ begin
 
 end;
 
-
-//------------------foundlist------------------
 
 procedure TMainForm.Foundlist3Data(Sender: TObject; Item: TListItem);
 var
@@ -9771,7 +9549,7 @@ var
   PreviousValueList: tstringlist=nil;
   i: integer;
 begin
-  //put in data
+
   ct:=foundlist.CustomType;
 
   part:=0;
@@ -9838,12 +9616,12 @@ begin
     PreviousValue:=value;
 
 
-    if foundlist.vartype = vtBinary then //binary
+    if foundlist.vartype = vtBinary then
     begin
       AddressString := AddressString + '^' + IntToStr(extra);
     end
     else
-    if foundlist.vartype = vtAll then //all
+    if foundlist.vartype = vtAll then
     begin
       if extra >= $1000 then
       begin
@@ -9855,7 +9633,7 @@ begin
       begin
         valuetype := TVariableType(extra);
 
-        //here valuetype is stored using the new method
+
         case valuetype of
           vtByte: AddressString := AddressString + ':1';
           vtWord: AddressString := AddressString + ':2';
@@ -9871,7 +9649,7 @@ begin
     begin
       PreviousValue:='';
       PreviousValueList:=tstringlist.create;
-      //get the previous value of this entry
+
       invalid:=false;
       case foundlist.vartype of
         vtByte: ssVt:=vtbyte;
@@ -9894,9 +9672,9 @@ begin
         begin
           if foundlist3.columns[i+2].Visible then
           begin
-            //p:=PreviousResultList[i].getpointertoaddress(address, ssvt, ct);
 
-            if TSavedScanHandler(PreviousResultList[i]).getStringFromAddress(address, s,hexadecimal,foundlist.isSigned, valuetype, ct)=false then //valuetype and CT are only used if the memscan was a vtAll type
+
+            if TSavedScanHandler(PreviousResultList[i]).getStringFromAddress(address, s,hexadecimal,foundlist.isSigned, valuetype, ct)=false then
             begin
               if TSavedScanHandler(PreviousResultList[i]).lastFail=1 then
                 s:=rsPleaseWait
@@ -9918,10 +9696,10 @@ begin
     end;
 
 
-    part:=3; //meh
+    part:=3;
 
     {$ifdef darwin}
-    //no ownerdraw support for macos listview
+
     if (previousvalue<>rsPleaseWait) and (value<>previousvalue) then
       value:='* '+value+' *';
     {$endif}
@@ -9936,12 +9714,10 @@ begin
     end;
 
 
-
-
   except
     on e: exception do
     begin
-    //ShowMessage(IntToStr(item.index));
+
 
       error:=rsCEError+inttostr(item.index)+rsPart+inttostr(part)+':'+e.message;
 
@@ -9992,13 +9768,13 @@ begin
   foundlistpopupPopup(sender);
   if ((key = Ord('A')) and (ssctrl in Shift) and not (ssalt in Shift)) then
   begin
-    //select all
+
     if foundlist3.Items.Count < 5000 then
     begin
       for i := 0 to foundlist3.items.Count - 1 do
         foundlist3.Items[i].Selected := True;
 
-      //      foundlist3.SelectAll;
+
     end;
   end;
 end;
@@ -10071,7 +9847,7 @@ var
 
   savedscan: TSavedScanHandler;
 begin
-  //show a list of possible options. Previous, last scan, savedscan
+
   if memscan=nil then exit;
   if PreviousResultList.count=0 then exit;
   if GetVarType in [vtBinary, vtByteArray, vtAll, vtGrouped] then exit;
@@ -10121,7 +9897,6 @@ begin
 end;
 
 
-
 procedure TMainForm.miChangeValueClick(Sender: TObject);
 var
   a:ptruint;
@@ -10140,14 +9915,14 @@ begin
     begin
       newvalue:=value;
 
-      if foundlist.vartype=vtAll then  //all, extra contains the vartype
+      if foundlist.vartype=vtAll then
       begin
         if extra<$1000 then
         begin
           vt:=TVariableType(extra);
         end
         else
-        begin //custom type
+        begin
           vt:=vtCustom;
           customtype:=tcustomtype(customTypes[extra-$1000]);
         end;
@@ -10184,11 +9959,9 @@ var
   _us: string;
 
 
-
 var
   advapi: thandle;
   tu: unicodestring;
-
 
 
 procedure TMainForm.d3dclicktest(_overlayid: integer; x, y: integer);
@@ -10203,9 +9976,6 @@ begin
     IntToStr(x) + ',' + IntToStr(y) + rsWidth + IntToStr(w) + rsHeight + IntToStr(h));
   {$endif}
 end;
-
-
-
 
 
 procedure TMainForm.Browsethismemoryregioninthedisassembler1Click(Sender: TObject);
@@ -10270,7 +10040,7 @@ begin
 
     if attachlist.Count > 0 then
     begin
-      //in case there is no processwatcher this timer will be used to enumerate the processlist every 2 seconds
+
       if pl=nil then
       begin
         pl := TStringList.Create;
@@ -10281,22 +10051,22 @@ begin
         for i := 0 to attachlist.Count - 1 do
         begin
           a := uppercase(trim(attachlist.Strings[i]));
-          for j := pl.Count - 1 downto 0 do //can't do indexof
+          for j := pl.Count - 1 downto 0 do
           begin
 
             p := uppercase(pl.strings[j]);
             if pos(a, p) = 10 then
             begin
-              //the process is found
+
               p := '$' + copy(p, 1, 8);
               val(p, newPID, k);
               if k = 0 then
               begin
                 if ProcessHandler.processid = newPID then
-                  exit; //already attached to the newest one
+                  exit;
 
                 if newPID=GetCurrentProcessId then
-                  continue; //Do not autoattach to self
+                  continue;
 
                 openprocessPrologue;
 
@@ -10306,7 +10076,6 @@ begin
                 ProcessHandler.processid := newPID;
                 unpause;
                 DetachIfPossible;
-
 
 
                 MainForm.ProcessLabel.Caption := pl.strings[j];
@@ -10323,7 +10092,7 @@ begin
           end;
 
         end;
-        //  pl.IndexOf(autoattachlist.items[i]);
+
 
       finally
         cleanProcessList(pl);
@@ -10350,7 +10119,6 @@ begin
 end;
 
 
-
 procedure TMainForm.btnFirstClick(Sender: TObject);
 var
   svalue2: string;
@@ -10366,8 +10134,7 @@ begin
 
   if (memscan=nil) or (foundlist=nil) then raise exception.create(rsUnableToScanFixYourScanSettings);
 
-  foundlist.Deinitialize; //unlock file handles
-
+  foundlist.Deinitialize;
 
 
   if cbpercentage <> nil then
@@ -10443,7 +10210,7 @@ begin
     memscan.luaformula:=cbLuaFormula.visible and cbLuaFormula.checked;
     memscan.NewLuaState:=cbNewLuaState.Checked;
     memscan.busyformIsModal:=true;
-    memscan.workingsetonly:=(getConnection=nil) and cbPresentMemoryOnly.checked;  //workingsetonly is false when networked
+    memscan.workingsetonly:=(getConnection=nil) and cbPresentMemoryOnly.checked;
 
     memscan.firstscan(GetScanType2, getVarType2, roundingtype,
       scanvalue.Text, svalue2, scanStart, scanStop,
@@ -10457,16 +10224,16 @@ begin
   end
   else if btnFirst.tag = 2 then
   begin
-    //btnNewScan
+
     btnFirst.Tag := 0;
     donewscan;
-    memscan.newscan; //cleanup memory and terminate all background threads
+    memscan.newscan;
   end;
 end;
 
 procedure TMainForm.MemScanStart(sender: TObject);
 begin
-  foundlist.Deinitialize; //unlock file handles
+  foundlist.Deinitialize;
   cleanupPreviousResults;
 end;
 
@@ -10520,7 +10287,6 @@ begin
   destroyCancelButton;
 
 
-
   foundlist.Initialize(getvartype, memscan.Getbinarysize, cbHexadecimal.Checked,
     formsettings.cbShowAsSigned.Checked, not rbBit.Checked, cbunicode.Checked,
     TCustomType(VarType.items.objects[vartype.ItemIndex]));
@@ -10549,7 +10315,7 @@ begin
 
   if memscan.lastscantype = stFirstScan then
   begin
-    //firstscan Epilogue
+
     setGbScanOptionsEnabled(False);
 
     vartype.Enabled := False;
@@ -10570,7 +10336,7 @@ begin
 
   scanepilogue(_canceled);
 
-  if error and (memscan.lastscantype = stFirstScan) then //firstscan failed
+  if error and (memscan.lastscantype = stFirstScan) then
     btnNewScan.Click;
 
   if (GetScanType=soUnchanged) and cbRepeatUntilStopped.visible and cbRepeatUntilStopped.checked then
@@ -10590,7 +10356,7 @@ begin
       btnNext.Click;
   end
   else
-    beep; //let the blind user know the scan has finished (See, I'm thinking about the visually impeared users...)
+    beep;
 
 end;
 
@@ -10607,20 +10373,20 @@ begin
   begin
     cancelbutton.Caption := rsTerminatingScan;
     cancelbutton.Enabled := False;
-    cancelbutton.Tag := 1; //force termination
+    cancelbutton.Tag := 1;
     cancelbutton.Hint := rsThisButtonWillForceCancelAScanExpectMemoryLeaks;
     cancelbutton.ParentShowHint := False;
     cancelbutton.ShowHint := True;
     memscan.terminatescan(False);
 
     cancelbuttonenabler.Enabled := False;
-    cancelbuttonenabler.interval := 8000; //8 seconds
+    cancelbuttonenabler.interval := 8000;
     cancelbuttonenabler.tag := 1;
     cancelbuttonenabler.Enabled := True;
   end
   else
   begin
-    //force it. It took too long
+
     memscan.TerminateScan(True);
   end;
 end;
@@ -10646,21 +10412,11 @@ var
   percentage: boolean;
 begin
 
-  { estimateddiskspaceneeded:=foundcount*8*3;
-  GetDiskFreeSpaceEx(pchar(memscan.ScanresultFolder), diskspacefree, totaldiskspace,@totaldiskspacefree);
-
-
-  if estimateddiskspaceneeded>diskspacefree then
-    if MessageDlg(rsYouAreLowOnDiskspaceOnTheFolderWhereTheScanresults, mtwarning, [mbyes, mbno], 0)<>mryes then exit;
-     }
-
-
 
   if cbpercentage <> nil then
     percentage := cbPercentage.Checked
   else
     percentage := False;
-
 
 
   if cbPauseWhileScanning.Checked then
@@ -10714,7 +10470,7 @@ begin
     case vtype of
       vtBinary: i := memscan.getbinarysize;
       vtString: i := length(scanvalue.Text);
-      vtByteArray: //array of byte
+      vtByteArray:
       begin
         setlength(bytes, 0);
         try
@@ -10732,14 +10488,10 @@ begin
   end
   else
     foundlist.Initialize(vtype, memscan.CustomType);
-  //failed scan, just reopen the addressfile
-
-
-
 
 
   try
-    if cbRepeatUntilStopped.checked=false then //don't focus. it takes way the click handlers which is needed for checkboxes
+    if cbRepeatUntilStopped.checked=false then
     begin
 
       if scanvalue.Visible and scanvalue.Enabled then
@@ -10759,10 +10511,9 @@ begin
   end;
 
 
-
   if cbPauseWhileScanning.Checked then
   begin
-    advancedoptions.Pausebutton.down := False; //resume
+    advancedoptions.Pausebutton.down := False;
     advancedoptions.Pausebutton.Click;
   end;
 
@@ -10829,8 +10580,6 @@ begin
   end;
 
 
-
-
 end;
 
 procedure TMainForm.tbSpeedChange(Sender: TObject);
@@ -10892,8 +10641,8 @@ begin
     {$ifdef windows}
     if speedhack.processid<>processid then
     begin
-      //the process switched
-      FreeAndNil(speedhack);  //recreate
+
+      FreeAndNil(speedhack);
       speedhack := TSpeedhack.Create;
     end;
     {$endif}
@@ -10915,21 +10664,7 @@ begin
     except
       on e: Exception do
       begin
-       { outputdebugstring('Normal speedhack activation failed. Checking for :"activateAlternateSpeedhack"');
-        lua_getglobal(luavm, 'activateAlternateSpeedhack');//failure. check if there is an alternative in lua
-        if lua_isfunction(luavm,-1) then
-        begin
-          OutputDebugString('Calling activateAlternateSpeedhack');
-          lua_pushboolean(luavm,true);
-          lua_pcall(luavm, 1,1,0);
-          if lua_toboolean(luavm,-1)<>true then
-            cbSpeedhack.Checked:=false;
 
-          exit;
-        end
-        else
-          lua_pop(luavm,1);
-           }
 
         cbSpeedhack.Checked := False;
         MessageDlg(e.message,mtError,[mbok],0);
@@ -10945,10 +10680,6 @@ begin
   panel14.Visible := cbSpeedhack.Checked;
 end;
 
-{--------Processlist menuitem--------}
-//var
-//  il: TImageList;
-
 
 procedure TMainForm.Process1Click(Sender: TObject);
 
@@ -10963,11 +10694,6 @@ var
   p: integer;
 
 begin
-  //fill with processlist
- // if il = nil then
- //   il := TImageList.Create(self);
-
- // il.clear;
 
 
   sl := TStringList.Create;
@@ -11024,8 +10750,6 @@ begin
   end;
 
 
-
-
 end;
 
 procedure TMainForm.ProcessItemClick(Sender: TObject);
@@ -11045,7 +10769,7 @@ begin
     if (Sender is TMenuItemExtra) then
     begin
       pid := dword(ptrUint(TMenuItemExtra(Sender).Data));
-      //the menuitem .data field contains the processid (and not some allocated memory)
+
 
       unpause;
       DetachIfPossible;
@@ -11064,7 +10788,6 @@ begin
 end;
 
 
-{^^^^^^^^Processlist menuitem^^^^^^^^}
 procedure TMainForm.miAboutClick(Sender: TObject);
 begin
   About := TAbout.Create(self);
@@ -11100,7 +10823,7 @@ end;
 procedure TMainForm.Helpindex1Click(Sender: TObject);
 begin
   ShellExecute(0,'open','https://github.com/AzeoLXC/fork-engine/wiki/Home',nil,nil,SW_SHOW);
-//  Application.HelpContext(1);
+
 end;
 
 procedure TMainForm.miCheckForUpdatesClick(Sender: TObject);
@@ -11122,9 +10845,8 @@ begin
 end;
 
 procedure TMainForm.ClearList;
-{
-Will remove all entries from the cheattable, comments, and advanced options window
-}
+
+
 begin
   Comments.Memo1.Clear;
   comments.Memo1.Lines.Add(strInfoAboutTable);
@@ -11219,9 +10941,8 @@ end;
 
 
 function TMainForm.GetScanType2: TScanOption;
-{
-not needed anymore
-}
+
+
 begin
   result:=GetScanType;
 end;
@@ -11230,11 +10951,11 @@ function TMainForm.GetScanType: TScanOption;
 begin
   result:=soExactValue;
   begin
-    if not (getvartype in [vtBinary,vtString,vtByteArray]) then //not binary, string or bytearray
+    if not (getvartype in [vtBinary,vtString,vtByteArray]) then
     begin
       if not btnNextScan.enabled then
       begin
-        //first scan
+
         case scantype.ItemIndex of
           0: result:=soExactValue;
           1: result:=soBiggerThan;
@@ -11245,7 +10966,7 @@ begin
       end
       else
       begin
-        //next scan
+
         case scantype.itemindex of
           0: result:=soExactValue;
           1: result:=soBiggerThan;
@@ -11265,7 +10986,7 @@ begin
 end;
 
 
-function TMainForm.getVarType2: TVariableType; //obsolete
+function TMainForm.getVarType2: TVariableType;
 begin
   result:=getVarType;
 
@@ -11274,17 +10995,17 @@ end;
 function TMainForm.getVarType: TVariableType;
 begin
   case VarType.ItemIndex of
-    VARTYPE_INDEX_BINARY: result:=vtBinary; //binary
-    VARTYPE_INDEX_BYTE: result:=vtByte; //byte
-    VARTYPE_INDEX_WORD: result:=vtWord; //2 bytes
-    VARTYPE_INDEX_DWORD: result:=vtDword; //4 bytes
-    VARTYPE_INDEX_QWORD: result:=vtQword; //8 bytes
-    VARTYPE_INDEX_SINGLE: result:=vtSingle; //float
-    VARTYPE_INDEX_DOUBLE: result:=vtDouble; //double
-    VARTYPE_INDEX_TEXT: result:=vtString; //text
-    VARTYPE_INDEX_AOB: result:=vtByteArray; //array of byte
-    VARTYPE_INDEX_ALL: result:=vtAll; //all, only for new memscan
-    VARTYPE_INDEX_GROUPED: result:=vtGrouped; //grouped, only for memscan
+    VARTYPE_INDEX_BINARY: result:=vtBinary;
+    VARTYPE_INDEX_BYTE: result:=vtByte;
+    VARTYPE_INDEX_WORD: result:=vtWord;
+    VARTYPE_INDEX_DWORD: result:=vtDword;
+    VARTYPE_INDEX_QWORD: result:=vtQword;
+    VARTYPE_INDEX_SINGLE: result:=vtSingle;
+    VARTYPE_INDEX_DOUBLE: result:=vtDouble;
+    VARTYPE_INDEX_TEXT: result:=vtString;
+    VARTYPE_INDEX_AOB: result:=vtByteArray;
+    VARTYPE_INDEX_ALL: result:=vtAll;
+    VARTYPE_INDEX_GROUPED: result:=vtGrouped;
     else
       result:=vtCustom;
   end;
@@ -11381,13 +11102,12 @@ begin
     try
       ssh:=TSavedScanHandler.create(memscan.getScanFolder, 'TMP');
     except
-      exit; //invalid state (e.g newscan)
+      exit;
     end;
     ssh.memscan:=memscan;
     ssh.AllowNotFound:=true;
     ssh.AllowRandomAccess:=true;
     PreviousResultList.add(ssh);
-
 
 
     memscan.getsavedresults(l);
@@ -11420,7 +11140,7 @@ begin
         foundlist3.Column[i].Width:=oldsizes[i];
     end
     else
-      panel5resize(nil); //columncount changed
+      panel5resize(nil);
 
     foundlist3.EndUpdate;
   end;
@@ -11428,7 +11148,7 @@ begin
 end;
 
 procedure TMainForm.cleanupPreviousResults;
-//do a foundlist3.beginupdate first if this is just part of repopulating
+
 var i: integer;
 begin
   foundlist3.BeginUpdate;
@@ -11440,7 +11160,7 @@ begin
 
   PreviousResultList.Clear;
 
-  //first 2 columns are address and current value, the ones following are the previous value
+
   while foundlist3.Columns.count>2 do
     foundlist3.Columns.Delete(2);
 
@@ -11475,7 +11195,7 @@ begin
       if miOnlyShowCurrentCompareToColumn.Checked then
       begin
         if (i>=2) then
-          foundlist3.Columns[i].Visible:=(i=c) and miShowPreviousValue.checked; //only make the current compare column visible
+          foundlist3.Columns[i].Visible:=(i=c) and miShowPreviousValue.checked;
 
       end
       else
@@ -11485,7 +11205,7 @@ begin
 
     fActivePreviousResultColumn:=c;
 
-    if miOnlyShowCurrentCompareToColumn.Checked=false then //people that disable this likely want it the way the old CE showed it
+    if miOnlyShowCurrentCompareToColumn.Checked=false then
     begin
       foundlist3.Column[c].tag:=foundlistColors.CompareToHeaderColor;
 
@@ -11503,7 +11223,7 @@ begin
     begin
       cbCompareToSavedScan.checked:=true;
       compareToSavedScan := True;
-      if PreviousResultList.count>2 then  //last, first are default
+      if PreviousResultList.count>2 then
       begin
         lblcompareToSavedScan.Visible := true;
         lblcompareToSavedScan.Caption := '('+currentlySelectedSavedResultname+')';

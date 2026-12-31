@@ -13,10 +13,9 @@ uses
   {$endif}
   LCLIntf, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   StdCtrls, LResources, ExtCtrls, commonTypeDefs,NewKernelHandler, CEFuncProc, betterControls;
-                                       
+
 type
 
-  { TValueChangeForm }
 
   TValueChangeForm = class(TForm)
     Button1: TButton;
@@ -33,7 +32,7 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   private
-    { Private declarations }
+
     faddress: ptrUint;
     fvartype: byte;
     fvartype2: Tvariabletype;
@@ -46,7 +45,7 @@ type
     procedure setunicode(x:boolean);
     function getunicode:boolean;
   public
-    { Public declarations }
+
 
     slength: integer;
     property Address: ptrUint read faddress write setaddress;
@@ -87,7 +86,7 @@ begin
 end;
 
 procedure TValuechangeForm.setvartype2(vt: TVariableType);
-//9/23/2011: adding support for the 'new' type... (really old code here)
+
 begin
 
   case vt of
@@ -130,13 +129,13 @@ begin
 
 
   case x of
-    0: cbVarType.itemindex:=0;  //byte
-    1: cbVarType.itemindex:=1;  //word
-    2: cbVarType.itemindex:=2;  //dword
-    6: cbVarType.itemindex:=3;  //int64
-    4: cbVarType.itemindex:=4;  //float
-    5: cbVarType.itemindex:=5;  //double
-    7: cbVarType.itemindex:=6;  //text
+    0: cbVarType.itemindex:=0;
+    1: cbVarType.itemindex:=1;
+    2: cbVarType.itemindex:=2;
+    6: cbVarType.itemindex:=3;
+    4: cbVarType.itemindex:=4;
+    5: cbVarType.itemindex:=5;
+    7: cbVarType.itemindex:=6;
   end;
 
   updatevalue;
@@ -160,9 +159,9 @@ begin
   value5:=0;
 
   case cbVarType.itemindex of
-      0 : begin //byte
+      0 : begin
             {$ifdef net}
-            readprocessmemorynet(0,pointer(address),addr(value1),1,read);            
+            readprocessmemorynet(0,pointer(address),addr(value1),1,read);
             {$else}
             readprocessmemory(processhandle,pointer(address),addr(value1),1,read);
             {$endif}
@@ -175,7 +174,7 @@ begin
             cbunicode.caption:='Hexadecimal';
           end;
 
-      1 : begin //word
+      1 : begin
             {$ifdef net}
             readprocessmemorynet(0,pointer(address),addr(value2),2,read);
             {$else}
@@ -191,7 +190,7 @@ begin
             cbunicode.caption:='Hexadecimal';
           end;
 
-      2 : begin  //dword
+      2 : begin
             {$ifdef net}
             readprocessmemorynet(0,pointer(address),addr(value3),4,read);
             {$else}
@@ -206,7 +205,7 @@ begin
             cbunicode.caption:='Hexadecimal';
           end;
 
-      3 : begin //int64
+      3 : begin
             {$ifdef net}
             readprocessmemorynet(0,pointer(address),addr(value6),8,read);
             {$else}
@@ -221,7 +220,7 @@ begin
             cbunicode.caption:='Hexadecimal';
           end;
 
-      4 : begin //float
+      4 : begin
             {$ifdef net}
             readprocessmemorynet(0,pointer(address),addr(value4),4,read);
             {$else}
@@ -232,7 +231,7 @@ begin
             cbunicode.visible:=false;
           end;
 
-      5 : begin //double
+      5 : begin
             {$ifdef net}
             readprocessmemorynet(0,pointer(address),addr(value5),8,read);
             {$else}
@@ -243,7 +242,7 @@ begin
             cbunicode.visible:=false;
           end;
 
-      6 : begin //text
+      6 : begin
             if unicode then
             begin
               getmem(ws,slength*2+2);
@@ -329,7 +328,7 @@ end;
 
 procedure TValueChangeForm.FormShow(Sender: TObject);
 begin
-  //cbVarType.ItemIndex:=0;
+
 
   valuetext.SetFocus;
   valuetext.SelectAll;
@@ -368,15 +367,14 @@ begin
   write:=i;
 
 
-
   fs:=DefaultFormatSettings;
 
   case cbVarType.itemindex of
-{byte}  0       : writeprocessmemory(processhandle,pointer(address),addr(newvalue1),1,write);
-{word}  1       : writeprocessmemory(processhandle,pointer(address),addr(newvalue2),2,write);
-{dword} 2       : writeprocessmemory(processhandle,pointer(address),addr(newvalue3),4,write);
-{int64} 3       : writeprocessmemory(processhandle,pointer(address),addr(newvalue6),8,write);
-{float} 4       : begin
+  0       : writeprocessmemory(processhandle,pointer(address),addr(newvalue1),1,write);
+  1       : writeprocessmemory(processhandle,pointer(address),addr(newvalue2),2,write);
+ 2       : writeprocessmemory(processhandle,pointer(address),addr(newvalue3),4,write);
+ 3       : writeprocessmemory(processhandle,pointer(address),addr(newvalue6),8,write);
+ 4       : begin
                     try
                       newvalue4:=StrToFloat(valuetext.text, fs);
                     except
@@ -389,14 +387,14 @@ begin
                         newvalue4:=StrToFloat(valuetext.text, fs);
 
                       except
-                        exit; //quit
+                        exit;
                       end;
                     end;
 
                     writeprocessmemory(processhandle,pointer(address),addr(newvalue4),4,write);
                   end;
 
-{double}5       : begin
+5       : begin
                     try
                       newvalue5:=StrToFloat(valuetext.text, fs);
                     except
@@ -409,14 +407,14 @@ begin
                         newvalue5:=StrToFloat(valuetext.text, fs);
 
                       except
-                        exit; //quit
+                        exit;
                       end;
                     end;
 
                     writeprocessmemory(processhandle,pointer(address),addr(newvalue5),8,write);
                   end;
 
-{byte}  6       : begin
+  6       : begin
                     setlength(newstring,length(ValueText.text));
                     for i:=1 to length(ValueText.text) do
                       newstring[i-1]:=ord(ValueText.text[i]);
@@ -425,14 +423,14 @@ begin
 
                   end;
 
-{bytes} 7       : begin
-//convert the string to bytes
+ 7       : begin
+
                     ConvertStringToBytes(Valuetext.Text,true,newvalue7, true);
                     setlength(newstring,length(newvalue7));
                     for i:=0 to length(newvalue7)-1 do
                     begin
-                      //if the bytesvalue is -1 then read that byte from the memory and leave it untouched
-                      //if it is unreadable popup a message noptifying the user
+
+
                       if newvalue7[i]<0 then
                       begin
                         write:=0;
@@ -441,14 +439,7 @@ begin
 
                         if newvalue7[i]<>-1 then
                         begin
-                          //apply the nibble part
-                          //example: 9*  and newstring[i]=7c
-                          //the wanted result will be 9c
 
-                          //newvalue7[i]=$8000f090
-                          //not (f0) = 0f
-                          //0f and 9c = 0c
-                          //0c or 90 = 9c
 
                           newstring[i]:=(((not (newvalue7[i] shr 8)) and $ff) and newstring[i]) or (newvalue7[i] and $ff);
                         end;
@@ -456,7 +447,6 @@ begin
                       else
                         newstring[i]:=newvalue7[i];
 
-                      //newstring now contains all the bytes we need so write them to the memory
 
                     end;
                     writeprocessmemory(processhandle,pointer(address),newstring,length(newstring),write);
@@ -473,7 +463,7 @@ end;
 
 procedure TValueChangeForm.FormCreate(Sender: TObject);
 begin
-  //cbVarType.Items.Delete(cbVarType.Items.Count-1);
+
   cbVarType.itemindex:=0;
 end;
 

@@ -34,8 +34,8 @@ type
 
   TMemRecExtraData=record
     case integer of
-      1: (stringData: TMemrecStringData); //if this is the last level (maxlevel) this is an PPointerList
-      2: (bitData: TMemRecBitData);   //else it's a PReversePointerListArray
+      1: (stringData: TMemrecStringData);
+      2: (bitData: TMemRecBitData);
       3: (byteData: TMemRecByteData);
   end;
 

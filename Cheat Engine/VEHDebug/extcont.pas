@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, jwawindows, windows;
 
-  //credits to jedi code library for filling in the "extended registers"
+
 const CONTEXT_EXTENDED=$20;
 
 type
@@ -76,24 +76,24 @@ type
         (LongXMM: array [0..15] of TJclXMMRegister;);
   end;
 
-  TextendedRegisters = packed record    //fxsave
-    //extended registers
-    FCW: Word;                           // bytes from 0   to 1
-    FSW: Word;                           // bytes from 2   to 3
-    FTW: Byte;                           // byte 4
-    Reserved1: Byte;                     // byte 5
-    FOP: Word;                           // bytes from 6   to 7
-    FpuIp: Cardinal;                     // bytes from 8   to 11
-    CS: Word;                            // bytes from 12  to 13
-    Reserved2: Word;                     // bytes from 14  to 15
-    FpuDp: Cardinal;                     // bytes from 16  to 19
-    DS: Word;                            // bytes from 20  to 21
-    Reserved3: Word;                     // bytes from 22  to 23
-    MXCSR: Cardinal;                     // bytes from 24  to 27
-    MXCSRMask: Cardinal;                 // bytes from 28  to 31
-    FPURegisters: TJclFPURegisters;      // bytes from 32  to 159
-    XMMRegisters: TJclXMMRegisters;      // bytes from 160 to 415
-    Reserved4: array [416..511] of Byte; // bytes from 416 to 511
+  TextendedRegisters = packed record
+
+    FCW: Word;
+    FSW: Word;
+    FTW: Byte;
+    Reserved1: Byte;
+    FOP: Word;
+    FpuIp: Cardinal;
+    CS: Word;
+    Reserved2: Word;
+    FpuDp: Cardinal;
+    DS: Word;
+    Reserved3: Word;
+    MXCSR: Cardinal;
+    MXCSRMask: Cardinal;
+    FPURegisters: TJclFPURegisters;
+    XMMRegisters: TJclXMMRegisters;
+    Reserved4: array [416..511] of Byte;
   end;
 
 

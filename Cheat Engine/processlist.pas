@@ -25,7 +25,6 @@ function pidexists(pid: dword): boolean;
 function getpidname(pid: dword): string;
 
 
-//global vars refering to the processlist
 var
   GetProcessIcons: Boolean;
   ProcessesCurrentUserOnly: boolean;
@@ -35,7 +34,7 @@ implementation
 uses Globals, commonTypeDefs, DebuggerInterfaceAPIWrapper, networkInterfaceApi,
   GDBServerDebuggerInterface, maps
   {$ifdef darwin}
-  , macportdefines //must be at the end
+  , macportdefines
   {$endif}
   ;
 
@@ -75,11 +74,11 @@ begin
 
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
 
-  //outputdebugstring('synsymbolsnow: getting processlist');
+
   if (ths<>0) and (ths<>INVALID_HANDLE_VALUE) then
   begin
     try
-      //outputdebugstring('ths is valid');
+
 
       ZeroMemory(@pe,sizeof(pe));
       pe.dwSize:=sizeof(pe);
@@ -88,13 +87,12 @@ begin
       if Process32First(ths, pe) then
       begin
         repeat
-          //outputdebugstring('found process:'+pe.th32ProcessID.ToString);
+
           if pe.th32ProcessID=0 then continue;
 
           pname:=pchar(@pe.szExeFile[0]);
           pname:=extractfilename(pname);
 
-          //outputdebugstring('processname is '+pname);
 
           t:=strnew(pchar(pname));
           pid:=pe.th32ProcessID;
@@ -174,7 +172,6 @@ begin
       end;
 
 
-
       freemem(ProcessListInfo);
 
       processlist.Objects[i]:=nil;
@@ -184,7 +181,7 @@ end;
 
 procedure cleanProcessList(processlist: TStrings);
 begin
- // OutputDebugString('cleanProcessList()');
+
   sanitizeProcessList(processlist);
   processlist.clear;
 end;
@@ -226,37 +223,27 @@ begin
 
   j:=0;
 
-//  OutputDebugString('GetProcessList()');
+
   {$endif}
 
 
-
-
- // OutputDebugString('Calling CreateToolhelp32Snapshot');
   SNAPHandle:=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
 
- // OutputDebugString('SNAPHandle='+inttohex(SNAPHandle,8));
 
   If SnapHandle<>0 then
   begin
-  //  OutputDebugString('SnapHandle>0');
+
 
     ZeroMemory(@ProcessEntry, sizeof(ProcessEntry));
-
-    //OutputDebugString('Setting up processentry');
-
-
 
 
     if not assigned(Process32First) then
     begin
-    //  OutputDebugString('Process32First was not assigned');
+
       exit;
     end;
 
-   // OutputDebugString('Calling Process32First');
 
-   // OutputDebugString('Setting up ProcessEntry dwSize');
     ProcessEntry.dwSize:=SizeOf(ProcessEntry);
 
     {$ifdef windows}
@@ -270,7 +257,6 @@ begin
     while check do
     begin
 
-      //s:=GetFirstModuleName(processentry.th32ProcessID);
 
 {$ifdef windows}
 
@@ -283,7 +269,7 @@ begin
           {$ifdef windows}
           if noprocessinfo=false then
           begin
-            // get some processinfo
+
             getmem(ProcessListInfo,sizeof(TProcessListInfo));
             ProcessListInfo.processID:=processentry.th32ProcessID;
             ProcessListInfo.processIcon:=0;
@@ -317,7 +303,7 @@ begin
   end
   else
   begin
-  //  OutputDebugString('Apparently the handle is smaller than 0...');
+
     {$ifdef windows}
     raise exception.Create(rsICanTGetTheProcessListYouArePropablyUsingWindowsNT);
     {$endif}

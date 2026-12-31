@@ -5,7 +5,7 @@ library vehdebug;
 uses
   windows, Classes, init, DebugHandler, VEHDebugSharedMem, threadpoll, extcont,
   SimpleThread
-  { you can add units after this };
+  ;
 
 exports ConfigName;
 exports fm;
@@ -14,6 +14,6 @@ exports UnloadVEH;
 
 
 begin
-  //OutputDebugString('vehdebug loaded. Waiting for init call');
+
 end.
 

@@ -2,10 +2,6 @@ unit circularBuffer;
 
 {$MODE Delphi}
 
-{
-Circular buffer for only 1 writer and 1 reader thread
-Do not use with multiple writers or multiple readers (or at least protect the read and write yourself then)
-}
 
 interface
 
@@ -71,7 +67,7 @@ begin
   nextwriteindex:=(WriteIndex+1) mod length(buffer);
   if (nextwriteindex=ReadIndex) then
   begin
-    //buffer full
+
     sleep(5000);
     if (hasspace.WaitFor(maxTimeout)<>wrsignaled) then exit;
   end;

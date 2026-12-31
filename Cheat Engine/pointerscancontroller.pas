@@ -45,7 +45,7 @@ type
   end;
 
 
-  TScanResultDownloader = class (TThread) //class for receiving scan results from a child
+  TScanResultDownloader = class (TThread)
   private
     fcontroller: TPointerscanController;
     fChildID: integer;
@@ -54,7 +54,7 @@ type
     constructor create(controller: TPointerscanController; childid: integer);
   end;
 
-  TScanDataUploader = class(TThread) //class for uploading scandata to a child
+  TScanDataUploader = class(TThread)
   private
     fcontroller: TPointerscanController;
     fchildid: integer;
@@ -77,74 +77,62 @@ type
     localscanners: array of TPointerscanWorker;
     localscannersCS: TCriticalSection;
 
-    currentscanid: integer; //the scan id of the current scan (for reattaching to parents after an unexpected dc)
-    scannerid: integer; //my own scanner id
+    currentscanid: integer;
+    scannerid: integer;
 
 
-    nextscanfileid: integer;  //unique id for a ptr (this will be used to generate a list of .ptr files used)
-    nextchildid: integer; //unique id for assigning an id to children
+    nextscanfileid: integer;
+    nextchildid: integer;
 
 
     pointerlisthandler: TReversePointerListHandler;
-    pointerlisthandlerfile: Tmemorystream; //when no tempfile access is allowed this will hold the contents of the .scandata file
+    pointerlisthandlerfile: Tmemorystream;
 
     pointersize: integer;
 
     listensocket: THandle;
 
     parentcs: TCriticalSection;
-    parent: TPointerscanControllerParent; //the currently selected host
-    parentqueue: array of TPointerscanControllerParent; //queue that holds other parents. Access controlled by parentcs
+    parent: TPointerscanControllerParent;
+    parentqueue: array of TPointerscanControllerParent;
 
-    orphanedSince: qword; //time since the last parent disconnected.  Use this to decide when to give up on it and continue from the queue
+    orphanedSince: qword;
 
 
-    childnodescs: tcriticalsection; //for adding/removing from the array
+    childnodescs: tcriticalsection;
     childnodes: array of TPointerscanControllerChild;
 
     parentUpdater: TAsyncTimer;
     lastUpdateSent: qword;
 
 
-    lastPathCheck: qword; //last time the path check checked the queues
+    lastPathCheck: qword;
     lastPathCheckMinPath: Array of dword;
     lastPathCheckMaxPath: Array of dword;
 
 
     connector: TPointerscanConnector;
     connectorcs: TCriticalSection;
-{    sockethandle: THandle;}
 
 
-
-  //  myID: integer; //if worker, this will be the ID to identify the generated results, and to reconnect
-
-
-   {
-    firsttime: boolean; //For workers. This causes the first update to go without a wait
-
-    broadcastcount: integer;
-    lastBroadcast: dword;     }
-
-
-    savestate: boolean; //if true and terminated is true then save the current state
+    savestate: boolean;
     currentscanhasended: boolean;
 
     resumePtrFileReader: TPointerscanresultReader;
 
     fstarttime: qword;
-    fTotalResultsReceived: qword; //updated when a child sends it results
-    fTotalPathsEvaluatedByErasedChildren: qword; //when a child entry is deleted, add it's total paths evaluated value to this
+    fTotalResultsReceived: qword;
+    fTotalPathsEvaluatedByErasedChildren: qword;
 
-    wasidle: boolean; //state of isIdle since last call to waitForAndHandleNetworkEvent
+    wasidle: boolean;
 
     newProgressbarLabel: string;
 
     fShouldQuit: boolean;
-    procedure UpdateProgressbarLabel; //synced
+    procedure UpdateProgressbarLabel;
 
     procedure InitializeCompressedPtrVariables;
-    procedure InitializeEmptyPathQueue; //initializes the arrays inside the pathqueue
+    procedure InitializeEmptyPathQueue;
 
 
     procedure notifyStartScan;
@@ -162,19 +150,15 @@ type
 
     procedure WritePathQueueElementToStream(s: Tstream; element: PPathQueueElement);
     procedure LoadPathQueueElementFromStream(s: Tstream; element: PPathQueueElement);
-    {procedure WritePathQueueElementToMemory(element: PPathQueueElement; var p: pbytearray);
-    procedure LoadPathQueueElementFromMemory(element: PPathQueueElement; var p: pbytearray); //returns the next position
-    }
+
 
     procedure appendDynamicPathQueueToOverflowQueue(paths: TDynPathQueue);
     procedure BuildPathListForTransmission(var paths: TDynPathQueue; count: integer; includeVeryGoodPath: boolean);
 
-    function ismatchtovalue(p: pointer): boolean;  //checks if the pointer points to a value matching the user's input
+    function ismatchtovalue(p: pointer): boolean;
     procedure SaveAndClearQueue(s: TStream);
     procedure SetupQueueForResume;
     procedure reversescan;
-
-
 
 
     procedure handleParentException(error: string);
@@ -186,8 +170,7 @@ type
     procedure SayHello(potentialparent: PPointerscanControllerParent);
 
 
-    //procedure cleanupScan;
-    function sendPathsToParent: integer; //sends a lot of paths to the parent
+    function sendPathsToParent: integer;
 
 
     procedure HandleUpdateStatusReply_DoNewScan;
@@ -198,7 +181,7 @@ type
     procedure HandleUpdateStatusReply;
 
     procedure UpdateStatus_cleanupScan;
-    procedure UpdateStatus(sender: tobject); //sends the current status to the parent
+    procedure UpdateStatus(sender: tobject);
 
     procedure HandleGoodbyeMessage(index: integer);
     procedure HandleQueueMessage(index: integer);
@@ -226,8 +209,7 @@ type
   public
 
 
-    //network addition
-    initializer: boolean; //indicates that this is the top node of the pointerscan network
+    initializer: boolean;
 
 
     listenport: word;
@@ -240,37 +222,20 @@ type
     childpassword: string;
     autoTrustIncomingChildren: boolean;
 
-    maxResultsToFind: qword; //number of results found
-    maxTimeToScan: qword;    //max time to scan in seconds
+    maxResultsToFind: qword;
+    maxTimeToScan: qword;
     allowTempFiles: boolean;
 
 
-
-    {
-    workers: array of record //if server, this will contain a list of connected workers
-      s: THandle;
-      id: integer;
-      threadcount: integer;
-      pathsPerSecond: qword;
-      pointersfound: qword;
-      outofdiskspace: boolean;
-      alldone: boolean;
-    end;       }
-
-
-    //reverse
     firstaddress: pointer;
     currentaddress: pointer;
-    //lastaddress: pointer;
+
 
     lookingformin: ptrUint;
     lookingformax: ptrUint;
 
     reverseScanCS: TCriticalSection;
 
-    //reverse^
-
-    //ownerform: TfrmPointerscanner;
 
     automatic: boolean;
     automaticaddress: ptrUint;
@@ -284,7 +249,7 @@ type
     unalligned: boolean;
 
     LimitToMaxOffsetsPerNode: boolean;
-    MaxOffsetsPerNode: integer; //Sets how many different offsets per node should be handled at most (specifically mentioning different offsets since a pointervalue can have multiple addresses, meaning the same offset, different paths)
+    MaxOffsetsPerNode: integer;
     includeSystemModules: boolean;
 
     fast: boolean;
@@ -315,20 +280,20 @@ type
     mustendwithoffsetlist: array of dword;
     onlyOneStaticInPath: boolean;
     noReadOnly: boolean;
-    mustBeClassPointers: boolean; //when set the pointers must all point to a class object
-    acceptNonModuleClasses: boolean; //when set class objects may also be non module objects (jitted)
-    noLoop: boolean; //when set a pointerpath may not have the same address multiple times
+    mustBeClassPointers: boolean;
+    acceptNonModuleClasses: boolean;
+    noLoop: boolean;
 
-    useStacks: boolean; //when set the stack regions will be marked as static
-    stacksAsStaticOnly: boolean; //when set the only static addresses are stack addresses
-    threadstacks: integer; //the number of stacks used as a lookup. (counted from first stack to newer ones)
-    stacksize: integer; //Number of bytes in a stack
+    useStacks: boolean;
+    stacksAsStaticOnly: boolean;
+    threadstacks: integer;
+    stacksize: integer;
 
 
     threadcount: integer;
     scannerpriority: TThreadPriority;
 
-    filename: string; //the final filename
+    filename: string;
     phase: integer;
 
 
@@ -341,7 +306,7 @@ type
     MaxBitCountLevel: dword;
     MaxBitCountOffset: dword;
 
-    staticonly: boolean; //for reverse
+    staticonly: boolean;
 
     hasError: boolean;
     errorString: string;
@@ -354,15 +319,15 @@ type
 
     pathqueuelength: integer;
     pathqueue: TMainPathQueue;
-    pathqueueCS: TCriticalSection; //critical section used to add/remove entries
+    pathqueueCS: TCriticalSection;
     {$ifdef windows}
     pathqueueSemaphore: THandle;
     {$else}
-    pathqueueSemaphore: TSemaphore;  //Event to notify sleeping threads to wake up that there is a new path in the queue
+    pathqueueSemaphore: TSemaphore;
     {$endif}
 
     overflowqueuecs: Tcriticalsection;
-    overflowqueue: TDynPathQueue; //this queue will hold a number of paths that the server/worker received too many. (e.g a request for paths was made, but by the time the paths are received, the pathqueue is full again) It's accessed by the controller thread only
+    overflowqueue: TDynPathQueue;
 
 
     outofdiskspace: boolean;
@@ -370,21 +335,21 @@ type
     instantrescan: boolean;
     instantrescanfiles:array of record
       filename: string;
-      memoryfilestream: TMemoryStream; //if no tempfiles this holds the scandata file
+      memoryfilestream: TMemoryStream;
       address: ptruint;
       plist: TPointerListHandler;
       progressbar: TProgressBar;
       progresslabel: TLabel;
     end;
 
-    resumescan: boolean; //if true load the pointermap from filename.resume.scandata and the queue from filename.resume.queue
+    resumescan: boolean;
 
-    downloadingscandata: boolean; //true while scandata is being downloaded
+    downloadingscandata: boolean;
     downloadingscandata_received: qword;
     downloadingscandata_total: qword;
     downloadingscandata_starttime, downloadingscandata_stoptime: qword;
 
-    function UploadResults(decompressedsize: integer; s: tmemorystream): boolean; //sends the given results (compressed) to the parent.
+    function UploadResults(decompressedsize: integer; s: tmemorystream): boolean;
 
     procedure BecomeChildOfNode(ip: string; port: word; password: string);
     procedure BecomeParentOfNode(ip: string; port: word; password: string; trusted: boolean=false);
@@ -417,7 +382,7 @@ type
     procedure TerminateAndSaveState;
     procedure execute_nonInitializer;
     procedure execute; override;
-    procedure Terminate; //terminate is not overridable but this works for simple stuff, like the pointermap generator quit flag
+    procedure Terminate;
     constructor create(suspended: boolean);
     destructor destroy; override;
 
@@ -431,12 +396,11 @@ type
   toffsetlist = array of dword;
 
 
-
   TPathQueueElementArray=array[0..0] of TPathQueueElement;
   PPathQueueElementArray=^TPathQueueElementArray;
 
   TTransmittedQueueMessage=packed record
-    replymessage: byte; //(should be CMDUPDATEREPLY_HEREARESOMEPATHSTOEVALUATE)
+    replymessage: byte;
     elementcount: byte;
     elements: packed record end;
   end;
@@ -447,7 +411,6 @@ type
     elements: packed record end;
   end;
   PTransmittedQueueMessageClient=^TTransmittedQueueMessageClient;
-
 
 
 implementation
@@ -504,7 +467,7 @@ resourcestring
   rsAllPathsReceived = 'All paths received';
   rsSavingPointermap = 'Saving pointermap';
 
-//------------------------POINTERLISTLOADER-------------
+
 procedure TPointerlistloader.execute;
 var
   s: TStream;
@@ -535,7 +498,6 @@ begin
 end;
 
 
-//------------------------SCANRESULTDOWNLOADER-------------
 procedure TScanResultDownloader.execute;
 var
   s: TSocketStream;
@@ -550,7 +512,7 @@ var
   i: integer;
   EntrySize: integer;
 begin
-  //first get the socketstream
+
 
   if fcontroller.compressedptr then
   begin
@@ -585,10 +547,10 @@ begin
     end;
   end;
 
-  if s=nil then exit; //the child got deleted for some reason
+  if s=nil then exit;
 
   try
-    //download the data
+
     scanid:=s.ReadDWord;
     if scanid<>fcontroller.currentscanid then raise TSocketException.create(rsPSCTheChildIsSendingMeResultsOfADifferentScan);
 
@@ -600,7 +562,6 @@ begin
     ms.CopyFrom(s, streamsize);
 
 
-    //tell the child it was received
     s.WriteByte(0);
     s.flushWrites;
   except
@@ -621,8 +582,7 @@ begin
     end;
   end;
 
-  s:=nil; //not needed anymore
-  //process the data (while this is still going on the child may not call PSCMD_UPLOADRESULTS)
+  s:=nil;
 
 
   try
@@ -632,11 +592,11 @@ begin
       try
         if fcontroller.initializer then
         begin
-          //decompress ms and write it to disk
+
           ds:=Tdecompressionstream.create(ms);
           try
             resultstream:=nil;
-            //check if there is already a resultstream assigned to this child
+
             fcontroller.childnodescs.enter;
             try
               for i:=0 to length(fcontroller.childnodes)-1 do
@@ -647,7 +607,7 @@ begin
                     resultstream:=fcontroller.childnodes[i].resultstream
                   else
                   begin
-                    //create a resultstream
+
                     resultstream:=TFileStream.Create(fcontroller.filename+'.results.child'+inttostr(fChildID), fmCreate);
                     fcontroller.childnodes[i].resultstream:=resultstream;
                   end;
@@ -669,8 +629,6 @@ begin
               if i=0 then
                 OutputDebugString('FUUUCK');
             end;
-
-
 
 
           finally
@@ -699,14 +657,14 @@ begin
     begin
       if fcontroller.initializer then
       begin
-        //unexpected error
+
         fcontroller.errorString:=e.message;
         fcontroller.terminate;
         exit;
       end
       else
       begin
-        //issue with the parent
+
         fcontroller.parentcs.enter;
         try
           fcontroller.handleParentException(e.message);
@@ -727,7 +685,7 @@ begin
   inherited create(false);
 end;
 
-//--------------------------SCANDATAUPLOADER--------------
+
 procedure TScanDataUploader.UpdateChildProgress(sent: qword; total: qword);
 var
   i: integer;
@@ -764,7 +722,6 @@ begin
   if terminated then exit;
 
 
-  //obtain the socket
   s:=nil;
   with fcontroller do
   begin
@@ -784,13 +741,13 @@ begin
     end;
   end;
 
-  if s=nil then exit; //
+  if s=nil then exit;
   try
     if self.terminated then raise exception.create(rsPSCTheUploadWasTerminated);
 
 
     s.WriteByte(PSUPDATEREPLYCMD_DONEWSCAN);
-    s.WriteDWord(fchildid);  //tell it the childid (it's new scannerid)
+    s.WriteDWord(fchildid);
 
     with fcontroller do
     begin
@@ -829,47 +786,42 @@ begin
       try
         if allowTempFiles then
         begin
-          //load the .scandata from the files on the disk
+
           f[0]:=tfilestream.Create(LoadedPointermapFilename, fmOpenRead or fmShareDenyNone);
           for i:=0 to length(instantrescanfiles)-1 do
             f[i+1]:=tfilestream.Create(instantrescanfiles[i].filename, fmOpenRead or fmShareDenyNone);
         end
         else
         begin
-          //get the .scandata files from memory
+
           f[0]:=TMemoryStreamReader.create(pointerlisthandlerfile);
           for i:=0 to length(instantrescanfiles)-1 do
             f[i+1]:=TMemoryStreamReader.create(instantrescanfiles[i].memoryfilestream);
         end;
 
 
-
-
         totalsize:=0;
         for i:=0 to length(f)-1 do
           totalsize:=totalsize+f[i].Size;
 
-        s.WriteQWord(totalsize);   //totalsize
+        s.WriteQWord(totalsize);
 
         self.starttime:=GetTickCount64;
 
         sent:=0;
         UpdateChildProgress(sent, totalsize);
-        //update the child progress
-
 
 
         for i:=0 to length(f)-1 do
         begin
-          //send a header
+
           if i>0 then
             s.WriteQword(instantrescanfiles[i-1].address)
           else
-            s.WriteQWord(0);  //not important for the main  (automaticaddress)
+            s.WriteQWord(0);
 
           s.WriteQWord(f[i].Size);
 
-          //and now send the file (in 64KB blocks)
 
           while f[i].position<f[i].size do
           begin
@@ -900,7 +852,7 @@ begin
       begin
         OutputDebugString(rsPSCSuccesfullySentScandataToChild);
 
-        //mark it as a child we should keep track off
+
         fcontroller.childnodescs.Enter;
         try
           for i:=0 to length(fcontroller.childnodes)-1 do
@@ -919,7 +871,6 @@ begin
 
     end;
 
-    //now normally finish (the messagehandler will clean this thread up when it sees it's finished)
 
   except
     on e:exception do
@@ -953,8 +904,6 @@ begin
 end;
 
 
-//-------
-
 function TPointerscanController.LocalScannersDone: boolean;
 var i: integer;
 begin
@@ -985,7 +934,7 @@ begin
   childnodescs.enter;
   try
     for i:=0 to length(childnodes)-1 do
-      if childnodes[i].actualthreadcount>0 then //it still has some threads, so not done. (they can still flush their results when they get destroyed)
+      if childnodes[i].actualthreadcount>0 then
       begin
         result:=false;
         exit;
@@ -1014,7 +963,7 @@ function TPointerscanController.isIdle: boolean;
 var
   i: integer;
 begin
-  //check if i'm idle
+
   result:=false;
 
   childnodescs.enter;
@@ -1028,7 +977,6 @@ begin
     childnodescs.Leave;
   end;
 
-  //the children are all idle
 
   overflowqueuecs.enter;
   try
@@ -1038,13 +986,11 @@ begin
     overflowqueuecs.Leave;
   end;
 
-  //the children are idle and all queue entries are empty
 
   if localscannersdone=false then exit;
 
-  //the children are idle and all queue entries are empty and no thread is currently doing anything
 
-  result:=true; //I guess i'm idle
+  result:=true;
 end;
 
 procedure TPointerscanController.notifyStartScan;
@@ -1094,11 +1040,11 @@ procedure TPointerscanController.getQueueStatistics_checkPath(path: TPathQueueEl
 var j,k: integer;
   offset: dword;
 begin
-  //get the smallest path
+
   for j:=0 to length(path.tempresults)-1 do
   begin
     offset:=ifthen(j>path.startlevel, 0, path.tempresults[j]);
-    if offset<lastPathCheckMinPath[j] then //it's smaller
+    if offset<lastPathCheckMinPath[j] then
     begin
       for k:=0 to path.startlevel do
         lastPathCheckMinPath[k]:=path.tempresults[k];
@@ -1114,11 +1060,11 @@ begin
 
   end;
 
-  //get the biggest path
+
   for j:=0 to path.startlevel do
   begin
     offset:=path.tempresults[j];
-    if offset>lastPathCheckMaxPath[j] then //it's smaller
+    if offset>lastPathCheckMaxPath[j] then
     begin
       for k:=0 to path.startlevel do
         lastPathCheckMaxPath[k]:=path.tempresults[k];
@@ -1137,16 +1083,15 @@ begin
 end;
 
 procedure TPointerscanController.getQueueStatistics;
-{
-This function will traverse the paths and get the smallest and biggest queue element from it
-}
+
+
 var
   i: integer;
 begin
 
-  if GetTickCount64>lastPathCheck+5000 then //last time the path check checked the queues
+  if GetTickCount64>lastPathCheck+5000 then
   begin
-    //check the queues
+
     setlength(lastPathCheckMinPath, maxlevel+1);
     setlength(lastPathCheckMaxPath, maxlevel+1);
 
@@ -1165,7 +1110,6 @@ begin
       pathqueuecs.leave;
     end;
 
-    //and check the overflow queue
 
     overflowqueuecs.enter;
     try
@@ -1176,7 +1120,6 @@ begin
     end;
     lastPathCheck:=GetTickCount64;
   end;
-
 
 
 end;
@@ -1198,7 +1141,7 @@ begin
   try
     for i:=0 to length(localscanners)-1 do
     begin
-      //find min
+
       for j:=0 to maxlevel do
       begin
         if localscanners[i].tempresults[j]<minpath[j] then
@@ -1213,7 +1156,7 @@ begin
           break;
       end;
 
-      //find max
+
       for j:=0 to maxlevel do
       begin
         if localscanners[i].tempresults[j]>maxpath[j] then
@@ -1316,7 +1259,7 @@ function TPointerscanController.getTotalPathsEvaluatedbyChildren: qword;
 var i: integer;
 begin
   result:=fTotalPathsEvaluatedByErasedChildren;
-  //go through the childlist and add their results
+
   childnodescs.enter;
   try
     for i:=0 to length(childnodes)-1 do
@@ -1440,13 +1383,12 @@ end;
 
 
 procedure TPointerscanController.appendDynamicPathQueueToOverflowQueue(paths: TDynPathQueue);
-{
-Add the paths in this array to the and of the overflow queue, and then add them to the main queue if there is room
-}
+
+
 var oldstart: integer;
   i: integer;
 begin
-  wasidle:=false; //small speedup to let children tell the parent they are idle
+  wasidle:=false;
 
   overflowqueuecs.Enter;
   try
@@ -1462,62 +1404,9 @@ begin
 end;
 
 
-     {
-procedure TPointerscanController.LoadPathQueueElementFromMemory(element: PPathQueueElement; var p: pbytearray); //returns the next position
-var pos: integer;
-begin
-  pos:=0;
-
-  if length(element.tempresults)<>maxlevel+1 then
-    setlength(element.tempresults, maxlevel+1);
-
-
-  copymemory(@element.tempresults[0], @p[0], sizeof(dword)*(maxlevel+1));
-  inc(pos, sizeof(dword)*(maxlevel+1));
-  if noloop then
-  begin
-    if length(element.valuelist)<>maxlevel+1 then
-      setlength(element.valuelist, maxlevel+1);
-
-
-    copymemory(@element.valuelist[0], @p[pos], sizeof(qword)*(maxlevel+1));
-    inc(pos, sizeof(qword)*(maxlevel+1));
-  end;
-
-  element.valuetofind:=pqword(@p[pos])^;
-  inc(pos, sizeof(qword));
-  element.startlevel:=PInteger(@p[pos])^;
-  inc(pos, sizeof(integer));
-
-  p:=@p[pos];
-
-
-end;
-
-procedure TPointerscanController.WritePathQueueElementToMemory(element: PPathQueueElement; var p: pbytearray);
-var pos: integer;
-begin
-  pos:=0;
-  copymemory(@p[0], @element.tempresults[0], sizeof(dword)*(maxlevel+1));
-  inc(pos, sizeof(dword)*(maxlevel+1));
-
-  if noloop then
-  begin
-    copymemory(@p[pos], @element.valuelist[0], sizeof(qword)*(maxlevel+1));
-    inc(pos, sizeof(qword)*(maxlevel+1));
-  end;
-
-  pqword(@p[pos])^:=element.valuetofind;
-  inc(pos, sizeof(qword));
-  PInteger(@p[pos])^:=element.startlevel;
-  inc(pos, sizeof(dword));
-  p:=@p[pos];
-end;       }
-
 procedure TPointerscanController.WritePathQueueElementToStream(s: Tstream; element: PPathQueueElement);
-{
-Writes the given element to the stream
-}
+
+
 var
   i: integer;
 begin
@@ -1532,9 +1421,8 @@ begin
 end;
 
 procedure TPointerscanController.LoadPathQueueElementFromStream(s: Tstream; element: PPathQueueElement);
-{
-Reads an element from the stream
-}
+
+
 var
   i: integer;
 begin
@@ -1558,17 +1446,8 @@ begin
 end;
 
 function TPointerscanController.getPathQueueElementSize: integer;
-{
-Calculates the size of a single path element when transfered over a stream
 
-definition:
-TPathQueueElement=record
-  tempresults: array of dword; //will be maxlevel+1 long
-  valuelist: array of qword; //will be 0 length if noloop is off, else maxlevel+1. (both server and worker know this)
-  valuetofind: qword;
-  startlevel: integer;
-end;
-}
+
 begin
   if noloop then
     result:=sizeof(dword)+sizeof(qword)+ sizeof(dword)*(maxlevel+1)+sizeof(qword)*(maxlevel+1)
@@ -1587,21 +1466,21 @@ begin
 
   overflowqueuecs.enter;
   try
-    if (length(overflowqueue)>0) and (pathqueuelength<MAXQUEUESIZE-1) then //I could use some paths
+    if (length(overflowqueue)>0) and (pathqueuelength<MAXQUEUESIZE-1) then
     begin
       listsize:=sizeof(dword)*(maxlevel+1);
       valuelistsize:=sizeof(qword)*(maxlevel+1);
 
-      //do I have an overflow I can use ?
+
       pathqueueCS.enter;
 
       try
-        pathsToCopy:=min(length(overflowqueue), (MAXQUEUESIZE-pathqueuelength)); //get the number of paths to transfer from the oveflow queue to the real queue
+        pathsToCopy:=min(length(overflowqueue), (MAXQUEUESIZE-pathqueuelength));
         if pathstocopy>0 then
         begin
           for i:=pathqueuelength to pathqueuelength+pathstocopy-1 do
           begin
-            //don't use this as the arrays get a pointer instead of copy on write: pathqueue[i]:=overflowqueue[length(overflowqueue)-1-(i-pathqueuelength)];
+
             oi:=length(overflowqueue)-1-(i-pathqueuelength);
             pathqueue[i].startlevel:=overflowqueue[oi].startlevel;
             pathqueue[i].valuetofind:=overflowqueue[oi].valuetofind;
@@ -1681,8 +1560,7 @@ var f: TFileStream;
 
     ml: integer;
 begin
-  //setup the queue
-  //load the overflow from the overflow queue
+
 
   f:=tfilestream.Create(filename+'.resume.queue', fmOpenRead or fmShareDenyNone);
   ml:=f.ReadDWord;
@@ -1716,7 +1594,6 @@ begin
           setlength(overflowqueue[i].tempresults, maxlevel+1);
           f.read(overflowqueue[i].tempresults[0], listsize);
 
-          //length(pathqueue[i].tempresults)*sizeof(pathqueue[i].tempresults[0]));
 
           if noloop then
           begin
@@ -1727,12 +1604,12 @@ begin
 
       end;
 
-      //sort based on level
+
       for i:=0 to length(overflowqueue)-2 do
       begin
         for j:=i to length(overflowqueue)-1 do
         begin
-          if overflowqueue[i].startlevel>overflowqueue[j].startlevel then //swap
+          if overflowqueue[i].startlevel>overflowqueue[j].startlevel then
           begin
             tempentry:=overflowqueue[j];
             overflowqueue[j]:=overflowqueue[i];
@@ -1780,7 +1657,6 @@ begin
   end;
 
 
-
 end;
 
 procedure TPointerscanController.SaveAndClearQueue(s: TStream);
@@ -1792,7 +1668,7 @@ var
   l: integer;
   listsize, valuelistsize: integer;
 begin
-  if s=nil then exit; //can happen if stop is pressed right after the scan is done but before the gui is updated
+  if s=nil then exit;
 
   listsize:=sizeof(dword)*(maxlevel+1);
   valuelistsize:=sizeof(qword)*(maxlevel+1);
@@ -1801,7 +1677,7 @@ begin
   begin
     pathqueueCS.enter;
     try
-      //save the current queue and clear it (repeat till all scanners are done)
+
       for i:=0 to pathqueuelength-1 do
       begin
         v:=pathqueue[i].valuetofind;
@@ -1814,7 +1690,7 @@ begin
           s.Write(pathqueue[i].valuelist[0], valuelistsize);
       end;
 
-      //also save the overflow queue
+
       for i:=0 to length(overflowqueue)-1 do
       begin
         v:=overflowqueue[i].valuetofind;
@@ -1837,7 +1713,6 @@ begin
       pathqueueSemaphore.Release(i);
       {$endif}
 
-//
 
     finally
       pathqueueCS.Leave;
@@ -1848,9 +1723,8 @@ begin
 end;
 
 procedure TPointerscanController.reversescan;
-{
-Do a reverse pointer scan
-}
+
+
 var
   i,j: integer;
   alldone: boolean;
@@ -1874,10 +1748,10 @@ var
 
   procedure handleNetwork;
   begin
-    if useLoadedPointermap=false then  //one time init. (no incomming connections will get accepted during this time
+    if useLoadedPointermap=false then
     begin
-      //create a scandata file to send to the children if it gets any
-      childnodescs.Enter;   //prevents the connector from adding a child to the list.
+
+      childnodescs.Enter;
       try
         LoadedPointermapFilename:=self.filename+'.scandata';
         s:=TFileStream.Create(LoadedPointermapFilename, fmCreate);
@@ -1915,17 +1789,15 @@ var
     if savedqueue=nil then
     begin
       savedqueue:=TFileStream.Create(filename+'.resume.queue', fmCreate);
-      savedqueue.WriteDWord(maxlevel); //just to be safe
+      savedqueue.WriteDWord(maxlevel);
     end;
   end;
-
 
 
 begin
   terminatedTime:=0;
 
 
-  //scan the buffer
   savedqueue:=nil;
   scandatawriter:=nil;
 
@@ -1937,10 +1809,9 @@ begin
     if maxlevel>0 then
     begin
 
-      if (initializer) then //don't start the scan if it's a worker system
+      if (initializer) then
       begin
-        //initialize the first reverse scan worker
-        //that one will spawn of all his other siblings if needed
+
 
         fstarttime:=gettickcount64;
 
@@ -1955,7 +1826,7 @@ begin
             setlength(overflowqueuebuffer[i].valuelist,maxlevel+1);
           end;
 
-          //scan the memory for the value
+
           ValueFinder:=TValueFinder.create(startaddress,stopaddress);
           ValueFinder.alligned:=not unalligned;
           ValueFinder.valuetype:=valuetype;
@@ -1968,14 +1839,14 @@ begin
           currentaddress:=ptrUint(ValueFinder.FindValue(startaddress));
           while (not terminated) and (currentaddress>0) do
           begin
-            //if found, find a idle thread and tell it to look for this address starting from level 0 (like normal)
+
 
             addedToQueue:=false;
 
             if pathqueuelength<MAXQUEUESIZE-1 then
             begin
               pathqueueCS.enter;
-              //setup the queueelement
+
               if pathqueuelength<MAXQUEUESIZE-1 then
               begin
                 pathqueue[pathqueuelength].startlevel:=0;
@@ -1995,7 +1866,7 @@ begin
 
             if (not addedToQueue) and (not terminated) then
             begin
-              //add it to the overflow queue
+
               overflowqueuebuffer[overfloqeueuebufferpos].valuetofind:=currentaddress;
               inc(overfloqeueuebufferpos);
               if overfloqeueuebufferpos>=128 then
@@ -2008,8 +1879,7 @@ begin
 
                 overflowqueuecs.leave;
 
-                //buffer slots are reusable now; detach the dynamic
-                //arrays the queued copies still reference
+
                 overfloqeueuebufferpos:=0;
                 for i:=0 to 127 do
                 begin
@@ -2039,7 +1909,6 @@ begin
           overflowqueuecs.leave;
 
 
-          //done with the value finder, wait till all threads are done
           valuefinder.free;
         end
         else
@@ -2051,7 +1920,7 @@ begin
           end
           else
           begin
-            //initialize the first thread (it'll spawn new pathqueues)
+
             pathqueueCS.enter;
             pathqueue[pathqueuelength].startlevel:=0;
             pathqueue[pathqueuelength].valuetofind:=self.automaticaddress;
@@ -2065,7 +1934,6 @@ begin
           end;
 
 
-
         end;
 
       end;
@@ -2074,7 +1942,7 @@ begin
       while (not alldone) do
       begin
         {$ifdef windows}
-        outofdiskspace:=getDiskFreeFromPath(filename)<64*1024*1024*length(localscanners); //64MB for each thread
+        outofdiskspace:=getDiskFreeFromPath(filename)<64*1024*1024*length(localscanners);
         {$else}
         outofdiskspace:=false;
         {$endif}
@@ -2086,12 +1954,8 @@ begin
 
         if Terminated then
         begin
-       {   OutputDebugString('Forced terminate. Telling the scanworkers to die as well');
 
-          if savestate then
-            OutputDebugString('Saving state');        }
 
-          //force the workers to die if they are sleeping
           for i:=0 to length(localscanners)-1 do
           begin
             localscanners[i].savestate:=savestate;
@@ -2101,7 +1965,6 @@ begin
 
           if terminated and savestate then
             createWriterAndQueue;
-
 
 
           if terminatedTime=0 then
@@ -2132,21 +1995,21 @@ begin
         end;
 
 
-        if ((not alldone) and (pathqueuelength=0)) or terminated then //it's 0 or terminated
+        if ((not alldone) and (pathqueuelength=0)) or terminated then
         begin
-          //aquire a lock to see if it's still 0
+
           EatFromOverflowQueueIfNeeded;
 
           pathqueueCS.Enter;
           if not terminated then
           begin
-            if pathqueuelength=0 then  //still 0
+            if pathqueuelength=0 then
               alldone:=isdone
             else
               alldone:=false;
           end
           else
-            alldone:=LocalScannersDone and ChildrenDone; //don't bother about paths, they will get saved later, or discarded
+            alldone:=LocalScannersDone and ChildrenDone;
 
 
           if terminated and savestate then
@@ -2164,7 +2027,6 @@ begin
     end;
 
 
-    //all threads are done
     localscannerscs.Enter;
     for i:=0 to length(localscanners)-1 do
     begin
@@ -2179,7 +2041,7 @@ begin
     try
       for i:=0 to length(localscanners)-1 do
       begin
-        localscanners[i].WaitFor; //wait till this thread has terminated because the main thread has terminated
+        localscanners[i].WaitFor;
 
 
         localscanners[i].Free;
@@ -2198,7 +2060,7 @@ begin
 
     if not savestate then
     begin
-      //make sure these files are gone
+
       DeleteFile(filename+'.resume.queue');
       DeleteFile(filename+'.resume.config');
       DeleteFile(filename+'.resume.scandata');
@@ -2219,15 +2081,14 @@ begin
       fOnScanDone(self, true, errorstring);
 
 
-
   end;
 
   terminate;
 end;
 
 function TPointerscanController.getMaxBitCount(absolutemaxvalue: dword; Signed: boolean): dword;
-//converts the given absolutemaxvalue to a mask to be used
-//if signed, the mostSignificantbit will get the bit which will mark if it's negative
+
+
 var
   bitcount: integer;
   mask: dword;
@@ -2251,9 +2112,8 @@ begin
 end;
 
 
-
 procedure TPointerscanController.WorkerException(sender: TObject);
-//usually called by workers
+
 var i: integer;
 begin
   if localscannersCS.TryEnter then
@@ -2272,32 +2132,31 @@ begin
 end;
 
 function TPointerscanController.UploadResults(decompressedsize: integer; s: tmemorystream): boolean;
-//writes the compressed result stream to the host
-//WARNING: This function does not raise an exception. When it encounters an exception, it will handle it, resulting in the invalidation of the parent socket
-//After using this function confirm again that the parent socket isn't nil
+
+
 begin
   result:=false;
 
   if parentcs.tryEnter then
   begin
     try
-      //todo: test me
+
       if parent.socket=nil then
       begin
         OutputDebugString('Uploadresults called but parent.socket=nil');
-        if orphanedSince=0 then //give up sending these results, we have abandoned the parent
+        if orphanedSince=0 then
         begin
           result:=true;
           OutputDebugString('The parent has been abandoned. Discarding the results');
         end;
 
-        exit; //return to the caller (failure)
+        exit;
       end;
 
       if parent.scanid<>currentscanid then
       begin
         OutputDebugString('upload results: parent.scanid<>currentscanid');
-        exit; //the parent will probably tell the child to kill it's current scan (first a cleanup that will remove this caller)
+        exit;
       end;
 
       if currentscanhasended and (savestate=false) then
@@ -2309,12 +2168,12 @@ begin
 
       try
         s.position:=0;
-        parent.socket.WriteByte(PSCMD_CANUPLOADRESULTS); //ask if it can handle a new upload from this child
+        parent.socket.WriteByte(PSCMD_CANUPLOADRESULTS);
         parent.socket.flushWrites;
 
         if parent.socket.ReadByte=1 then
         begin
-          //yes
+
           parent.socket.WriteByte(PSCMD_UPLOADRESULTS);
           parent.socket.WriteDWord(currentscanid);
           parent.socket.WriteDWord(s.size);
@@ -2324,9 +2183,9 @@ begin
 
           if parent.socket.ReadByte<>0 then raise exception.create('Invalid reply from PSCMD_UPLOADRESULTS');
 
-          result:=true; //success
+          result:=true;
 
-        end; //nope, try again later
+        end;
       except
         on e:exception do
           handleParentException(e.Message);
@@ -2338,7 +2197,6 @@ begin
     end;
   end;
 end;
-
 
 
 procedure TPointerscanController.acceptConnection;
@@ -2357,7 +2215,7 @@ var
   ss: TSocketStream;
   {$endif}
 begin
-  //accept the incoming connection and create a Host or Child controller
+
   {$ifdef windows}
   ZeroMemory(@client, sizeof(client));
   size:=sizeof(client);
@@ -2371,7 +2229,6 @@ begin
   );
 
 
-
   if s=tsocket(SOCKET_ERROR) then
   begin
     OutputDebugString('s==INVALID_SOCKET');
@@ -2379,7 +2236,6 @@ begin
     exit;
   end;
 
-  //connected. Initiate the handshake (3 second timeout max)
 
 {$ifdef windows}
   nonblockingmode:=1;
@@ -2399,7 +2255,7 @@ begin
       password:=ss.ReadAnsiString8;
       connectiontype:=ss.ReadByte;
 
-      if connectiontype=0 then //parent
+      if connectiontype=0 then
       begin
         if not allowIncomingParent then
           raise exception.create(rsPSCAParentTriedToConnect);
@@ -2408,7 +2264,7 @@ begin
           raise TSocketException.create(rsPSCInvalidParentPassword);
       end
       else
-      if connectiontype=1 then //child
+      if connectiontype=1 then
       begin
         if not allowIncomingChildren then
           raise exception.create(rsPSCAChildTriedToConnect);
@@ -2420,13 +2276,13 @@ begin
         raise exception.create(rsPSCInvalidMessage);
 
 
-      ss.WriteByte(0); //still here, so a valid password
+      ss.WriteByte(0);
       ss.flushWrites;
     finally
       ss.free;
     end;
 
-    //still here
+
     ConnectorConnect(self, s, connectiontype=1, nil);
 
   except
@@ -2448,7 +2304,7 @@ begin
     for i:=0 to length(childnodes)-1 do
       if childnodes[i].childid=childid then
       begin
-        childnodes[i].iConnectedTo:=false; //no reconnect
+        childnodes[i].iConnectedTo:=false;
         if force then
           handleChildException(i, 'forced disconnect')
         else
@@ -2482,7 +2338,7 @@ var
   idle: boolean;
   {$endif}
 begin
-  //listen to the listensocket if available and for the children
+
   {$ifdef windows}
   EatFromOverflowQueueIfNeeded;
 
@@ -2493,27 +2349,20 @@ begin
     begin
       wasidle:=idle;
       if parentUpdater<>nil then
-        parentUpdater.TriggerNow; //tell the parent I recently became idle
+        parentUpdater.TriggerNow;
     end
     else
       wasidle:=idle;
   end;
 
 
-
   if (listensocket=INVALID_SOCKET) and (length(childnodes)=0) then
   begin
-    {
-    nothing to do. The controller does not accept incomming connections and there
-    are no childnodes connected.
-    Only the user can change this by manually adding a new child, or activing the
-    listening ability
-    }
+
+
     sleep(500);
     exit;
   end;
-
-
 
 
   zeromemory(@readfds, sizeof(TFDSet));
@@ -2526,8 +2375,6 @@ begin
     maxfd:=0;
 
 
-
-
   i:=0;
   checkedallsockets:=false;
   while checkedallsockets=false do
@@ -2536,20 +2383,19 @@ begin
     try
       while i<length(childnodes) do
       begin
-        //cleanup worker threads for this child
-        if (childnodes[i].scandatauploader<>nil) and (childnodes[i].scandatauploader.Finished) then  //check if this thread is available
-          freeandnil(childnodes[i].scandatauploader);     //cleanup
+
+        if (childnodes[i].scandatauploader<>nil) and (childnodes[i].scandatauploader.Finished) then
+          freeandnil(childnodes[i].scandatauploader);
 
         if (childnodes[i].scanresultDownloader<>nil) and (childnodes[i].scanresultDownloader.Finished) then
           freeandnil(childnodes[i].scanresultDownloader);
 
 
-        //add this child to the list of sockets to wait for
         if (childnodes[i].socket<>nil) and (childnodes[i].scandatauploader=nil) and (childnodes[i].scanresultDownloader=nil) then
         begin
 
           FD_SET(childnodes[i].socket.sockethandle, readfds);
-          if readfds.fd_count=FD_SETSIZE then break; //the list is full
+          if readfds.fd_count=FD_SETSIZE then break;
 
           if maxfd<childnodes[i].socket.sockethandle then
             maxfd:=childnodes[i].socket.sockethandle;
@@ -2562,7 +2408,7 @@ begin
       childnodescs.leave;
     end;
 
-    //listen for this set
+
     count:=readfds.fd_count;
 
     if count>0 then
@@ -2579,7 +2425,7 @@ begin
 
     if j<>-1 then
     begin
-      if (listensocket<>INVALID_SOCKET) and FD_ISSET(listensocket, readfds) then //accept connection
+      if (listensocket<>INVALID_SOCKET) and FD_ISSET(listensocket, readfds) then
         acceptConnection;
 
       childnodescs.Enter;
@@ -2587,19 +2433,19 @@ begin
         i:=0;
         while i<length(childnodes) do
         begin
-          if (childnodes[i].socket<>nil) and FD_ISSET(childnodes[i].socket.sockethandle, readfds) then //handle it
+          if (childnodes[i].socket<>nil) and FD_ISSET(childnodes[i].socket.sockethandle, readfds) then
           begin
             try
               HandleChildMessage(i);
             except
-              on e:exception do //exception happened
-                handleChildException(i, e.message); //marks the child as disconnected
+              on e:exception do
+                handleChildException(i, e.message);
             end;
           end;
 
           {$ifndef DEBUGPROTOCOL}
           if (childnodes[i].socket<>nil) and (childnodes[i].scandatauploader=nil) and (childnodes[i].LastUpdateReceived<>0) and (GetTickCount64-childnodes[i].LastUpdateReceived>120000) then
-            handleChildException(i, rsNoUpdateFromTheClientForOver120Sec); //marks the child as disconnected
+            handleChildException(i, rsNoUpdateFromTheClientForOver120Sec);
           {$endif}
 
           inc(i);
@@ -2612,8 +2458,6 @@ begin
     end;
 
 
-
-
     FD_ZERO(readfds);
     maxfd:=0;
   end;
@@ -2622,25 +2466,25 @@ begin
   i:=0;
   childnodescs.enter;
   try
-    //deal with disconnected children
+
     while i<length(childnodes) do
     begin
       if childnodes[i].socket=nil then
       begin
         if childnodes[i].trusted=false then
         begin
-          if gettickcount64>childnodes[i].MissingSince+30*60*1000 then //wait up to 30 minutes before giving up on untrusted nodes
+          if gettickcount64>childnodes[i].MissingSince+30*60*1000 then
             childnodes[i].MissingSince:=0;
         end
         else
         begin
-          if gettickcount64>childnodes[i].MissingSince+1200*60*1000 then //wait up to 2 hours before giving up on trusted nodes
+          if gettickcount64>childnodes[i].MissingSince+1200*60*1000 then
             childnodes[i].MissingSince:=0;
         end;
 
         if childnodes[i].MissingSince=0 then
         begin
-          //delete it
+
           inc(fTotalPathsEvaluatedByErasedChildren,  childnodes[i].totalPathsEvaluated);
           inc(fTotalResultsReceived, childnodes[i].resultsfound);
 
@@ -2660,7 +2504,7 @@ begin
 
           if childnodes[i].trusted=false then
           begin
-            //take back the path(s) I last sent it when it was idle
+
             appendDynamicPathQueueToOverflowQueue(childnodes[i].nontrustedlastpaths);
             setlength(childnodes[i].nontrustedlastpaths,0);
           end;
@@ -2729,7 +2573,7 @@ begin
         if localscanners[i].HasResultsPending then
         begin
           OutputDebugString('Not going to abandon the parent because a worker has results for it');
-          abandonparent:=false; //try to save this
+          abandonparent:=false;
           break;
         end;
     finally
@@ -2741,7 +2585,7 @@ begin
   if abandonparent then
   begin
     OutputDebugString('Abandoning this parent');
-    orphanedSince:=0; //we won't miss this one
+    orphanedSince:=0;
   end
   else
   begin
@@ -2761,7 +2605,7 @@ begin
   OutputDebugString('ParentQueue error: '+error);
   shouldreconnect:=false;
 
-  parentcs.enter; //shouldn't be needed as this should be called by something that already has the lock
+  parentcs.enter;
   try
     if parentqueue[index].socket<>nil then
       freeandnil(parentqueue[index].socket);
@@ -2784,14 +2628,12 @@ begin
   end;
 
   if shouldreconnect then
-    BecomeChildOfNode(host, port, password); //add to the connector list
+    BecomeChildOfNode(host, port, password);
 end;
 
 procedure TPointerscancontroller.handleChildException(index: integer; error: string);
-{
-Handle socket and other exceptions that should disconnect the child
-do not clean up anything else. (threads and other data structures will get cleared by the eventhandler)
-}
+
+
 var
   shouldreconnect: boolean;
   host, password: string;
@@ -2801,18 +2643,18 @@ begin
   OutputDebugString('Child error: '+error);
   shouldreconnect:=false;
 
-  childnodescs.Enter; //shouldn't be needed as things that raise child exceptions SHOULD already have a lock on it
+  childnodescs.Enter;
   try
     if childnodes[index].socket<>nil then
       freeandnil(childnodes[index].socket);
 
     if (currentscanhasended and childnodes[index].idle) or (childnodes[index].hasReceivedScandata=false) then
-      childnodes[index].MissingSince:=0   //I won't miss it
+      childnodes[index].MissingSince:=0
     else
       childnodes[index].MissingSince:=GetTickCount64;
 
     childnodes[index].Error:=error;
-    //else I won't really miss it...
+
 
     if childnodes[index].iConnectedTo then
     begin
@@ -2820,7 +2662,7 @@ begin
       host:=childnodes[index].connectdata.ip;
       password:=childnodes[index].connectdata.password;
       port:=childnodes[index].connectdata.port;
-      trusted:=childnodes[index].trusted; //I would say false in this case though...
+      trusted:=childnodes[index].trusted;
     end;
 
   finally
@@ -2828,18 +2670,13 @@ begin
   end;
 
   if shouldreconnect then
-    BecomeParentOfNode(host, port, password, trusted); //add to the connector list
+    BecomeParentOfNode(host, port, password, trusted);
 end;
 
 
-
 procedure TPointerscancontroller.HandleChildMessage(index: integer);
-{
-called when waitforandhandlenetworkevent receives a read event from the child
-quickly handle it. For commands that take a while (receiving scandata) spawn a new thread and mark the thread as busy for the duration
 
-raises Exception and SocketException
-}
+
 var
   command: byte;
   s: TSocketStream;
@@ -2860,7 +2697,7 @@ begin
       PSCMD_PREPAREFORMYTERMINATION:
       begin
         childnodes[index].terminating:=true;
-        childnodes[index].socket.WriteByte(0);//understood
+        childnodes[index].socket.WriteByte(0);
         childnodes[index].socket.flushWrites;
       end;
 
@@ -2883,7 +2720,7 @@ begin
   childnodes[index].queuepos:=s.ReadDWord;
   childnodes[index].queuesize:=s.ReadDword;
 
-  s.WriteByte(0); //tell it you received and processed the message
+  s.WriteByte(0);
   s.flushWrites;
 end;
 
@@ -2892,17 +2729,15 @@ var canreconnect: boolean;
 begin
   canreconnect:=childnodes[index].socket.ReadByte=1;
   freeandnil(childnodes[index].socket);
-  childnodes[index].MissingSince:=0; //it's gone but not missing.
+  childnodes[index].MissingSince:=0;
 
   if (connector<>nil) and childnodes[index].iConnectedTo and canreconnect then
     connector.AddConnection(childnodes[index].connectdata.ip, childnodes[index].connectdata.port, childnodes[index].connectdata.password, false, childnodes[index].trusted);
 end;
 
 procedure TPointerscanController.HandleCanUploadResultsMessage(index: integer);
-{
-called by PSCMD_CANUPLOADRESULTS
-Checks if the current child is busy sending results to the parent
-}
+
+
 begin
   OutputDebugString(childnodes[index].ip+' : HandleCanUploadResultsMessage');
 
@@ -2911,25 +2746,22 @@ begin
 end;
 
 procedure TPointerscanController.HandleUploadResultsMessage(index: integer);
-{
-The child wants to send me it's found results
-spawn a thread that will receive the results and then pass them on to the parent or save to disk
-}
+
+
 begin
   OutputDebugString(childnodes[index].ip+' : HandleCanUploadResultsMessage');
 
-  if childnodes[index].scanresultDownloader<>nil then //the child did not call PSCMD_CANUPLOADRESULTS to see if it could send new results, or blatantly ignored it's result
+  if childnodes[index].scanresultDownloader<>nil then
     raise exception.create(rsPSCTheChildTriedToSendMeResultsWhileIWasStillBusy);
 
-  //spawn a thread
+
   childnodes[index].scanresultDownloader:=TScanResultDownloader.create(self, childnodes[index].childid);
 
 end;
 
 procedure TPointerscanController.HandleSendPathsMessage(index: integer);
-{
-if trusted (or terminating child) receive the paths it sends me and add it to the overflow queue
-}
+
+
 var
   child: PPointerscancontrollerchild;
   count: dword;
@@ -2948,7 +2780,7 @@ begin
   begin
 
     if integer(count)<0 then raise exception.create(rsPSCTheChildTriedToSendANegativeAmount);
-    if count>65536 then raise exception.create(rsPSCTheChildTriedToSendMorePathsAtOnceThanAllowed);  //actually 1000 but let's allow some customization
+    if count>65536 then raise exception.create(rsPSCTheChildTriedToSendMorePathsAtOnceThanAllowed);
 
 
     setlength(paths, count);
@@ -2968,19 +2800,17 @@ begin
       appendDynamicPathQueueToOverflowQueue(paths);
     end;
 
-    child.socket.WriteByte(0); //success
+    child.socket.WriteByte(0);
   end
   else
-    child.socket.WriteByte(1); //fail because of untrusted
+    child.socket.WriteByte(1);
 
   child.socket.flushWrites;
 end;
 
 procedure TPointerscanController.BuildPathListForTransmission(var paths: TDynPathQueue; count: integer; includeVeryGoodPath: boolean);
-{
-Used by the client and parent when sending pathqueues to the other side
-this will remove the entries from the list, so on exception, add them back
-}
+
+
 var
   actualcount: integer;
   c: integer;
@@ -2991,7 +2821,7 @@ begin
     count:=0;
 
   if count>65535 then
-    count:=65535; //never more
+    count:=65535;
 
 
   setlength(paths, count);
@@ -3003,21 +2833,21 @@ begin
     try
       if (pathqueuelength>0) then
       begin
-        //give it one good path (the best path)
+
 
         {$ifdef windows}
-        if WaitForSingleObject(pathqueueSemaphore, 0)=WAIT_OBJECT_0 then //lock the entry
+        if WaitForSingleObject(pathqueueSemaphore, 0)=WAIT_OBJECT_0 then
         {$else}
         if pathqueueSemaphore.TryAcquire then
         {$endif}
         begin
           paths[actualcount]:=pathqueue[0];
 
-          //todo: test this
+
           for i:=0 to pathqueuelength-2 do
             pathqueue[i]:=pathqueue[i+1];
 
-          //allocate a new array for the last one (else the arrays of pathqueue[pathqueuelength-1] will point to the arrays of pathqueue[pathqueuelength-2]
+
           setlength(pathqueue[pathqueuelength-1].tempresults, maxlevel+1);
           if noloop then
             setlength(pathqueue[pathqueuelength-1].valuelist, maxlevel+1);
@@ -3035,10 +2865,9 @@ begin
 
   end;
 
-  if actualcount>=count then exit; //done
+  if actualcount>=count then exit;
 
 
-  //first get rid of the overflow
   c:=0;
   overflowqueuecs.enter;
   try
@@ -3058,24 +2887,24 @@ begin
     overflowqueuecs.leave;
   end;
 
-  if actualcount<count then //get it from the static pathqueue
+  if actualcount<count then
   begin
     c:=0;
     pathqueueCS.enter;
     try
-      //take from the back
+
       start:=pathqueuelength-1;
       for i:=start downto 0 do
       begin
         {$ifdef windows}
-        if WaitForSingleObject(pathqueueSemaphore, 0)=WAIT_OBJECT_0 then //lock it
+        if WaitForSingleObject(pathqueueSemaphore, 0)=WAIT_OBJECT_0 then
         {$else}
         if pathqueueSemaphore.TryAcquire then
         {$endif}
         begin
           paths[actualcount]:=pathqueue[i];
 
-          //add new arrays
+
           setlength(pathqueue[i].tempresults, maxlevel+1);
           if noloop then
             setlength(pathqueue[i].valuelist, maxlevel+1);
@@ -3092,7 +2921,7 @@ begin
     end;
   end;
 
-  if actualcount<count then //shouldn't happen unless the user interferes (e.g adding a new worker)
+  if actualcount<count then
     setlength(paths, actualcount);
 end;
 
@@ -3102,12 +2931,12 @@ var
   buf: Tmemorystream;
   i: integer;
 begin
-  //todo: test me
+
 
   with child^.socket do
   begin
     WriteByte(PSUPDATEREPLYCMD_GIVEMEYOURPATHS);
-    WriteDword(count); //maxcount
+    WriteDword(count);
     flushWrites;
 
     count:=ReadDWord;
@@ -3133,7 +2962,6 @@ begin
       end;
 
 
-      //still here so I guess it's ok
       appendDynamicPathQueueToOverflowQueue(paths);
     end;
   end;
@@ -3154,8 +2982,8 @@ begin
 
   if (getTotalPathQueueSize>0) and (currentscanhasended or parent.knowsIAmTerminating) then
   begin
-    BuildPathListForTransmission(paths, 1000, false); //it's going to send 1000 paths at a time (or less if it can't do that amount)
-    if length(paths)=0 then exit; //don't bother the parent or the critical section
+    BuildPathListForTransmission(paths, 1000, false);
+    if length(paths)=0 then exit;
 
     parentcs.enter;
     try
@@ -3168,12 +2996,12 @@ begin
 
         parent.socket.flushWrites;
         if parent.socket.ReadByte<>0 then
-          appendDynamicPathQueueToOverflowQueue(paths) //failure, but don't error out
+          appendDynamicPathQueueToOverflowQueue(paths)
         else
           result:=length(paths);
       end
       else
-        appendDynamicPathQueueToOverflowQueue(paths); //unexpected disconnect, save these paths
+        appendDynamicPathQueueToOverflowQueue(paths);
 
     finally
       parentcs.leave;
@@ -3182,13 +3010,11 @@ begin
   end;
 
 
-
 end;
 
 procedure TPointerscanController.HandleUpdateStatusMessage_SendPathsToChild(child: PPointerscancontrollerchild; count: integer);
-{
-Reply to a received UpdateStatus message
-}
+
+
 var
   paths: TDynPathQueue;
   i: integer;
@@ -3196,7 +3022,7 @@ var
 
   c: integer;
 begin
-  //todo: test me
+
   buildPathListForTransmission(paths, count, child^.trusted and (child^.totalpathqueuesize=0));
 
   try
@@ -3204,7 +3030,7 @@ begin
     with child^.socket do
     begin
       WriteByte(PSUPDATEREPLYCMD_HEREARESOMEPATHS);
-      WriteDWord(length(paths)); //number of paths
+      WriteDWord(length(paths));
       for i:=0 to length(paths)-1 do
         WritePathQueueElementToStream(child^.socket, @paths[i]);
 
@@ -3214,10 +3040,9 @@ begin
     end;
 
 
-
-    if not child^.trusted then //save the paths being sent
+    if not child^.trusted then
     begin
-      if child^.idle=false then raise exception.create(rsPSCForSomeUnknownReasonTheUntrustedChildIsntIdleAnymore);   //should NEVER happen (childnodescs is locked and this thread is the only one accepting update messages)
+      if child^.idle=false then raise exception.create(rsPSCForSomeUnknownReasonTheUntrustedChildIsntIdleAnymore);
 
       child^.nontrustedlastpaths:=paths;
 
@@ -3225,12 +3050,12 @@ begin
       begin
         if (gettickcount64-child^.nontrustedlastpathstime)<1000*60*5 then
         begin
-          //it went idle within 5 minutes, trust it a bit more
+
           inc(child^.trustlevel)
         end
         else
         begin
-          //it took longer than 5 minutes... Let's decrease the trustlevel in case he never comes back
+
           if child^.trustlevel>0 then
             dec(child^.trustlevel);
         end;
@@ -3243,14 +3068,14 @@ begin
     inc(child^.pathqueuesize, length(paths));
 
     if child^.idle then
-      child^.idle:=child^.pathqueuesize=0; //mark it as active if count>0
+      child^.idle:=child^.pathqueuesize=0;
 
   except
-    //add these paths to the overflow queue
+
     appendDynamicPathQueueToOverflowQueue(paths);
     setlength(paths,0);
 
-    //reraise the exception
+
     raise;
   end;
 
@@ -3258,10 +3083,8 @@ begin
 end;
 
 procedure TPointerscanController.HandleUpdateStatusMessage(index: integer);
-{
-handle the update message received from the child. Update the child statistics and tell it what to do next
-If it's a new scan, spawn a new thread to tell it the scandata information
-}
+
+
 var
   child: PPointerscancontrollerchild;
   s: TSocketStream;
@@ -3276,15 +3099,14 @@ var
 
   saveresults: boolean;
 begin
-  //todo: test me
+
   child:=@childnodes[index];
   s:=child.socket;
 
 
-
   s.ReadBuffer(updatemsg, sizeof(updatemsg));
 
-//  update the childstatus and issue it a command
+
   child^.idle:=updatemsg.isidle=1;
   child^.potentialthreadcount:=updatemsg.potentialthreadcount;
   child^.actualthreadcount:=updatemsg.actualthreadcount;
@@ -3298,7 +3120,7 @@ begin
   OutputDebugString(child.ip+' : HandleUpdateStatusMessage(idle='+inttostr(updatemsg.isidle)+')');
 
 
-  if initializer and (isidle or terminated) then //no more pathqueues and all scanners and children's scanners are waiting for new paths (or terminated by the user)
+  if initializer and (isidle or terminated) then
   begin
     if terminated=false then
       savestate:=true;
@@ -3307,8 +3129,7 @@ begin
   end;
 
 
-  //now reply
-  if currentscanhasended or ((not child^.idle) and (updatemsg.currentscanid<>currentscanid)) then //scan terminated , or
+  if currentscanhasended or ((not child^.idle) and (updatemsg.currentscanid<>currentscanid)) then
   begin
     OutputDebugString('Telling child current scan has ended.  (currentscanhasended='+BoolToStr(currentscanhasended,'true','false')+' updatemsg.currentscanid='+inttostr(updatemsg.currentscanid)+' currentscanid='+inttostr(currentscanid));
 
@@ -3316,7 +3137,7 @@ begin
 
     if currentscanhasended then
     begin
-      saveresults:=not (terminated and (savestate=false)); //only false if the user terminated the scan and chose not to save the state
+      saveresults:=not (terminated and (savestate=false));
 
       if saveresults then
         OutputDebugString('Save the results')
@@ -3327,10 +3148,10 @@ begin
     end
     else
     begin
-      //special case that under normal situations shouldn't occur (could happen if a scan was stopped and a new one was started before the children where idle, or a long lost child joins)
+
 
       OutputDebugString('Discard the results');
-      child^.socket.WriteByte(0); //wrong scan id. I'm waiting for him to kill his children. Don't let him send me paths...
+      child^.socket.WriteByte(0);
     end;
 
 
@@ -3343,8 +3164,7 @@ begin
 
   if (updatemsg.currentscanid<>currentscanid) then
   begin
-    //spawn a new thread and tell him about the scan (as soon as I quit and release the critical section)
-    //use child.childid to identify the child object to update when done
+
 
     assert(child^.idle, rsPSCChildIsntIdleWhilePreviouslyItWas);
     if child^.idle then
@@ -3360,7 +3180,7 @@ begin
 
   if currentscanid<>0 then
   begin
-    //send/receive some paths to the child
+
     overflowqueuecs.enter;
     overflowsize:=length(overflowqueue);
     overflowqueuecs.leave;
@@ -3388,37 +3208,37 @@ begin
       exit;
     end;
 
-    if (updatemsg.potentialthreadcount>0) or (updatemsg.localpathqueuecount>0) then  //check if it's something we should send or get paths from
+    if (updatemsg.potentialthreadcount>0) or (updatemsg.localpathqueuecount>0) then
     begin
       if (child^.trusted) then
       begin
-        //equalize the paths
+
         if (child^.terminating=false) then
         begin
           if (updatemsg.potentialthreadcount=0) and (updatemsg.localpathqueuecount>0) then
           begin
-            //get the paths from this node, it's useless (now)
+
             HandleUpdateStatusMessage_RequestPathsFromChild(child, updatemsg.localpathqueuecount);
             exit;
           end;
 
           if (localscannercount=0) and (localpathcount>0) then
           begin
-            //this node does not handle paths. Send them all
+
             HandleUpdateStatusMessage_SendPathsToChild(child, 1+(localpathcount div childcount));
             exit;
           end;
 
           if (overflowsize>0) and (updatemsg.localpathqueuecount<MAXQUEUESIZE) then
           begin
-            //I have some overflow. Send what I can to this child
+
             HandleUpdateStatusMessage_SendPathsToChild(child, 1+min(overflowsize, MAXQUEUESIZE)-updatemsg.localpathqueuecount);
             exit;
           end;
 
           if (updatemsg.localpathqueuecount<(MAXQUEUESIZE div 2)) and (localpathcount>(MAXQUEUESIZE div 2)) then
           begin
-            //equalize (from parent->child)
+
             HandleUpdateStatusMessage_SendPathsToChild(child, 1+((localpathcount-updatemsg.localpathqueuecount) div 2));
             exit;
           end;
@@ -3426,27 +3246,26 @@ begin
 
         if (updatemsg.localpathqueuecount>(MAXQUEUESIZE div 2)) and (localpathcount<(MAXQUEUESIZE div 2)) then
         begin
-          //equalize (from child<-parent)
+
           HandleUpdateStatusMessage_RequestPathsFromChild(child, 1+((updatemsg.localpathqueuecount-localpathcount) div 2));
           exit;
         end;
 
         if (localpathcount=0) and (localscannercount>0) then
         begin
-          //i'm out of paths, give me half of what you have
+
           HandleUpdateStatusMessage_RequestPathsFromChild(child, 1+(updatemsg.totalpathQueueCount div 2));
           exit;
         end;
 
 
-
       end
       else
       begin
-        //unstable/untrusted
-        if child^.idle then //only send paths to the non-trusted child if it's completely idle
+
+        if child^.idle then
         begin
-          HandleUpdateStatusMessage_SendPathsToChild(child, 1+min(child.trustlevel, (localpathcount div 4) )); //the trustlevel goes up if it goes idle within 5 minutes
+          HandleUpdateStatusMessage_SendPathsToChild(child, 1+min(child.trustlevel, (localpathcount div 4) ));
           exit;
         end;
 
@@ -3454,14 +3273,13 @@ begin
     end;
   end;
 
-  //still here, so everything is ok
+
   child^.socket.WriteByte(PSUPDATEREPLYCMD_EVERYTHINGOK);
   child^.socket.flushWrites;
   if child^.socket.ReadByte<>0 then
     raise exception.create(rsPSCTheChildDidntRespondToPSUPDATEREPLYCMDEVERYTHINGOKAsExpected);
 end;
 
-//parent->child
 
 procedure TPointerscanController.InitializeCompressedPtrVariables;
 var
@@ -3471,8 +3289,8 @@ var
 begin
   if compressedptr then
   begin
-    //calculate the masks for compression
-    //moduleid can be negative, so keep that in mind
+
+
     if resumescan then
     begin
       if resumeptrfilereader=nil then raise exception.create(rsPSCNoResumePtrFileReaderPresent);
@@ -3483,10 +3301,10 @@ begin
     end
     else
     begin
-      if pointerlisthandler=nil then  //should never happen, but use it as a fallback
+      if pointerlisthandler=nil then
       begin
-        //just load the header
-        if pointerlisthandlerfile<>nil then //load it from here
+
+        if pointerlisthandlerfile<>nil then
         begin
           pointerlisthandlerfile.position:=0;
 
@@ -3525,7 +3343,7 @@ begin
 
 
       if mustEndWithSpecificOffsetMaxDeviation=0 then
-        MaxBitCountLevel:=getMaxBitCount(maxlevel-length(mustendwithoffsetlist) , false) //counted from 1.  (if level=4 then value goes from 1,2,3,4) 0 means no offsets. This can happen in case of a pointerscan with specific end offsets, which do not get saved.
+        MaxBitCountLevel:=getMaxBitCount(maxlevel-length(mustendwithoffsetlist) , false)
       else
         MaxBitCountLevel:=getMaxBitCount(maxlevel, false);
 
@@ -3574,9 +3392,8 @@ begin
 end;
 
 procedure TPointerscanController.HandleUpdateStatusReply_DoNewScan;
-{
-the parent is going to tell me information about the scan
-}
+
+
 var
   i: integer;
   streamsize: qword;
@@ -3593,7 +3410,7 @@ var
 
 
 begin
-  //todo: test me
+
   OutputDebugString(parent.ip+' : HandleUpdateStatusReply_DoNewScan');
   if not isDone then
     raise exception.Create(rsPSCNewScanStartedWhileNotDone);
@@ -3649,7 +3466,7 @@ begin
 
     setlength(instantrescanfiles, 0);
 
-    setlength(instantrescanfiles, files-1); //-1 because the first one is the main file
+    setlength(instantrescanfiles, files-1);
 
 
     downloadingscandata_received:=0;
@@ -3670,7 +3487,7 @@ begin
 
       if allowTempFiles then
       begin
-        //create a tempfile and open a TFileStream to it
+
         tempfilename:=GetTempFileName;
         currentstream:=TFileStream.Create(tempfilename, fmCreate);
 
@@ -3679,7 +3496,7 @@ begin
         else
           instantrescanfiles[i-1].filename:=tempfilename;
       end
-      else //create a TMemorystream
+      else
       begin
         currentstream:=tmemorystream.create;
         if i=0 then
@@ -3698,14 +3515,14 @@ begin
       begin
         inc(downloadingscandata_received, currentstream.CopyFrom(parent.socket, min(65536, streamsize-currentstream.position)));
 
-        if self.Terminated then exit; //too bad
+        if self.Terminated then exit;
       end;
 
       if allowTempFiles then
-        currentstream.free; //close the filestream. Reopen when needed (After the download is done)
+        currentstream.free;
     end;
 
-    WriteByte(0); //tell the parent I received everything
+    WriteByte(0);
     flushWrites;
 
     OutputDebugString('Done downloading files');
@@ -3715,7 +3532,7 @@ begin
     downloadingscandata_stoptime:=GetTickCount64;
     downloadingscandata:=false;
 
-    if threadcount>0 then //if it's going to be used right away:
+    if threadcount>0 then
       ProcessScanDataFiles;
 
     instantrescan:=length(instantrescanfiles)>0;
@@ -3731,14 +3548,11 @@ begin
   InitializeCompressedPtrVariables;
 
 
-
-
   fstarttime:=GetTickCount64;
   if assigned(fOnStartScan) then
     synchronize(NotifyStartScan);
 
 
-  //spawn the threads:
   if threadcount>0 then
   begin
     localscannersCS.enter;
@@ -3750,26 +3564,24 @@ begin
     end;
   end;
 
-  //got till here, so everything got loaded
+
   currentscanid:=newcurrentscanid;
   scannerid:=newscannerid;
   parent.scanid:=currentscanid;
 
 
-
-  parentUpdater.TriggerNow; //restart the Updatestatus function as soon as possible to let the parent know it's ready
+  parentUpdater.TriggerNow;
 end;
 
 procedure TPointerscanController.HandleUpdateStatusReply_GiveMeYourPaths;
-{
-The parent wants some of my paths
-}
+
+
 var
   maxcount: integer;
   paths: TDynPathQueue;
   i: integer;
 begin
-  //todo: test me
+
   maxcount:=parent.socket.ReadDWord;
   if maxcount<0 then
     maxcount:=0;
@@ -3781,36 +3593,34 @@ begin
 
     with parent.socket do
     begin
-      WriteDWord(length(paths)); //number of paths
+      WriteDWord(length(paths));
       for i:=0 to length(paths)-1 do
         WritePathQueueElementToStream(parent.socket, @paths[i]);
 
       flushWrites;
     end;
   except
-    //add these paths to the overflow queue
+
     appendDynamicPathQueueToOverflowQueue(paths);
     setlength(paths,0);
 
-    //reraise the exception
+
     raise;
   end;
 
 end;
 
 procedure TPointerscanController.HandleUpdateStatusReply_HereAreSomePaths;
-{
-The parent has some paths for me
-}
+
+
 var
   count: integer;
   paths: TDynPathQueue;
   buf: Tmemorystream;
   i: integer;
 begin
-  //todo: test me
-  count:=parent.socket.ReadDWord;
 
+  count:=parent.socket.ReadDWord;
 
 
   OutputDebugString(parent.ip+' : HandleUpdateStatusReply_HereAreSomePaths('+inttostr(count)+')');
@@ -3834,7 +3644,6 @@ begin
       for i:=0 to count-1 do
         LoadPathQueueElementFromStream(buf, @paths[i]);
 
-      //still here so I guess it's ok
 
       appendDynamicPathQueueToOverflowQueue(paths);
     finally
@@ -3842,32 +3651,27 @@ begin
     end;
 
 
-
   end;
 
-  parent.socket.WriteByte(0); //acknowledge that the paths have been received and handled properly
+  parent.socket.WriteByte(0);
   parent.socket.flushWrites;
 
 
 end;
 
 procedure TPointerscanController.HandleUpdateStatusReply_CurrentScanHasEnded;
-{
-The scan has finished (or terminated)
-}
+
+
 var i: integer;
 begin
-  //todo: test me
+
   OutputDebugString(parent.ip+' : HandleUpdateStatusReply_CurrentScanHasEnded');
 
 
+  savestate:=parent.socket.ReadByte=1;
+  currentscanhasended:=true;
 
-
-  //stop all the children and wait for them to end the scan (10-20 seconds)
-  savestate:=parent.socket.ReadByte=1; //if this is true and currentscanhasended as well, the children will end the scan, but will also send their current paths
-  currentscanhasended:=true;  //tell the children that the scan has ended for as long as this is true (when this function returns UpdateStatus will go tell the local scanners to terminate)
-
-  parent.socket.WriteByte(0); //understood
+  parent.socket.WriteByte(0);
   parent.socket.flushWrites;
 
 
@@ -3877,14 +3681,13 @@ procedure TPointerscanController.HandleUpdateStatusReply_EverythingOK;
 begin
   OutputDebugString(parent.ip+' : HandleUpdateStatusReply_EverythingOK');
 
-  parent.socket.WriteByte(0); //acknowledge
+  parent.socket.WriteByte(0);
   parent.socket.flushWrites;
 end;
 
 procedure TPointerscanController.HandleUpdateStatusReply;
-{
-handles the replies the parent gives after it received the updateStatus message
-}
+
+
 var replycommand: byte;
 begin
   replycommand:=parent.socket.ReadByte;
@@ -3894,22 +3697,19 @@ begin
     PSUPDATEREPLYCMD_GIVEMEYOURPATHS: HandleUpdateStatusReply_GiveMeYourPaths;
     PSUPDATEREPLYCMD_HEREARESOMEPATHS: HandleUpdateStatusReply_HereAreSomePaths;
     PSUPDATEREPLYCMD_CURRENTSCANHASENDED: HandleUpdateStatusReply_CurrentScanHasEnded;
-    PSUPDATEREPLYCMD_EVERYTHINGOK: HandleUpdateStatusReply_EverythingOK; //everything ok
+    PSUPDATEREPLYCMD_EVERYTHINGOK: HandleUpdateStatusReply_EverythingOK;
     else
        raise TSocketException.create(rsPSCInvalidUpdateStatusReplyReceived);
   end;
 end;
 
 procedure TPointerscanController.UpdateStatus_cleanupScan;
-{
-Called by Updatestatus or a subfunction of it
-It will free the used memory before a new scan can start
-Usually called by the idle cleanup of UpdateStatus or by DoNewScan
-}
+
+
 var i: integer;
 begin
-  //cleanup the instantrescan files.
-  //this can be done safely here because the UpdateStatus message is the only route new scanfiles can be made
+
+
   parentcs.Enter;
   try
     for i:=0 to length(instantrescanfiles)-1 do
@@ -3945,9 +3745,8 @@ begin
 end;
 
 procedure TPointerscanController.UpdateStatus(sender: tobject);
-{
-Tells the parent the current status, and deal with it's response
-}
+
+
 var
   i,j: integer;
   updatemsg: TPSUpdateStatusMsg;
@@ -3955,7 +3754,7 @@ var
 
   phase: integer;
 begin
-  //note: called by another thread (parent responses can take a while)
+
 
   phase:=0;
 
@@ -3973,7 +3772,7 @@ begin
           begin
             if parentqueue[i].scanid=currentscanid then
             begin
-              //parent came back
+
               OutputDebugString('Parent returned');
               parent:=parentqueue[i];
               for j:=i+1 to length(parentqueue)-2 do
@@ -3985,15 +3784,15 @@ begin
             end;
           end;
 
-          if (not fTerminatedScan) and (parent.socket=nil) then //still no parent
+          if (not fTerminatedScan) and (parent.socket=nil) then
           begin
             if (currentscanid=0) or (orphanedSince=0) then
             begin
-              //not an orphan, check the queue and make the first one in the list my new parent
+
               if length(parentqueue) > 0 then
               begin
                 parent:=parentqueue[0];
-                parent.connecttime:=GetTickCount64; //it was accepted at this time (this way the queue time isn't counted)
+                parent.connecttime:=GetTickCount64;
 
                 for i:=1 to length(parentqueue)-2 do
                   parentqueue[i]:=parentqueue[i+1];
@@ -4003,24 +3802,24 @@ begin
             end
             else
             begin
-              //check if we should give up on our original parent...
+
               if parent.trustsme=false then
               begin
-                //the parent didn't trust me anyhow
-                if GetTickCount64>orphanedSince+30*60*1000 then //30 minutes
 
-                  orphanedSince:=0; //give up and find a new parent
+                if GetTickCount64>orphanedSince+30*60*1000 then
+
+                  orphanedSince:=0;
 
               end
               else
               begin
-                if GetTickCount64>orphanedSince+60*60*1000 then //1 hour
-                  orphanedSince:=0; //give up and find a new parent
+                if GetTickCount64>orphanedSince+60*60*1000 then
+                  orphanedSince:=0;
 
 
               end;
 
-              if orphanedSince=0 then //give up on the current scan if one was going on
+              if orphanedSince=0 then
               begin
                 savestate:=false;
 
@@ -4039,9 +3838,8 @@ begin
 
         if parent.socket<>nil then
         begin
-          //send the update command
-          //receive the result
-          //handle accordingly
+
+
           phase:=1;
 
           if currentscanhasended=false then
@@ -4050,19 +3848,18 @@ begin
             begin
               if maxTimeToScan>0 then
               begin
-                //check if the scan should stop because of the time
 
-                //if so, terminate the scan,  but don't terminate the thread
+
                 if ((GetTickCount64-parent.connecttime) div 1000)>maxTimeToScan then
                 begin
                   savestate:=true;
-                  fTerminatedScan:=true;  //from now on terminated will return true
+                  fTerminatedScan:=true;
                 end;
               end;
 
               if maxResultsToFind>0 then
               begin
-                //check if the scan should stop because of the resultcount
+
                 if getTotalResultsFound>maxResultsToFind then
                 begin
                   savestate:=true;
@@ -4076,7 +3873,7 @@ begin
 
           if terminated and (parent.knowsIAmTerminating=false) then
           begin
-            //tell a parent i'm going to disconnect
+
             parent.socket.WriteByte(PSCMD_PREPAREFORMYTERMINATION);
             parent.socket.flushWrites;
 
@@ -4119,7 +3916,7 @@ begin
       parentcs.leave;
     end;
 
-    //update the queued parents
+
     phase:=3;
     parentcs.enter;
     try
@@ -4130,14 +3927,14 @@ begin
           with parentqueue[i].socket do
           begin
             WriteByte(PSCMD_YOUREINTHEQUEUE);
-            WriteDWord(i); //position
+            WriteDWord(i);
             WriteDWord(length(parentqueue));
             flushWrites;
           end;
 
           inc(i);
         except
-          //error. Disconnect
+
           on e: exception do
             HandleParentQueueException(i, e.message);
         end;
@@ -4147,9 +3944,8 @@ begin
     end;
 
 
-    //parent released, do some cleanup
     phase:=4;
-    if currentscanhasended then //cause a flush of the worker threads
+    if currentscanhasended then
     begin
       allfinished:=true;
       localscannerscs.enter;
@@ -4174,12 +3970,12 @@ begin
         localscannerscs.Leave;
       end;
 
-      //cleanup uninitialized children
+
       phase:=5;
       childnodescs.Enter;
       try
         for i:=0 to length(childnodes)-1 do
-          if childnodes[i].scandatauploader<>nil then  //a child is busy getting initialized with an scan that has been terminated. Best kill it
+          if childnodes[i].scandatauploader<>nil then
           begin
             allfinished:=false;
             childnodes[i].scandatauploader.terminate;
@@ -4188,7 +3984,7 @@ begin
         childnodescs.Leave;
       end;
 
-      if allfinished then //not to be confused with isdone. This can be true, even if some children still have paths to process and send data
+      if allfinished then
         UpdateStatus_cleanupScan;
     end;
 
@@ -4215,7 +4011,7 @@ var
   {$endif}
 begin
   {$ifdef windows}
-  //start listening on the given port. The waitForAndHandleNetworkEvent method will accept the connections
+
   listensocket:=socket(AF_INET, SOCK_STREAM, 0);
 
   if listensocket=INVALID_SOCKET then
@@ -4242,11 +4038,11 @@ begin
 end;
 
 function TPointerscanController.hasNetworkResponsibility: boolean;
-//method to quickly determine if the current scancontroller should bother handling network events
-//(mainly used for cleaner code)
+
+
 begin
   result:=(connector<>nil) or (not initializer) or allowIncomingParent or allowIncomingChildren or (length(childnodes)>0);
-  //you could connect to a child but disallow incomming connections
+
 end;
 
 
@@ -4258,18 +4054,16 @@ var
 begin
   devnull:=TNullStream.create;
 
-  //this is a childnode
+
   currentscanhasended:=true;
   UseLoadedPointermap:=true;
 
-  //enter the networking loop and wait for the parent(if there is one) to provide messages, or handle incomming connections
 
-  //setup a parent update timer
-  if parentupdater=nil then //should be...
+  if parentupdater=nil then
   begin
     parentupdater:=TAsyncTimer.create(false);
     parentupdater.OnTimer:=UpdateStatus;
-    parentupdater.Interval:=8000+random(4000); //update the parent every 8 to 12 seconds
+    parentupdater.Interval:=8000+random(4000);
     parentupdater.enabled:=true;
   end;
 
@@ -4325,7 +4119,6 @@ begin
       end;
 
 
-
     end;
 
     if terminated then
@@ -4347,24 +4140,23 @@ begin
           parentUpdater.TriggerNow;
       end;
 
-      //send a message to the parent that i'm gone
 
       parentcs.enter;
       try
         if (currentscanhasended and isDone) or (savestate=false) then
         begin
           OutputDebugString('Terminated and all children are done, or terminated and no save (savestate='+BoolToStr(savestate) +')');
-          UpdateStatus_cleanupScan;  //call this here because there may not be a newscan
+          UpdateStatus_cleanupScan;
 
           if parent.socket<>nil then
           begin
             parent.socket.WriteByte(PSCMD_GOODBYE);
-            parent.socket.WriteByte(ifthen(fTerminatedScan,1,0)); //writes 1 if it's a fake termination
+            parent.socket.WriteByte(ifthen(fTerminatedScan,1,0));
 
             try
               parent.socket.flushWrites;
             except
-              //no biggy
+
               OutputDebugString('The parent disconnected from me before I could tell him goodbye');
             end;
             freeandnil(parent.socket);
@@ -4372,7 +4164,7 @@ begin
 
           fTerminatedScan:=false;
 
-          if terminated then break; //actually terminate if the user wanted to. it's safe
+          if terminated then break;
         end
         else
           OutputDebugString('Scan not finished yet');
@@ -4381,7 +4173,7 @@ begin
         parentcs.Leave;
       end;
 
-      if (not savestate) and (not fTerminatedScan) then //really terminated and savestate was false
+      if (not savestate) and (not fTerminatedScan) then
       begin
         OutputDebugString('Savestate is false and it''s an actual termination. Goodbye');
         break;
@@ -4390,8 +4182,6 @@ begin
   end;
 
 
-
-  //cleanup some memory
   if parentUpdater<>nil then
   begin
     parentUpdater.Terminate;
@@ -4467,8 +4257,8 @@ var
 
     newAffinity: DWORD_PTR;
     {$endif}
-    PreferedProcessorList: array of integer; //a list of cpu numbers available to be used. If hyperthreading is on, this will not contain the uneven cpu numbers
-    currentcpu: integer;  //index into PreferedProcessorList. If it's bigger than the size, make the affinity equal to PA (do not care, let windows decide)
+    PreferedProcessorList: array of integer;
+    currentcpu: integer;
 
 
     pointerlistloaders: array of TPointerlistloader;
@@ -4479,7 +4269,6 @@ var
 begin
   result:=nil;
   if terminated then exit;
-
 
 
   try
@@ -4493,11 +4282,10 @@ begin
 
     end;
 
-    //this is an initiator
 
     allowTempFiles:=true;
 
-    currentscanid:=1+random(MaxInt-2); //random value, not 0
+    currentscanid:=1+random(MaxInt-2);
 
 
     result:=nil;
@@ -4509,7 +4297,7 @@ begin
     end
     else
     begin
-      //not a resume, delete the old files
+
       oldfiles:=tstringlist.create;
       findAllResultFilesForThisPtr(filename, oldfiles);
       for i:=0 to oldfiles.count-1 do
@@ -4524,7 +4312,7 @@ begin
     begin
       if instantrescan then
       begin
-        //launch threads to load these data files
+
         setlength(pointerlistloaders, length(instantrescanfiles));
         for i:=0 to length(pointerlistloaders)-1 do
         begin
@@ -4539,7 +4327,7 @@ begin
 
     if useLoadedPointermap then
     begin
-      if threadcount>0 then  //don't load it yet if there are going to be no threads that want to use it
+      if threadcount>0 then
       begin
         f:=tfilestream.create(LoadedPointermapFilename, fmOpenRead or fmShareDenyNone);
         try
@@ -4589,13 +4377,12 @@ begin
         pointerlistloaders[i].WaitFor;
         instantrescanfiles[i].plist:=pointerlistloaders[i].pointerlisthandler;
 
-        if pointerlisthandler<>nil then //should always be true if the pointerlistloaders got initialized
+        if pointerlisthandler<>nil then
           instantrescanfiles[i].plist.reorderModuleIdList(pointerlisthandler.modulelist);
 
         pointerlistloaders[i].Free;
       end;
     end;
-
 
 
     if ((threadcount=0) and (UseLoadedPointermap=false)) or generatePointermapOnly then
@@ -4620,7 +4407,7 @@ begin
 
       if generatePointermapOnly then
       begin
-        //that's all we need
+
         if Assigned(fOnScanDone) then
           fOnScanDone(self, haserror, errorstring);
 
@@ -4637,13 +4424,9 @@ begin
     progressbar.Position:=0;
 
 
-
     i:=0;
 
 
-
-
-    //setup the pathqueue
     InitializeEmptyPathQueue;
     InitializeCompressedPtrVariables;
 
@@ -4652,8 +4435,6 @@ begin
 
     setlength(PreferedProcessorList,0);
 
-
-    //build a list of cpu id's
 
     {$ifdef windows}
     PA:=0;
@@ -4684,7 +4465,6 @@ begin
     end;
 
 
-    //now do the actual scan
     if assigned(fOnStartScan) then
       synchronize(NotifyStartScan);
 
@@ -4692,9 +4472,7 @@ begin
       reversescan;
 
 
-      //when done generate the ptr file if it's not a resume scan
-
-      if not resumescan then //create a new ptr
+      if not resumescan then
       begin
         result:=TfileStream.create(filename,fmcreate or fmShareDenyWrite);
 
@@ -4721,15 +4499,14 @@ begin
         else
           pointerlisthandler.saveModuleListToResults(result);
 
-        //save the maxlevel:
+
         result.Write(maxlevel,sizeof(maxlevel));
 
 
-        //save the compressed data fields
         result.writeByte(ifthen(compressedptr, 1, 0));
         if compressedptr then
         begin
-          result.writeByte(ifthen(unalligned, 0, 1)); //1 if alligned (I should really rename this one)
+          result.writeByte(ifthen(unalligned, 0, 1));
           result.writeByte(MaxBitCountModuleIndex);
           result.writeByte(MaxBitCountModuleOffset);
           result.writeByte(MaxBitCountLevel);
@@ -4763,7 +4540,7 @@ begin
 
       if initializer then
       begin
-        //cleanup the connections
+
         if connector<>nil then
           connector.terminate;
 
@@ -4814,10 +4591,6 @@ begin
     end;
 
 
-
-
-
-
   except
     on e: exception do
     begin
@@ -4834,10 +4607,8 @@ begin
 end;
 
 procedure TPointerscanController.WaitForHello(sockethandle: Tsocket; var msg: TPSHelloMsg);
-{
-Waits for the hello message on the given socket
-Raise TSocketException
-}
+
+
 var command: byte;
     namelength: byte;
     name: pchar;
@@ -4850,7 +4621,7 @@ begin
   if command<>PSCMD_HELLO then
   begin
     OutputDebugString('WaitForHello received '+inttostr(command));
-    raise TSocketException.Create(rsPSCInvalidCommandWhileWaitingForHello); //invalid command
+    raise TSocketException.Create(rsPSCInvalidCommandWhileWaitingForHello);
   end;
 
   receive(sockethandle, @namelength, 1);
@@ -4866,14 +4637,14 @@ begin
 
   receive(sockethandle, @msg.scannerid, sizeof(msg.scannerid));
 
-  //check if the scannerid is in my list of children
+
   result:=random(MaxInt);
   msg.currentscanid:=currentscanid+1;
   childnodescs.Enter;
   try
     for i:=0 to length(childnodes)-1 do
     begin
-      if childnodes[i].childid=msg.scannerid then //this is a returning child
+      if childnodes[i].childid=msg.scannerid then
       begin
         msg.currentscanid:=currentscanid;
         result:=currentscanid;
@@ -4884,7 +4655,7 @@ begin
     childnodescs.Leave;
   end;
 
-  send(sockethandle, @result, sizeof(result)); //got till here so seems to be ok
+  send(sockethandle, @result, sizeof(result));
 
   namelength:=length(publicname);
   send(sockethandle, @namelength, sizeof(namelength));
@@ -4892,10 +4663,8 @@ begin
 end;
 
 procedure TPointerscanController.SayHello(potentialparent: PPointerscanControllerParent);
-{
-Says hello to the parent
-Raises TSocketException
-}
+
+
 var
   result: byte;
 begin
@@ -4912,10 +4681,8 @@ begin
 end;
 
 procedure TPointerscanController.ConnectorConnect(sender: TObject; sockethandle: TSocket; IBecameAParent: boolean; entry: PConnectEntry);
-{
-Handles an connect event. Either from the connector thread, or called by the controller after handing an incomming connect
-Raises TSocketException on error
-}
+
+
 {$ifdef windows}
 var i: integer;
     hellomsg: TPSHelloMsg;
@@ -4931,7 +4698,7 @@ begin
 {$ifdef windows}
   child:=nil;
 
-  //mark the socket as non blocking
+
 {$ifdef windows}
   bm:=0;
   ioctlsocket(sockethandle, longint(FIONBIO), bm);
@@ -4940,37 +4707,33 @@ begin
 {$endif}
 
 
-
   if IBecameAParent then
   begin
-    //add to the child list if it's a new entry, else update the existing one
 
-    //wait for it to tell me the initialization message
-    //receive the hello message
-    WaitForHello(sockethandle, hellomsg); //will raise an network exception on error
 
-    //hellomsg now contains a scannerid and scanid of the child
+    WaitForHello(sockethandle, hellomsg);
+
 
     childnodescs.enter;
 
-    if (hellomsg.currentscanid<>0) and (hellomsg.currentscanid=currentscanid) then //it's a returning child, find it
+    if (hellomsg.currentscanid<>0) and (hellomsg.currentscanid=currentscanid) then
       for i:=0 to length(childnodes)-1 do
       begin
         if childnodes[i].childid=hellomsg.scannerid then
         begin
-          //found it
+
           if childnodes[i].socket<>nil then
             freeandnil(childnodes[i].socket);
 
-          childnodes[i].socket:=TSocketStream.create(sockethandle); //connect to this socket
+          childnodes[i].socket:=TSocketStream.create(sockethandle);
           child:=@childnodes[i];
           break;
         end;
       end;
 
-    if child=nil then //not in the list or invalid childid (weird...)
+    if child=nil then
     begin
-      //add it as a new entry
+
       SetLength(childnodes, length(childnodes)+1);
       child:=@childnodes[length(childnodes)-1];
 
@@ -4980,7 +4743,7 @@ begin
       inc(nextchildid);
     end;
 
-    if (entry<>nil) then  //attached by the pointerscanconnector (this info is used to reconnect on socket exceptions)
+    if (entry<>nil) then
     begin
       child.iConnectedTo:=true;
       child.connectdata.ip:=entry.ip;
@@ -4990,7 +4753,6 @@ begin
     end;
 
     child.LastUpdateReceived:=GetTickCount64;
-
 
 
     len:=sizeof(ipname);
@@ -5003,22 +4765,21 @@ begin
     end;
 
 
-
     childnodescs.Leave;
   end
   else
   begin
-    //this wants to be a parent
+
 
     parentcs.Enter;
     try
-      //add it to the queue
+
 
       try
-        //add this to the parentqueue
+
         setlength(parentqueue, length(parentqueue)+1);
         parentqueue[length(parentqueue)-1].socket:=TSocketStream.create(sockethandle);
-        parentqueue[length(parentqueue)-1].socket.timeout:=60; //change timeout to 60 seconds when talking to the parent (he might be busy dealing with a slow child)
+        parentqueue[length(parentqueue)-1].socket.timeout:=60;
 
         if entry<>nil then
         begin
@@ -5043,11 +4804,8 @@ begin
         end;
 
 
-
-
-          //you have a new daddy! Say hello to him
         OutputDebugString('Going to say hello');
-        sayHello(@parentqueue[length(parentqueue)-1]); //'Hello daddy'...creepy voice
+        sayHello(@parentqueue[length(parentqueue)-1]);
         OutputDebugString('said hello');
 
       except
@@ -5066,7 +4824,7 @@ begin
     end;
 
 
-    if parent.socket=nil then //make a new parent if possible
+    if parent.socket=nil then
       UpdateStatus(self);
   end;
   {$endif}
@@ -5121,9 +4879,8 @@ begin
 end;
 
 procedure TPointerscanController.ProcessScanDataFiles;
-{
-Loads the scandata streams into memory
-}
+
+
 var
   pointerlistloaders: array of TPointerlistloader;
   currentstream: Tstream;
@@ -5131,7 +4888,7 @@ var
   i: integer;
 begin
 
-  //first the rescan streams (they can be done async)
+
   setlength(pointerlistloaders, length(instantrescanfiles));
   for i:=0 to length(pointerlistloaders)-1 do
   begin
@@ -5143,8 +4900,7 @@ begin
   end;
 
 
-  //while they are busy do the main stream (blocking)
-  if allowtempfiles then //open the filestream
+  if allowtempfiles then
     currentstream:=TFileStream.create(LoadedPointermapFilename, fmOpenRead or fmShareDenyNone)
   else
     currentstream:=pointerlisthandlerfile;
@@ -5169,7 +4925,7 @@ begin
     pointerlistloaders[i].WaitFor;
     instantrescanfiles[i].plist:=pointerlistloaders[i].pointerlisthandler;
 
-    if pointerlisthandler<>nil then //should always be true if the pointerlistloaders got initialized
+    if pointerlisthandler<>nil then
       instantrescanfiles[i].plist.reorderModuleIdList(pointerlisthandler.modulelist);
 
     pointerlistloaders[i].Free;
@@ -5208,9 +4964,9 @@ begin
     TPointerscanWorkerNetwork(scanner).OnFlushResults:=UploadResults;
 
     if downloadingscandata_stoptime<>downloadingscandata_starttime then
-      TPointerscanWorkerNetwork(scanner).FlushSize:=floor((downloadingscandata_total / ((downloadingscandata_stoptime-downloadingscandata_starttime)/1000)) * 5) //just an arbitrary value, it doesn't mean much.
+      TPointerscanWorkerNetwork(scanner).FlushSize:=floor((downloadingscandata_total / ((downloadingscandata_stoptime-downloadingscandata_starttime)/1000)) * 5)
     else
-      TPointerscanWorkerNetwork(scanner).FlushSize:=15*1024*1024;  //else just use the default size
+      TPointerscanWorkerNetwork(scanner).FlushSize:=15*1024*1024;
 
   end;
 
@@ -5234,8 +4990,6 @@ begin
   scanner.onlyOneStaticInPath:=onlyOneStaticInPath;
 
 
-
-
   scanner.Priority:=scannerpriority;
 
   setlength(scanner.tempresults,maxlevel);
@@ -5252,8 +5006,6 @@ begin
   scanner.alligned:=not self.unalligned;
 
 
-
-  //pick a usable cpu. Use the process affinity mask to pick from
   {$ifdef windows}
   if preferedprocessor<>-1 then
   begin
@@ -5272,7 +5024,6 @@ begin
   scanner.mustendwithoffsetlistlength:=length(mustendwithoffsetlist);
 
 
-  //rescan data if applicable
   scanner.instantrescan:=instantrescan;
   if instantrescan then
   begin
@@ -5285,8 +5036,6 @@ begin
       scanner.instantrescanaddress[j]:=instantrescanfiles[j].address;
     end;
   end;
-
-
 
 
   localscannersCS.enter;
@@ -5331,9 +5080,8 @@ begin
 end;
 
 procedure TPointerscanController.OverflowQueueWriter(sender: TObject; PathQueueElement: TPathQueueElement);
-{
-function called by workers when they don't have time to wait for the queue(disk full or terminated+saving)
-}
+
+
 var i: integer;
 begin
   overflowqueuecs.enter;
@@ -5354,38 +5102,8 @@ begin
 end;
 
 procedure TPointerscanController.terminateAndSaveState;
-{
-Save config data that isn't saved with the scandata file:
-
-maxlevel: dword
-structsize: dword; //sz
-totalpathsevaluated: qword
-compressedptr: byte;  //boolean
-unalligned: byte; //boolen
-noloop: byte; //boolean
-muststartwithbase; byte //boolean
-LimitToMaxOffsetsPerNode: byte //boolean
-onlyOneStaticInPath: byte; //boolean
-instantrescan: byte //boolean (not really needed, but it's a nice padding)
-mustEndWithSpecificOffset: byte; //boolean ( ^ ^ )
-mustEndWithSpecificOffsetMaxDeviation: dword;
-maxoffsetspernode: integer;
-basestart: qword;
-basestop: qword;
 
 
-mustendwithoffsetlistlength: integer
-mustendwithoffsetlist[]: dword*mustendwithoffsetlistlength
-
-
-
-instantrescancount: integer;
-instantrescanentry []: record[] [
-  filenamelength: integer
-  filename: char[filenamelength] //full path
-  address: qword
-]
-}
 var
   i: integer;
   s: tfilestream;
@@ -5456,7 +5174,7 @@ begin
 
   overflowqueuecs:=TCriticalSection.create;
 
-  nextchildid:=1+random(MaxInt); //just a random start
+  nextchildid:=1+random(MaxInt);
 
   inherited create(suspended);
 end;
@@ -5477,12 +5195,6 @@ begin
   if connectorcs<>nil then
     freeandnil(connectorcs);
 
-    {
-  if sockethandle<>-1 then
-  begin
-    CloseSocket(sockethandle);
-    sockethandle:=-1;
-  end; }
 
   if listensocket<>THandle(-1) then
   begin
@@ -5531,7 +5243,6 @@ begin
     freeandnil(parentUpdater);
 
 
-
   {$ifdef windows}
   closehandle(pathqueueSemaphore);
   {$else}
@@ -5540,7 +5251,6 @@ begin
   {$endif}
 
 
-  //clean up other stuff
   inherited destroy;
 end;
 

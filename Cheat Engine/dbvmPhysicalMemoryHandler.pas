@@ -2,10 +2,6 @@ unit dbvmPhysicalMemoryHandler;
 
 {$MODE Delphi}
 
-{
-implement replaced handlers for ReadProcessMemory and WriteProcessMemory so it
-reads/writes to the physical memory instead
-}
 
 interface
 
@@ -40,7 +36,7 @@ var filesize: uint64;
 begin
   if DBK32functions.hdevice<>INVALID_HANDLE_VALUE then
   begin
-    //prefer the driver over this guess
+
     result:=DBK32functions.VirtualQueryExPhysical(hProcess, lpAddress, lpBuffer, dwLength);
   end
   else
@@ -57,7 +53,7 @@ begin
     lpbuffer.Protect:=PAGE_EXECUTE_READWRITE;
     lpbuffer._Type:=MEM_PRIVATE;
 
-    if (ptrUint(lpAddress)>filesize) //bigger than the file
+    if (ptrUint(lpAddress)>filesize)
     then
     begin
       zeromemory(@lpbuffer,dwlength);
@@ -72,6 +68,5 @@ end;
 {$ENDIF}
 
 
-
 end.
- 
+

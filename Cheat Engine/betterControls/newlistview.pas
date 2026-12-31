@@ -2,28 +2,6 @@ unit newListView;
 
 {$mode objfpc}{$H+}
 
-{
-For people wondering WHY the first subitem has a black background when
-highlighted and not the CE version released on the website:
-lazarus 2.0.6(and 2.2.2): win32wscustomlistview.inc subfunction HandleListViewCustomDraw of
-ListViewParentMsgHandler
-
-originalcode:
-if DrawInfo^.iSubItem = 0 then Exit;
-DrawResult := ALV.IntfCustomDraw(dtSubItem, Stage,
-  DrawInfo^.nmcd.dwItemSpec, DrawInfo^.iSubItem,
-  ConvState(DrawInfo^.nmcd.uItemState), nil);
-
-
-new code:
-DrawResult := ALV.IntfCustomDraw(dtSubItem, Stage,
-  DrawInfo^.nmcd.dwItemSpec, DrawInfo^.iSubItem,
-  ConvState(DrawInfo^.nmcd.uItemState), nil);
-
-if DrawInfo^.iSubItem = 0 then Exit;
-
-
-}
 
 interface
 
@@ -138,7 +116,7 @@ begin
       AllowDarkModeForWindow(handle, 1);
       SetWindowTheme(handle, 'Explorer', nil);
 
-      theme:=OpenThemeData(0,'ItemsView');  //yeah....why make it obvious if you can make it obscure right ?  (This is a microsoft thing, not because i'm an asshole )
+      theme:=OpenThemeData(0,'ItemsView');
 
       if theme<>0 then
       begin

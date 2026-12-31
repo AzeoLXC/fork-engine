@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TFormFoundCodeListExtra }
 
   TFormFoundCodeListExtra = class(TForm)
     eiImageList: TImageList;
@@ -77,15 +76,15 @@ type
     procedure sbShowStackClick(Sender: TObject);
     procedure sbShowFloatsClick(Sender: TObject);
   private
-    { Private declarations }
+
     fIs64bit: boolean;
     fprobably: ptrUint;
     fpp:       TfrmFloatingPointPanel;
     stackview: TfrmStackView;
     procedure setprobably(address:ptrUint);
   public
-    { Public declarations }
-    context: PContext;  //needs to free this on destroy
+
+    context: PContext;
     stack: record
       savedsize: dword;
       stack: pbyte;
@@ -104,11 +103,10 @@ type
     lblR13: tlabel;
     lblR14: tlabel;
     lblR15: tlabel;
-    lblR16: tlabel; //arm
+    lblR16: tlabel;
     lblR17: tlabel;
     property probably: ptrUint read fprobably write setprobably;
   end;
-
 
 
 implementation
@@ -139,7 +137,7 @@ begin
 
   if stack.stack<>nil then
     freememandnil(stack.stack);
-    
+
   action:=cafree;
 end;
 
@@ -241,7 +239,7 @@ begin
   begin
     s:=tlabel(sender).Caption;
     i:=pos('=',s);
-    if i>0 then //should always be true
+    if i>0 then
     begin
       s:=copy(s,i+1,length(s));
 
@@ -264,7 +262,7 @@ begin
     begin
       s:=tlabel(sender).Caption;
       i:=pos('=',s);
-      if i>0 then //should always be true
+      if i>0 then
       begin
         s:=copy(s,i+1,length(s));
 
@@ -327,7 +325,7 @@ begin
   fpp.Left:=self.left+self.Width;
   fpp.Top:=self.top;
   fpp.SetContextPointer(context);
-  fpp.show;//pop to foreground
+  fpp.show;
 end;
 
 initialization

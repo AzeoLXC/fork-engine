@@ -1,7 +1,5 @@
 unit LuaApplication;
-{
-This unit will be used to register TCanvas class methods to lua
-}
+
 
 {$mode delphi}
 
@@ -55,7 +53,7 @@ var
 begin
   result:=0;
   app:=luaclass_getClassObject(L);
-  lua_pushboolean(L, not app.MainFormOnTaskBar);  //bug in laz 2.0.6, it's inverted
+  lua_pushboolean(L, not app.MainFormOnTaskBar);
   result:=1;
 end;
 
@@ -70,7 +68,6 @@ begin
     app.MainFormOnTaskBar:=not lua_toboolean(L,1);
   end;
 end;
-
 
 
 function application_getTitle(L: PLua_State): integer; cdecl;
@@ -118,7 +115,6 @@ begin
   Luaclass_addPropertyToTable(L, metatable, userdata, 'ExeName', application_getExeName, nil);
   Luaclass_addPropertyToTable(L, metatable, userdata, 'MainFormOnTaskBar', application_getMainFormOnTaskBar, application_setMainFormOnTaskBar);
 end;
-
 
 
 initialization

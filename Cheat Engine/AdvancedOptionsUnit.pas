@@ -2,9 +2,7 @@ unit AdvancedOptionsUnit;
 
 {$MODE Delphi}
 
-{
-This unit could use a big update
-}
+
 interface
 
 uses
@@ -22,10 +20,8 @@ uses
   betterControls;
 
 
-
 type
 
-  { TAdvancedOptions }
 
   EAdvancedOptionsDuplicateException=class(Exception);
 
@@ -42,7 +38,7 @@ type
   TCodeListEntry=class
   private
   public
-    code: TAdvancedOptionsCodeRecord; //nil if header
+    code: TAdvancedOptionsCodeRecord;
 
     color: TColor;
     constructor create;
@@ -116,7 +112,7 @@ type
     procedure lvCodelistCustomDrawItem(Sender: TCustomListView;
       Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
   private
-    { Private declarations }
+
     plabel:string;
 
     red: boolean;
@@ -133,7 +129,7 @@ type
     function getSelected(index: integer): boolean;
     procedure setSelected(index: integer; state: boolean);
   public
-    { Public declarations }
+
     pausehotkeystring: string;
     pausedbyhotkey: boolean;
 
@@ -143,10 +139,10 @@ type
 
   published
     property count: integer read getCount;
-    property code[index: integer]: TAdvancedOptionsCodeRecord read getCode;  //todo: change to code later
-    property entries[index: integer]: TCodeListEntry read getEntry;  //todo: change to code later
+    property code[index: integer]: TAdvancedOptionsCodeRecord read getCode;
+    property entries[index: integer]: TCodeListEntry read getEntry;
     property selected[index: integer]: boolean read getSelected write setSelected;
-    property CodeList2: TListView read lvCodelist; //backward compatibility
+    property CodeList2: TListView read lvCodelist;
   end;
 
 procedure unpause;
@@ -166,11 +162,8 @@ uses MainUnit, MemoryBrowserFormUnit,
 
   formChangedAddresses,
   formhotkeyunit,
-  {frmDissectwindowUnit,
-  frmCapturedTimersUnit,
-  frmDirectXUnit,
-  frmFindCodeInFileUnit,
-  standaloneunit,}
+
+
   formsettingsunit,
   MainUnit2,
   ProcessHandlerUnit,
@@ -221,7 +214,7 @@ end;
 
 procedure TAdvancedOptions.hotkey(var Message: TMessage);
 begin
-  if Message.wparam=0 then  //pause
+  if Message.wparam=0 then
   begin
     pausebutton.down:=not pausebutton.down;
     pausebutton.Click;
@@ -293,17 +286,14 @@ var i: integer;
 
     msg: string;
 begin
-  //check if the address is already in the list
 
 
   for i:=0 to lvCodelist.Items.Count-1 do
   begin
-    //if (code[i].Address=address) then raise exception.create(strAddressAlreadyInTheList);
 
-    //I want to see if address to address+sizeofopcode-1 is overlapping with addresses[i] to length(actualopcode[i])-1
 
     e:=TCodeListEntry(lvCodelist.Items[i].Data);
-    if e=nil then raise exception.create('Codelist entry '+inttostr(i)+' is not initialized'); //don't translate
+    if e=nil then raise exception.create('Codelist entry '+inttostr(i)+' is not initialized');
 
     if e.code<>nil then
     begin
@@ -319,7 +309,6 @@ begin
       stopb:=address+sizeofopcode-1;
 
 
-
       if ((starta>=startb) and (starta<stopb)) or
          ((startb>=starta) and (startb<stopa)) then
       begin
@@ -327,7 +316,6 @@ begin
           msg:=stralreadyinthelist
         else
           msg:=strPartOfOpcodeInTheList;
-
 
 
         if MainThreadID=GetCurrentThreadId then
@@ -370,7 +358,6 @@ begin
   e:=TCodeListEntry.Create;
 
 
-  //before
   bread:=0;
   toread:=5;
   toread2:=5;
@@ -388,12 +375,11 @@ begin
     dec(toread2);
   end;
 
-  //actualopcode
 
   setlength(e.code.actualopcode,sizeofopcode);
   readprocessmemory(processhandle,pointer(address),addr(e.code.actualopcode[0]),sizeofopcode,bread);
 
-  //after
+
   readprocessmemory(processhandle,pointer(address+sizeofopcode),@backupbytes[0],5,bread);
 
   setlength(e.code.after,bread);
@@ -515,7 +501,7 @@ begin
         else
         if from.Index=target.index then
         begin
-          //nothing
+
         end
         else
         begin
@@ -525,7 +511,6 @@ begin
             lvCodelist.Items.Move(fi,min(count-1,ti+1));
         end;
       end;
-
 
 
       lvCodelist.ClearSelection;
@@ -603,7 +588,7 @@ end;
 procedure TAdvancedOptions.lvCodelistStartDrag(Sender: TObject;
   var DragObject: TDragObject);
 begin
-//
+
 end;
 
 procedure TAdvancedOptions.miNewGroupClick(Sender: TObject);
@@ -702,8 +687,6 @@ begin
       miReplaceWithNops.enabled:=true;
       miRestoreWithOriginal.enabled:=false;
 
-      //disassemble this address, and see if it a writer or reader
-      //if neither grey it out
 
       try
         offset:=symhandler.getAddressFromName(code[lvCodelist.itemindex].symbolname, false);
@@ -719,12 +702,12 @@ begin
       if fb>0 then
       begin
         nb:=pos(']',opcode);
-        if nb>fb then //just a simple check to verify the opcode is ok
+        if nb>fb then
         begin
           seperator:=pos(',',opcode);
           if seperator>-1 then
           begin
-            if seperator<fb then //reader
+            if seperator<fb then
             begin
               reader:=true;
               FindOutWhatThisCodeChanges1.caption:=strFindWhatCodeReads
@@ -742,9 +725,6 @@ begin
       end;
 
 
-
-
-
       Findoutwhatthiscodechanges1.enabled:=true;
     end;
   end;
@@ -752,7 +732,7 @@ begin
   miDBVMFindWhatCodeAccesses.Enabled:={$ifdef windows}isDBVMCapable and Findoutwhatthiscodechanges1.enabled{$else}false{$endif};
   miDBVMFindWhatCodeAccesses.Caption:='DBVM '+Findoutwhatthiscodechanges1.Caption;
 
-  //OutputDebugString('popupmenu2');
+
 end;
 
 resourcestring strcouldntrestorecode='Error when trying to restore this code!';
@@ -774,7 +754,7 @@ begin
   for i:=0 to lvCodelist.items.Count-1 do
   begin
     if not Selected[i] then continue;
-    if code[i]=nil then continue; //header
+    if code[i]=nil then continue;
 
     try
       address:=symhandler.getAddressFromName(code[i].symbolname);
@@ -784,7 +764,7 @@ begin
 
 
     lengthactualopcode:=length(code[i].actualopcode);
-    //read the current list, if it isnt a NOP or the actualopcode give a warning
+
     setlength(temp,lengthactualopcode);
     setlength(temp2,lengthactualopcode);
     for j:=0 to lengthactualopcode-1 do
@@ -796,15 +776,14 @@ begin
     if br<>lengthactualopcode then
       raise exception.Create(strNotReadable);
 
-    //check if it is a nop field
+
     if not comparemem(@temp[0],@temp2[0],lengthactualopcode) then
     begin
-      //NO????????
 
-      //then check if it is the actual opcode, and there was a bug
+
       if not comparemem(@temp[0],@code[i].actualopcode[0],lengthactualopcode) then
       begin
-        //It's also not the original opcode? WTF, This dude must be braindeath...
+
         if messagedlg(strnotthesame,mtWarning,[mbyes,mbno],0)=mrno then exit;
       end
       else
@@ -816,9 +795,8 @@ begin
     end;
 
 
-    //set to read and write
     if SystemSupportsWritableExecutableMemory or SkipVirtualProtectEx then
-      vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,pointer(Address),length(code[i].actualopcode),PAGE_EXECUTE_READWRITE,original)  //I want to execute this, read it and write it. (so, full access)
+      vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,pointer(Address),length(code[i].actualopcode),PAGE_EXECUTE_READWRITE,original)
     else
     begin
       if (CurrentDebuggerInterface is TGDBServerDebuggerInterface) then
@@ -830,7 +808,7 @@ begin
     end;
 
     try
-      //write
+
       written:=0;
       if (CurrentDebuggerInterface is TGDBServerDebuggerInterface) and GDBWriteProcessMemoryCodeOnly then
         TGDBServerDebuggerInterface(CurrentDebuggerInterface).writeBytes(address, @code[i].actualopcode[0],length(code[i].actualopcode))
@@ -845,7 +823,7 @@ begin
         exit;
       end;
 
-      //set back
+
       if vpe then VirtualProtectEx(processhandle,pointer(Address),lengthactualopcode,original,x);
 
     finally
@@ -857,7 +835,6 @@ begin
           ntresumeProcess(processhandle);
       end;
     end;
-
 
 
     {$ifdef windows}
@@ -894,7 +871,7 @@ var codelength: integer;
     vpe: boolean;
 
 begin
-  //search dselected in the addresslist
+
   for index:=0 to lvCodelist.items.Count-1 do
   begin
     if not Selected[index] then continue;
@@ -908,24 +885,23 @@ begin
 
     codelength:=length(code[index].actualopcode);
 
-    //read the opcode currently at the address
+
     setlength(nops,codelength);
     readprocessmemory(processhandle,pointer(a),@nops[0],codelength,b);
     if b<>dword(codelength) then
       raise exception.Create(strNotReadable);
 
-    //compare it with what is in the actualopcode array
+
     if not comparemem(@nops[0],@code[index].actualopcode[0],codelength) then
       if messagedlg(strNotWhatitshouldbe,mtWarning,[mbyes,mbno],0)=mrno then exit;
 
 
-
     for i:=0 to codelength-1 do
-      nops[i]:=$90;  // $90=nop
+      nops[i]:=$90;
 
-   // get old security and set new security
+
     if SystemSupportsWritableExecutableMemory or SkipVirtualProtectEx then
-      vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,pointer(a),codelength,PAGE_EXECUTE_READWRITE,original)  //I want to execute this, read it and write it. (so, full access)
+      vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,pointer(a),codelength,PAGE_EXECUTE_READWRITE,original)
     else
     begin
       if (CurrentDebuggerInterface is TGDBServerDebuggerInterface) then
@@ -948,9 +924,8 @@ begin
       end;
 
 
-      //set old security back
       if vpe then
-        VirtualProtectEx(processhandle,pointer(a),codelength,original,original);  //ignore a
+        VirtualProtectEx(processhandle,pointer(a),codelength,original,original);
 
     finally
       if not (SystemSupportsWritableExecutableMemory or SkipVirtualProtectEx) then
@@ -1079,7 +1054,7 @@ begin
 
       {$ifdef windows}if (assigned(ntsuspendprocess)) then {$endif}
       begin
-       // OutputDebugString('Calling ntsuspendProcess');
+
         if IsValidHandle(processhandle) then
         begin
           if (CurrentDebuggerInterface is TGDBServerDebuggerInterface) then
@@ -1107,7 +1082,7 @@ begin
     else
     if (not down) then
     begin
-      //resume
+
       {$ifdef windows}if assigned(ntresumeprocess) then{$endif}
       begin
         if IsValidHandle(processhandle) then
@@ -1158,7 +1133,7 @@ var codelength: integer;
     mi: TModuleInfo;
     vpe: boolean;
 begin
-  //search dselected in the addresslist
+
   for j:=0 to lvCodelist.Items.Count-1 do
   begin
     index:=j;
@@ -1172,26 +1147,23 @@ begin
     end;
     codelength:=length(code[index].actualopcode);
 
-    //read the opcode currently at the address
+
     setlength(nops,codelength);
     readprocessmemory(processhandle,pointer(a),@nops[0],codelength,b);
     if b<>dword(codelength) then
       raise exception.Create(strNotReadable);
 
-    //compare it with what is in the actualopcode array
+
     if not comparemem(@nops[0],@code[index].actualopcode[0],codelength) then
       if messagedlg(strNotWhatitshouldbe,mtWarning,[mbyes,mbno],0)=mrno then exit;
 
-    //-------
-
-
 
     for i:=0 to codelength-1 do
-      nops[i]:=$90;  //  $90=nop
+      nops[i]:=$90;
 
-    // get old security and set new security
+
     if SystemSupportsWritableExecutableMemory or SkipVirtualProtectEx then
-      vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,pointer(a),codelength,PAGE_EXECUTE_READWRITE,original)  //I want to execute this, read it and write it. (so, full access)
+      vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,pointer(a),codelength,PAGE_EXECUTE_READWRITE,original)
     else
     begin
       if (CurrentDebuggerInterface is TGDBServerDebuggerInterface) then
@@ -1217,9 +1189,8 @@ begin
       end;
 
 
-      //set old security back
       if vpe then
-        VirtualProtectEx(processhandle,pointer(a),codelength,original,original);  //ignore a
+        VirtualProtectEx(processhandle,pointer(a),codelength,original,original);
     finally
       if not (SystemSupportsWritableExecutableMemory or SkipVirtualProtectEx) then
       begin
@@ -1268,14 +1239,12 @@ var x: array of integer;
 begin
   {$ifdef windows}
   {$ifdef cpux64}
-    //lazarus bug bypass
+
     if WindowsVersion=wvVista then
       lvCodelist.OnCustomDrawItem:=nil;
   {$endif}
   {$endif}
 
-
- // pausebutton.Left:=savebutton.Left;
 
   setlength(x,0);
   loadedFormPosition:=loadformposition(self,x);
@@ -1314,28 +1283,11 @@ end;
 
 procedure TAdvancedOptions.lvCodelistCustomDrawItem(Sender: TCustomListView;
   Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
-{var
-  c: TColor;
-  linerect: trect; }
+
+
 begin
-  {sender.Canvas.Font.Style:=sender.canvas.font.style-[fsBold];
-  sender.Canvas.Font.Color:=TCodeListEntry(item.data).color;
 
-  if (code[item.index]<>nil) and code[item.index].changed then
-  begin
-    sender.Canvas.Font.Color:=clred;
-    sender.Canvas.Font.Style:=sender.canvas.font.style+[fsBold];
-  end;
 
-  if CurrentlyDraggedOverItem=item then
-  begin
-    linerect:=item.DisplayRect(drSelectBounds);
-
-    if CurrentlyDraggedOverBefore then
-      sender.Canvas.Line(0,max(0,linerect.top-1),linerect.right,max(0,linerect.top-1))
-    else
-      sender.Canvas.Line(0,linerect.bottom-1,linerect.right,linerect.bottom-1);
-  end;}
 end;
 
 initialization

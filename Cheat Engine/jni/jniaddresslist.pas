@@ -1,7 +1,5 @@
 unit jniAddressList;
-{
-AddressList replacement to be used by the java version. It only contains data and not responsible for gui updates
-}
+
 
 {$mode delphi}{$H+}
 
@@ -24,10 +22,10 @@ type
   end;
 
 var
- addresslist: TList=nil; //list of MemoryRecord's
- addresslistcs: TCriticalsection; //used to protect the list from the freezer thread. Changing memory records is not part of this.
+ addresslist: TList=nil;
+ addresslistcs: TCriticalsection;
 
- AddressListEntry_class: jclass; //global ref
+ AddressListEntry_class: jclass;
  AddressListEntry_init_method: jmethodID;
  description_fieldid: JFieldID;
  vartype_fieldid: JFieldID;
@@ -45,9 +43,8 @@ var
  freezerthread: TAddressListFreezer;
 
 procedure TAddressListFreezer.execute;
-{
-'timer' that freezes the addresslist
-}
+
+
 var
   i: integer;
   r: TMemoryrecord;
@@ -72,7 +69,7 @@ end;
 
 function addresslist_getCount(PEnv: PJNIEnv; Obj: JObject): jint; cdecl;
 begin
- // log('addresslist_getCount');
+
   if (addresslist<>nil) then
     result:=addresslist.Count
   else
@@ -93,7 +90,7 @@ begin
 
     result:=ifthen(r.Active,1,0);
 
-    if r.Active and (freezerthread=nil) then //start the freezer thread
+    if r.Active and (freezerthread=nil) then
       freezerthread:=TAddressListFreezer.Create(false);
   end;
 end;
@@ -143,34 +140,28 @@ var
  iscopy: jboolean;
 begin
   result:=nil;
-  //log('addresslist_getEntry');
+
   if (index>=0) and (index<addresslist.count) then
   begin
     r:=TMemoryRecord(addresslist[index]);
     result:=penv^.NewObject(penv, AddressListEntry_class, AddressListEntry_init_method);
 
-    //log('Created result. Creating description string ('+r.description+')');
+
     descriptionstring:=penv^.NewStringUTF(penv, pchar(r.Description));
 
-   // log('Created descriptionstring, assigning it to the description field');
 
     penv^.SetObjectField(penv, result, description_fieldid, descriptionstring);
 
-    //log('Assigned the string to the description field');
 
-    //log('Creating addressString ('+r.AddressString+')');
     addressString:=penv^.NewStringUTF(penv, pchar(r.interpretableaddress));
-    //log('Created addressString ('+r.AddressString+')');
 
-   // log('Assigning addressString');
+
     penv^.SetObjectField(penv, result, addressString_fieldid, addressString);
 
     penv^.SetLongField(penv, result, address_fieldid, r.GetRealAddress);
     penv^.SetIntField(penv, result, vartype_fieldid, integer(r.VarType));
     penv^.SetIntField(penv, result, index_fieldid, index);
     penv^.SetBooleanField(penv, result, active_fieldid, ifthen(r.active,1,0));
-
-    //assign the offsets (if there are any)
 
 
     offsetsarr:=penv^.NewIntArray(penv, r.offsetCount);
@@ -211,7 +202,7 @@ var
 
   i: integer;
 begin
- // log('setting memory record');
+
   if (index<0) or (index>=addresslist.count) then
   begin
     log('index ('+inttostr(index)+') is outside bounds');
@@ -220,28 +211,28 @@ begin
 
   r:=TMemoryRecord(addresslist[index]);
 
- // log('accessing provided entry');
+
   descriptionstring:=penv^.GetObjectField(penv, entry, description_fieldid);
   if (descriptionstring<>nil) then
   begin
-  //  log('got the description');
+
     r.Description:=jniGetString(penv, descriptionstring);
 
- //   log('description='+r.Description);
+
   end
   else
     log('description=null');
 
- // log('getting vartype');
+
   i:=penv^.GetIntField(penv, entry, vartype_fieldid);
- // log('vartype='+inttostr(i));
+
   r.VarType:=TVariableType(i);
 
- // log('Getting addressString');
+
   addressString:=penv^.GetObjectField(penv, entry, addressString_fieldid);
   if (addressString<>nil) then
   begin
-  //  log('got the addressString');
+
     r.interpretableaddress:=jniGetString(penv, addressString);
   end
   else
@@ -251,10 +242,10 @@ begin
   offsets:=penv^.GetObjectField(penv, entry, offsets_fieldid);
   if (offsets<>nil) then
   begin
-  //  log('offsets is not null');
+
 
     l:=penv^.GetArrayLength(penv, offsets);
-  //  log('the offsets array length='+inttostr(l));
+
 
     iscopy:=0;
     offsetlist:=PJintArray(penv^.GetIntArrayElements(penv,offsets, iscopy));
@@ -291,14 +282,14 @@ function addresslist_addEntry(PEnv: PJNIEnv; Obj: JObject; entry: JObject): jint
 var
   r: TMemoryrecord;
 begin
-  //log('creating memory record');
+
   r:=TMemoryrecord.Create(nil);
   addresslistcs.enter;
   try
     addresslist.Add(r);
     result:=addresslist.count;
 
-   // log('Initializing memory record. (result='+inttostr(result)+')');
+
     addresslist_setEntry(penv, obj, result-1, entry);
 
   finally
@@ -370,7 +361,7 @@ begin
   env^.RegisterNatives(env, c, @jnimethods[0], methodcount);
 
   c:=env^.FindClass(env, 'org/cheatengine/AddressListEntry');
-  AddressListEntry_class:=env^.NewGlobalRef(env, c); //I'll need this later
+  AddressListEntry_class:=env^.NewGlobalRef(env, c);
 
   AddressListEntry_init_method:=env^.GetMethodID(env, c, '<init>', '()V');
   description_fieldid:=env^.GetFieldID(env, AddressListEntry_class, 'description','Ljava/lang/String;');

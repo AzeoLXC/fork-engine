@@ -1,9 +1,5 @@
 unit changelist;
 
-{
-changelist is a helper class for the hexview
-it keeps a list of entries containing lastvalue and timestamp of the last time it changed
-}
 
 {$mode delphi}
 
@@ -25,7 +21,7 @@ type TChangeList=class
     lastaddress: ptrUint;
     list: array of record
       value: string;
-      LastChange: dword; //tickcount of the last time it was changed
+      LastChange: dword;
     end;
     procedure SetValue(i: integer; value: string);
     function GetValue(i: integer): string;
@@ -76,9 +72,8 @@ begin
 end;
 
 procedure TChangeList.Initialize(address: ptrUint; size: integer);
-{
-sets the size of the list, returns true if a Clear might be needed
-}
+
+
 var i: integer;
 begin
   if size>0 then

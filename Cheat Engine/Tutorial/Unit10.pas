@@ -1,5 +1,5 @@
 unit Unit10;
-{Shared code tutorial}
+
 
 {$MODE Delphi}
 
@@ -26,7 +26,6 @@ type
 
 type
 
-  { TForm10 }
 
   TForm10 = class(TForm8)
     Button3: TButton;
@@ -61,13 +60,13 @@ type
     procedure FormCreate(Sender: TObject);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
     p1, p2, p3,p4: TPlayer;
     {$ifdef windows}
     procedure  LaunchGraphicalTut;
     {$endif}
   public
-    { Public declarations }
+
   end;
 
 var
@@ -147,7 +146,7 @@ begin
 
   if fileexists(nexttut) then
   begin
-    //launch the graphical tutorial
+
 
     ShellExecute(0, PChar('open'), PChar(nexttut),PChar(''), PChar(extractfilepath(nexttut)), SW_SHOW);
     ExitProcess(0);
@@ -162,7 +161,7 @@ begin
 
     if fileexists(nexttut) then
     begin
-      //launch the graphical tutorial
+
       ShellExecute(0, PChar('open'), PChar(nexttut),PChar(''), PChar(extractfilepath(nexttut)), SW_SHOW);
       ExitProcess(0);
     end;
@@ -188,13 +187,12 @@ procedure TForm10.Button1Click(Sender: TObject);
 begin
 
 
-
 end;
 
 procedure TForm10.Button3Click(Sender: TObject);
 var z: pchar;
 begin
-  //memoryleak on purpose
+
   p1:=TPlayer.Create;
   p1.name:='Dave';
   p1.health:=100;
@@ -304,7 +302,7 @@ end;
 procedure TForm10.FormCreate(Sender: TObject);
 begin
 
-      //31337157
+
   caption:=altnamer(caption);
   memo1.lines.text:=altnamer(rsTutorialStep9);
   memo1.Lines.Insert(0, Format(rsStep9SharedCodePW, [inttostr(313)+inttostr(37157)]));

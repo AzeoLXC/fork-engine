@@ -11,7 +11,7 @@ uses
 type TUDSEnum=record
   address: ptrUint;
   allocsize: dword;
-  addressstring: pchar; //points to the string
+  addressstring: pchar;
   doNotSave: boolean;
 end;
 
@@ -39,17 +39,12 @@ type
     address: ptrUint;
     addressstring: string;
 
-    allocsize: dword; //if it is a global alloc, allocsize>0
-    processid: dword; //the processid this memory was allocated to (in case of processswitches)
-    doNotSave: boolean; //if true this will cause this entry to not be saved when the user saves the table
+    allocsize: dword;
+    processid: dword;
+    doNotSave: boolean;
   end;
 
   TUserdefinedSymbolsList=array of TUserdefinedsymbol;
-
-
-
-
-
 
 
 type TModuleInfo=record
@@ -59,10 +54,10 @@ type TModuleInfo=record
   baseaddress: ptrUint;
   basesize: dword;
   is64bitmodule: boolean;
-  symbolsLoaded: boolean; //true if the api symbols have been handled
+  symbolsLoaded: boolean;
   hasStructInfo: boolean;
   databaseModuleID: dword;
-  elfpart: integer; //for network module list.  if elfpart is not 0, it's not the base so no need for symbols
+  elfpart: integer;
   elffileoffset: dword;
   sections: array of record
     name: string;

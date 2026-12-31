@@ -1,6 +1,5 @@
 unit frmCR3SwitcherUnit;
 
-//for runtime switching between CR3 targets
 
 {$mode delphi}
 
@@ -12,7 +11,6 @@ uses
 
 type
 
-  { TfrmCR3Switcher }
 
   TfrmCR3Switcher = class(TForm)
     btnSetCR3: TButton;
@@ -39,7 +37,6 @@ type
 
 implementation
 
-{ TfrmCR3Switcher }
 
 uses CEFuncProc, vmxfunctions;
 
@@ -81,7 +78,7 @@ begin
   fcr3:=newcr3;
   fOnCR3Change(self);
 
-  //add to the list if not there already, and if it is, bring to the top
+
   addCR3ToList(newcr3);
 end;
 

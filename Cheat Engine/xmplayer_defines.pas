@@ -5,7 +5,7 @@ unit xmplayer_defines;
 interface
 
 uses
-  Classes, SysUtils; 
+  Classes, SysUtils;
 
 
 const XMPLAYER_PLAYXM = 0;

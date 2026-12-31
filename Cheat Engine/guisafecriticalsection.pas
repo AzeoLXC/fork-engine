@@ -1,12 +1,5 @@
 unit guisafecriticalsection;
 
-{
-This critical section implementation allows synchronize events to be fired from
-inside a thread while it has a lock
-
-Of course, do keep on the lookout that watching that the synchronize routines
-don't acquire a lock themselves.
-}
 
 {$mode DELPHI}
 
@@ -45,7 +38,7 @@ begin
   if haslock and (currentThreadID = lockedthreadid) then
   begin
     Inc(lockcount);
-    exit; //same thread called it
+    exit;
   end;
 
   deadlockprevention:=0;
@@ -53,7 +46,7 @@ begin
 
   if getcurrentthreadid = MainThreadID then
   begin
-   // if maxtimeout=INFINITE then maxtimeout:=10000; //10 seconds max for the main gui
+
     maxtimeout:=maxtimeout div 10;
 
     while (e.WaitFor(10) = wrTimeout) do

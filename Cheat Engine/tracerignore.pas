@@ -31,11 +31,11 @@ var
   donottrace: tstringlist;
   mi: tmoduleinfo;
 begin
-  //parse the donottrace.txt file and find the range
+
   setlength(ignoredtracerregions, 0);
 
   s:=cheatenginedir+'donottrace.txt';
-  if FileExists(s) then //if the list exists
+  if FileExists(s) then
   begin
     donottrace:=tstringlist.create;
 
@@ -57,7 +57,7 @@ begin
         begin
           if symhandler.getmodulebyname(donottrace[i], mi) then
           begin
-            //found it
+
             setlength(ignoredtracerregions, length(ignoredtracerregions)+1);
             ignoredtracerregions[length(ignoredtracerregions)-1].start:=mi.baseaddress;
             ignoredtracerregions[length(ignoredtracerregions)-1].stop:=mi.baseaddress+mi.basesize;
@@ -66,7 +66,7 @@ begin
         end;
       end;
     except
-      //don't care if file can't be loaded anyhow
+
     end;
   end;
 
@@ -80,7 +80,6 @@ begin
     if InRangeX(address, ignoredtracerregions[i].start, ignoredtracerregions[i].stop) then
       exit(true);
 end;
-
 
 
 initialization

@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmRescanPointer }
 
   TfrmRescanPointer = class(TForm)
     Button1: TButton;
@@ -68,8 +67,6 @@ type
     procedure rbFindAddressClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
-
 
 
     startoffsets: TComponentList;
@@ -78,7 +75,6 @@ type
     btnAddEndOffset, btnRemoveEndOffset: TButton;
     btnAddStartOffset, btnRemoveStartOffset: Tbutton;
     lblInfoFirstOffset, lblInfoLastOffset: TLabel;
-
 
 
     fdelay: integer;
@@ -96,7 +92,7 @@ type
     procedure btnAddEndOffsetClick(sender: TObject);
     procedure btnRemoveEndOffsetClick(sender: TObject);
   public
-    { Public declarations }
+
     resolvediplist: array of THostAddr;
     distributedport: integer;
     canceled: boolean;
@@ -165,7 +161,6 @@ begin
 end;
 
 
-
 procedure TfrmRescanPointer.cbLuaFilterChange(Sender: TObject);
 begin
   edtRescanFunction.enabled:=cbLuaFilter.checked;
@@ -178,7 +173,7 @@ var
   r: THostResolver;
   luavm: PLua_state;
 begin
-  //evaluate the given offsets and range
+
   luavm:=GetLuaState;
 
   fDelay:=strtoint(edtDelay.Text);
@@ -228,7 +223,7 @@ begin
 
   if cbLuaFilter.checked then
   begin
-    //check that the filter function is defined
+
     lua_getglobal(LuaVM, pchar(edtRescanFunction.Text));
     try
       if not lua_isfunction(Luavm,-1) then
@@ -258,7 +253,7 @@ var
 begin
   reg:=TRegistry.create;
   try
-    if MultilineInputQuery(rsRPIpList,rsRPEnterTheIpAddressesToNotifyExplicitly, iplist) then  //save the new ip list
+    if MultilineInputQuery(rsRPIpList,rsRPEnterTheIpAddressesToNotifyExplicitly, iplist) then
     begin
       Reg.RootKey := HKEY_CURRENT_USER;
       if Reg.OpenKey('\Software\'+strCheatEngine,true) then
@@ -275,7 +270,7 @@ var e: Tedit;
 begin
   if cbMustendWithSpecificOffsets.checked then
   begin
-    //create the first offset block
+
     endoffsets:=TComponentList.create;
     endoffsets.OwnsObjects:=true;
 
@@ -338,7 +333,7 @@ begin
   end
   else
   begin
-    //delete all end offsets
+
     if btnAddendOffset<>nil then
       btnAddendOffset.visible:=false;
 
@@ -362,7 +357,6 @@ begin
   begin
 
 
-    //create the first offset block
     startoffsets:=TComponentList.create;
     startoffsets.OwnsObjects:=true;
 
@@ -430,7 +424,7 @@ begin
   begin
     cbMustEndWithSpecificOffsets.AnchorSideTop.Control:=cbMustStartWithSpecificOffsets;
 
-    //delete all start offsets
+
     if btnAddStartOffset<>nil then
       btnAddStartOffset.visible:=false;
 
@@ -493,9 +487,9 @@ begin
     rbFindValue.enabled:=false;
     rbFindAddress.Checked:=true;
     cbRepeat.Checked:=false;
-    cbRepeat.Enabled:=false; //really no use rescanning an never changing static pointermap
-    //cbNoValueCheck.Checked:=false;
-    //cbNoValueCheck.Enabled:=false;
+    cbRepeat.Enabled:=false;
+
+
     cbDelay.checked:=false;
     cbDelay.enabled:=false;
   end
@@ -503,7 +497,7 @@ begin
   begin
     rbFindValue.enabled:=true;
     cbRepeat.Enabled:=true;
-    //cbNoValueCheck.Enabled:=true;
+
     cbDelay.enabled:=true;
   end;
 end;
@@ -554,73 +548,14 @@ begin
 end;
 
 procedure TfrmRescanPointer.updatePositions;
-{
-Updates the pnlButtons panel position and adjusts the form height
-}
+
+
 var e: Tedit;
   i: integer;
   nextstart: integer;
 begin
-  //DoAutoSize;
-  {
-  e:=nil;
-  if cbMustStartWithSpecificOffsets.Checked then
-  begin
-    nextstart:=cbMustStartWithSpecificOffsets.top+cbMustStartWithSpecificOffsets.height+3;
-    for i:=0 to startoffsets.count-1 do
-    begin
-      e:=tedit(startoffsets[i]);
-      e.top:=nextstart;
 
-      nextstart:=nextstart+e.height+3;
-    end;
 
-    if startoffsets.count=1 then lblInfoFirstOffset.visible:=false
-    else
-    begin
-      lblInfoFirstOffset.visible:=true;
-      lblInfoFirstOffset.top:=tedit(startoffsets[0]).top+4;
-    end;
-
-    btnAddStartOffset.Top:=e.top;
-    btnRemoveStartOffset.top:=e.Top;
-
-    //set the position of the Start buttons
-    cbMustEndWithSpecificOffsets.Top:=btnAddStartOffset.top+btnAddStartOffset.height+5
-  end
-  else
-    cbMustEndWithSpecificOffsets.Top:=cbMustStartWithSpecificOffsets.Top+cbMustStartWithSpecificOffsets.height+5;
-
-  if cbMustEndWithSpecificOffsets.checked then
-  begin
-    nextstart:=cbMustEndWithSpecificOffsets.top+cbMustEndWithSpecificOffsets.Height+3;
-
-    btnAddEndOffset.top:=nextstart;
-    btnRemoveEndOffset.top:=nextstart;
-
-    for i:=0 to endoffsets.count-1 do
-    begin
-      e:=tedit(endoffsets[i]);
-      e.top:=nextstart;
-
-      nextstart:=nextstart+e.height+3;
-    end;
-
-    if endoffsets.count=1 then lblInfoLastOffset.visible:=false
-    else
-    begin
-      lblInfoLastOffset.visible:=true;
-      lblInfoLastOffset.top:=tedit(endoffsets[endoffsets.count-1]).top+4;
-    end;
-
-    pnlButtons.top:=nextstart;
-  end
-  else
-  begin
-    pnlButtons.top:=cbMustEndWithSpecificOffsets.top+cbMustEndWithSpecificOffsets.height+4;
-  end;
-
-  clientheight:=pnlbuttons.top+pnlButtons.height;  }
 end;
 
 procedure TfrmRescanPointer.btnAddStartOffsetClick(sender: TObject);
@@ -714,7 +649,7 @@ begin
   {$endif}
 
   iplist:=TStringList.create;
-  //load the ip list (if there is one)
+
 
   reg:=tregistry.create;
   try

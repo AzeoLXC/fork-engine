@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmDBVMWatchConfig }
 
   TfrmDBVMWatchConfig = class(TForm)
     btnOK: TButton;
@@ -37,7 +36,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure lblPhysicalAddressClick(Sender: TObject);
   private
-    { private declarations }
+
     fAddress: qword;
     fPhysicalAddress: qword;
     procedure setAddress(a: qword);
@@ -56,7 +55,7 @@ type
     property Options: DWORD read getOptions write setOptions;
     property LockPage: boolean read getLockPage write setLockPage;
     property MaxEntries: integer read getMaxEntries write setMaxEntries;
-    { public declarations }
+
   end;
 
   TfrmDBVMExecuteWatchConfig=class(TfrmDBVMWatchConfig);
@@ -154,7 +153,7 @@ procedure TfrmDBVMWatchConfig.FormCreate(Sender: TObject);
 var
   reg: Tregistry;
 begin
-  //load default options
+
   reg:=TRegistry.create;
   try
     Reg.RootKey := HKEY_CURRENT_USER;
@@ -182,7 +181,7 @@ var
   reg: tregistry;
   max: integer;
 begin
-  //save default options
+
   reg:=TRegistry.create;
   try
     Reg.RootKey := HKEY_CURRENT_USER;

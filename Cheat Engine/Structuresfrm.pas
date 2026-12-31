@@ -1,24 +1,6 @@
 unit Structuresfrm;
 
 
-{      O
-      OB
-     OBS
-    OBSO
-   OBSOL
-  OBSOLE
- OBSOLET
-OBSOLETE
-BSOLETE
-SOLETE
-OLETE
-LETE
-ETE
-TE
-E
-
-}
-
 {$MODE Delphi}
 
 interface
@@ -75,6 +57,4 @@ implementation
 
 
 end.
-
-
 

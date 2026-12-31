@@ -55,7 +55,7 @@ type
     tryaddress: ptruint;
     exceptionaddress: ptruint;
     {$ifdef onebytejumps}
-    entrytype: ptruint; //0=exception, 1=rip change
+    entrytype: ptruint;
     {$endif}
   end;
   TAAExceptionList=array of TAAExceptionListEntry;
@@ -129,7 +129,7 @@ begin
   for i:=0 to length(exceptionlist)-1 do
     if (exceptionlist[i].tryaddress=rip) and (exceptionlist[i].entrytype=1) then
     begin
-      //just update the destination
+
       exceptionlist[i].tryaddress:=rip;
       exceptionlist[i].exceptionaddress:=newrip;
       exceptionlist[i].entrytype:=1;
@@ -163,7 +163,6 @@ end;
 {$endif}
 
 
-
 procedure AutoAssemblerExceptionHandlerApplyChanges;
 var
   params32: record
@@ -187,7 +186,7 @@ var
   x: ptruint;
   y: dword;
 begin
-  //setList
+
   InitializeAutoAssemblerExceptionHandler;
 
   {$ifdef windows}
@@ -248,12 +247,12 @@ begin
   if waitforsingleobject(th,5000)<>WAIT_OBJECT_0 then
     raise exception.create('Failure to set the exception list. Thread error');
 
-  //free the old list if there was one
+
   if oldlist<>0 then
     VirtualFreeEx(processhandle, pointer(oldlist), 0, MEM_RELEASE);
 
-  //and the parameters
-  VirtualFreeEx(processhandle, params, 0, MEM_RELEASE); //(not the list, on purpose)
+
+  VirtualFreeEx(processhandle, params, 0, MEM_RELEASE);
   {$endif}
 end;
 
@@ -271,7 +270,7 @@ var
 
 begin
   {$ifdef windows}
-  //check if CEAAExceptionHandler is already defined, and if not, define it here
+
 
   ehallocated:=false;
 
@@ -298,7 +297,7 @@ begin
     init.add('registersymbol(exceptioncount)');
     init.add('registersymbol(exceptionhandler)');
     init.add('registersymbol(vehid)');
-    init.add('alloc(MREW,8)');    //todo: in XP use Critical section instead
+    init.add('alloc(MREW,8)');
     init.add('alloc(exceptioncount,4)');
     init.add('alloc(debugnr,4)');
     init.add('alloc(vehid,8)');
@@ -313,7 +312,7 @@ begin
     init.add('label(ExceptionHandler_exit)');
     init.add('');
     init.add('Signature:');
-    init.add('db ''AAEH'''); //signature
+    init.add('db ''AAEH''');
     init.add('');
     init.add('MREW:');
     init.add('dq 0');
@@ -322,7 +321,7 @@ begin
     init.add('dq 0');
 
 
-    init.add('ListSize:'); //number of entries in the list
+    init.add('ListSize:');
     init.add('dd 0');
 
     init.add('SetList:');
@@ -331,21 +330,14 @@ begin
 
       init.add('sub rsp,28');
 
-      //rsp=to call scratch space 1
-      //rsp+8=to call scratch space 2
-      //rsp+10=to call scratch space 3
-      //rsp+18=to call scratch space 4
-      //rsp+20=alignment
 
-      //rsp+28=return address
-      //rsp+30=local scratchspace 1 (params)
       init.add('mov [rsp+30],rcx');
       init.add('mov rcx,MREW');
       init.add('call AcquireSRWLockExclusive');
 
       init.add('mov rax,[rsp+30]');
-      init.add('mov r8,[rax]'); //list
-      init.add('mov r9,[rax+8]'); //listsize
+      init.add('mov r8,[rax]');
+      init.add('mov r9,[rax+8]');
 
       init.add('mov [List],r8');
       init.add('mov [ListSize],r9');
@@ -364,8 +356,8 @@ begin
       init.add('call AcquireSRWLockExclusive');
 
       init.add('mov eax,[ebp+8]');
-      init.add('mov ebx,[eax]');   //list
-      init.add('mov ecx,[eax+4]'); //listsize
+      init.add('mov ebx,[eax]');
+      init.add('mov ecx,[eax+4]');
 
       init.add('mov [List],ebx');
       init.add('mov [ListSize],ecx');
@@ -380,16 +372,8 @@ begin
     if processhandler.is64bit then
     begin
       init.add('sub rsp,28');
-      //free to edit: RCX, RDX, R8, R9, R10, R11
 
-      //rsp=to call scratch space 1
-      //rsp+8=to call scratch space 2
-      //rsp+10=to call scratch space 3
-      //rsp+18=to call scratch space 4
-      //rsp+20=alignment
 
-      //rsp+28=return address
-      //rsp+30=local scratchspace 1 (ExceptionInfo)
       init.add('mov [rsp+30],rcx');
 
       init.add('mov rcx,MREW');
@@ -398,24 +382,24 @@ begin
       init.add('cmp [List],0');
       init.add('je ExceptionHandler_exit');
 
-      init.add('mov rax,[rsp+30]');  //rax=ExceptionInfo pointer
-      init.add('mov rax,[rax+8]');  //rax=ContextRecord
-      init.add('lea rax,[rax+f8]');  //rax points to RIP
+      init.add('mov rax,[rsp+30]');
+      init.add('mov rax,[rax+8]');
+      init.add('lea rax,[rax+f8]');
 
       init.add('mov r8,[List]');
       init.add('mov rcx,[ListSize]');
 
       init.add('next:');
 
-      init.add('mov r9,[r8]');  //try address
-      init.add('mov r10,[r8+8]');  //except address/new rip
+      init.add('mov r9,[r8]');
+      init.add('mov r10,[r8+8]');
 
 
       {$ifdef onebytejumps}
       init.add('cmp dword [r8+10],1');
       init.add('jne exceptionhandlerentry');
 
-      //change rip entry
+
       init.add('cmp [rax],r9');
       init.add('je match');
 
@@ -423,10 +407,10 @@ begin
       {$endif}
 
       init.add('cmp [rax],r9');
-      init.add('jb nomatch');  //if before the try instruction, it's not a match
+      init.add('jb nomatch');
 
       init.add('cmp [rax],r10');
-      init.add('jb match'); //if after try, but before except, then it is match
+      init.add('jb match');
 
       init.add('nomatch:');
 
@@ -437,62 +421,57 @@ begin
       {$endif}
       init.add('loop next');
 
-      init.add('xor rax,rax');  //end of the list and not in it
+      init.add('xor rax,rax');
       init.add('jmp ExceptionHandler_exit');
 
       init.add('match:');
-      init.add('mov [rax],r10'); //change RIP to the exception handler address (or new RIP)
+      init.add('mov [rax],r10');
       init.add('mov eax,ffffffff');
 
       init.add('ExceptionHandler_exit:');
-      init.add('mov [rsp+30],rax');  //save the return value
+      init.add('mov [rsp+30],rax');
       init.add('mov rcx,MREW');
       init.add('call ReleaseSRWLockShared');
-      init.add('mov rax,[rsp+30]');  //restore the return value
+      init.add('mov rax,[rsp+30]');
       init.add('add rsp,28');
       init.add('ret');
     end
     else
     begin
       init.add('push ebp');
-      init.add('mov ebp,esp'); //ebp+4 = return, ebp+8=ExceptionInfo
+      init.add('mov ebp,esp');
       init.add('push ebx');
       init.add('push ecx');
       init.add('push edx');
       init.add('push esi');
       init.add('push MREW');
-      init.add('call AcquireSRWLockShared'); //read lock
+      init.add('call AcquireSRWLockShared');
 
-      init.add('cmp [List],0');   //check if it's an empty list
+      init.add('cmp [List],0');
       init.add('je ExceptionHandler_exit');
 
-      //check that the EIP/RIP falls within a known region
-      //if so, change rip to go to that region
-      //if not, continue searching
 
       init.add('mov eax,[ebp+8]');
 
-      //[eax+0]=ExceptionRecord
-      //[eax+4]=ContextRecord
+
       init.add('mov eax,[eax+4]');
 
 
-      //[eax+b8]=eip
       init.add('lea eax,[eax+b8]');
-      //now check if this eip(stoed in eax) is in the list
+
       init.add('mov esi,[List]');
       init.add('mov ecx,[ListSize]');
 
 
       init.add('next:');
-      init.add('mov ebx,[esi]'); //try address
-      init.add('mov edx,[esi+4]'); //except address
+      init.add('mov ebx,[esi]');
+      init.add('mov edx,[esi+4]');
 
       {$ifdef onebytejumps}
       init.add('cmp dword [esi+8],1');
       init.add('jne exceptionhandlerentry');
 
-      //change rip entry
+
       init.add('cmp [eax],ebx');
       init.add('je match');
 
@@ -512,18 +491,18 @@ begin
       init.add('add esi,8');
       {$endif}
       init.add('loop next');
-      init.add('mov eax,0'); //not in the list, continue unhandled
+      init.add('mov eax,0');
       init.add('jmp ExceptionHandler_exit');
 
       init.add('match:');
-      init.add('mov [eax],edx'); //change eip to the exception handler
-      init.add('mov eax,ffffffff'); //continue execution
+      init.add('mov [eax],edx');
+      init.add('mov eax,ffffffff');
 
       init.add('ExceptionHandler_exit:');
-      init.add('push eax');  //store the return value
+      init.add('push eax');
       init.add('push MREW');
-      init.add('call ReleaseSRWLockShared'); //read lock release
-      init.add('pop eax'); //restore the return value
+      init.add('call ReleaseSRWLockShared');
+      init.add('pop eax');
 
       init.add('pop esi');
       init.add('pop edx');
@@ -534,7 +513,7 @@ begin
       init.add('ret 4');
     end;
 
-    //addvectoredexceptionhandler
+
     init.add('registereh:');
     if processhandler.is64bit then
     begin
@@ -557,7 +536,7 @@ begin
 
     init.add('createthreadandwait(registereh)');
 
-    //Clipboard.AsText:=init.text;
+
     disableinfo:=TDisableInfo.create;
 
     try

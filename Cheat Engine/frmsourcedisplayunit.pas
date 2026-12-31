@@ -14,7 +14,6 @@ uses
 
 type
 
-  { TfrmSourceDisplay }
 
   TfrmSourceDisplay = class(TForm)
     itInfo: TIdleTimer;
@@ -64,16 +63,16 @@ type
 
     d: TDisassembler;
     stepIntoThread: TDebugThreadHandler;
-    stepIntoCountdown: integer; //counter to make sure it doesn't step too long (15 instructions max)
+    stepIntoCountdown: integer;
 
     function StepIntoHandler(sender: TDebugThreadHandler; bp: PBreakpoint): boolean;
   public
-    function updateMarks:boolean; //returns true if the current breakpoint matches a line in this source
+    function updateMarks:boolean;
   end;
 
-  function getSourceViewForm(lni: PLineNumberInfo): TfrmSourceDisplay;   //creates or shows an existing sourcedisplay form
+  function getSourceViewForm(lni: PLineNumberInfo): TfrmSourceDisplay;
 
-  procedure ApplySourceCodeDebugUpdate; //called by memoryview when a breakpoint is triggered and causes a break
+  procedure ApplySourceCodeDebugUpdate;
 
 implementation
 
@@ -81,9 +80,8 @@ uses maps, debughelper, cedebugger, CEFuncProc, SynHighlighterAA,
   debuggertypedefinitions, sourcecodehandler, ProcessHandlerUnit, byteinterpreter,
   commonTypeDefs, NewKernelHandler, globals;
 
-{ TfrmSourceDisplay }
 
-var sourceDisplayForms: TMap;  //searchable by sourcefile strings object
+var sourceDisplayForms: TMap;
 
 function getSourceViewForm(lni: PLineNumberInfo): TfrmSourceDisplay;
 var
@@ -97,17 +95,17 @@ begin
 
   if sourcedisplayforms.GetData(ptruint(lni^.sourcefile), result)=false then
   begin
-    //create a new form
+
     result:=TfrmSourceDisplay.Create(Application);
     sourceDisplayForms.Add(lni^.sourcefile, result);
 
-    //load the source
+
     result.seSource.Lines.Assign(lni^.sourcefile);
     result.Tag:=ptruint(lni^.sourcefile);
 
     result.updateMarks;
 
-    //the sourcefilename is in the first line of sourcecode
+
     sc:=tstringlist.create;
     sc.text:=lni^.sourcecode;
     result.caption:=sc[0].Split([':'])[0];
@@ -166,7 +164,7 @@ var
   a: ptruint;
   hasrip: boolean;
 begin
-  //mark the lines with addresses and breakpoints
+
   result:=false;
 
   for i:=0 to seSource.Lines.Count-1 do
@@ -195,7 +193,7 @@ begin
 
       if (debuggerthread<>nil) and (debuggerthread.isBreakpoint(a)<>nil) then
       begin
-        //2(bp, no rip), or 3(bp, rip)
+
         if hasrip=false then
           mark.ImageIndex:=2
         else
@@ -203,7 +201,7 @@ begin
       end
       else
       begin
-        //0(no rip) or 1(rip)
+
         if hasrip=false then
           mark.ImageIndex:=0
         else
@@ -247,20 +245,20 @@ begin
   itinfo.free;
   itinfo:=nil;
 
-  if sourceDisplayForms<>nil then //delete this form from the map
+  if sourceDisplayForms<>nil then
     sourceDisplayForms.Delete(tag);
 
   if d<>nil then
     freeandnil(d);
 
-  if stepIntoThread<>nil then //it still has an onhandlebreak set
+  if stepIntoThread<>nil then
   begin
-    //first make sure that the stepIntoThread is still alive
+
     if debuggerthread<>nil then
     begin
       l:=debuggerthread.lockThreadlist;
 
-      if l.IndexOf(stepIntoThread)<>-1 then //still alive
+      if l.IndexOf(stepIntoThread)<>-1 then
         stepIntoThread.OnHandleBreakAsync:=nil;
 
       debuggerthread.unlockThreadlist;
@@ -298,14 +296,12 @@ var
   r: trect;
 
 begin
-  //get the token under the mouse cursor and look it up
+
   itInfo.Enabled:=false;
   itInfo.AutoEnabled:=false;
 
   if hintwindow<>nil then
     hintwindow.hide;
-
-  //if not Active then exit;
 
 
   str:='';
@@ -316,7 +312,7 @@ begin
   if (p2.x<0) or (p2.x>sesource.ClientWidth) or
      (p2.y<0) or (p2.y>sesource.ClientWidth) then exit;
 
-  if p2.x<seSource.Gutter.Width then exit; //gutter stuff
+  if p2.x<seSource.Gutter.Width then exit;
 
   p3:=seSource.PixelsToLogicalPos(p2);
 
@@ -357,10 +353,10 @@ begin
           value:='';
 
           case varinfo.vartype of
-            1: value:=readAndParseAddress(address, vtDword,nil,false,true); //integer
-            2: value:=readAndParseAddress(address,vtByte, nil,false,true); //char
+            1: value:=readAndParseAddress(address, vtDword,nil,false,true);
+            2: value:=readAndParseAddress(address,vtByte, nil,false,true);
             {$ifdef windows}
-            3: value:=readAndParseAddress(address,vtDword, nil,false,true); //long.  4 byte on PE, 8 byte on elf when in 64-bit.
+            3: value:=readAndParseAddress(address,vtDword, nil,false,true);
             {$else}
             3:
               if processhandler.is64Bit then
@@ -368,9 +364,9 @@ begin
               else
                 value:=readAndParseAddress(address, vtDword, nil,false,true);
             {$endif}
-            4: value:=readAndParseAddress(address, vtDword,nil,false,false); //unsigned integer
+            4: value:=readAndParseAddress(address, vtDword,nil,false,false);
             {$ifdef windows}
-            5: value:=readAndParseAddress(address,vtDword, nil,false,false); //long unsigned
+            5: value:=readAndParseAddress(address,vtDword, nil,false,false);
             {$else}
             5:
               if processhandler.is64Bit then
@@ -378,18 +374,18 @@ begin
               else
                 value:=readAndParseAddress(address, vtDword, nil,false,false);
             {$endif}
-            6,8: value:=readAndParseAddress(address,vtQword, nil,false,true); //int64
-            7,9: value:=readAndParseAddress(address,vtQword, nil,false,false); //uint64
-            10: value:=readAndParseAddress(address,vtWord, nil,false,true); //signed word
-            11: value:=readAndParseAddress(address,vtWord, nil,false,false); //unsigned word
-            12: value:=readAndParseAddress(address,vtByte, nil,false,true); //signed byte
-            13: value:=readAndParseAddress(address,vtByte, nil,false,false); //unsigned byte
-            14,17: value:=readAndParseAddress(address,vtSingle, nil,false,false); //float
-            15,18: value:=readAndParseAddress(address,vtDouble, nil,false,false); //double
-            16: value:=readAndParseAddress(address,vtDouble, nil,false,false); //meh
+            6,8: value:=readAndParseAddress(address,vtQword, nil,false,true);
+            7,9: value:=readAndParseAddress(address,vtQword, nil,false,false);
+            10: value:=readAndParseAddress(address,vtWord, nil,false,true);
+            11: value:=readAndParseAddress(address,vtWord, nil,false,false);
+            12: value:=readAndParseAddress(address,vtByte, nil,false,true);
+            13: value:=readAndParseAddress(address,vtByte, nil,false,false);
+            14,17: value:=readAndParseAddress(address,vtSingle, nil,false,false);
+            15,18: value:=readAndParseAddress(address,vtDouble, nil,false,false);
+            16: value:=readAndParseAddress(address,vtDouble, nil,false,false);
 
-            25: value:=readAndParseAddress(address,vtByte, nil,false,false); //unsigned char
-            26: value:=readAndParseAddress(address,vtByte, nil,false,false); //bool
+            25: value:=readAndParseAddress(address,vtByte, nil,false,false);
+            26: value:=readAndParseAddress(address,vtByte, nil,false,false);
             27: value:='<void>';
           end;
 
@@ -401,9 +397,9 @@ begin
     end
     else
     begin
-      address:=ptruint(seSource.Lines.Objects[ln]); //get basic info like the offset and type
+      address:=ptruint(seSource.Lines.Objects[ln]);
 
-      if address=0 then //look around
+      if address=0 then
       begin
         i:=1;
         while i<25 do
@@ -431,7 +427,7 @@ begin
 
       if SourceCodeInfo.getVariableInfo(token, address, varinfo) then
       begin
-        //show basic info
+
         if varinfo.offset<0 then
           offsettext:='-'+IntToHex(-varinfo.offset,2)
         else
@@ -463,7 +459,6 @@ begin
     end;
 
   end;
-
 
 
 end;
@@ -498,7 +493,7 @@ begin
   begin
     if mark.ImageIndex in [0,1] then
     begin
-      //set breakpoint
+
       try
         if startdebuggerifneeded(true) then
         begin
@@ -513,7 +508,7 @@ begin
     end
     else
     begin
-      //remove breakpoint
+
       if DebuggerThread<>nil then
       begin
         debuggerthread.lockbplist;
@@ -579,18 +574,18 @@ var a: ptruint;
 begin
   if stepintocountdown>0 then
   begin
-    if bp<>nil then //nil when single stepping
+    if bp<>nil then
     begin
-      //a normal bp got hit, stop the stepping
+
       sender.OnHandleBreakAsync:=nil;
       stepIntoThread:=nil;
       stepIntoCountdown:=0;
       exit(false);
     end;
 
-    //check if this is a call or ret, if so, set the stepintocountdown to 1 and set stepFinished:=true;
+
     if d=nil then
-      d:=TDisassembler.Create; //even though this is async, it's still only 1 single thread, so this is safe
+      d:=TDisassembler.Create;
 
 
     a:=sender.context^.{$ifdef cpu64}rip{$else}eip{$endif};
@@ -598,13 +593,12 @@ begin
 
     if (sci<>nil) and (sci.getLineInfo(a)<>nil) then
     begin
-      //found a sourcecode line
+
       sender.OnHandleBreakAsync:=nil;
       stepIntoThread:=nil;
       stepIntoCountdown:=0;
-      exit(false); //do an actual break
+      exit(false);
     end;
-
 
 
     d.disassemble(a);
@@ -613,19 +607,19 @@ begin
       sender.OnHandleBreakAsync:=nil;
       stepIntoThread:=nil;
       stepIntoCountdown:=0;
-      //followed by a single step
+
     end;
 
     dec(stepIntoCountdown);
     sender.continueDebugging(co_stepinto);
-    exit(true);// handled
+    exit(true);
   end
   else
   begin
     sender.OnHandleBreakAsync:=nil;
     stepIntoThread:=nil;
     stepIntoCountdown:=0;
-    sender.continueDebugging(co_run); //screw this , abandoning this stepping session
+    sender.continueDebugging(co_run);
     exit(true);
   end;
 end;
@@ -667,7 +661,7 @@ begin
       if lni<>nil then
       begin
         linestart:=lni^.sourcefile.IndexOfObject(tobject(currentaddress));
-        if linestart=-1 then exit; //never
+        if linestart=-1 then exit;
 
         nextaddress:=0;
         for i:=linestart+1 to lni^.sourcefile.Count-1 do
@@ -676,23 +670,23 @@ begin
           if nextaddress<>0 then
           begin
             lni2:=sci.getLineInfo(nextaddress);
-            if lni2<>nil then //never
+            if lni2<>nil then
             begin
-              if lni^.functionaddress<>lni2^.functionaddress then break; //different function.  So return
+              if lni^.functionaddress<>lni2^.functionaddress then break;
 
               debuggerthread.ContinueDebugging(co_runtill, nextaddress);
               memorybrowser.OnMemoryViewerRunning;
               exit;
             end;
 
-            //still here, so not possible to do a step over
+
             break;
           end;
 
         end;
       end;
 
-      //still here, so no next address, do a step
+
       tbStepIntoClick(tbStepInto);
 
     end;
@@ -703,8 +697,6 @@ procedure TfrmSourceDisplay.tbToggleBreakpointClick(Sender: TObject);
 begin
   seSourceGutterClick(seSource,0,0,seSource.CaretY,nil);
 end;
-
-
 
 
 initialization

@@ -13,8 +13,6 @@ implementation
 
 uses byteinterpreter, commonTypeDefs, unixporthelper;
 
-//function readAndParseAddress(address: ptrUint; variableType: TVariableType; customtype: TCustomType=nil; showashexadecimal: Boolean=false; showAsSigned: boolean=false; bytesize:integer=1): string;
-
 
 function byteInterpreter_readAndParseAddressJI(PEnv: PJNIEnv; Obj: JObject; address: jlong; vtype: jint): jstring; cdecl;
 begin
@@ -36,7 +34,7 @@ begin
   result:=PEnv^.NewStringUTF(PEnv, pchar(readAndParseAddress(address, Tvariabletype(vtype),nil, showAsHexadecimal<>0, showAsSigned<>0, bytesize)));
 end;
 
-//parseStringAndWriteToAddress(String value, long address, int variabletype, boolean hexadecimal);
+
 function byteInterpreter_parseStringAndWriteToAddress(PEnv: PJNIEnv; Obj: JObject; value: jstring; address: jlong; variabletype: integer; hexadecimal: jboolean): jboolean;
 var v: string;
 begin
@@ -60,16 +58,7 @@ var jnimethods: array [0..methodcount-1] of JNINativeMethod =(
   (name: 'readAndParseAddress'; signature: '(JIZZ)Ljava/lang/String;'; fnPtr: @byteInterpreter_readAndParseAddressJIZZ),
   (name: 'readAndParseAddress'; signature: '(JIZZI)Ljava/lang/String;'; fnPtr: @byteInterpreter_readAndParseAddressJIZZI),
   (name: 'parseStringAndWriteToAddress'; signature: '(Ljava/lang/String;JIZ)Z'; fnPtr: @byteInterpreter_parseStringAndWriteToAddress)
-{
-boolean parseStringAndWriteToAddress(String value, long address, int variabletype, boolean hexadecimal);
-  String value
-  long address
-  int variabletype
-  boolean hexadecimal
 
-
-  (Ljava/lang/String;JIZ)Z
-}
 
   );
 

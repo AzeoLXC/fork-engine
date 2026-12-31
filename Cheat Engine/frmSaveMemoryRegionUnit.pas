@@ -13,7 +13,6 @@ uses
 
 type
 
-  { TfrmSaveMemoryRegion }
 
   TfrmSaveMemoryRegion = class(TForm)
     smrImageList: TImageList;
@@ -42,10 +41,10 @@ type
     procedure lbRegionsDblClick(Sender: TObject);
     procedure miClearListClick(Sender: TObject);
   private
-    { Private declarations }
+
     alreadywarned: boolean;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -140,7 +139,7 @@ begin
       if not dontinclude.checked then
       begin
         f.WriteBuffer(pchar('CHEATENGINE')^,11);
-        temp:=3; //version
+        temp:=3;
         f.WriteBuffer(temp,4);
       end;
 
@@ -194,7 +193,7 @@ begin
   end;
 
   if fromaddress>toaddress then
-  begin  //xor swap
+  begin
     fromaddress:=fromaddress xor toaddress;
     toaddress:=toaddress xor fromaddress;
     fromaddress:=fromaddress xor toaddress;

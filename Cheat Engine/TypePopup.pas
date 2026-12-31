@@ -2,7 +2,6 @@ unit TypePopup;
 
 {$MODE Delphi}
 
-  //norm
 
 interface
 
@@ -12,7 +11,6 @@ uses
 
 type
 
-  { TTypeForm }
 
   TTypeForm = class(TForm)
     bitPanel: TPanel;
@@ -57,10 +55,10 @@ type
     procedure VarTypeChange(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
     Procedure UpdateTypeForm;
   public
-    { Public declarations }
+
     nrofrecord: Integer;
     MemoryRecord: TMemoryRecord;
     procedure RefreshCustomTypes;
@@ -94,7 +92,7 @@ begin
   oldtype:=vartype.text;
 
   i:=0;
-  //first clear all custom types
+
   while i<vartype.Items.Count do
   begin
     if vartype.Items.Objects[i]<>nil then
@@ -103,18 +101,16 @@ begin
       inc(i);
   end;
 
-  //now add the custom types back
+
   for i:=0 to customtypes.Count-1 do
     vartype.Items.AddObject(TcustomType(customtypes[i]).name,customtypes[i]);
 
 
-
-  //set the selected index back if possible
   i:=vartype.Items.IndexOf(oldtype);
   if i<>-1 then
     vartype.ItemIndex:=i
   else
-    vartype.itemindex:=3; //4 byte
+    vartype.itemindex:=3;
 
   VarType.OnChange:=old;
 end;
@@ -194,7 +190,7 @@ begin
   cbHex.Enabled:=false;
   cbSigned.Enabled:=false;
 
-  // Binary
+
   if Vartype.itemindex=0 then
   begin
     bitPanel.visible:=true;
@@ -204,7 +200,7 @@ begin
     bitLengthEdit.Visible:=true;
     clientwidth:=bitPanel.left+bitPanel.Width+vartype.left;
   end
-  // String ByteArray
+
   else if vartype.itemindex in [7,8] then
   begin
     bitPanel.visible:=false;
@@ -215,7 +211,7 @@ begin
     cbCodePage.visible:=cbUnicode.Visible;
     cbHex.enabled:=vartype.itemindex=8;
   end
-  // Other Types
+
   else
   begin
     bitPanel.visible:=false;
@@ -245,7 +241,6 @@ begin
   bitl:=0;
 
   wasNotAOB:=MemoryRecord.Vartype<>vtByteArray;
-
 
 
   case Vartype.ItemIndex of
@@ -324,7 +319,7 @@ begin
   begin
     val(lengthEdit.Text,MemoryRecord.Extra.byteData.bytelength,err);
 
-    if wasNotAOB then //it wasn't an aob before, set the hexadecimal value
+    if wasNotAOB then
       MemoryRecord.showAsHex:=true;
   end;
 

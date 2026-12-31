@@ -85,7 +85,7 @@ begin
   else
   begin
     size:=length(s) div 2;
-    maxsize:=max(65536,size); //64KB or the required size if that's bigger
+    maxsize:=max(65536,size);
 
     getmem(b, maxsize);
     HexToBin(pchar(s), b, size);
@@ -97,7 +97,7 @@ begin
     m.position:=0;
     dc:=Tdecompressionstream.create(m, true);
 
-    if useascii85 then //this ce version also added a filesize (This is why I usually don't recommend using svn builds for production work. Of coure, not many people using the svn made use of the file stuff)
+    if useascii85 then
     begin
       size:=dc.ReadDWord;
       FreeMemAndNil(b);
@@ -107,7 +107,7 @@ begin
     end
     else
     begin
-      //reuse the b buffer
+
       repeat
         read:=dc.read(b^, maxsize);
         filedata.WriteBuffer(b^, read);
@@ -138,7 +138,7 @@ begin
   if donotsave then exit;
 
   outputastext:=nil;
-  //compress the file
+
   m:=tmemorystream.create;
   c:=Tcompressionstream.create(clmax, m, true);
 
@@ -147,7 +147,6 @@ begin
   c.free;
 
 
-  //convert the compressed file to an ascii85 sring
   getmem(outputastext, (m.size div 4) * 5 + 5 );
   BinToBase85(pchar(m.memory), outputastext, m.size);
 

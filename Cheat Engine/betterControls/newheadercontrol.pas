@@ -1,4 +1,4 @@
-unit newHeaderControl; //for some reason parentfont does not work
+unit newHeaderControl;
 
 {$mode objfpc}{$H+}
 
@@ -37,7 +37,7 @@ begin
     if sections.count>0 then
       r.left:=sections[sections.count-1].Right;
 
-    if r.left>clientwidth-1 then r.left:=clientwidth-1;   //for the last border
+    if r.left>clientwidth-1 then r.left:=clientwidth-1;
 
     canvas.brush.color:=colorset.TextBackground;
     canvas.pen.color:=colorset.ButtonBorderColor;
@@ -55,7 +55,7 @@ var
 begin
   if ShouldAppsUseDarkMode and darkmode then
   begin
-    //draw it myself
+
     Section := Sections[Index];
     if not Section.Visible then Exit;
 
@@ -81,7 +81,6 @@ begin
     ts.Alignment:=section.Alignment;
     ts.Layout:=tlCenter;
     canvas.TextRect(arect,arect.left+2,0,section.Text,ts);
-
 
 
   end

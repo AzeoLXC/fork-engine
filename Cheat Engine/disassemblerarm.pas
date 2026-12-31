@@ -19,12 +19,11 @@ uses  macport, classes,SysUtils, newkernelhandler, cefuncproc,LastDisassembleDat
 {$endif}
 
 
-
 const ArmConditions: array [0..15] of string=('EQ','NE','CS', 'CC', 'MI', 'PL', 'VS', 'VC', 'HI', 'LS', 'GE', 'LT', 'GT', 'LE', '','NV');
 const DataProcessingOpcodes: array [0..15] of string=('AND','EOR','SUB', 'RSB', 'ADD', 'ADC', 'SBC', 'RSC', 'TST', 'TEQ', 'CMP', 'CMN', 'ORR', 'MOV', 'BIC','MVN');
 const ArmRegisters : array [0..15] of string=      ('R0','R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','FP', 'IP', 'SP', 'LR', 'PC');
 const ArmRegistersNoName : array [0..15] of string=('R0','R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','R11','R12','R13','R14','R15');
-//const Arm64Registers : array [0..15] of string=('X0','X1','X2','X3','X4','X5','X6','X7','X8','X9','X10','X11','X12','X13','X14','X15','X16');
+
 function SignExtend(value: int32; mostSignificantBit: integer): int32;
 
 
@@ -48,14 +47,10 @@ type
     procedure CDP;
 
 
-
-
   public
     LastDisassembleData: TLastDisassembleData;
     function disassemble(var address: ptrUint): string;
   end;
-
-
 
 
 implementation
@@ -66,13 +61,12 @@ uses processhandlerunit, disassemblerarm32, disassemblerarm64;
 
 
 function SignExtend(value: int32; mostSignificantBit: integer): int32;
-{
-Signextends a given offset. mostSignificant bit defines what bit determines if it should be sign extended or not
-}
+
+
 begin
-  if (value shr mostSignificantBit)=1 then //needs to be sign extended
+  if (value shr mostSignificantBit)=1 then
   begin
-    //set bits 31 to mostSignificantBit to 1
+
     result:=value or ($fffffff shl mostSignificantBit);
   end
   else
@@ -89,7 +83,7 @@ var offset: int32;
     _condition: string;
 begin
   _condition:=condition;
-  if (opcode shr 24) and 1=1 then //Link bit set
+  if (opcode shr 24) and 1=1 then
   begin
     LastDisassembleData.opcode:='BL'+Condition;
     LastDisassembleData.iscall:=true;
@@ -180,8 +174,7 @@ begin
   _Rd:=ArmRegisters[Destination];
 
 
-  //build _op2
-  if ImmediateOperand=0 then //operand2 is a register
+  if ImmediateOperand=0 then
   begin
     shift:=Operand2 shr 4;
     rm:=operand2 and $f;
@@ -201,10 +194,9 @@ begin
     _shift:=shiftname;
 
 
-
     if shiftformat=0 then
     begin
-      shiftAmmount:=(shift shr (7-4)) and $1f;    //7-4 because the doc describes the shift field starting from bit 4
+      shiftAmmount:=(shift shr (7-4)) and $1f;
       if shiftAmmount>0 then
         _shift:=_shift+' '+inttohex(shiftammount,1)
       else
@@ -226,7 +218,7 @@ begin
   end
   else
   begin
-    //operand2 is an immediate value
+
     rotate:=Operand2 shr 8;
     imm:=Operand2 and $ff;
 
@@ -445,7 +437,7 @@ begin
   else
     _B:='';
 
-  if (W=1) and (p=0) then //w is set and p=0 (post indexed)
+  if (W=1) and (p=0) then
     _T:='T'
   else
     _T:='';
@@ -456,10 +448,10 @@ begin
 
   if i=0 then
   begin
-    //offset is an immediate value
-    if Rn=15 then //pc
+
+    if Rn=15 then
     begin
-      if u=0 then //decrease
+      if u=0 then
         _address:='['+inttohex(dword(LastDisassembleData.address-offset+8),8)+']'
       else
         _address:='['+inttohex(dword(LastDisassembleData.address+offset+8),8)+']'
@@ -475,7 +467,7 @@ begin
   end
   else
   begin
-    //offset is a register
+
     Rm:=offset and $f;
     Shift:=offset shr 4;
 
@@ -504,9 +496,9 @@ begin
       _shift:=', '+_Rm;
     end;
 
-    if p=0 then //post index
+    if p=0 then
       _address:='['+_Rn+']'+_shift
-    else //preindexed
+    else
       _address:='['+_Rn+_shift+']';
   end;
 
@@ -539,7 +531,6 @@ var
 
   i: integer;
   rcount: integer;
-
 
 
 begin
@@ -731,7 +722,6 @@ begin
   end;
 
 
-
   opc1:=(opcode shr 20) and $f;
   opc2:=(opcode shr 16) and $f;
   opc3:=(opcode shr 6) and 3;
@@ -785,7 +775,7 @@ begin
 
     11,15, 27, 31:
     begin
-      //other:
+
       exit;
 
     end;
@@ -796,7 +786,7 @@ begin
   else
     LastDisassembleData.opcode:=LastDisassembleData.opcode+condition+'.F64';
 
-  if lastdisassembledata.Disassembler=dcThumb then  //undo the wordswap
+  if lastdisassembledata.Disassembler=dcThumb then
   begin
     opcode:=(opcode shr 16) or (opcode shl 16);
     pdword(@lastdisassembledata.Bytes[0])^:=opcode;
@@ -819,12 +809,12 @@ var
   _expression1,_expression2: string;
 begin
 
-  CP_Opc:=(opcode shr 20) and $f;       //
-  CRd:=(opcode shr 12) and $f;    //
-  CRn:=(opcode shr 16) and $f;      //
-  CRm:=opcode and $f;               //
+  CP_Opc:=(opcode shr 20) and $f;
+  CRd:=(opcode shr 12) and $f;
+  CRn:=(opcode shr 16) and $f;
+  CRm:=opcode and $f;
   CPn:=(opcode shr 8) and $f;
-  CP:=(opcode shr 5) and $7;  //
+  CP:=(opcode shr 5) and $7;
 
   if (CPn in [10,11]) and ((opcode and $10)=$10) then
   begin
@@ -845,10 +835,6 @@ begin
   _cn:='c'+inttostr(CRn);
   _cm:='c'+inttostr(CRm);
 
-
-
-
-  //CDP{cond} p#,<expression1>,cd,cn,cm{,<expression2>}
 
   LastDisassembleData.opcode:='CDP'+Condition;
   LastDisassembleData.parameters:=_pn+','+_expression1+','+_cd+','+_cn+','+_cm+_expression2;
@@ -897,7 +883,7 @@ begin
     0: _datatype:=_datatype+'8';
     1: _datatype:=_datatype+'16';
     2: _datatype:=_datatype+'32';
-    3: _datatype:=_datatype+'64'; //?
+    3: _datatype:=_datatype+'64';
   end;
 
 
@@ -1204,7 +1190,7 @@ begin
 
   _type:='';
 
-  //size:
+
   size:=8;
   if (limm3 and 1)=1 then size:=8 else
   if (limm3 and 2)=2 then size:=16 else
@@ -1215,7 +1201,7 @@ begin
 
   _size:=inttostr(size);
 
-  //imm:
+
   if a in [0,1,2,3,4] then
   begin
     if size=32 then size:=64;
@@ -1233,7 +1219,6 @@ begin
   end;
 
 
-  //_type:
   if u=0 then _type:='S' else _type:='U';
 
 
@@ -1243,7 +1228,6 @@ begin
     LastDisassembleData.parameters:='Q'+inttostr(vd)+', Q'+inttostr(vm)+', '+inttohex(imm,1);
 
 
-  //instruction:
   case A of
     0: LastDisassembleData.opcode:='VSHR'+_type+_size;
     1: LastDisassembleData.opcode:='VSRA'+_type+_size;
@@ -1339,7 +1323,6 @@ begin
   end;
 
 
-
 end;
 
 procedure ASIMD_3Reg_DL(var LastDisassembleData: TLastDisassembleData);
@@ -1380,7 +1363,7 @@ begin
     0: _datatype:=_datatype+'8';
     1: _datatype:=_datatype+'16';
     2: _datatype:=_datatype+'32';
-    3: _datatype:=_datatype+'64'; //?
+    3: _datatype:=_datatype+'64';
   end;
 
   LastDisassembleData.parameters:='.'+_datatype+' '+'Q'+inttostr(vd)+', D'+inttostr(vn)+', D'+inttostr(Vm);
@@ -1445,12 +1428,11 @@ begin
   Vd:=(D shl 4) or Vd;
 
 
-
   case size of
     0: _datatype:='8';
     1: _datatype:='16';
     2: _datatype:='32';
-    3: _datatype:='64'; //?
+    3: _datatype:='64';
   end;
 
   case a of
@@ -1630,7 +1612,6 @@ begin
   end;
 
 
-
   if op=0 then _SU:='S' else _sU:='U';
   if f=0 then _sf:='S' else _sf:='F';
 
@@ -1683,7 +1664,6 @@ begin
                   LastDisassembleData.parameters:='D'+inttostr(vd)+', D'+inttostr(Vm)
                else
                   LastDisassembleData.parameters:='Q'+inttostr(vd)+', Q'+inttostr(Vm);
-
 
 
       end;
@@ -1812,8 +1792,6 @@ begin
   end;
 
 
-
-
 end;
 
 procedure VTBL_VTBLX(var LastDisassembleData: TLastDisassembleData);
@@ -1906,7 +1884,7 @@ begin
 end;
 
 procedure Advanced_SIMD_Data_Processing(var LastDisassembleData: TLastDisassembleData);
-//called by both the arm and thumb disassembler
+
 var opcode: dword; u,a,b,c:byte;
 begin
   opcode:=pdword(LastDisassembleData.Bytes)^;
@@ -1977,7 +1955,7 @@ begin
   end;
 
 
-  if lastdisassembledata.Disassembler=dcThumb then  //undo the wordswap
+  if lastdisassembledata.Disassembler=dcThumb then
   begin
     opcode:=(opcode shr 16) or (opcode shl 16);
     pdword(@lastdisassembledata.Bytes[0])^:=opcode;
@@ -1985,9 +1963,6 @@ begin
 
 
 end;
-
-
-
 
 
 function TArmDisassembler.Disassemble(var address: ptrUint): string;
@@ -2008,7 +1983,7 @@ begin
   end
   else
   begin
-    if (address and 1) = 1 then //thumb
+    if (address and 1) = 1 then
     begin
       result:=thumbdisassembler.Disassemble(address);
       LastDisassembleData:=thumbdisassembler.LastDisassembleData;
@@ -2024,10 +1999,6 @@ begin
   end;
 
 
-
-
-
-  //obsolete:
   {$ifdef ARMDEV}
   opcode:=pdword(address)^;
   setlength(LastDisassembleData.Bytes,4);
@@ -2056,7 +2027,6 @@ begin
   lastdisassembledata.modrmValueType:=dvtNone;
   lastdisassembledata.parameterValueType:=dvtNone;
   lastdisassembledata.Disassembler:=dcArm;
-
 
 
   if (x=sizeof(opcode)) then
@@ -2102,7 +2072,6 @@ begin
     if (opcode shr 25) and $7f=$79 then
       Advanced_SIMD_Data_Processing(LastDisassembleData);
 
-    //if (((opcode shr 24) and $f)=$E) and ((opcode shr 9) and $3=5) and ((opcode shr 4) and 1) = 1
 
   end
   else
@@ -2132,7 +2101,7 @@ begin
 end;
 
 initialization
-  outputdebugstring('arm disassembler'); //runs
+  outputdebugstring('arm disassembler');
 
 end.
 

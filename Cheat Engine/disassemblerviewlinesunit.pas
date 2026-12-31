@@ -30,9 +30,9 @@ type
     fCanvas: TCanvas;
     fHeaders: THeaderSections;
     ftop: integer;
-    fheight: integer; //height of the line
-    fDefaultHeight: integer; //the normal height without anything extra
-    fInstructionCenter: integer; //y position of the center of the disassembled line (so no header)
+    fheight: integer;
+    fDefaultHeight: integer;
+    fInstructionCenter: integer;
 
     isselected: boolean;
 
@@ -63,7 +63,6 @@ type
     sourcecodestop: integer;
 
 
-
     isbp,isultimap: boolean;
     focused: boolean;
 
@@ -77,7 +76,6 @@ type
     function DrawTextRectWithColor(const ARect: TRect; X, Y: integer; const Text: string): integer;
     procedure renderCCodeLine(x,y: integer; text: string);
   public
-
 
 
     property instructionCenter: integer read fInstructionCenter;
@@ -120,7 +118,7 @@ resourcestring
   rsInvalidDisassembly = 'Invalid disassembly';
 
 var
-  chighlighter: TSynCppSyn;  //the disassemblerview lines highlighter is accessed only from the GUI thread, so can be global
+  chighlighter: TSynCppSyn;
 
 
 procedure TDisassemblerLine.drawJumplineTo(yposition: integer; offset: integer; showendtriangle: boolean=true);
@@ -153,7 +151,7 @@ begin
   begin
     triangleheight:=defaultHeight div 4;
 
-    fCanvas.Brush.Style:=bsSolid; //should be the default, but in case something fucked with it (not in the planning, never intended, so even if someone did do it, I'll undo it)
+    fCanvas.Brush.Style:=bsSolid;
     fCanvas.Brush.Color:=fjumpcolor;
     fCanvas.Polygon([point(fheaders.items[2].Left-triangleheight,yposition-triangleheight),point(fheaders.items[2].Left,yposition),point(fheaders.items[2].Left-triangleheight,yposition+triangleheight)]);
   end;
@@ -170,7 +168,7 @@ begin
 end;
 
 function TDisassemblerLine.getReferencedByAddress(y: integer):ptruint;
-//Search the referenced by strings for one with the correct start (if it has one)
+
 var sl: Tstringlist;
   p: integer;
   a: string;
@@ -181,12 +179,12 @@ begin
   buildReferencedByString(sl);
   if sl.count>0 then
   begin
-    //find the line that matches with this y pos
+
     p:=refferencedByStart-top;
     for i:=0 to sl.count-1 do
     begin
       p:=p+fcanvas.GetTextHeight(sl[i]);
-      if p>=y then //found it
+      if p>=y then
       begin
         a:=copy(sl[i], 1, pos('(', sl[i])-1);
         result:=StrToQWord('$'+a);
@@ -201,7 +199,7 @@ function TDisassemblerLine.getSourceCode(y: integer):PLineNumberInfo;
 var sci: TSourceCodeInfo;
 begin
   result:=nil;
-  //check if y is between sourcecodestart/sourcecodestop, and if so get the sourcecode
+
 
   if (sourcecodestart<>sourcecodestop) and InRange(top+y,sourcecodestart, sourcecodestop) then
   begin
@@ -237,7 +235,7 @@ begin
   if hasSpecialChars then
   begin
 
-    setlength(charindexes, length(s)+1); //skipping index 0
+    setlength(charindexes, length(s)+1);
     j:=1;
     for i:=1 to length(original) do
     begin
@@ -275,7 +273,7 @@ begin
     maxwidth:=maxwidth-dotsize;
     if maxwidth<=0 then
     begin
-      result:=''; //it's too small for '...'
+      result:='';
       exit;
     end;
 
@@ -295,7 +293,7 @@ begin
     if hasSpecialChars then
       result:=original
     else
-      result:=s; //it fits
+      result:=s;
   end;
 end;
 
@@ -357,7 +355,7 @@ var
 
     ExtraLineRenderBelow: TRasterImage;
     BelowX, BelowY: Integer;
-   // z: ptrUint;
+
 
     found :boolean;
     extrasymboldata: TExtraSymbolData;
@@ -367,7 +365,7 @@ var
     sourcecode: Tstringlist=nil;
     sourcecodelineheight: integer;
     sourcecodeheight: integer;
-    sourcecodeindentationstart: integer; //after filename+linenumber
+    sourcecodeindentationstart: integer;
 
     iscurrentinstruction: boolean;
 
@@ -420,7 +418,6 @@ begin
   refferencedbystrings:=nil;
   fheight:=0;
   baseofsymbol:=0;
-  //z:=address;
 
 
   symbolname:=symhandler.getNameFromAddress(address,symhandler.showsymbols,symhandler.showmodules,symhandler.showsections, @baseofsymbol, @found, 8,false);
@@ -446,7 +443,7 @@ begin
 
   bytestring:=d.getLastBytestring;
   opcodestring:=d.LastDisassembleData.prefix+d.LastDisassembleData.opcode;
-  
+
   parameterstring:=d.LastDisassembleData.parameters+' ';
   specialstring:=d.DecodeLastParametersToString;
 
@@ -454,8 +451,6 @@ begin
     parameterstring:=parameterstring+'  ---> ';
 
 
-
-  //userdefined comments
   if dassemblercomments<>nil then
     comment:=dassemblercomments.comments[d.LastDisassembleData.address]
   else
@@ -482,7 +477,6 @@ begin
     addressString:=truncatestring(addressString, fHeaders.Items[0].Width-2);
 
 
-  //Correction for rendering bug.
   if (processhandler.isNetwork=true) and (processhandler.SystemArchitecture=archarm) then
   begin
     addressstring+=' ';
@@ -492,15 +486,12 @@ begin
 
   TDisassemblerview(owner).DoDisassemblerViewLineOverride(address, addressstring, bytestring, opcodestring, parameterstring, specialstring);
 
-  //split up into lines
+
   specialstrings.text:=specialstring;
   customheaderstrings.text:=dassemblercomments.commentHeader[d.LastDisassembleData.address];
 
 
   bytestring:=truncatestring(bytestring, fHeaders.Items[1].Width-2, true);
-  //opcodestring:=truncatestring(opcodestring, fHeaders.Items[2].Width-2, true);
-  //specialstring:=truncatestring(specialstring, fHeaders.Items[3].Width-2);
-
 
 
   if boldheight=-1 then
@@ -520,9 +511,9 @@ begin
   end;
 
   fheight:=fheight+boldheight+1;
-  fDefaultHeight:=fHeight;   //the height without anything special
+  fDefaultHeight:=fHeight;
 
-  //calculate how big the comments are. (beyond the default height)
+
   for i:=1 to specialstrings.count-1 do
   begin
     {$ifdef USELAZFREETYPE}
@@ -533,7 +524,7 @@ begin
       inc(fHeight, fcanvas.textHeight(specialstrings[i]));
   end;
 
-  //calculate the custom headersize
+
   for i:=0 to customheaderstrings.count-1 do
   begin
     {$ifdef USELAZFREETYPE}
@@ -548,10 +539,10 @@ begin
 
   if ExtraLineRenderAbove<>nil then
   begin
-    if AboveY=-1000 then //y doesn't care about center...
+    if AboveY=-1000 then
       AboveY:=0;
 
-    if AboveX=-1000 then //center
+    if AboveX=-1000 then
       AboveX:=(fHeaders.Items[fHeaders.Count-1].Width div 2) - (ExtraLineRenderAbove.Width div 2);
 
     inc(fheight, AboveY);
@@ -563,14 +554,12 @@ begin
     if BelowY=-1000 then
       BelowY:=0;
 
-    if BelowX=-1000 then //center
+    if BelowX=-1000 then
       BelowX:=(fHeaders.Items[fHeaders.Count-1].Width div 2) - (ExtraLineRenderBelow.Width div 2);
 
     inc(fheight, BelowY);
     inc(fHeight, ExtraLineRenderAbove.Height);
   end;
-
-
 
 
   if (baseofsymbol>0) and (faddress=baseofsymbol) then
@@ -588,7 +577,7 @@ begin
 
     fheight:=height+textheight+1+10;
 
-    if extrasymboldata<>nil then //more space needed for the local vars
+    if extrasymboldata<>nil then
       fHeight:=fHeight+textheight*extrasymboldata.locals.count;
 
   end;
@@ -635,7 +624,7 @@ begin
       if lni<>nil then
       begin
         sourcecode:=Tstringlist.create;
-        sourcecode.text:=lni.sourcecode; //sourcecode has newline chars
+        sourcecode.text:=lni.sourcecode;
 
         {$ifdef USELAZFREETYPE}
         if (not UseOriginalRenderingSystem) and (ftfont<>nil) then
@@ -652,13 +641,12 @@ begin
           sourcecodeindentationstart:=fcanvas.TextWidth(sourcecode[0]+' ');
         end;
 
-        sourcecodeheight:=sourcecodelineheight*(sourcecode.Count-1); //first line is the file and linenumber
+        sourcecodeheight:=sourcecodelineheight*(sourcecode.Count-1);
 
         fheight:=height+sourcecodeheight;
       end;
     end;
   end;
-
 
 
   fisJump:=d.LastDisassembleData.isjump;
@@ -688,14 +676,14 @@ begin
 
   isbp:=(bp<>nil) and (bp.breakpointTrigger=bptExecute) and (bp.active or (bp.breakpointMethod=bpmException) ) and (bp.markedfordeletion=false);
   isultimap:=((frmUltimap2<>nil) and frmUltimap2.IsMatchingAddress(faddress)) or ((frmCodeFilter<>nil) and (frmCodeFilter.isBreakpoint(faddress,b) ));
-  isultimap:=isultimap or dbvm_isBreakpoint(faddress,PA,BO, b); //mark dbvm internal breakpoints with the same color as an ultimap bp
+  isultimap:=isultimap or dbvm_isBreakpoint(faddress,PA,BO, b);
 
 
   if selected then
   begin
     if not isbp then
     begin
-      //default
+
       if not focused then
       begin
         if isultimap then
@@ -725,18 +713,17 @@ begin
     end
     else
     begin
-      //it's a breakpoint
+
       fcanvas.Brush.Color:=fcolors^[csHighlightedbreakpoint].backgroundcolor;
       fcanvas.Font.Color:=fcolors^[csHighlightedbreakpoint].normalcolor;
     end;
     fcanvas.Refresh;
 
 
-
   end
   else
   begin
-    //not selected
+
     if isbp then
     begin
       fCanvas.Brush.Color:=fcolors^[csbreakpoint].backgroundcolor;
@@ -759,7 +746,7 @@ begin
     fcanvas.Refresh
   end;
 
-  //height may not change after this
+
   {$ifdef USELAZFREETYPE}
   if (not UseOriginalRenderingSystem) and (drawer<>nil) then
     drawer.FillRect(0,top,fbitmap.width,top+height,TColorToFPColor(colortorgb(fcanvas.Brush.Color)))
@@ -771,7 +758,7 @@ begin
 
   if ExtraLineRenderAbove<>nil then
   begin
-    //render the image above
+
     linestart:=linestart+AboveY;
     fcanvas.Draw(abovex, linestart, ExtraLineRenderAbove);
     linestart:=linestart+ExtraLineRenderAbove.height;
@@ -830,11 +817,9 @@ begin
     end;
 
 
-
-    //render the local vars
     if extrasymboldata<>nil then
     begin
-      linestart:=linestart-5; //go back a bit
+      linestart:=linestart-5;
       for i:=0 to extrasymboldata.locals.count-1 do
       begin
         parameters:=extrasymboldata.locals[i].vtype+' '+extrasymboldata.locals[i].name;
@@ -875,7 +860,7 @@ begin
   end;
 
 
-  if lni<>nil then  //render sourcecode lines
+  if lni<>nil then
   begin
     sourcecodestart:=linestart;
     fcanvas.Font.Style:=[fsItalic];
@@ -909,7 +894,7 @@ begin
 
   if customheaderstrings.count>0 then
   begin
-    //render the custom header
+
     for i:=0 to customheaderstrings.count-1 do
     begin
       {$ifdef USELAZFREETYPE}
@@ -922,12 +907,10 @@ begin
   end;
 
 
-
   if iscurrentinstruction then
     addressString:='>>'+addressString;
 
 
-  //set pointers to strings
   paddressstring:=nil;
   pbytestring:=nil;
   popcodestring:=nil;
@@ -946,8 +929,6 @@ begin
     pspecialstring:=@specialstring[1];
 
 
-
-
   textcolor:=fcanvas.Font.Color;
   handledisassemblerplugins(@paddressString, @pbytestring, @popcodestring, @pspecialstring, @textcolor);
   fcanvas.font.color:=textcolor;
@@ -955,7 +936,6 @@ begin
 
   DrawTextRectWithColor(rect(fHeaders.Items[0].Left, linestart, fHeaders.Items[0].Right, linestart+height), fHeaders.Items[0].Left+1,linestart, paddressString);
 
-//  fcanvas.TextRect(rect(fHeaders.Items[1].Left, linestart, fHeaders.Items[1].Right, linestart+height),fHeaders.Items[1].Left+1,linestart, pbytestring);
 
   DrawTextRectWithColor(rect(fHeaders.Items[1].Left, linestart, fHeaders.Items[1].Right, linestart+height),fHeaders.Items[1].Left+1,linestart, pbytestring);
 
@@ -1004,20 +984,19 @@ begin
     inc(linestart, fcanvas.GetTextHeight(parameterstring));
 
 
-
   if ExtraLineRenderBelow<>nil then
   begin
-    //render the image below
+
     linestart:=linestart+BelowY;
     fcanvas.Draw(belowx, linestart, ExtraLineRenderBelow);
-    linestart:=linestart+ExtraLineRenderBelow.height; //not really needed as it's the last one
+    linestart:=linestart+ExtraLineRenderBelow.height;
   end;
 
 
   if focused and (tdisassemblerview(fowner).hidefocusrect=false) then
       fcanvas.DrawFocusRect(rect(0,top,fbitmap.width,top+height));
 
-  if selected then //restore
+  if selected then
   begin
     fCanvas.Brush.Color:=fcolors^[csNormal].backgroundcolor;
     fCanvas.font.Color:=fcolors^[csNormal].normalcolor;
@@ -1037,7 +1016,7 @@ end;
 procedure TDisassemblerLine.renderCCodeLine(x,y: integer; text: string);
 var
   s: string;
- // a: TToken
+
  oldfg: tcolor;
  oldstyle: TFontStyles;
  w: integer;
@@ -1079,8 +1058,8 @@ var defaultfontcolor, defaultbrushcolor: TColor;
 
     s,s2: string;
 
-    colorcode: integer; //0=normal, 1=hex, 2=reg, 3=symbol 4=rgb
-    bcolorcode: integer; //0=normal, 1=rgb
+    colorcode: integer;
+    bcolorcode: integer;
     rgbcolor: integer;
     brgbcolor: integer;
     colorstate: TDisassemblerViewColorsState;
@@ -1205,13 +1184,13 @@ begin
               'H': colorcode:=1;
               'R': colorcode:=2;
               'S': colorcode:=3;
-              'B': //followed by RRGGBB colorcode
+              'B':
               begin
                 s2:=copy(text, i+1,6);
                 if trystrtoint('$'+s2, brgbcolor) then bcolorcode:=1;
                 inc(i,6);
               end;
-              'C': //followed by RRGGBB colorcode
+              'C':
               begin
                 s2:=copy(text, i+1,6);
                 if trystrtoint('$'+s2, rgbcolor) then colorcode:=4;
@@ -1223,7 +1202,7 @@ begin
                 break;
               end;
 
-              //else raise exception.create(rsInvalidDisassembly);
+
             end;
             inc(i);
           end;
@@ -1265,7 +1244,7 @@ end;
 
 procedure TDisassemblerLine.handledisassemblerplugins(addressStringPointer: pointer; bytestringpointer: pointer; opcodestringpointer: pointer; specialstringpointer: pointer; textcolor: PColor);
 begin
-  //obsolete
+
   if pluginhandler<>nil then
     pluginhandler.handledisassemblerplugins(faddress, addressStringPointer, bytestringpointer, opcodestringpointer, specialstringpointer, textcolor);
 end;
@@ -1293,7 +1272,7 @@ begin
   fCanvas:=bitmap.canvas;
   fBitmap:=bitmap;
   fheaders:=headersections;
-  boldheight:=-1; //bypass for memory leak
+  boldheight:=-1;
   textheight:=-1;
   referencedbylineheight:=-1;
 

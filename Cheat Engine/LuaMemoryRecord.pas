@@ -146,7 +146,7 @@ begin
   memrec:=luaclass_getClassObject(L);
 
   if lua_gettop(L)>=1 then
-    memrec.Description:=lua_tostring(L,-1); //description
+    memrec.Description:=lua_tostring(L,-1);
 end;
 
 function memoryrecord_getDescription(L: PLua_State): integer; cdecl;
@@ -201,7 +201,7 @@ begin
   memrec:=luaclass_getClassObject(L);
   if lua_gettop(L)>=1 then
   begin
-    //address
+
     if lua_type(L,1)=LUA_TNUMBER then
       memrec.interpretableaddress:=inttohex(lua_tointeger(L,1),8)
     else
@@ -212,17 +212,17 @@ begin
 
     if lua_gettop(L)>=2 then
     begin
-      //table
+
       if lua_istable(L,2) then
       begin
         i:=lua_objlen(L,2);
-        if i>512 then exit; //FY
+        if i>512 then exit;
 
         memrec.offsetCount:=i;
         for i:=0 to memrec.offsetCount-1 do
         begin
-          lua_pushinteger(L, i+1); //get the offset
-          lua_gettable(L, 2); //from the table    (table[i+1])
+          lua_pushinteger(L, i+1);
+          lua_gettable(L, 2);
           memrec.offsets[i].offset:=lua_tointeger(L,-1);
           lua_pop(L,1);
         end;
@@ -259,15 +259,15 @@ begin
 
       if offsetcount>0 then
       begin
-        //pointer, return a secondary result (table) which contains the baseaddress and offsets
+
         setlength(offsets,offsetcount);
         ce_memrec_getAddress(memrec, @address, @offsets[0], length(offsets), @offsetcount);
 
         lua_newtable(L);
         tabletop:=lua_gettop(L);
 
-        lua_pushinteger(L,1); //index
-        lua_pushinteger(L, TMemoryRecord(memrec).getBaseAddress); //value
+        lua_pushinteger(L,1);
+        lua_pushinteger(L, TMemoryRecord(memrec).getBaseAddress);
         lua_settable(L, tabletop);
 
         for i:=0 to offsetcount-1 do
@@ -277,7 +277,7 @@ begin
           lua_settable(L, tabletop);
         end;
 
-        inc(result,1); //add the table as a result
+        inc(result,1);
       end;
 
     end;
@@ -303,7 +303,7 @@ begin
 
     if lua_isstring(L, (-parameters)+1) then
       address:=lua.lua_tostring(L, (-parameters)+1)
-    else //convert it to a hexadecimal value first
+    else
     begin
       s:=inttohex(lua_tointeger(L, (-parameters)+1),8);
       address:=pchar(s);
@@ -393,7 +393,7 @@ begin
   begin
     if validinteger then
     begin
-      //convert floats to numbers
+
       case memrec.VarType of
         vtSingle:
         begin
@@ -426,17 +426,17 @@ begin
 
         else
         begin
-          lua_pushnumber(L,vi64); //the hexadecimal integer is good enough
+          lua_pushnumber(L,vi64);
           exit(1);
         end;
       end;
     end
     else
-      exit(0); //show as hex and could not be parsed. Unreadable
+      exit(0);
   end
   else
   begin
-    //not shown as hex.
+
     if (memrec.VarType in [vtSingle, vtDouble, vtCustom]) and ((memrec.vartype<>vtCustom) or memrec.CustomType.scriptUsesFloat) then
     begin
       try
@@ -448,12 +448,12 @@ begin
       end;
     end;
 
-    //still here, so a normal integer type
+
     if validinteger then
     begin
       lua_pushinteger(L,vi64);
       exit(1);
-    end; //else not a valid integer, or float, so bug out with nil
+    end;
   end;
 end;
 
@@ -662,13 +662,12 @@ begin
     if (not lua_istable(L, 1)) or (not lua_isnumber(L, 2)) then exit(0);
 
 
-
     for i:=0 to 4 do
     begin
 
       lua_pushinteger(L, i+1);
       lua_gettable(L, 1);
-      if lua_isnil(L, -1) then  //end of the list
+      if lua_isnil(L, -1) then
       begin
         keys[i]:=0;
         lua_pop(L,1);
@@ -882,7 +881,7 @@ var
 
   lc: TLuaCaller;
 
-//  clickroutine: integer;
+
 begin
   result:=0;
   memoryrecord:=luaclass_getClassObject(L);
@@ -921,7 +920,7 @@ var
 
   lc: TLuaCaller;
 
-//  clickroutine: integer;
+
 begin
   result:=0;
   memoryrecord:=luaclass_getClassObject(L);
@@ -961,7 +960,7 @@ var
 
   lc: TLuaCaller;
 
-//  clickroutine: integer;
+
 begin
   result:=0;
   memoryrecord:=luaclass_getClassObject(L);
@@ -1049,7 +1048,6 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'endEdit', memoryrecord_endEdit);
 
 
-
   luaclass_addPropertyToTable(L, metatable, userdata, 'Description', memoryrecord_getDescription, memoryrecord_setDescription);
   luaclass_addPropertyToTable(L, metatable, userdata, 'Address', memoryrecord_getAddress, memoryrecord_setAddress);
   luaclass_addPropertyToTable(L, metatable, userdata, 'CurrentAddress', memoryrecord_getCurrentAddress, nil);
@@ -1063,14 +1061,12 @@ begin
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'Hotkey', memoryrecord_getHotkey);
 
 
-
   luaclass_addPropertyToTable(L, metatable, userdata, 'OffsetCount', memoryrecord_getOffsetCount, memoryrecord_setOffsetCount);
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'Offset', memoryrecord_getOffset, memoryrecord_setOffset);
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'OffsetText', memoryrecord_getOffsetText, memoryrecord_setOffsetText);
 
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'DropDownValue', memoryrecord_getDropDownValue, nil);
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'DropDownDescription', memoryrecord_getDropDownDescription, nil);
-
 
 
   luaclass_addPropertyToTable(L, metatable, userdata, 'Active', memoryrecord_getActive, memoryrecord_setActive);

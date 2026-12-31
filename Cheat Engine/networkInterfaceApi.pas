@@ -69,18 +69,17 @@ var threadManagerIsHooked: boolean=false;
 function getConnection: TCEConnection;
 var s: string;
 begin
-  //OutputDebugString('getConnection');
+
   result:=nil;
   if quitQuestionActive then exit(nil);
 
   if {$ifndef jni}networkconfig.{$endif}host.s_addr<>0 then
   begin
-    //OutputDebugString('Valid host');
+
     if (connection=nil) or (not connection.connected) then
     begin
       OutputDebugString('connection=nil. creating');
       disconnect;
-
 
 
       connection:=TCEConnection.create;
@@ -103,7 +102,7 @@ begin
 
         if MainThreadID=GetCurrentThreadId then
         begin
-          //ask to disconnect
+
           quitQuestionActive:=true;
           if MessageDlg('The ceserver seems to be gone. Stop trying to reconnect?', mtConfirmation,[mbyes,mbno],0)=mryes then
             networkconfig.host.s_addr:=0;
@@ -118,7 +117,7 @@ begin
     end
     else
     begin
-      //OutputDebugString('Already connected');
+
       result:=connection;
     end;
 
@@ -163,7 +162,7 @@ end;
 
 function NetworkProcess32First(hSnapshot: HANDLE; var lppe: PROCESSENTRY32): BOOL; stdcall;
 begin
- // OutputDebugString('NetworkProcess32First');
+
   if getConnection<>nil then
     result:=connection.Process32First(hSnapshot, lppe)
   else
@@ -231,35 +230,29 @@ var a,b: dword;
     c,d: ptruint;
 begin
 
-  //log('NetworkReadProcessMemory');
-  //log(format('Read %d bytes from %p into %p',[nsize, lpBaseAddress, lpBuffer]));
 
   if getConnection<>nil then
   begin
-   // log('Has connection');
+
 
     result:=connection.readProcessMemory(hProcess, lpBaseAddress, lpBuffer, nSize, lpNumberOfBytesRead);
-    if (result=false) and (connection.connected=false) and (getConnection<>nil) then //try again one more time
+    if (result=false) and (connection.connected=false) and (getConnection<>nil) then
     begin
-    //  log('read fail1. Try smaller chunk');
 
-      //try a smaller chunk
+
       a:=nsize div 2;
       b:=nsize-a;
       c:=0;
       d:=0;
 
-      //log('a='+inttostr(a));
-     // log('b='+inttostr(b));
 
       result:=connection.readProcessMemory(hProcess, lpBaseAddress, lpBuffer, a, c);
 
-     // log('after read 1/2');
 
-      if result and (b>0) and (c>0) then //first read succesful, there is something else to read, and it actually has read
+      if result and (b>0) and (c>0) then
       begin
         result:=connection.readProcessMemory(hProcess, pointer(ptruint(lpBaseAddress)+a), pointer(ptruint(lpBuffer)+a), b, d);
-       // log('after read 2/2');
+
       end;
 
       if @lpNumberOfBytesRead<>nil then
@@ -271,7 +264,7 @@ begin
   else
     result:=false;
 
-  //log('Returning from rpm');
+
 end;
 
 function NetworkWriteProcessMemory(hProcess: THandle; const lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: size_t; var lpNumberOfBytesWritten: ptruint): BOOL; stdcall;
@@ -342,7 +335,7 @@ begin
   end;
 end;
 
-Procedure EndThread(ExitCode : DWord); //called when a thread is terminated
+Procedure EndThread(ExitCode : DWord);
 begin
   if connection<>nil then
     freeandnil(connection);
@@ -357,7 +350,6 @@ begin
   else
     result:=false;
 end;
-
 
 
 procedure ApplyNetworkAPIPointers;
@@ -400,7 +392,7 @@ var tm: TThreadManager;
 
     m: TMethod;
 begin
-  //hook the threadmanager if it hasn't been hooked yet
+
 
   OutputDebugString('InitializeNetworkInterface');
 

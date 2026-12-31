@@ -88,7 +88,7 @@ begin
     for i:=0 to length(UnexpectedExceptionList)-1 do
     begin
       if (address=UnexpectedExceptionList[i].address) and (size=UnexpectedExceptionList[i].size) then
-        exit; //already in the list
+        exit;
     end;
 
     setlength(UnexpectedExceptionList,length(UnexpectedExceptionList)+1);
@@ -298,9 +298,6 @@ finalization
 
   UnexpectedExceptionListCS.free;
   IgnoredExceptionCodeListCS.free;
-
-
-
 
 
 end.

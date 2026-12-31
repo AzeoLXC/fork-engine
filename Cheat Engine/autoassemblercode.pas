@@ -1,17 +1,5 @@
 // Copyright Cheat Engine. All Rights Reserved.
 
-(*
-replaces {$luacode}/{$ccode} with a call to a safecall routine.
-If lua:
-This routine then calls a lua function in CE using the ceserver pipe with the saved state.
-the lua function wraps the userprovided function with code that sets up the parameters to what the user wishes :"myvarname=RAX somethingelse=RDI"
-on return of that lua function the given parameters get written back to the original state, which gets restored on function exit (This is slightly different from {$ccode} which allows specifying reference of val )
-
-If c:
-This routine then calls a c-compiled function.  One problem is that the address needs to be known before compilation, so has to be done on the 2nd pass again
-
-replaces {$c} with nothing, but adds it to the total c-code (handy for headers, helper functions, libraries, etc...)
-*)
 
 unit autoassemblercode;
 
@@ -24,7 +12,6 @@ uses
 
 type
   TAutoAssemblerCodePass2Data=record
-    //luadata not needed
 
 
     cdata:record
@@ -43,7 +30,7 @@ type
         address: ptruint;
       end;
 
-      linklist: array of record //list of symbolnames that need to be filled in after compilation.  Name can be found in referenced, fromname in the symbollist of the compiled program
+      linklist: array of record
         name: string;
         fromname: string;
       end;
@@ -58,8 +45,6 @@ type
 {$endif}
     end;
   end;
-
-
 
 
 procedure AutoAssemblerCodePass1(script: TStrings; out dataForPass2: TAutoAssemblerCodePass2Data; syntaxcheckonly: boolean; targetself: boolean);
@@ -77,103 +62,20 @@ uses {$ifdef windows}windows,{$endif}{$ifdef darwin}macport,macportdefines,math,
 
 type
   TAACodeType=(ctLua, ctC);
-  TLuaCodeParameter=record   //also CCode parameters
+  TLuaCodeParameter=record
     varname: string;
     contextitem: integer;
 
-    {
-    ContextItem:
-    0: RAX  / EAX
-    1: RBX  / EBX
-    2: RCX
-    3: RDX
-    4: RSI
-    5: RDI
-    6: RSP
-    7: RBP
-    8: R8
-    9: R9
-    10: R10
-    11: R11
-    12: R12
-    13: R13
-    14: R14
-    15: R15
-    16..31: ^ as float  (bit 4 is 1)  noted as RAXF, RBXF, RCXF, etc...
-    32..47: XMM0..XMM15 (bytetables/bytetablestruct)
-    48: XMM0.0 or XMM0.0F (float)
-    49: XMM0.1
-    50: XMM0.2
-    51: XMM0.3
-    52..55: XMM1.*
-    56..59: XMM2.*
-    60..53: XMM3.*
-    64..67: XMM4.*
-    68..71: XMM5.*
-    72..75: XMM6.*
-    76..79: XMM7.*
-    80..83: XMM8.*
-    84..87: XMM9.*
-    88..91: XMM10.*
-    92..95: XMM11.*
-    96..99: XMM12.*
-   100..103: XMM13.*
-   104..107: XMM14.*
-   108..111: XMM15.*
-   112: XMM0.0D (double)
-   113: XMM0.1D (double)
-   114..115: XMM1.*D
-   116..117: XMM2.*D
-   118..119: XMM3.*D
-   120..121: XMM4.*D
-   122..123: XMM5.*D
-   124..125: XMM6.*D
-   126..127: XMM7.*D
-   128..129: XMM8.*D
-   130..131: XMM9.*D
-   132..133: XMM10.*D
-   134..135: XMM11.*D
-   136..137: XMM12.*D
-   138..139: XMM13.*D
-   140..141: XMM14.*D
-   142..143: XMM15.*D
 
-
-
-    }
   end;
 
   TLuaCodeParams=array of TLuaCodeParameter;
 
 
 var
-  //list containing functions tcclib1.c defines.
-  //If any of these functions are used, compile tcclib1-ce.c into the target process.
-  //for __m* make
+
+
   tcclibimportlist: TStringHashList;
-
-  {
-  32-bit only:
-  __divdi3
-  __moddi3
-  __udivdi3
-  __umoddi3
-  __ashrdi3
-  __lshrdi3
-  __ashldi3
-  __floatundisf
-
-  //32 and 64-bit:
-  __floatundidf
-  __floatundixf
-  __fixunssfdi
-  __fixsfdi
-  __fixunsdfdi
-  __fixdfdi
-  __fixunsxfdi
-  __fixxfdi
-  }
-
 
 
 procedure parseLuaCodeParameters(s: string; var output: TLuaCodeParams);
@@ -249,11 +151,11 @@ begin
         begin
           if regname.Contains('.')=false then
           begin
-            //xmm bytetable
+
             if regname[4]='-' then
-              xmmnr:=strtoint(regname.Substring(4)) //XMM-x
+              xmmnr:=strtoint(regname.Substring(4))
             else
-              xmmnr:=strtoint(regname.Substring(3)); //except on invalid data. That's ok
+              xmmnr:=strtoint(regname.Substring(3));
             o.contextItem:=32+xmmnr;
           end
           else
@@ -262,7 +164,7 @@ begin
             if length(r3)<>2 then raise exception.create('Invalid xmm register format (Invalid dot usage)');
 
             if regname[4]='-' then
-              xmmnr:=strtoint(r3[0].Substring(4)) //XMM-x.yyyyyyz
+              xmmnr:=strtoint(r3[0].Substring(4))
             else
               xmmnr:=strtoint(r3[0].Substring(3));
 
@@ -273,9 +175,9 @@ begin
             subnr:=strtoint(r3[1][1]);
 
             if (length(r3[1])=2) and (uppercase(r3[1][2])='D') then
-              o.contextItem:=112+xmmnr*2+subnr //XMM*.*D (double)
+              o.contextItem:=112+xmmnr*2+subnr
             else
-              o.contextItem:=48+xmmnr*4+subnr; //XMM*.*F or //XMM*.*
+              o.contextItem:=48+xmmnr*4+subnr;
           end;
         end;
       end;
@@ -287,7 +189,7 @@ begin
   end;
 end;
 
-function AddSafeCallStub(script: TStrings; functionname: string; targetself: boolean):string; //a function that can be called from any stack alignment
+function AddSafeCallStub(script: TStrings; functionname: string; targetself: boolean):string;
 begin
   if functionname[1]='[' then
     result:='ceinternal_autofree_safecallstub_for_'+copy(functionname,2,length(functionname)-2)
@@ -295,7 +197,7 @@ begin
     result:='ceinternal_autofree_safecallstub_for_'+functionname;
 
   script.add('');
-  script.insert(0,'alloc('+result+',512)'); //Let's place bets how many people are going to remark that this is what breaks their code and not because they didn't allocate enough memory properly...
+  script.insert(0,'alloc('+result+',512)');
 
 
   script.add(result+':');
@@ -379,7 +281,7 @@ begin
     script.add('//[esp+214]+4=original eflags');
 
     script.add('//call lua function');
-    script.add('mov eax,esp'); //just to be safe
+    script.add('mov eax,esp');
     script.add('push eax');
     script.add('call '+functionname);
     script.add('add esp,4');
@@ -402,9 +304,8 @@ begin
 end;
 
 
-
 procedure AutoAssemblerCCodePass2(var dataForPass2: TAutoAssemblerCodePass2Data; symbollist: TSymbolListHandler);
-//right after the allocs have been done
+
 var
   secondarylist,errorlog: tstringlist;
   i,j,k: integer;
@@ -475,16 +376,13 @@ begin
       dataForPass2.cdata.sourceCodeInfo:=TSourceCodeInfo.create;
 
 
-
-
     if _tcc.compileScript(dataForPass2.cdata.cscript.Text, dataForPass2.cdata.address, bytes, tempsymbollist, tccregions, dataForPass2.cdata.sourceCodeInfo, errorlog, secondarylist, dataForPass2.cdata.targetself ) then
     begin
       if bytes.Size>dataForPass2.cdata.bytesize then
       begin
         tccregions.Clear;
 
-        //this will be a slight memoryleak but whatever
-        //allocate 4x the amount of memory needed
+
 {$ifdef windows}
         if dataForPass2.cdata.kernelAlloc then
           newAddress:=ptruint(KernelAlloc(4*bytes.size))
@@ -494,7 +392,7 @@ begin
           if SystemSupportsWritableExecutableMemory then
             newAddress:=ptruint(VirtualAllocEx(phandle,nil,4*bytes.size,mem_reserve or mem_commit, PAGE_EXECUTE_READWRITE))
           else
-            newAddress:=ptruint(VirtualAllocEx(phandle,nil,bytes.size,mem_reserve or mem_commit, PAGE_READWRITE)); //these systems already waste memory as is so no *4
+            newAddress:=ptruint(VirtualAllocEx(phandle,nil,bytes.size,mem_reserve or mem_commit, PAGE_READWRITE));
 
         end;
 
@@ -503,14 +401,14 @@ begin
           dataForPass2.cdata.address:=newAddress;
           dataForPass2.cdata.bytesize:=4*bytes.size;
 
-          //try again
+
           tempsymbollist.clear;
           bytes.clear;
           secondarylist.Clear;
           errorlog.clear;
           if _tcc.compileScript(dataForPass2.cdata.cscript.text, dataForPass2.cdata.address, bytes, tempsymbollist, tccregions, dataForPass2.cdata.sourceCodeInfo, errorlog, secondarylist, dataForPass2.cdata.targetself )=false then
           begin
-            //wtf? something really screwed up here
+
 {$ifdef windows}
             if dataForPass2.cdata.kernelAlloc then
               KernelFree(newAddress)
@@ -537,12 +435,9 @@ begin
           raise exception.create('Failure allocating memory for the C-code');
       end;
 
-      //still here so compilation is within the given parameters
 
-
-      if not SystemSupportsWritableExecutableMemory then //could have been made execute readonly earlier, undo that here
+      if not SystemSupportsWritableExecutableMemory then
         virtualprotectex(processhandle,pointer(dataforpass2.cdata.address),bytes.size,PAGE_READWRITE,oldprotection);
-
 
 
       OutputDebugString('Writing c-code to '+dataforpass2.cdata.address.ToHexString+' ( '+bytes.size.ToString+' bytes )');
@@ -567,7 +462,6 @@ begin
       {$endif}
 
 
-      //fill in links
       for i:=0 to length(dataForPass2.cdata.linklist)-1 do
       begin
         j:=secondarylist.IndexOf(dataforpass2.cdata.linklist[i].name);
@@ -589,10 +483,10 @@ begin
           writesuccess2:=writeProcessMemory(phandle, pointer(dataForPass2.cdata.references[j].address),@a,psize,bw);
       end;
 
-      //stdcall symbols: (32-bit)
-      if processhandler.is64Bit=false then //unlikely nowadays, but check anyhow
+
+      if processhandler.is64Bit=false then
       begin
-        //could be using stdcall function names (_symbolname@#)
+
         for i:=0 to tempsymbollist.count-1 do
         begin
           if tempsymbollist[i].StartsWith('_') and
@@ -603,7 +497,7 @@ begin
             temps:=tempsymbollist[i].Substring(j+1);
             if TryStrToInt(temps,k) then
             begin
-              //it is a _symbolname@###
+
               temps:=tempsymbollist[i].Substring(1,j-1);
               tempsymbollist.AddObject(temps, tempsymbollist.Objects[i]);
             end;
@@ -619,7 +513,7 @@ begin
           dataforpass2.cdata.symbols[i].address:=ptruint(tempsymbollist.Objects[j])
         else
         begin
-          //not found. prefixed ?
+
           if dataForPass2.cdata.symbolPrefix<>'' then
           begin
             s:=dataForPass2.cdata.symbols[i].name;
@@ -635,12 +529,12 @@ begin
       end;
 
 
-      if symbollist<>nil then //caller wants the list
+      if symbollist<>nil then
       begin
         for i:=0 to tempsymbollist.count-1 do
         begin
           s:=tempsymbollist[i];
-          if s.StartsWith('ceinternal_autofree_cfunction') then continue; //strip the ceinternal_autofree_cfunction
+          if s.StartsWith('ceinternal_autofree_cfunction') then continue;
 
           if dataForPass2.cdata.symbolPrefix<>'' then
           begin
@@ -654,7 +548,7 @@ begin
 
       if not SystemSupportsWritableExecutableMemory then
       begin
-        //apply protections
+
         for i:=0 to tccregions.Count-1 do
           virtualprotectex(processhandle, pointer(tccregions[i].address), tccregions[i].size, tccregions[i].protection,oldprotection);
       end;
@@ -712,7 +606,7 @@ begin
 end;
 
 procedure AutoAssemblerCBlockPass1(Script: TStrings; var i: integer; var dataForPass2: TAutoAssemblerCodePass2Data);
-//just copy the lines from script to cscript
+
 var
   s: string;
 begin
@@ -726,14 +620,14 @@ begin
   ParseCBlockSpecificParameters(s, dataForPass2);
 
 
-  script.delete(i); //remove the {$C} line
+  script.delete(i);
   while i<script.Count-1 do
   begin
     if uppercase(script[i])='{$ASM}' then
     begin
-      //finished
+
       script.delete(i);
-      dataForPass2.cdata.cscript.add(''); //just a seperator to make debugging easier
+      dataForPass2.cdata.cscript.add('');
       exit;
     end;
 
@@ -773,7 +667,6 @@ begin
     dataForPass2.cdata.cscript:=tstringlist.create;
 
 
-
   scriptstartlinenr:=ptruint(script.Objects[i]);
 
   scriptstart:=i;
@@ -788,30 +681,29 @@ begin
   scriptend:=j;
 
 
-
-  cscript:=dataForPass2.cdata.cscript; //shortens the code
+  cscript:=dataForPass2.cdata.cscript;
   functionname:='ceinternal_autofree_cfunction_at_line'+inttostr(ptruint(script.objects[scriptstart]));
   cscript.add('void '+functionname+'(void *parameters)');
   cscript.add('{');
   cscript.add('  //get the values from the parameter pointer');
-  //load the values from parameters pointer
+
 
   if processhandler.is64Bit {$ifdef cpu64}or targetself{$endif} then
   begin
     for j:=0 to length(parameters)-1 do
     begin
       case parameters[j].contextitem of
-        0: s:='unsigned long long '+parameters[j].varname+'=*(unsigned long long *)*(unsigned long long *)((unsigned long long)parameters+0x228);'; //RAX
-        1..5, 7..15: s:='unsigned long long '+parameters[j].varname+'=*(unsigned long long*)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+');'; //RBX..R15
-        6: s:='unsigned long long '+parameters[j].varname+'=*(unsigned long long*)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+')+24;'; //RSP
+        0: s:='unsigned long long '+parameters[j].varname+'=*(unsigned long long *)*(unsigned long long *)((unsigned long long)parameters+0x228);';
+        1..5, 7..15: s:='unsigned long long '+parameters[j].varname+'=*(unsigned long long*)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+');';
+        6: s:='unsigned long long '+parameters[j].varname+'=*(unsigned long long*)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+')+24;';
         16: s:='float '+parameters[j].varname+'=*(float *)((unsigned long long)parameters+0x228);';
-        17..31: s:='float '+parameters[j].varname+'=*(float *)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*8,1)+');'; //RBX..R15
+        17..31: s:='float '+parameters[j].varname+'=*(float *)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*8,1)+');';
         32..47:
         begin
           usesXMMType:=true;
           s:='xmmreg '+parameters[j].varname+'=*(pxmmreg)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+');';
         end;
-        48..111: s:='float '+parameters[j].varname+'=*(float *)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+');'; //RBX..R15
+        48..111: s:='float '+parameters[j].varname+'=*(float *)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+');';
         112..143: s:='double '+parameters[j].varname+'=*(double *)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+');';
       end;
       cscript.add('  '+s);
@@ -822,17 +714,17 @@ begin
     for j:=0 to length(parameters)-1 do
     begin
       case parameters[j].contextitem of
-        0: s:='unsigned long '+parameters[j].varname+'=*(unsigned long *)*(unsigned long *)((unsigned long)parameters+0x214);'; //EAX
-        1..5,7: s:='unsigned long '+parameters[j].varname+'=*(unsigned long*)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+');'; //RBX..R15
-        6: s:='unsigned long '+parameters[j].varname+'=*(unsigned long*)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+')+12;'; //RBX..R15
+        0: s:='unsigned long '+parameters[j].varname+'=*(unsigned long *)*(unsigned long *)((unsigned long)parameters+0x214);';
+        1..5,7: s:='unsigned long '+parameters[j].varname+'=*(unsigned long*)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+');';
+        6: s:='unsigned long '+parameters[j].varname+'=*(unsigned long*)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+')+12;';
         16: s:='float '+parameters[j].varname+'=*(float *)((unsigned long)parameters+0x214);';
-        17..23: s:='float '+parameters[j].varname+'=*(float *)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*4,1)+');'; //EBX..EBP
+        17..23: s:='float '+parameters[j].varname+'=*(float *)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*4,1)+');';
         32..39:
         begin
           usesXMMType:=true;
           s:='xmmreg '+parameters[j].varname+'=*(pxmmreg)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+');';
         end;
-        48..79: s:='float '+parameters[j].varname+'=*(float *)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+');'; //EBX..EBP
+        48..79: s:='float '+parameters[j].varname+'=*(float *)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+');';
         112..127: s:='double '+parameters[j].varname+'=*(double *)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+');';
       end;
       cscript.add('  '+s);
@@ -848,8 +740,6 @@ begin
   cscript.add(';  //end of user script');
 
 
-  //end of the script: write the values back
-
   cscript.add('  //Write back values');
 
   if processhandler.is64Bit {$ifdef cpu64}or targetself{$endif} then
@@ -859,17 +749,17 @@ begin
       s:='';
 
       case parameters[j].contextitem of
-        0: s:='*(unsigned long long *)*(unsigned long long *)((unsigned long long)parameters+0x228)='+parameters[j].varname+';'; //RAX
-        1..5, 7..15: s:='*(unsigned long long*)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+')='+parameters[j].varname+';'; //RBX..R15
-        6: s:=''; //skip, do not write rsp
+        0: s:='*(unsigned long long *)*(unsigned long long *)((unsigned long long)parameters+0x228)='+parameters[j].varname+';';
+        1..5, 7..15: s:='*(unsigned long long*)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+')='+parameters[j].varname+';';
+        6: s:='';
         16: s:='*(float *)((unsigned long long)parameters+0x228)='+parameters[j].varname+';';
-        17..31: s:='*(float *)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*8,1)+')='+parameters[j].varname+';'; //RBX..R15
+        17..31: s:='*(float *)((unsigned long long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*8,1)+')='+parameters[j].varname+';';
         32..47:
         begin
           usesXMMType:=true;
           s:='*(pxmmreg)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+')='+parameters[j].varname+';';
         end;
-        48..111: s:='*(float *)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+')='+parameters[j].varname+';'; //RBX..R15
+        48..111: s:='*(float *)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+')='+parameters[j].varname+';';
         112..143: s:='*(double *)((unsigned long long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+')='+parameters[j].varname+';';
       end;
       if s<>'' then
@@ -884,17 +774,17 @@ begin
       s:='';
 
       case parameters[j].contextitem of
-        0: s:='*(unsigned long *)*(unsigned long *)((unsigned long)parameters+0x214)='+parameters[j].varname+';'; //EAX
-        1..5,7: s:='*(unsigned long*)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+')='+parameters[j].varname+';'; //RBX..R15
+        0: s:='*(unsigned long *)*(unsigned long *)((unsigned long)parameters+0x214)='+parameters[j].varname+';';
+        1..5,7: s:='*(unsigned long*)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+')='+parameters[j].varname+';';
         6: s:='';
         16: s:='*(float *)((unsigned long)parameters+0x214)='+parameters[j].varname+';';
-        17..23: s:='*(float *)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*4,1)+')='+parameters[j].varname+';'; //EBX..EBP
+        17..23: s:='*(float *)((unsigned long)parameters+0x'+inttohex($200+(parameters[j].contextitem-1-16)*4,1)+')='+parameters[j].varname+';';
         32..39:
         begin
           usesXMMType:=true;
           s:='*(pxmmreg)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+')='+parameters[j].varname+';';
         end;
-        48..79: s:='*(float *)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+')='+parameters[j].varname+';'; //EBX..EBP
+        48..79: s:='*(float *)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+')='+parameters[j].varname+';';
         112..127: s:='*(double *)((unsigned long)parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+')='+parameters[j].varname+';';
       end;
       if s<>'' then
@@ -906,8 +796,6 @@ begin
   cscript.add('}');
 
 
-
-  //allocate a spot for the linker stage to put the address
   if processhandler.is64Bit {$ifdef cpu64} or targetself{$endif} then
     script.insert(0, {$ifdef windows}ifthen(DataForPass2.cdata.kernelAlloc,'k','')+{$endif}'alloc('+functionname+'_address,8)')
   else
@@ -916,13 +804,12 @@ begin
   inc(scriptstart,1);
   inc(scriptend,1);
 
-  //create a safecall stub to call this routine with a simple call
+
   s:=AddSafeCallStub(script, '['+functionname+'_address]', targetself);
   inc(scriptstart,1);
   inc(scriptend,1);
 
 
-  //and finally replace the c block with a call to the safecallstub
   for j:=scriptend downto scriptstart+1 do
     script.Delete(j);
 
@@ -950,10 +837,9 @@ var
   hasAddedAsmStatement: boolean=false;
 
 begin
-  //search for {$LUACODE/
+
   linenr:=ptruint(script.Objects[i]);
   scriptstart:=i;
-
 
 
   j:=i+1;
@@ -979,17 +865,13 @@ begin
     s:=lua_tostring(LuaVM,-1);
     lua_pop(LuaVM,1);
 
-   // clipboard.AsText:=luascript.text;
 
     raise exception.create('Invalid lua code in {$LUACODE} block at line '+inttostr(linenr)+' :'+s);
   end;
 
-  //parse s for the parameters that it wants
-
-
 
   luascript.insert(0,'return createRef(function(parameters)');
-  //load the values from parameters pointer
+
 
   if processhandler.is64bit then
   begin
@@ -998,11 +880,11 @@ begin
       s:='local '+parameters[j].varname+'=';
 
       case parameters[j].contextitem of
-        0: s:=s+'readPointer(readPointer(parameters+0x228))'; //RAX
-        1..5,7..15: s:=s+'readPointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+')'; //RBX..R15
+        0: s:=s+'readPointer(readPointer(parameters+0x228))';
+        1..5,7..15: s:=s+'readPointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+')';
         6: s:=s+'readPointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+'+24)';
-        16: s:=s+'readFloat(readPointer(parameters+0x228))'; //RAX as float
-        17..31: s:=s+'readFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*8,1)+')'; //RBX..R15 as float
+        16: s:=s+'readFloat(readPointer(parameters+0x228))';
+        17..31: s:=s+'readFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*8,1)+')';
         32..47: s:=s+'readBytes(parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+',16,true)';
         48..111: s:=s+'readFloat(parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+')';
         112..143: s:=s+'readDouble(parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+')';
@@ -1018,11 +900,11 @@ begin
     begin
       s:='local '+parameters[j].varname+'=';
       case parameters[j].contextitem of
-        0: s:=s+'readPointer(readPointer(parameters+0x214))'; //RAX
-        1..5,7: s:=s+'readPointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+')'; //RBX..R15
+        0: s:=s+'readPointer(readPointer(parameters+0x214))';
+        1..5,7: s:=s+'readPointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+')';
         6: s:=s+'readPointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+'+12)';
-        16: s:=s+'readFloat(readPointer(parameters+0x214))'; //RAX as float
-        17..23: s:=s+'readFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*4,1)+')'; //RBX..R15 as float
+        16: s:=s+'readFloat(readPointer(parameters+0x214))';
+        17..23: s:=s+'readFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*4,1)+')';
         32..39: s:=s+'readBytes(parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+',16,true)';
         48..79: s:=s+'readFloat(parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+')';
         112..127: s:=s+'readDouble(parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+')';
@@ -1033,17 +915,16 @@ begin
   end;
 
 
-  //end of the script: write the values back
   if processhandler.is64bit then
   begin
     for j:=0 to length(parameters)-1 do
     begin
       case parameters[j].contextitem of
         0: s:='writePointer(readPointer(parameters+0x228),'+parameters[j].varname+')';
-        1..5,7..15: s:='writePointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+','+parameters[j].varname+')'; //RBX..R15
+        1..5,7..15: s:='writePointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*8,1)+','+parameters[j].varname+')';
         6: s:='';
-        16: s:='writeFloat(readPointer(parameters+0x228),'+parameters[j].varname+')'; //RAX as float
-        17..31: s:='writeFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*8,1)+','+parameters[j].varname+')'; //RBX..R15 as float
+        16: s:='writeFloat(readPointer(parameters+0x228),'+parameters[j].varname+')';
+        17..31: s:='writeFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*8,1)+','+parameters[j].varname+')';
         32..47: s:='writeBytes(parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+','+parameters[j].varname+')';
         48..111: s:='writeFloat(parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+','+parameters[j].varname+')';
         112..143: s:='writeDouble(parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+','+parameters[j].varname+')';
@@ -1062,10 +943,10 @@ begin
     begin
       case parameters[j].contextitem of
         0: s:='writePointer(readPointer(parameters+0x214),'+parameters[j].varname+')';
-        1..5,7: s:='writePointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+','+parameters[j].varname+')'; //EBX..EBP
+        1..5,7: s:='writePointer(parameters+0x'+inttohex($200+(parameters[j].contextitem-1)*4,1)+','+parameters[j].varname+')';
         6: s:='';
-        16: s:='writeFloat(readPointer(parameters+0x214),'+parameters[j].varname+')'; //EAX as float
-        17..23: s:='writeFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*4,1)+','+parameters[j].varname+')'; //EBX..EBP as float
+        16: s:='writeFloat(readPointer(parameters+0x214),'+parameters[j].varname+')';
+        17..23: s:='writeFloat(parameters+0x'+inttohex($200+(parameters[j].contextitem-17)*4,1)+','+parameters[j].varname+')';
         32..39: s:='writeBytes(parameters+0x'+inttohex($a0+(parameters[j].contextitem-32)*16,1)+','+parameters[j].varname+')';
         48..79: s:='writeFloat(parameters+0x'+inttohex($a0+(parameters[j].contextitem-48)*4,1)+','+parameters[j].varname+')';
         112..127: s:='writeDouble(parameters+0x'+inttohex($a0+(parameters[j].contextitem-112)*8,1)+','+parameters[j].varname+')';
@@ -1083,7 +964,7 @@ begin
     refnr:=lua_tointeger(LuaVM,-1);
     lua_pop(LuaVM,1);
 
-    if syntaxcheckonly then  //remove this reference
+    if syntaxcheckonly then
       lua_unref(LuaVM, refnr);
   end
   else
@@ -1094,9 +975,6 @@ begin
   end;
 
 
-
-
-  //add the assemble function used to call the lua code, no need to save registers, it's called by a safecall stub, just pass param1 to lua
   script.insert(0,'alloc(ceinternal_autofree_luacallstub_at'+inttostr(linenr)+',64)');
 
   inc(scriptstart,1);
@@ -1106,12 +984,12 @@ begin
 
   if processhandler.is64Bit then
   begin
-    script.add('sub rsp,28'); //scratchspace, and parameter save. Also aligns the stack
-    script.add('mov [rsp+20],rcx');  //save the parameter pointer
+    script.add('sub rsp,28');
+    script.add('mov [rsp+20],rcx');
 
     script.add('mov ecx,'+inttohex(refnr,1));
-    script.add('mov edx,1'); //1 parameteer
-    script.add('lea r8,[rsp+20]'); //the address where the parameter pointer is stored
+    script.add('mov edx,1');
+    script.add('lea r8,[rsp+20]');
     script.add('mov r9,1');
     script.add('call CELUA_ExecuteFunctionByReference');
     script.add('add rsp,28');
@@ -1119,26 +997,23 @@ begin
   end
   else
   begin
-    script.add('lea eax,[esp+4]'); //esp=return address, esp+4=param1
-    //[ebp]=old ebp
-    //[ebp+4]=return address
-    //[ebp+8]=param1 (parameters)
+    script.add('lea eax,[esp+4]');
+
+
     script.add('push 1');
-    script.add('push eax'); //push pointer to param1
-    script.add('push 1'); //1 parameter
+    script.add('push eax');
+    script.add('push 1');
     script.add('push '+inttohex(refnr,1));
     script.add('call CELUA_ExecuteFunctionByReference');
     script.add('ret');
   end;
 
 
-
-  //create a safecall stub to call this routine with a simple call (note, could be a 16 byte call so beware of that)
   s:=AddSafeCallStub(script, 'ceinternal_autofree_luacallstub_at'+inttostr(linenr),false);
-  inc(scriptstart,1); //also inserts an alloc at top
+  inc(scriptstart,1);
   inc(scriptend,1);
 
-  //and finally replace the luacode block with a call to the safecallstub
+
   for j:=scriptend downto scriptstart+1 do
   begin
     script.Delete(j);
@@ -1146,9 +1021,6 @@ begin
 
   script[scriptstart]:='call '+s;
 
-
-  //clipboard.AsText:=script.text;
-  //debug^^^
 
 end;
 
@@ -1159,7 +1031,7 @@ begin
 end;
 
 procedure AutoAssemblerCodePass1(script: TStrings; out dataForPass2: TAutoAssemblerCodePass2Data; syntaxcheckonly: boolean; targetself: boolean);
-//this way the script only needs to be parsed once for quite similar code
+
 var
   i,j,k,r: integer;
   endpos: integer;
@@ -1172,7 +1044,7 @@ var
   hasAddedLuaServerCode: boolean=false;
   _tcc: TTCC;
 
-  //
+
   symbols, imports, errorlog: tstringlist;
   ms: TMemorystream;
   bytesizeneeded: integer;
@@ -1180,7 +1052,7 @@ var
 
   temps: string;
 
-  //
+
 begin
   if tcclibimportlist=nil then
   begin
@@ -1218,9 +1090,6 @@ begin
   {$ifdef windows}
   dataForPass2.cdata.kernelAlloc:=false;
   {$endif}
-  //setlength(dataForPass2.cdata.linklist,0);
-  //setlength(dataForPass2.cdata.references,0);
-
 
 
   try
@@ -1228,9 +1097,9 @@ begin
     while i<script.count do
     begin
       s:=script[i];
-      if (length(s)>=4) and (s[1]='{') and (s[2]='$') and (s[3] in ['l','L','c','C']) then  //{$C or {$L
+      if (length(s)>=4) and (s[1]='{') and (s[2]='$') and (s[3] in ['l','L','c','C']) then
       begin
-        if (s[4] in ['u','U','c','C','}',' ']) then  //{$CC, $CU, $LC, $LU , {$L}, {$C},.. {$C ..., {$CU ....,....
+        if (s[4] in ['u','U','c','C','}',' ']) then
         begin
           endpos:=pos('}',s);
           if endpos=-1 then
@@ -1255,7 +1124,7 @@ begin
 
             if symbolerror then
             begin
-              //need to add the CELUA_ library
+
               if processhandler.is64Bit then
                 script.insert(0,'loadlibrary(luaclient-x86_64.dll)')
               else
@@ -1264,7 +1133,7 @@ begin
               inc(i,1);
             end;
 
-            //add the code that runs and configures the luaserver
+
             script.insert(1,'CELUA_ServerName:');
             script.insert(2,'db ''CELUASERVER'+inttostr(getcurrentprocessid)+''',0');
             inc(i,2);
@@ -1278,7 +1147,7 @@ begin
           {$endif}
           if copy(uppercaseline,1,3)='{$C' then
           begin
-            if uppercaseline[4] in ['}',' '] then //{$C} {$C ....}
+            if uppercaseline[4] in ['}',' '] then
             begin
               AutoAssemblerCBlockPass1(script, i, dataForPass2);
             end
@@ -1287,7 +1156,7 @@ begin
             begin
               parameterstring:=copy(s,9,endpos-9);
               setlength(parameters,0);
-              parseLuaCodeParameters(parameterstring, parameters);  //same data needed for C, so use it
+              parseLuaCodeParameters(parameterstring, parameters);
               AutoAssemblerCCodePass1(script, parameters, i,  dataForPass2, syntaxcheckonly, targetself);
             end;
           end;
@@ -1301,7 +1170,7 @@ begin
     begin
       if dataforpass2.cdata.usesxmm then
       begin
-        //insert the xmm type
+
         dataForPass2.cdata.cscript.insert( 0,'typedef struct {');
         dataForPass2.cdata.cscript.insert( 1,'  union{');
         dataForPass2.cdata.cscript.insert( 2,'    struct{');
@@ -1321,7 +1190,6 @@ begin
       end;
 
 
-      //testcompile the full script
       if targetself then
         _tcc:=tccself
       else
@@ -1334,8 +1202,6 @@ begin
           _tcc:=tcc;
       end;
 
-      //clipboard.AsText:=dataForPass2.cdata.cscript.text;
-
 
       ms:=TMemoryStream.Create;
       errorlog:=tstringlist.create;
@@ -1346,14 +1212,14 @@ begin
         bytesizeneeded:=0;
         if _tcc.testcompileScript(dataForPass2.cdata.cscript.text, bytesizeneeded,imports, symbols, nil, errorlog)=false then
         begin
-          //example: <string-12>:6: error: 'fffff' undeclared
-          //search for <string*>: and replace the linenumber with the AA script linenumber
+
+
           for i:=0 to errorlog.count-1 do
           begin
             s:=errorlog[i];
             if s.StartsWith('<string') then
             begin
-             // Clipboard.AsText:=dataForPass2.cdata.cscript.text;
+
 
               linenrstring:='';
               lnstart:=pos('>:', s)+2;
@@ -1366,10 +1232,10 @@ begin
                   begin
                     linenrstring:=copy(s,lnstart,j-lnstart);
                     linenr:=strtoint(linenrstring);
-                    //convert linenr to AA linenr (if possible)
+
                     if (linenr>=0) and (linenr<dataForPass2.cdata.cscript.count) then
                     begin
-                      //Clipboard.AsText:=dataForPass2.cdata.cscript[linenr-1];
+
                       linenr:=integer(ptruint(dataForPass2.cdata.cscript.objects[linenr-1]));
                       s:='Error at line '+linenr.ToString+' '+Copy(s, j);
                     end;
@@ -1390,12 +1256,12 @@ begin
         dataforpass2.cdata.targetself:=targetself;
         setlength(dataforpass2.cdata.references, imports.Count+length(dataforpass2.cdata.linklist));
 
-        //fill the functions this script referenced by name
+
         for i:=0 to imports.count-1 do
         begin
           if (length(imports[i])=9) and (imports[i][1]='_') and ((imports[i]='__mzerosf') or (imports[i]='__mzerodf')) then
           begin
-            //it's using these negative 0 types it assumes it has access to.
+
             if imports[i][8]='s' then dataForPass2.cdata.cscript.Insert(0,'float __mzerosf=-0.0f; //Autogenerated');
             if imports[i][8]='d' then dataForPass2.cdata.cscript.Insert(0,'double __mzerodf=-0.0f; //Autogenerated');
 
@@ -1426,9 +1292,9 @@ begin
           dataforpass2.cdata.references[i].name:=dataforpass2.cdata.linklist[i-imports.count].name;
 
 
-        if processhandler.is64Bit=false then //unlikely nowadays, but check anyhow
+        if processhandler.is64Bit=false then
         begin
-          //could be using stdcall function names (_symbolname@#)
+
           for i:=0 to symbols.count-1 do
           begin
             if symbols[i].StartsWith('_') and
@@ -1439,7 +1305,7 @@ begin
               temps:=symbols[i].Substring(j+1);
               if TryStrToInt(temps,k) then
               begin
-                //it is a _symbolname@###
+
                 temps:=symbols[i].Substring(1,j-1);
                 symbols.Add(temps);
               end;
@@ -1448,7 +1314,7 @@ begin
         end;
 
         if dataforpass2.cdata.symbolPrefix<>'' then
-        begin //add another version with the prefix added
+        begin
           setlength(dataforpass2.cdata.symbols, symbols.count*2);
           for i:=0 to symbols.count-1 do
           begin
@@ -1465,10 +1331,9 @@ begin
           begin
             dataforpass2.cdata.symbols[i].name:=symbols[i];
             dataforpass2.cdata.symbols[i].address:=0;
-            //dataforpass2.cdata.symbols[i].altname:=stripsymbolname(symbols[i]);
+
           end;
         end;
-
 
 
       finally
@@ -1485,7 +1350,7 @@ begin
     if dataforpass2.cdata.cscript<>nil then
       freeandnil(dataforpass2.cdata.cscript);
 
-    raise; //reraise the exception
+    raise;
   end;
 end;
 

@@ -25,7 +25,6 @@ type TSemaphore=class
     {$endif}
 
 
-
   public
     function TryAcquire(time: integer=0): boolean;
     procedure Acquire;
@@ -174,7 +173,7 @@ begin
   {$else}
   inc(count);
   semname:='Semaphore'+inttohex(GetCurrentProcessID,8)+'-'+inttostr(count);
-  h:=sem_open(pchar(semname), O_CREAT, &644{&777},init);
+  h:=sem_open(pchar(semname), O_CREAT, &644,init);
 
   if IntPtr(h)=-1 then
   begin
@@ -209,7 +208,7 @@ begin
   {$ifdef windows}
   waitforsingleobject(h,infinite);
   {$else}
-  if sem_wait(h)=0 then //wait inside a critical section
+  if sem_wait(h)=0 then
     InterlockedDecrement(semaphorecount);
   {$endif}
 end;
@@ -237,16 +236,13 @@ begin
   end;
 
 
-
-
   if time>0 then
   begin
     {$ifndef darwin}
     if clock_gettime(CLOCK_REALTIME, tspec)=0 then
     begin
-      //1000000000=1 second
-      //100000000=100 milliseconds
-      //1000000=1 millisecond
+
+
       inc(tspec.tv_nsec, time*1000000);
       while (tv_nsec>=1000000000) do
       begin
@@ -257,7 +253,7 @@ begin
     end
     else sleep(50);
     {$else}
-    //mac
+
     while (gettickcount64<starttime+time) do
     begin
       if sem_trywait(h)=0 then
@@ -348,13 +344,5 @@ finalization
   {$endif}
 
 
-
 end.
-
-
-
-
-
-
-
 

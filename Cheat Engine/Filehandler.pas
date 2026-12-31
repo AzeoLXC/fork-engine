@@ -2,10 +2,6 @@ unit Filehandler;
 
 {$MODE Delphi}
 
-{
-implement replaced handlers for ReadProcessMemory and WriteProcessMemory so it
-reads/writes to the file instead
-}
 
 interface
 
@@ -26,7 +22,7 @@ procedure CommitChanges(fn: string='');
 var filename: string;
     filedata: TMemorystream;
     filebaseaddress: ptruint;
-    //filehandle: thandle;
+
     bigendianfileaccess: boolean=false;
     blockfilehandlerpopup: boolean=false;
 
@@ -45,7 +41,7 @@ begin
   end;
 end;
 
-var filecs: tcriticalsection; //only 1 filehandle, so make sure rpm does not change the filepointer while another is still reading it
+var filecs: tcriticalsection;
 function ReadProcessMemoryFile(hProcess: THandle; const lpBaseAddress: Pointer; lpBuffer: Pointer;  nSize: DWORD; var lpNumberOfBytesRead: ptruint): BOOL; stdcall;
 var filesize,ignore:dword;
 
@@ -61,7 +57,7 @@ var filesize,ignore:dword;
     s: integer;
 
 begin
-//ignore hprocess
+
   if filedata=nil then
   begin
     exit(false);
@@ -156,7 +152,7 @@ var filesize,ignore:dword;
     s: integer;
 
 begin
-//ignore hprocess
+
   {$ifdef windows}
   if hprocess=GetCurrentProcess then
     exit(windows.WriteProcessMemory(hProcess, lpBaseAddress, lpBuffer, nSize, lpNumberOfBytesWritten));
@@ -267,7 +263,7 @@ begin
   end
   else
   begin
-    filesize:=filedata.Size; // getfilesize(hprocess,@ignore);
+    filesize:=filedata.Size;
     lpbuffer.AllocationBase:=pointer(filebaseaddress);
     lpbuffer.AllocationProtect:=PAGE_EXECUTE_READWRITE;
     lpbuffer.RegionSize:=filesize-ptruint(lpBuffer.BaseAddress-lpbuffer.AllocationBase);
@@ -278,7 +274,7 @@ begin
     lpbuffer.Protect:=PAGE_EXECUTE_READWRITE;
     lpbuffer._Type:=MEM_PRIVATE;
 
-    if (ptrUint(lpAddress)>filesize+filebaseaddress) //bigger than the file
+    if (ptrUint(lpAddress)>filesize+filebaseaddress)
     then
     begin
       zeromemory(@lpbuffer,dwlength);
@@ -298,9 +294,4 @@ finalization
 
 
 end.
-
-
-
-
-
 

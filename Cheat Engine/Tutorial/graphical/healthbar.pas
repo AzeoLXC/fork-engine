@@ -56,9 +56,8 @@ var dw, dh: single;
   ry: single;
   percentagewidth: single;
 begin
-  //render the bar using primitives (no textures)
-  glDisable(GL_TEXTURE_2D);
 
+  glDisable(GL_TEXTURE_2D);
 
 
   dw:=w / 2;
@@ -69,55 +68,53 @@ begin
   percentagewidth:=(w-2*fborder)*((100-fpercentage)/100);
 
 
-  //outside border
   glColor3f(1,0,0);
-  glBegin(GL_QUADS);              // Each set of 4 vertices form a quad
+  glBegin(GL_QUADS);
 
-//  glTexCoord2f(0,1);
+
   glVertex2f(x+dw*-1, ry+dh*-1);
 
-//  glTexCoord2f(1,1);
+
   glVertex2f(x+dw, ry+dh*-1);
 
-//  glTexCoord2f(1,0);
+
   glVertex2f(x+dw, ry+dh);
 
-//  glTexCoord2f(0,0);
+
   glVertex2f(x+dw*-1, ry+dh);
   glEnd();
 
-  //health background
-  glColor3f(0,0,1);
-  glBegin(GL_QUADS);              // Each set of 4 vertices form a quad
 
- // glTexCoord2f(0,1);
+  glColor3f(0,0,1);
+  glBegin(GL_QUADS);
+
+
   glVertex2f(x+dw*-1+fborder, ry+dh*-1+fborder);
 
- // glTexCoord2f(1,1);
+
   glVertex2f(x+dw-fborder, ry+dh*-1+fborder);
 
- // glTexCoord2f(1,0);
+
   glVertex2f(x+dw-fborder, ry+dh-fborder);
 
- // glTexCoord2f(0,0);
+
   glVertex2f(x+dw*-1+fborder, ry+dh-fborder);
   glEnd();
 
 
-  //inside border (progress)
   glColor3f(0,1,0);
-  glBegin(GL_QUADS);              // Each set of 4 vertices form a quad
+  glBegin(GL_QUADS);
 
- // glTexCoord2f(0,1);
+
   glVertex2f(x+dw*-1+fborder, ry+dh*-1+fborder);
 
- // glTexCoord2f(1,1);
+
   glVertex2f(x+dw-fborder-percentagewidth, ry+dh*-1+fborder);
 
- // glTexCoord2f(1,0);
+
   glVertex2f(x+dw-fborder-percentagewidth, ry+dh-fborder);
 
- // glTexCoord2f(0,0);
+
   glVertex2f(x+dw*-1+fborder, ry+dh-fborder);
   glEnd();
 
@@ -128,7 +125,7 @@ end;
 
 procedure THealthBar.render;
 begin
-  renderRelative; // raise exception.create('Do not call render on THealthBar objects');
+  renderRelative;
 end;
 
 constructor THealthBar.create;

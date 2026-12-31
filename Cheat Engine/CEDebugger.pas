@@ -1,5 +1,5 @@
 unit CEDebugger;
-//OLD debugger. Obsolete , just here till all old references have been removed
+
 
 {$MODE Delphi}
 
@@ -36,11 +36,6 @@ type Process=record
 end;
 
 
-
-
-
-
-
 type TDbgUIDebugActiveProcess = function(processhandle:THandle):boolean; stdcall;
 type TDebugBreakProcess = function(processhandle:THandle):boolean; stdcall;
 type TDebugActiveProcessStop= function(pid: dword):boolean; stdcall;
@@ -50,11 +45,9 @@ type TntSuspendProcess=function(ProcessID:HANDLE):DWORD; stdcall;
 type TntResumeProcess=function(ProcessID:HANDLE):DWORD; stdcall;
 
 
-
-
 type
     SYSTEM_HANDLE_TABLE_ENTRY_INFO=record
-      ProcessId: DWORD; //USHORT
+      ProcessId: DWORD;
       ObjectTypeIndex: UCHAR;
       HandleAttributes: UCHAR;
       HandleValue: USHORT;
@@ -83,7 +76,7 @@ type
   KPRIORITY = LONG;
   KAFFINITY = ULONG_PTR;
 
-  _THREAD_BASIC_INFORMATION = record // Information Class 0
+  _THREAD_BASIC_INFORMATION = record
     ExitStatus: NTSTATUS;
     TebBaseAddress: pointer;
     ClientId: CLIENT_ID;
@@ -124,15 +117,14 @@ type
       ThreadSetTlsArrayAddress,
       ThreadIsIoPending,
       ThreadHideFromDebugger,
-      ThreadBreakOnTermination, // was added in XP - used by RtlSetThreadIsCritical()
+      ThreadBreakOnTermination,
       MaxThreadInfoClass);
     THREADINFOCLASS = _THREADINFOCLASS;
-    {.$ENDIF JWA_INCLUDEMODE}
+
     THREAD_INFORMATION_CLASS = THREADINFOCLASS;
 
 
     TThreadInfoClass = THREADINFOCLASS;
-
 
 
 const SystemHandleInformation=16;
@@ -142,7 +134,7 @@ type TNtQueryInformationProcess=function(Handle : THandle; infoClass : TProcessI
 type TNtQueryInformationThread=function(Handle : THandle; infoClass : TThreadinfoClass; ThreadInformation: pointer; processInformationLength : ULONG; returnLength : PULONG) : DWORD; stdcall;
 
 
-var //DebuggerThread: TDebugger;
+var
    {$ifdef windows}
 
     DbgUIDebugActiveProcess:TDbgUIDebugActiveProcess;
@@ -165,8 +157,6 @@ var //DebuggerThread: TDebugger;
     CRDebugging: TCriticalSection;
 
 
-
-
   function startdebuggerifneeded: boolean; overload;
   function startdebuggerifneeded(ask:boolean): boolean; overload;
   function DebugActiveProcessStopProstitute(x: dword): boolean;
@@ -176,7 +166,7 @@ implementation
 uses debughelper,debuggertypedefinitions, debugeventhandler, MainUnit,frmFloatingPointPanelUnit,
      Memorybrowserformunit,disassembler,frmTracerUnit,foundcodeunit,kerneldebugger,
      advancedoptionsunit,formChangedAddresses,frmstacktraceunit,frmThreadlistunit,
-     formdebugstringsunit,formsettingsunit,processwindowunit,plugin,processhandlerunit(*,frmCreatedProcessListUnit*), mainunit2;
+     formdebugstringsunit,formsettingsunit,processwindowunit,plugin,processhandlerunit, mainunit2;
 
 
 resourcestring
@@ -243,8 +233,7 @@ begin
     if res then
     begin
 
-      //start the debugger on the current process
-      //check for a debugger
+
       try
         Debuggerthread:=TDebuggerThread.MyCreate2(processid);
       except

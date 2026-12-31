@@ -17,7 +17,6 @@ uses
 
 type
 
-  { TfrmEditHistory }
 
   TfrmEditHistory = class(TForm)
     Button1: TButton;
@@ -38,9 +37,9 @@ type
     procedure miUndoClick(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
 
     procedure refreshWriteLogView;
   end;
@@ -84,13 +83,10 @@ uses MemoryBrowserFormUnit, ProcessHandlerUnit, globals, luahandler, LuaClass,
 
 var
   nextid: integer;
-  writelog: TList; //for a sorted list in the order it got changed
-  writelogmap: TMap; //for an address lookup to see if an address has been changed   (holds every single byte)
+  writelog: TList;
+  writelogmap: TMap;
   writelogcs: TCriticalSection;
   maxwritelogsize: integer=250;
-
-{ TfrmEditHistory }
-
 
 
 destructor TWriteLogEntry.destroy;
@@ -116,12 +112,12 @@ begin
     a:=wle.address+i;
     if writelogmap.GetData(a,data) then
     begin
-      if data is TWriteLogEntry then //no list
+      if data is TWriteLogEntry then
         writelogmap.Delete(a)
-      else //tlist
+      else
       begin
         tlist(data).Remove(wle);
-        if tlist(data).Count=1 then //no list needed anymore
+        if tlist(data).Count=1 then
         begin
           oldwle:=TWriteLogEntry(tlist(data)[0]);
           tlist(data).free;
@@ -131,7 +127,6 @@ begin
     end;
   end;
 end;
-
 
 
 procedure eraseWriteLogEntry(i: integer);
@@ -160,7 +155,7 @@ begin
   while writelog.Count>0 do
     eraseWriteLogEntry(writelog.count-1);
 
-  writelogmap.Clear; //should be empty already
+  writelogmap.Clear;
 
 end;
 
@@ -179,14 +174,14 @@ begin
     begin
       if data is TWriteLogEntry then
       begin
-        //change the old entry to a list
+
         newlist:=tlist.create;
-        newlist.add(data); //old entry first in the list
-        newlist.add(wle);  //and now the new one
+        newlist.add(data);
+        newlist.add(wle);
 
         writelogmap.SetData(a, newlist);
       end
-      else //tlist
+      else
         tlist(data).Add(wle);
     end
     else
@@ -225,7 +220,6 @@ begin
   while writelog.count>maxwritelogsize do
     eraseWriteLogEntry(0);
 end;
-
 
 
 procedure undowriteInternal(id: integer); overload;
@@ -312,7 +306,6 @@ begin
       selectedids:=selectedids+[integer(ptruint(lvWriteLog.Items[i].data))];
 
 
-
   lvwritelog.BeginUpdate;
   lvWriteLog.Clear;
   writelogcs.enter;
@@ -386,7 +379,6 @@ begin
 end;
 
 
-
 procedure TfrmEditHistory.miUndoClick(Sender: TObject);
 var i: integer;
 begin
@@ -404,7 +396,7 @@ begin
   refreshWriteLogView;
 end;
 
-//--------------------Lua-----------------
+
 type
   TWriteLog=class
   private
@@ -525,7 +517,7 @@ begin
   end
   else
   begin
-    //search the list
+
     for i:=0 to writelog.count-1 do
     begin
       wle:=TWriteLogEntry(writelog[i]);
@@ -546,8 +538,6 @@ initialization
   writelog:=TList.create;
   writelogmap:=TMap.Create(itsPtrSize, sizeof(TObject));
   writelogcs:=TCriticalSection.create;
-
-
 
 
 finalization

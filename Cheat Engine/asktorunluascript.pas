@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmLuaScriptQuestion }
 
   TfrmLuaScriptQuestion = class(TForm)
     Button1: TButton;
@@ -26,12 +25,12 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
   private
-    { private declarations }
+
     synhighlighter: TSynLuaSyn;
     function getLuaScriptAction: integer;
     procedure setLuaScriptAction(a: integer);
   public
-    { public declarations }
+
     property LuaScriptAction: integer read getLuaScriptAction write setLuaScriptAction;
   end;
 
@@ -39,7 +38,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmLuaScriptQuestion }
 
 function TfrmLuaScriptQuestion.getLuaScriptAction: integer;
 begin

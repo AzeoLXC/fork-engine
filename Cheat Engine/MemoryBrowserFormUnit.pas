@@ -27,7 +27,6 @@ uses
 
 type
 
-  { TMemoryBrowser }
 
   TMemoryBrowser = class(TForm)
     aflabel: TLabel;
@@ -442,7 +441,6 @@ type
     procedure miReplacewithnopsClick(Sender: TObject);
 
 
-
     procedure FControl1KeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FControl1KeyPress(Sender: TObject; var Key: Char);
     procedure Gotoaddress1Click(Sender: TObject);
@@ -540,7 +538,7 @@ type
     procedure lvStacktraceDataData(Sender: TObject; Item: TListItem);
     procedure lvStacktraceDataDblClick(Sender: TObject);
   private
-    { Private declarations }
+
 
     hasBeenShown: boolean;
 
@@ -556,8 +554,6 @@ type
     xlabel: array [16..31] of tlabel;
 
 
-
-
     posloadedfromreg: boolean;
     displaytype: TDisplayType;
 
@@ -571,17 +567,16 @@ type
     memorylabelcount: integer;
     addresslabelcount: integer;
     addresslabel: array of TLabel;
-    memorylabel: array of TLabel; //hex
-    memoryLabelA: array of TLabel; //ascii
-    MemoryLabelVerticalLines: integer;  //number of rows
-    MemoryLabelHorizontalLines: Integer;  //the number of lines
+    memorylabel: array of TLabel;
+    memoryLabelA: array of TLabel;
+    MemoryLabelVerticalLines: integer;
+    MemoryLabelHorizontalLines: Integer;
 
     addressestext: array of string[8];
     memorytext: array of string[2];
     memorystring: array of string;
     lengthof8bytes: Integer;
 
-//        x:tno
 
     lines: integer;
     oldlines: integer;
@@ -601,7 +596,6 @@ type
     disassemblerHistory: TStringList;
     memorybrowserHistory: TStringList;
     assemblerHistory: TStringList;
-
 
 
     lastspecialwidth: integer;
@@ -660,9 +654,8 @@ type
     function getCaption: string;
 
   public
-    { Public declarations }
-    FSymbolsLoaded: Boolean;
 
+    FSymbolsLoaded: Boolean;
 
 
     thhandle: Thandle;
@@ -679,8 +672,8 @@ type
     disassembler: boolean;
     cancelsearch: boolean;
 
-    ischild: boolean; //determines if it's the main memorybrowser or a child
-//    backlist: TStack;
+    ischild: boolean;
+
 
     frmiptlog: TfrmIPTLogDisplay;
 
@@ -719,7 +712,7 @@ type
     procedure createcr3switcher;
     property cr3switcher: TfrmCR3Switcher read fcr3switcher;
   published
-    //support for old scripts that reference these
+
     property Run1: TMenuItem read miDebugRun;
     property Step1: TMenuItem read miDebugStep;
     property StepOver1: TMenuItem read miDebugStepOver;
@@ -739,13 +732,12 @@ type
 
 var
   MemoryBrowser: TMemoryBrowser;
-  mbchildcount: integer; //global so all other children can increase it as well
+  mbchildcount: integer;
 
 
-  MemoryBrowsers: TList; //contains a list of all the memorybrowsers
+  MemoryBrowsers: TList;
 
 
-  
 implementation
 
 uses Valuechange, MainUnit, debugeventhandler, findwindowunit,
@@ -844,7 +836,7 @@ resourcestring
   rsInjectDYLIB = 'Inject DYLIB';
   rsSetCustomAlignment = 'Set custom alignment';
 
-//property functions:
+
 function TMemoryBrowser.getShowValues: boolean;
 begin
   result:=FShowValues;
@@ -902,11 +894,11 @@ procedure TMemoryBrowser.setCaption(c: string);
 var cr3pos, cr3posend: integer;
 begin
   cr3pos:=pos(' (CR3 ',c);
-  if (fcr3<>0) and (cr3pos=0) then //add the statement which CR3 this is
+  if (fcr3<>0) and (cr3pos=0) then
     c:=c+' (CR3 '+inttohex(fcr3,8)+')';
 
 
-  if (fcr3=0) and (cr3pos<>0) then //delete it
+  if (fcr3=0) and (cr3pos<>0) then
   begin
     cr3posend:=Pos(')',c,cr3pos+1);
     if cr3posend>0 then
@@ -921,8 +913,6 @@ begin
   result:=inherited caption;
 end;
 
-//^^^^
-
 
 function TMemoryBrowser.ReadProcessMemory(hProcess: THandle; lpBaseAddress, lpBuffer: Pointer; nSize: size_t; var lpNumberOfBytesRead: PTRUINT): BOOL;
 begin
@@ -932,7 +922,6 @@ begin
   else
     result:=ReadProcessMemoryCR3(fcr3,lpBaseAddress, lpBuffer, nsize, lpNumberOfBytesRead){$endif};
 end;
-
 
 
 procedure TMemoryBrowser.Splitter1Moved(Sender: TObject);
@@ -949,7 +938,7 @@ begin
   waslocked:=hexview.LockedRowSize<>0;
 
 
-  hexview.LockRowsize; //fills in lockedRowSize
+  hexview.LockRowsize;
   rs:=inttostr(hexview.LockedRowSize);
 
   if InputQuery('Alignment','Enter the custom alignment (<=0 is automatic)', rs) then
@@ -1004,7 +993,7 @@ begin
     begin
       s:=trim(tlabel(sender).Caption);
       i:=pos(' ',s);
-      if i>0 then //should always be true
+      if i>0 then
       begin
         s:=copy(s,i+1,length(s));
 
@@ -1024,9 +1013,9 @@ end;
 
 procedure TMemoryBrowser.miLuaEngineClick(Sender: TObject);
 begin
-  //start lua engine window
+
   if frmLuaEngine=nil then
-    frmLuaEngine:=TfrmLuaEngine.create(MemoryBrowser); //main mb
+    frmLuaEngine:=TfrmLuaEngine.create(MemoryBrowser);
 
   frmLuaEngine.show;
 
@@ -1095,7 +1084,6 @@ begin
 end;
 
 
-
 procedure TMemoryBrowser.memorypopupPopup(Sender: TObject);
 var
   m: TMemorybrowser;
@@ -1111,9 +1099,6 @@ var
 
 begin
   miClearCache.visible:=(CurrentDebuggerInterface<>nil) and (CurrentDebuggerInterface is TGDBServerDebuggerInterface) and GDBReadProcessMemory;
-
-
-  //update customtypes
 
 
   for i:=0 to customTypes.Count-1 do
@@ -1135,7 +1120,7 @@ begin
     mi.tag:=$1000+i;
   end;
 
-  //delete the entries that are too many
+
   while DisplayType1.Count>dispDouble.MenuIndex+customTypes.Count+1 do
     DisplayType1.Delete(dispDouble.MenuIndex+customTypes.Count+1);
 
@@ -1226,7 +1211,6 @@ begin
   miShowRelative.checked:=hexview.UseRelativeBase;
 
 
-
   miChangeProtectionRWE.checked:=false;
   miChangeProtectionRE.checked:=false;
   miChangeProtectionRW.checked:=false;
@@ -1239,7 +1223,7 @@ begin
     miChangeProtectionR.checked:=((mbi.Protect and PAGE_READONLY)=PAGE_READONLY);
   end;
 
-  //
+
   miWatchBPHardware.enabled:=(CurrentDebuggerInterface=nil) or (dbcHardwareBreakpoint in CurrentDebuggerInterface.DebuggerCapabilities);
   miWatchBPException.enabled:=(CurrentDebuggerInterface=nil) or (dbcSoftwareBreakpoint in CurrentDebuggerInterface.DebuggerCapabilities);
   miWatchBPDBVM.enabled:=(CurrentDebuggerInterface=nil) or (dbcExceptionBreakpoint in CurrentDebuggerInterface.DebuggerCapabilities);
@@ -1290,7 +1274,6 @@ begin
 end;
 
 
-
 procedure TMemoryBrowser.MenuItem14Click(Sender: TObject);
 begin
   EnableWindowsSymbols(true);
@@ -1300,7 +1283,6 @@ procedure TMemoryBrowser.MenuItem8Click(Sender: TObject);
 begin
 
 end;
-
 
 
 procedure TMemorybrowser.setCR3(newcr3: qword);
@@ -1331,7 +1313,7 @@ end;
 
 procedure TMemoryBrowser.cr3switcherCR3Change(sender: TObject);
 begin
-  //cr3 changed, notify the disassembler and hexview
+
   cr3:=cr3switcher.cr3;
 end;
 
@@ -1346,7 +1328,7 @@ end;
 
 procedure TMemoryBrowser.miCR3SwitcherClick(Sender: TObject);
 begin
-  //the cr3 switcher is unique for each memview window
+
   createcr3switcher;
   fcr3switcher.Show;
 end;
@@ -1370,7 +1352,7 @@ begin
   log:=nil;
   if (debuggerthread<>nil) and (debuggerthread.CurrentThread<>nil) then
   begin
-    //broken state
+
     if debuggerthread.CurrentThread.getLastIPTLog(log,logsize)=false then
     begin
       if useintelptfordebug=false then
@@ -1411,7 +1393,7 @@ end;
 
 procedure TMemoryBrowser.miOpenInDissectDataClick(Sender: TObject);
 begin
-  //create it
+
   with tfrmstructures2.create(application) do
   begin
     initialaddress:=hexview.SelectionStart;
@@ -1440,7 +1422,6 @@ begin
 
   disassemblerview.update;
 end;
-
 
 
 procedure TMemoryBrowser.miUndoLastEditClick(Sender: TObject);
@@ -1543,7 +1524,7 @@ end;
 
 procedure TMemoryBrowser.MenuItem17Click(Sender: TObject);
 begin
-  //build a structure using a registered template and the current data stream
+
 end;
 
 procedure TMemoryBrowser.MenuItem18Click(Sender: TObject);
@@ -1561,7 +1542,7 @@ begin
   except
     on e: exception do
     begin
-      t.free; //not needed anymore
+      t.free;
       messagedlg(e.Message, mterror, [mbok],0);
       exit;
     end;
@@ -1612,7 +1593,6 @@ begin
 
   frmStructureCompare.show;
 end;
-
 
 
 procedure TMemoryBrowser.miDebugSetAddressClick(Sender: TObject);
@@ -1833,12 +1813,11 @@ begin
     2: protection:=PAGE_READWRITE;
     3: protection:=PAGE_READONLY;
     else
-       protection:=PAGE_EXECUTE_READWRITE; //never
+       protection:=PAGE_EXECUTE_READWRITE;
   end;
 
   l:=max(1, hexview.SelectionStop-hexview.SelectionStart+1);
 
-  //OutputDebugString(format('start=%d stop=%x l=%d',[hexview.SelectionStart, hexview.SelectionStop, l]));
 
   if hexview.HasSelection then
     VirtualProtectEx(processhandle, pointer(hexview.SelectionStart),l,protection, oldprotect)
@@ -1898,7 +1877,7 @@ begin
 
   if disassemblerview.SelectedAddress=bookmarks[id].lastAddress then
   begin
-    //delete
+
     bookmarks[id].addressString:='';
     bookmarks[id].lastAddress:=0;
     bookmarks[id].setMi.caption:=format(rsMBBookmark, [id]);
@@ -1906,7 +1885,7 @@ begin
   end
   else
   begin
-    //update
+
     bookmarks[id].addressString:=symhandler.getNameFromAddress(disassemblerview.SelectedAddress);
     bookmarks[id].lastAddress:=disassemblerview.SelectedAddress;
     bookmarks[id].setMi.Caption:=format(rsMBBookmark2, [id, bookmarks[id].addressString]);
@@ -1934,7 +1913,6 @@ begin
 
   disassemblerview.SelectedAddress:=newaddress;
 end;
-
 
 
 procedure TMemoryBrowser.Makepagewritable1Click(Sender: TObject);
@@ -1966,8 +1944,6 @@ begin
 end;
 
 
-
-
 procedure TMemoryBrowser.miCopyBytesOnlyClick(Sender: TObject);
 var start, stop: ptruint;
    l,i: integer;
@@ -1977,16 +1953,16 @@ var start, stop: ptruint;
 
    result: string;
 begin
-  //Unrelated to the copy bytes. This indicates the user just wants and AOB
+
   start:=minX(disassemblerview.SelectedAddress, disassemblerview.SelectedAddress2);
   stop:=maxX(disassemblerview.SelectedAddress, disassemblerview.SelectedAddress2);
 
-  //adjust stop to go AFTER the instruction
+
   disassemble(stop, x);
 
   l:=stop-start;
 
-  if l<65535 then //not going to do more than that
+  if l<65535 then
   begin
     getmem(buf, l);
     try
@@ -2009,18 +1985,18 @@ procedure TMemoryBrowser.miDissectData2Click(Sender: TObject);
 begin
   if frmStructures2.count>0 then
   begin
-   // TfrmStructures2(frmStructures2[0]).edtAddress.Text:=inttohex(memorybrowser.memoryaddress,8);
+
     TfrmStructures2(frmStructures2[0]).show;
   end
   else
   begin
-    //create it
+
     with tfrmstructures2.create(application) do
     begin
       initialaddress:=memoryaddress;
       show;
 
-      if initialaddress=0 then //address 0 would normally NOT add a new address, but this is a user specified address, so do it anyhow
+      if initialaddress=0 then
       addColumn;
     end;
   end;
@@ -2045,16 +2021,13 @@ var start,stop: ptrUint;
   s: string;
   infloop: integer;
 begin
-  //disassemble the code and find the last address
-//  parametervaluetype:=dvtaddress;
+
+
   d:=TDisassembler.create;
   try
     start:=disassemblerview.SelectedAddress;
 
 
-
-
-    //find stop:
     stop:=start;
     a:=stop;
 
@@ -2073,7 +2046,7 @@ begin
       end;
 
 
-      if (d.LastDisassembleData.opcode='??') or (d.LastDisassembleData.opcode='ret') or (d.LastDisassembleData.opcode='int 3') or (d.LastDisassembleData.opcode='nop') then //found the end
+      if (d.LastDisassembleData.opcode='??') or (d.LastDisassembleData.opcode='ret') or (d.LastDisassembleData.opcode='int 3') or (d.LastDisassembleData.opcode='nop') then
       begin
         stop:=pa;
         break;
@@ -2081,8 +2054,8 @@ begin
 
       if (d.LastDisassembleData.isjump) and (not d.LastDisassembleData.iscall) then
       begin
-        //adjust the current address to point
-        if d.LastDisassembleData.parameterValueType=dvtAddress then //direct address
+
+        if d.LastDisassembleData.parameterValueType=dvtAddress then
         begin
           if isAddress(d.LastDisassembleData.parameterValue) then
           begin
@@ -2099,7 +2072,7 @@ begin
               continue;
             end;
 
-            if (d.LastDisassembleData.parameterValue <= a) and (d.LastDisassembleData.opcode='jmp') then //an unconditonal jump that jumps back and no conditonal jump encountered that went after this. Meaning: Infinite loop
+            if (d.LastDisassembleData.parameterValue <= a) and (d.LastDisassembleData.opcode='jmp') then
             begin
               stop:=pa;
               break;
@@ -2113,11 +2086,10 @@ begin
     end;
 
 
-    //find start
     infloop:=0;
 
     pa:=start;
-    d.disassemble(pa,s); //start from next one in case it's started from the begin
+    d.disassemble(pa,s);
 
     while infloop<100000 do
     begin
@@ -2128,7 +2100,7 @@ begin
       pa:=a;
       d.disassemble(a,s);
 
-      //look for 00 , 00  (add [eax],al is an 100% completely useless instruction)
+
       if (length(d.LastDisassembleData.Bytes)>=2) and (d.LastDisassembleData.Bytes[0]=0) and (d.LastDisassembleData.Bytes[1]=0) then
       begin
         start:=a;
@@ -2136,16 +2108,15 @@ begin
       end;
 
 
-      //look for ret, int3 or nop
       if (d.LastDisassembleData.opcode='??') or (d.LastDisassembleData.opcode='ret') or (d.LastDisassembleData.opcode='int 3') then
       begin
-        start:=a; //start from next instruction
+        start:=a;
         break;
       end;
 
       if processhandler.is64Bit then
       begin
-        //looks for sub rsp,xxxx on an address that is dividable by 0x10
+
 
         if (pa mod $10 = 0) and (d.LastDisassembleData.opcode='sub') then
         begin
@@ -2158,7 +2129,7 @@ begin
       end
       else
       begin
-        //look for push ebp
+
         if (d.LastDisassembleData.opcode='push') then
         begin
           if lowercase(d.LastDisassembleData.parameters)='ebp' then
@@ -2268,7 +2239,6 @@ begin
 end;
 
 
-
 procedure TMemoryBrowser.miConditionalBreakClick(Sender: TObject);
 var
   script: string;
@@ -2297,7 +2267,6 @@ begin
           edtEasy.text:=script
         else
           mComplex.text:=script;
-
 
 
         rbEasy.Checked:=easy;
@@ -2479,8 +2448,6 @@ begin
     btnFont.Caption:=fontdialog1.Font.Name+' '+inttostr(fontdialog1.Font.Size);
 
 
-
-    //FontDialog2.Font.Assign(hexview.HexFont);
     fd:=Graphics.GetFontData(hexview.HexFont.handle);
     fontdialog2.font.Name:=fd.Name;
     fontdialog2.font.height:=fd.height;
@@ -2504,10 +2471,9 @@ begin
     btnRegisterViewFont.Caption:=fontdialog3.Font.Name+' '+inttostr(fontdialog3.Font.Size);
 
 
-    //set the current colors
     colors:=disassemblerview.colors;
 
-    //and now apply those colors
+
     cbColorGroupChange(cbColorGroup);
 
     lblCall.font.color:=disassemblerview.jlCallColor;
@@ -2552,10 +2518,9 @@ begin
     lblRegHighLightAccess.color:=fAccessedRegisterColor;
 
 
-
     if showmodal=mrok then
     begin
-      //set the colors and save to registry
+
       {$ifdef USELAZFREETYPE}
       UseOriginalRenderingSystem:=cbOriginalRenderingSystem.checked;
       {$endif}
@@ -2572,7 +2537,6 @@ begin
       disassemblerview.jlSpacing:=jlSpacing;
 
       disassemblerview.CenterOnAddressChangeOutsideView:=cbCenterDisassemblerWhenOutsideView.checked;
-
 
 
       hexview.HexFont:=fontdialog2.Font;
@@ -2609,7 +2573,6 @@ begin
       setRegisterPanelFont(fontdialog3.font);
 
 
-
       free;
     end
     else
@@ -2621,7 +2584,7 @@ begin
 
   disassemblerview.reinitialize;
 
-  //save to the registry
+
   {$ifdef USELAZFREETYPE}
   cereg.writeBool('OriginalRenderingSystem', UseOriginalRenderingSystem);
   {$endif}
@@ -2694,8 +2657,8 @@ begin
   begin
     autosize:=false;
     w:=0;
-    addressSize:=canvas.TextWidth('XXXXXXXXXXXXXXXX  ');  //address
-    byteSize:=canvas.TextWidth('XX XX XX XX XX XX XX XX '); ///bytes
+    addressSize:=canvas.TextWidth('XXXXXXXXXXXXXXXX  ');
+    byteSize:=canvas.TextWidth('XX XX XX XX XX XX XX XX ');
     opcodeSize:=canvas.TextWidth('XXXX     XXX,[XXXXXXXXXXXXXXXX+XXX*X]          ');
     disassemblerview.setheaderWidth(0,addressSize);
     disassemblerview.setheaderWidth(1,byteSize);
@@ -2736,14 +2699,12 @@ begin
   begin
     tbDebug.ButtonHeight:=scaley(tbDebug.ButtonHeight, DesignTimePPI);
 
-    //tbDebug.ButtonHeight:=trunc(tbDebug.ButtonHeight*fontmultiplication);
-    ////dpihelper.AdjustToolbar(tbDebug);
 
     adjustedsize:=true;
   end;
 
   {$ifdef darwin}
-  //need to adjust the formsize to trigger a repaint
+
   BoundsRect:=BoundsRect;
   {$endif}
 
@@ -2756,7 +2717,7 @@ var m: TPoint;
   lni: PLineNumberInfo;
   f: TfrmSourceDisplay;
 begin
-  //find what column is clicked
+
 
   m:=disassemblerview.ScreenToClient(mouse.cursorpos);
 
@@ -2778,7 +2739,7 @@ begin
 
   if m.x>(disassemblerview.getheaderWidth(0)+disassemblerview.getheaderWidth(1)+disassemblerview.getheaderWidth(2)) then
   begin
-    miUserdefinedComment.click; //comment click
+    miUserdefinedComment.click;
     exit;
   end;
 
@@ -2854,8 +2815,6 @@ begin
   hexview.Name:='HexadecimalView';
 
 
-
-  //load from the registry
   {$ifdef USELAZFREETYPE};
   UseOriginalRenderingSystem:=cereg.readBool('OriginalRenderingSystem');
   {$endif}
@@ -2942,7 +2901,6 @@ begin
     end;
 
 
-
     if reg.OpenKey('\Software\'+strCheatEngine+'\Hexview '+inttostr(screen.PixelsPerInch)+'\Font'+darkmodestring,false) then
     begin
       LoadFontFromRegistry(f, reg);
@@ -2952,7 +2910,7 @@ begin
     if reg.OpenKey('\Software\'+strCheatEngine+'\RegisterView '+inttostr(screen.PixelsPerInch)+'\Font'+darkmodestring,false) then
     begin
       LoadFontFromRegistry(f, reg);
-//      scrollbox1.Font:=f;
+
 
       setRegisterPanelFont(f);
     end
@@ -2970,12 +2928,6 @@ begin
   end;
 
 
-
-
-
-
-
-
   memoryaddress:=$00400000;
   memorylabelcount:=0;
 
@@ -2989,7 +2941,6 @@ begin
   sbShowFloats.left:=scrollbox1.Clientwidth-sbShowFloats.width;
 
   FStacktraceSize:=4096;
-  
 
 
   setlength(x, 0);
@@ -3046,7 +2997,7 @@ begin
 
   {$ifdef darwin}
   InjectDLL1.Caption:=rsInjectDYLIB;
-  miChangeProtectionRWE.enabled:=false; //impossible to set , execute can not go together with write
+  miChangeProtectionRWE.enabled:=false;
   miChangeProtectionRWE.visible:=false;
   {$endif}
 
@@ -3121,7 +3072,7 @@ end;
 
 procedure TMemoryBrowser.Splitter2Moved(Sender: TObject);
 begin
-  //caption:=inttostr(registerview.width);
+
 end;
 
 procedure TMemoryBrowser.Timer2Timer(Sender: TObject);
@@ -3142,26 +3093,22 @@ begin
 
       if hexview<>nil then
       begin
-        //before:=mm.GetHeapStatus().TotalAllocated;
+
         hexview.update;
-       // after:=mm.GetHeapStatus().TotalAllocated;
-       // diff:=after-before;
-       // outputdebugstring(gettickcount64.tostring+':hexview.update: before='+before.ToHexString(1)+' after='+after.ToHexString(1)+' diff='+diff.tostring);
+
 
       end;
 
 
       if disassemblerview<>nil then
       begin
-       // before:=mm.GetHeapStatus().TotalAllocated;
+
         disassemblerview.Update;
-       // after:=mm.GetHeapStatus().TotalAllocated;
-       // diff:=after-before;
-       // outputdebugstring(gettickcount64.tostring+':disassemblerview.update: before='+before.ToHexString(1)+' after='+after.ToHexString(1)+' diff='+diff.tostring);
+
 
       end;
 
-      //refresh the modulelist
+
       if processhandler.isNetwork then
         rollover:=250
       else
@@ -3171,18 +3118,17 @@ begin
       if lastmodulelistupdate=0 then
         if symhandler<>nil then
         begin
-          //before:=mm.GetHeapStatus().TotalAllocated;
+
           symhandler.loadmodulelist;
-          //after:=mm.GetHeapStatus().TotalAllocated;
-          //diff:=after-before;
-          //outputdebugstring(gettickcount64.tostring+':symhandler.loadmodulelist: before='+before.ToHexString(1)+' after='+after.ToHexString(1)+' diff='+diff.tostring);
+
+
         end;
 
       timetaken:=GetTickCount64-timetaken;
       if (timetaken>timer2.interval) and (timer2.interval<5000) then
       begin
         timer2.enabled:=false;
-        timer2.interval:=timer2.interval+100; //this system can't handle the current speed
+        timer2.interval:=timer2.interval+100;
         timer2.enabled:=true;
       end;
 
@@ -3210,7 +3156,7 @@ var codelength: dword;
     original: dword;
 
     mbi : _MEMORY_BASIC_INFORMATION;
-  //set the protectionlabel
+
   e: boolean;
 begin
   a:=disassemblerview.SelectedAddress;
@@ -3242,7 +3188,6 @@ begin
     end;
   end;
 
-  //still here so add it to the codelist
 
   disassemble(a,bla);
   codelength:=a-disassemblerview.SelectedAddress;
@@ -3251,12 +3196,12 @@ begin
   begin
     setlength(nops,codelength);
     for i:=0 to codelength-1 do
-      nops[i]:=$90;  // $90=nop
+      nops[i]:=$90;
 
     zeromemory(@mbi,sizeof(mbi));
     Virtualqueryex(processhandle,pointer(disassemblerview.SelectedAddress),mbi,sizeof(mbi));
 
-   // get old security and set new security   (not needed in win9x but nt doesnt even allow writeprocessmemory to do this
+
     original:=0;
 
     RewriteCode(processhandle,disassemblerview.SelectedAddress,@nops[0],codelength);
@@ -3274,7 +3219,7 @@ begin
   if shift=[ssCtrl] then
   begin
     case key of
-      vk_space: //ctrl+space
+      vk_space:
       begin
         if hexview.HasSelection then
         begin
@@ -3297,19 +3242,19 @@ begin
 
       ord('G'):
       begin
-        goto1.click;    //ctrl+g
+        goto1.click;
         key:=0;
       end;
 
       ord('C'):
       begin
-        Cut1.OnClick(Cut1); //ctrl+c
+        Cut1.OnClick(Cut1);
         key:=0;
       end;
 
       ord('V'):
       begin
-        Pastefromclipboard1.OnClick(Pastefromclipboard1); //ctrl+v
+        Pastefromclipboard1.OnClick(Pastefromclipboard1);
         key:=0;
       end;
 
@@ -3324,7 +3269,7 @@ begin
   begin
     if key=vk_f3 then
     begin
-      if findwindow<>nil then //easy way to find out if there was a scan before
+      if findwindow<>nil then
       begin
         findwindow.editStart.Text:=inttohex(memoryaddress+1,8);
         findwindow.firstscan:=false;
@@ -3338,7 +3283,7 @@ begin
   end;
 end;
 
-//key control for the disassembler
+
 procedure TMemoryBrowser.FControl1KeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 var rct: trect;
@@ -3347,7 +3292,7 @@ var rct: trect;
 
     a,b: ptrUint;
 begin
-  //if shift is not pressed and it's a up,down,left or right, then disable multiline section
+
   case key of
     vk_delete:
       miReplacewithnops.Click;
@@ -3355,7 +3300,7 @@ begin
 
     vk_return:
     begin
-      //assembler input
+
       if shift = [] then
         assemble1.Click;
     end;
@@ -3376,24 +3321,24 @@ begin
     VK_BACK:
     begin
       key:=0;
-      back1.click; //backspace and shift+space
+      back1.click;
     end;
 
     ORD('A')..ORD('Z') , ORD('0')..ORD('9'):
     begin
       if key=ORD('C') then
       begin
-        if shift = [ssCtrl] then //ctrl C
+        if shift = [ssCtrl] then
         begin
 
-          //open the copy window asking what exactly to copy
+
           with tfrmSavedisassembly.create(self) do
           begin
             a:=minX(disassemblerview.SelectedAddress, disassemblerview.SelectedAddress2);
             b:=maxX(disassemblerview.SelectedAddress, disassemblerview.SelectedAddress2);
 
-            
-            disassemble(b); //b gets increased with size of selected instruction
+
+            disassemble(b);
             edit1.Text:=inttohex(a,8);
             edit2.Text:=inttohex(b-1,8);
             copymode:=true;
@@ -3418,7 +3363,7 @@ begin
       if (key=ORD('Z')) and (ssCtrl in shift) then
         undoLastWrite;
 
-      if (ssalt in shift) or (ssctrl in shift) then exit; 
+      if (ssalt in shift) or (ssctrl in shift) then exit;
 
       try
         assemblepopup(lowercase(chr(key)));
@@ -3435,12 +3380,12 @@ begin
 
   disassemblerview.Update;
 
-  //key:=0;
+
 end;
 
 procedure TMemoryBrowser.FControl1KeyPress(Sender: TObject; var Key: Char);
 begin
-  //key:=chr(0);
+
 end;
 
 procedure TMemoryBrowser.Gotoaddress1Click(Sender: TObject);
@@ -3485,16 +3430,15 @@ procedure TMemoryBrowser.Addthisaddresstothelist1Click(Sender: TObject);
 var i: integer;
     ad: ptrUint;
 begin
-//this will add the selected recdord to the list
+
   hexview.AddSelectedAddressToCheatTable;
 
 
 end;
 
 procedure TMemoryBrowser.miAddToTheCodelistClick(Sender: TObject);
-var {start,stop: string;
-    a,b: dword;
-    i: integer;}
+var
+
 
     desc: string;
 
@@ -3540,19 +3484,19 @@ procedure TMemoryBrowser.FormClose(Sender: TObject;
 begin
   if ischild then
   begin
-    //do stuff particulary for the children
+
     action:=cafree;
   end
   else
   begin
-    //do stuff for the main debugger
-    if (debuggerthread<>nil) and (miDebugRun.enabled) then miDebugRun.click; //run if it was paused
+
+    if (debuggerthread<>nil) and (miDebugRun.enabled) then miDebugRun.click;
 
 
     if frmFloatingPointPanel<>nil then
       frmFloatingPointPanel.Visible:=false;
 
-    if WindowState=wsMinimized then //for an unknown reason, the memoryview window can't be shown again if it was hidden minized
+    if WindowState=wsMinimized then
       WindowState:=wsNormal;
   end;
 end;
@@ -3662,7 +3606,7 @@ var assemblercode,desc,s: string;
     {$endif}
 begin
 
-  //make sure it doesnt have a breakpoint
+
   address:=disassemblerview.SelectedAddress;
   try
 
@@ -3675,7 +3619,7 @@ begin
         oldbp:=nil;
 
       if oldbp=nil then
-        debuggerthread.unlockbplist; //no need to keep this lock
+        debuggerthread.unlockbplist;
     end;
 
 
@@ -3694,7 +3638,6 @@ begin
 
     if x<>'' then assemblercode:=x;
 
-  //  copy
 
     assemblercode:=InputboxTop(rsCheatEngineSingleLingeAssembler, Format(rsTypeYourAssemblerCodeHereAddress, [inttohex(Address, 8)]), assemblercode, x='', canceled{$ifndef darwin},assemblerHistory{$endif});
     if not canceled then
@@ -3702,7 +3645,7 @@ begin
 
       if defaultBinutils<>nil then
       begin
-        //use the gnuassembler for this
+
         gnascript:=TStringList.create;
         try
           gnascript.add('.msection sline 0x'+inttohex(Address,8));
@@ -3725,7 +3668,7 @@ begin
 
         jmp1target:=symhandler.getAddressFromName(s);
 
-        //still here, so the address is valid
+
         assemblercode:='db cc';
       end
       else
@@ -3780,10 +3723,8 @@ begin
           AutoAssemblerExceptionHandlerApplyChanges;
         end;
         {$endif}
-        //note to self, check the size of the current opcode and give the option to replace the missing or too many bytes with nops
-        //and put in a option to disable showing that message, and use a default action
 
-        // get old security and set new security   (not needed in win9x but nt doesnt even allow writeprocessmemory to do this
+
         original:=0;
 
         bytelength:=length(bytes);
@@ -3855,7 +3796,7 @@ begin
 
 
   finally
-    if oldbp<>nil then  //still needs to be unlocked
+    if oldbp<>nil then
       debuggerthread.unlockbplist;
   end;
 end;
@@ -3937,7 +3878,7 @@ begin
 end;
 
 procedure TMemoryBrowser.miDebugBreakClick(Sender: TObject);
-//var threadhandle: thandle;
+
 var
   threadlist: TList;
   needform: boolean;
@@ -3958,7 +3899,7 @@ begin
     else
     if threadlist.count>1 then
       needform:=true
-    else exit; //no threads
+    else exit;
 
   finally
     debuggerthread.unlockThreadlist;
@@ -3966,7 +3907,7 @@ begin
 
   if needform then
   begin
-    //multiple threads!!! Ask user which one
+
     frmbreakthread:=tfrmbreakthread.create(self);
     if frmbreakthread.showmodal=mrOK then  threadhandle:=frmbreakthread.threadhandle else
     begin
@@ -3984,7 +3925,7 @@ begin
   begin
     threadlist:=debuggerthread.lockThreadlist;
     try
-      //find the thread with this handle and tell it to break
+
       for i:=0 to threadlist.count-1 do
         if TDebugThreadHandler(threadlist[i]).handle=threadhandle then
         begin
@@ -4044,12 +3985,12 @@ begin
 end;
 
 procedure TMemoryBrowser.Savememoryregion1Click(Sender: TObject);
-{will save a cheat engine memory region file .CEM}
+
 begin
   if frmSaveMemoryRegion=nil then
     frmSaveMemoryRegion:=TFrmSaveMemoryRegion.create(self);
 
-  if (disassemblerview.SelectedAddress <> disassemblerview.SelectedAddress2) then //disassembler view selection takes priority
+  if (disassemblerview.SelectedAddress <> disassemblerview.SelectedAddress2) then
   begin
      frmSaveMemoryRegion.editFrom.Text:=inttohex(minX(disassemblerview.SelectedAddress,disassemblerview.SelectedAddress2),8);
      frmSaveMemoryRegion.editTo.Text:=inttohex(maxX(disassemblerview.SelectedAddress,disassemblerview.SelectedAddress2),8);
@@ -4061,7 +4002,7 @@ begin
   end
   else
   begin
-     //leave blank
+
   end;
 
   frmSaveMemoryRegion.show;
@@ -4210,7 +4151,7 @@ end;
 procedure TMemoryBrowser.EnumeratedllsandSymbols1Click(Sender: TObject);
 begin
   symhandler.reinitialize;
-  
+
   if frmEnumerateDLLs=nil then
     frmEnumerateDLLs:=tfrmEnumerateDLLs.create(application);
 
@@ -4342,17 +4283,17 @@ var
   PA: qword;
   bo: integer;
 begin
-  //first check if it's a cloaked dbvm bp, and if so, disable it
+
   if dbvm_isBreakpoint(disassemblerview.SelectedAddress, PA, BO, b) then
   begin
-    if bo=1 then //changeregonbp
+    if bo=1 then
     begin
       dbvm_cloak_removechangeregonbp(PA);
       disassemblerview.Update;
       exit;
     end;
 
-    if bo=4 then //break and trace
+    if bo=4 then
     begin
       dbvm_cloak_traceonbp_remove(PA);
       disassemblerview.Update;
@@ -4391,8 +4332,6 @@ begin
 end;
 
 
-
-
 procedure TMemoryBrowser.Dissectdata1Click(Sender: TObject);
 begin
 
@@ -4423,22 +4362,8 @@ end;
 
 procedure TMemoryBrowser.miDissectDataClick(Sender: TObject);
 begin
-  {
-  if length(frmStructures)>0 then
-  begin
-    frmStructures[0].edtAddress.Text:=inttohex(memorybrowser.memoryaddress,8);
-    frmStructures[0].Show;
-  end
-  else
-  begin
-    //create it
-    with tfrmstructures.create(self) do
-    begin
-      edtAddress.Text:=inttohex(memoryaddress,8);
-      applychanges(false);
-      show;
-    end;
-  end; }
+
+
 end;
 
 procedure TMemoryBrowser.miUserdefinedSymbolsClick(Sender: TObject);
@@ -4624,7 +4549,7 @@ begin
 
   symhandler.kernelsymbols:=miKernelmodeSymbols.Checked;
   symhandler.reinitialize(true);
-  //symhandler.waitforsymbolsloaded(false);
+
 {$endif}
 end;
 
@@ -4692,7 +4617,7 @@ begin
 
       miTogglebreakpoint.caption:=rsSetBreakpoint+' ('+breakpointMethodToString(bpm)+')';
 
-      Changestateofregisteratthislocation1.visible:=true; //setting of bp's is OK
+      Changestateofregisteratthislocation1.visible:=true;
       miSetSpecificBreakpoint.visible:=true;
       Breakandtraceinstructions1.visible:=true;
       Findoutwhataddressesthisinstructionaccesses1.visible:=true;
@@ -4713,7 +4638,6 @@ begin
     Breakandtraceinstructions1.visible:=false;
     Findoutwhataddressesthisinstructionaccesses1.visible:=false;
   end;
-
 
 
   Changestateofregisteratthislocation1.enabled:=Changestateofregisteratthislocation1.visible;
@@ -4759,7 +4683,7 @@ begin
   menuitem5.visible:=miDBVMFindoutwhataddressesthisinstructionaccesses.visible;
   menuitem6.visible:=miDBVMFindoutwhataddressesthisinstructionaccesses.visible;
 
-  //
+
   miSetBreakpointHW.enabled:=(CurrentDebuggerInterface=nil) or (dbcHardwareBreakpoint in CurrentDebuggerInterface.DebuggerCapabilities);
   miSetBreakpointSW.enabled:=((CurrentDebuggerInterface=nil) and (not formsettings.cbKDebug.Checked)) or ((CurrentDebuggerInterface<>nil) and (dbcSoftwareBreakpoint in CurrentDebuggerInterface.DebuggerCapabilities));
   miSetBreakpointPE.enabled:=((CurrentDebuggerInterface=nil) and (not formsettings.cbKDebug.Checked)) or ((CurrentDebuggerInterface<>nil) and (dbcExceptionBreakpoint in CurrentDebuggerInterface.DebuggerCapabilities));
@@ -4795,7 +4719,6 @@ begin
 end;
 
 
-
 procedure TMemoryBrowser.FormDestroy(Sender: TObject);
 var
   h0,h1,h2,h3: integer;
@@ -4820,14 +4743,13 @@ begin
   if assemblerHistory<>nil then
     freeandnil(assemblerHistory);
 
-  //save position of window and other stuff
-  //membrowser comes after formsettings so is destroyed before formsettings, so valid
+
   if hasBeenShown then
   begin
     if self.disassemblerview<>nil then
     begin
       setlength(params,12);
-      //don't use [xx,xx,xx] crash
+
       params[0]:=self.disassemblerview.getheaderwidth(0);
       params[1]:=self.disassemblerview.getheaderwidth(1);
       params[2]:=self.disassemblerview.getheaderwidth(2);
@@ -4840,7 +4762,7 @@ begin
       if self.miShowModuleAddresses.checked then v:=v or 1;
       if self.miShowSectionAddresses.checked then v:=v or 2;
       params[7]:=v;
-      //params[8]:=strtoint(BoolToStr(self.miLockRowsize.Checked,'1','0')); 7.4: obsolete
+
       params[9]:=self.hexview.LockedRowSize;
       params[10]:=strtoint(BoolToStr(self.Kernelmodesymbols1.checked,'1','0'));
 
@@ -4857,7 +4779,6 @@ begin
     freeandnil(self.hexview);
 
 
-
 end;
 
 procedure TMemoryBrowser.Newwindow1Click(Sender: TObject);
@@ -4869,11 +4790,11 @@ begin
   with tmemorybrowser.create(application) do
   begin
     inc(mbchildcount);
-    //name:=rsMemoryBrowser+inttostr(mbchildcount);
+
     debug1.Visible:=false;
     debug1.enabled:=false;
-    //registerview.Visible:=false;
-    //splitter2.Visible:=false;
+
+
     sbShowFloats.Visible:=false;
     miDebugToggleBreakpoint.visible:=false;
 
@@ -4898,15 +4819,13 @@ end;
 
 
 procedure TMemoryBrowser.Follow1Click(Sender: TObject);
-{
-will change the selected disassembler address to the address this instructions jump so if it is an jump instruction
-}
+
+
 var address: ptrUint;
 begin
   if isjumporcall(disassemblerview.SelectedAddress,address) then
     disassemblerview.SelectedAddress:=address;
 end;
-
 
 
 procedure TMemoryBrowser.copyBytesAndOpcodesClick(Sender: TObject);
@@ -4923,8 +4842,8 @@ begin
 
     a:=minX(disassemblerview.SelectedAddress, disassemblerview.SelectedAddress2);
     b:=maxX(disassemblerview.SelectedAddress, disassemblerview.SelectedAddress2);
-    
-    disassemble(b); //b gets increased with size of selected instruction
+
+    disassemble(b);
     edit1.Text:=inttohex(a,8);
     edit2.Text:=inttohex(b-1,8);
     copymode:=true;
@@ -4933,7 +4852,7 @@ begin
     cbBytes.checked:=_tag in [1,2,4,6];
     cbOpcode.checked:=_tag in [1,3,6,7];
     cbComment.checked:=(_tag=1);
-    
+
     button1.click;
     waittilldone;
 
@@ -4961,7 +4880,7 @@ var modulelist: tstringlist=nil;
     i: integer;
 begin
   code:=$00400000;
-  data:=$00400000; //on failure
+  data:=$00400000;
 
   modulelist:=tstringlist.Create;
   symhandler.getModuleList(modulelist);
@@ -5033,7 +4952,7 @@ end;
 procedure TMemoryBrowser.setcodeanddatabase;
 var code,data: ptrUint;
 begin
-  if processid=$ffffffff then  //file instead of process
+  if processid=$ffffffff then
   begin
     code:=0;
     data:=0;
@@ -5104,7 +5023,7 @@ begin
     address2:=address;
     s:=disassemble(address2);
 
-    //spawn a DBVM watch config screen where the user can select options like lock memory
+
     if frmDBVMWatchConfigFindWhatCodeAccesses=nil then
       frmDBVMWatchConfigFindWhatCodeAccesses:=TfrmDBVMExecuteWatchConfig.create(self);
 
@@ -5127,7 +5046,7 @@ begin
 
       if (id<>-1) then
       begin
-        //spawn a frmchangedaddresses
+
         frmchangedaddresses:=tfrmChangedAddresses.Create(application);
 
         if frmDBVMWatchConfigFindWhatCodeAccesses.LockPage then
@@ -5156,7 +5075,7 @@ begin
             s:=copy(s,i,pos(']',s)-i)
           else
           begin
-            //no [   ] part
+
             if processhandler.is64Bit then
               s:='RDI'
             else
@@ -5210,7 +5129,7 @@ begin
 
   frmFloatingPointPanel.SetContextPointer(debuggerthread.CurrentThread.context);
 
-  frmFloatingPointPanel.show;//pop to foreground
+  frmFloatingPointPanel.show;
 end;
 
 procedure TMemoryBrowser.ScriptConsole1Click(Sender: TObject);
@@ -5221,7 +5140,7 @@ end;
 procedure TMemoryBrowser.DisplayTypeClick(Sender: TObject);
 var x: tmenuitem;
 begin
-//vtByte, vtWord, vtDword, vtDwordDec, vtSingle, vtDouble
+
   if (sender is TMenuItem) then
   begin
     x:=TMenuItem(sender);
@@ -5240,7 +5159,7 @@ begin
       begin
         if x.tag>=$1000 then
         begin
-          hexview.CustomType:=TCustomType(customtypes[x.tag-$1000]);  //always set first
+          hexview.CustomType:=TCustomType(customtypes[x.tag-$1000]);
           hexview.DisplayType:=dtCustom;
         end;
 
@@ -5303,7 +5222,7 @@ end;
 procedure TMemoryBrowser.reloadStacktrace;
 var s: pptrUintarray;
     x: ptrUint;
-    
+
     i: integer;
     address, bytes, details: string;
     li: tlistitem;
@@ -5317,7 +5236,7 @@ begin
   try
     if stacktrace2.Checked then
     begin
-      //setup view for stacktrace if it isn't setup yet
+
       if lvStacktraceData.columns.Count=3 then
       begin
         lvstacktracedata.Columns.BeginUpdate;
@@ -5347,7 +5266,7 @@ begin
     end
     else
     begin
-      //setup view for stackview if it isn't setup yet
+
       if lvStacktraceData.columns.Count<>3 then
       begin
         lvstacktracedata.Columns.BeginUpdate;
@@ -5379,7 +5298,7 @@ begin
 
       if all1.checked =false then
       begin
-        //just get the list
+
         getmem(s,FStacktraceSize);
         try
 
@@ -5528,7 +5447,6 @@ begin
 
   result:=0;
 
-  //do a stacktrace and find the return address
 
   if frmstacktrace=nil then
     frmstacktrace:=tfrmstacktrace.create(self);
@@ -5542,13 +5460,13 @@ begin
   if result=0 then
   begin
 
-    //go through the stack and find a entry that falls in executable memory
+
     ReadProcessMemory(processhandle, pointer(contexthandler.StackPointerRegister^.getValue(context)), @stack[0], 4096, x);
     for i:=0 to (x div processhandler.pointersize) do
     begin
       if symhandler.inModule(stack[i]) and isExecutableAddress(stack[i]) then
       begin
-        result:=stack[i]; //best guess, it's an address specifier, it falls inside a module, and it's executable
+        result:=stack[i];
         exit;
       end;
     end;
@@ -5564,7 +5482,7 @@ begin
     begin
       disassemblerview.SelectedAddress:=x;
       miDebugRunTill.Click;
-    end else beep; //not possible
+    end else beep;
   end;
 end;
 
@@ -5586,23 +5504,22 @@ begin
   if stacktrace2.checked then
   begin
 
-    //show frmstacktrace
+
     if frmStacktrace=nil then
     begin
-      frmstacktrace:=TfrmStacktrace.Create(self); //should never happen
+      frmstacktrace:=TfrmStacktrace.Create(self);
     end;
 
     if item.Index<frmStacktrace.ListView1.Items.Count then
     begin
       item.data:=frmStacktrace.ListView1.Items[item.index].Data;
-      item.Caption:=frmStacktrace.ListView1.Items[item.index].SubItems[2]; //returnaddress
-      item.SubItems.Add(frmStacktrace.ListView1.Items[item.index].SubItems[3]); //subitems address
+      item.Caption:=frmStacktrace.ListView1.Items[item.index].SubItems[2];
+      item.SubItems.Add(frmStacktrace.ListView1.Items[item.index].SubItems[3]);
     end;
   end
   else
   if all1.checked then
   begin
-    //show for each dword what it is
 
 
     a:=contexthandler.StackPointerRegister^.getValue(context)+item.Index*processhandler.pointersize;
@@ -5658,13 +5575,10 @@ begin
       item.Caption:=inttohex(a,8)+offsetstring;
 
 
-
-
-
       v:=FindTypeOfData(a,pointer(ptruint(laststack)+item.Index*processhandler.pointersize),StacktraceSize-item.Index*processhandler.pointersize);
       if v in [vtbyte..vtQword] then
       begin
-        //override into pointersize type
+
         if processhandler.is64bit then
           v:=vtQword
         else
@@ -5675,7 +5589,7 @@ begin
     end;
   end else
   begin
-    //show strace
+
 
     if strace<>nil then
     begin
@@ -5719,13 +5633,13 @@ begin
 
   if stacktrace2.checked then
   begin
-    //go to the selected address
+
 
     disassemblerview.SelectedAddress:=ptruint(pointed.Data);
   end
   else
   begin
-    //depending on what column is selected go to the disassembler/hexview part
+
     cursorpos:=mp;
 
     column:=0;
@@ -5798,12 +5712,12 @@ end;
 
 procedure TMemoryBrowser.OnMemoryViewerRunning;
 begin
-  {Disable debug functions & toolbar}
-  //tbDebug.enabled:=false; //disable toolbar
-  tbRun.Enabled:=false; //disable toolbar run button
-  tbStepInto.Enabled:=false; //disable toolbar step into button
-  tbStepOver.Enabled:=false; //disable toolbar step over button
-  tbStepOut.Enabled:=false; //disable toolbar step out button
+
+
+  tbRun.Enabled:=false;
+  tbStepInto.Enabled:=false;
+  tbStepOver.Enabled:=false;
+  tbStepOut.Enabled:=false;
   tbRunTill.Enabled:=false;
   miDebugRun.Enabled:=false;
   miRunUnhandled.Enabled:=false;
@@ -5816,8 +5730,8 @@ begin
   miDebugExecuteTillReturn.Enabled:=false;
 
   ApplySourceCodeDebugUpdate;
-  {Other tasks}
-  //...
+
+
 end;
 
 
@@ -5892,9 +5806,6 @@ begin
   if _debuggerthread<>nil then debuggerthread.execlocation:=41301;
 
 
-
-
-
   oldcontexthandler:=contexthandler;
   contexthandler:=getBestContextHandler;
 
@@ -5908,7 +5819,7 @@ begin
     accessedreglist:=tstringlist.create;
     accessedreglist.Sorted:=true;
     accessedreglist.Duplicates:=dupIgnore;
-    getRegisterListFromParams(params, accessedreglist);  //todo: get more data when disassembling
+    getRegisterListFromParams(params, accessedreglist);
 
     d.free;
     d:=nil;
@@ -5920,10 +5831,9 @@ begin
   if _debuggerthread<>nil then _debuggerthread.execlocation:=41302;
 
 
-
   if contexthandler<>oldcontexthandler then
   begin
-    //rebuild the registerlist
+
     self.BeginFormUpdate;
     try
       while pnlGeneralRegisters.ControlCount>0 do
@@ -6021,7 +5931,7 @@ begin
 
   if _debuggerthread<>nil then _debuggerthread.execlocation:=41303;
 
-  {}
+
   if (accessedreglist<>nil) then
   begin
     for i:=0 to pnlGeneralRegisters.ControlCount-1 do
@@ -6034,12 +5944,12 @@ begin
 
   if _debuggerthread<>nil then _debuggerthread.execlocation:=41304;
 
-  //tbDebug.enabled:=true;
+
   if (tbDebug.visible=false) and (tbDebug.Tag<>-1) then
-    ShowDebugToolbar; //show toolbar
+    ShowDebugToolbar;
 
   miDebugRun.Enabled:=true;
-  tbRun.Enabled:=true; //enable toolbar run button
+  tbRun.Enabled:=true;
 
   if debuggerthread=nil then exit;
 
@@ -6052,17 +5962,15 @@ begin
   tbRunUnhandled.visible:=miRunUnhandled.enabled;
 
   miDebugStep.Enabled:=true;
-  tbStepInto.Enabled:=true; //enable toolbar step into button
+  tbStepInto.Enabled:=true;
   miDebugStepOver.Enabled:=true;
-  tbStepOver.Enabled:=true; //enable toolbar step over button
+  tbStepOver.Enabled:=true;
   miDebugRunTill.Enabled:=true;
   tbRunTill.Enabled:=true;
-  tbStepOut.Enabled:=true; //enable toolbar step out button
+  tbStepOut.Enabled:=true;
   miDebugSetAddress.enabled:=true;
   stacktrace1.Enabled:=true;
   miDebugExecuteTillReturn.Enabled:=true;
-
-
 
 
   if threadid<>0 then
@@ -6084,9 +5992,7 @@ begin
     disassemblerview.SelectedAddress:=contexthandler.InstructionPointerRegister^.getValue(context);
   end;
 
-  {}
 
-  //apply the values
   if pnlGeneralRegisters.visible then
   begin
     for i:=0 to pnlGeneralRegisters.ControlCount-1 do
@@ -6140,10 +6046,10 @@ begin
   end;
 
   if _debuggerthread<>nil then _debuggerthread.execlocation:=41308;
-  {}
+
 
   sbShowFloats.BringToFront;
-  //sbShowFloats.visible:=true;
+
 
   if not registerview.visible then
   begin
@@ -6151,8 +6057,6 @@ begin
     showDebugPaneltimer.interval:=1;
     showDebugPaneltimer.OnTimer:=showDebugPaneltimertimer;
     showDebugPaneltimer.enabled:=true;
-
-    //tthread.Queue(nil, doshowdebugpanels);
 
 
   end;
@@ -6164,7 +6068,6 @@ begin
     getmem(laststack,stacktraceSize+64);
 
 
-  //get a stackview
   i:=0;
   stackaddress:=contexthandler.StackPointerRegister^.getValue(context);
   while i<stacktracesize do
@@ -6218,7 +6121,6 @@ begin
   ApplyFollowRegister;
   ApplySourceCodeDebugUpdate;
 end;
-
 
 
 initialization

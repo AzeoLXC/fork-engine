@@ -146,8 +146,6 @@ begin
 end;
 
 
-
-
 function addresslist_doValueChange(L: PLua_State): integer; cdecl;
 begin
   result:=0;

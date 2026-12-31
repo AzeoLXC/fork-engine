@@ -13,13 +13,13 @@ uses
   {$endif}
   LCLIntf, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, ExtCtrls, ComCtrls,disassembler,CEFuncProc,NewKernelHandler,
-  {tlhelp32,}symbolhandler, LResources, commonTypeDefs, betterControls;
+  symbolhandler, LResources, commonTypeDefs, betterControls;
 
 type TStaticlist=record
   s: ptrUint;
   isstruct: boolean;
   referencecount: dword;
-  //referals: array of dword;
+
 end;
 
 type TUpdateType= (AddEntry,UpdateEntry);
@@ -27,7 +27,7 @@ type TUpdateType= (AddEntry,UpdateEntry);
 type TStaticscanner = class (TThread)
   private
     updatetype: TUpdateType;
-    updateline: integer; //not used for addentry
+    updateline: integer;
 
     memoryregion: array of tmemoryregion;
     procedure UpdateList;
@@ -44,7 +44,6 @@ type TStaticscanner = class (TThread)
 
 type
 
-  { TfrmFindStatics }
 
   TfrmFindStatics = class(TForm)
     ProgressBar1: TProgressBar;
@@ -72,10 +71,10 @@ type
       Data: Integer; var Compare: Integer);
     procedure ListView1DblClick(Sender: TObject);
   private
-    { Private declarations }
+
     Staticscanner:TStaticScanner;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -107,7 +106,7 @@ begin
   if updatetype=Addentry then
   begin
     i:=length(staticlist)-1;
-    //add latest line to the list
+
     x:=frmfindstatics.ListView1.Items.Add;
     x.Caption:=IntToHex(staticlist[i].s,8);
     if staticlist[i].isstruct then
@@ -126,7 +125,7 @@ begin
   end
   else
   begin
-    //update entry
+
     x:=frmfindstatics.ListView1.Items[updateline];
     if staticlist[updateline].isstruct then
       x.SubItems[0]:=rsFSStructOrArray;
@@ -196,8 +195,8 @@ begin
       j:=pos('[',opcode);
       if j>0 then
       begin
-        //it's got a [xxxxx] part
-        //check if it contains a 8 digit hex value
+
+
         x:=copy(opcode,j+1,pos(']',opcode)-j-1);
 
         hexcount:=0;
@@ -212,9 +211,9 @@ begin
             inc(hexcount);
             if hexcount>=8 then
             begin
-              //found one
+
               s:='';
-              for k:=j to length(x) do //find the length of this hexstring
+              for k:=j to length(x) do
                 if not (x[k] in ['0'..'9','a'..'f','A'..'F']) then
                   s:=copy(x,hexstart,k-hexstart+1);
 
@@ -250,17 +249,13 @@ begin
 
         if not found then
         begin
-          //add it to the list.
+
           k:=length(staticlist);
           setlength(staticlist,k+1);
           staticlist[k].s:=_static;
           staticlist[k].isstruct:=isstruct;
           staticlist[k].referencecount:=1;
 
-
-
-  //        setlength(staticlist[k].referals,1);
-   //       staticlist[k].referals[0]:=oldpos;
 
           updatetype:=addentry;
           synchronize(updatelist);
@@ -290,8 +285,7 @@ begin
     staticscanner:=nil;
   end else
   begin
-  //  for i:=0 to length(staticlist)-1 do
- //     setlength(staticlist[i].referals,0);
+
 
     setlength(staticlist,0);
   end;
@@ -349,7 +343,6 @@ begin
   button1.Caption:=strScan;
 
 
-
 end;
 
 procedure TfrmFindStatics.Button1Click(Sender: TObject);
@@ -366,7 +359,7 @@ begin
   begin
     listview1.Clear;
     setlength(staticlist,0);
-    
+
     staticscanner:=TStaticscanner.Create(true);
     staticscanner.startaddress:=StrToQWordEx('$'+edit1.Text);
     staticscanner.stopaddress:=StrToQWordEx('$'+edit2.Text);
@@ -391,7 +384,7 @@ var i: integer;
 begin
 
   if staticscanner<>nil then exit;
-  
+
   if Column.Index = LastSortedColumn then
     Ascending := not Ascending
   else

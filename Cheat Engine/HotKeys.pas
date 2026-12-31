@@ -17,7 +17,6 @@ uses
 
 type
 
-  { THotKeyForm }
 
   THotKeyForm = class(TForm)
     btnApply: TButton;
@@ -87,7 +86,7 @@ type
     procedure sbPlayActivateClick(Sender: TObject);
     procedure sbPlayDeactivateClick(Sender: TObject);
   private
-    { Private declarations }
+
     keys: tkeycombo;
     editHotkey: boolean;
     fmemrec: TMemoryRecord;
@@ -97,10 +96,10 @@ type
     function getHotkeyAction: TMemrecHotkeyAction;
     function getBtnOKCustomButton: TCustomButton;
   public
-    { Public declarations }
+
   published
     property memrec: TMemoryRecord read fmemrec write SetMemrec;
-    property BitBtn1: TCustomButton read getBtnOKCustomButton; //compatibility with older versions
+    property BitBtn1: TCustomButton read getBtnOKCustomButton;
   end;
 
 
@@ -164,15 +163,8 @@ end;
 
 function THotkeyform.HotkeyActionToText(a: TMemrecHotkeyAction): string;
 begin
-  {
-  Toggle freeze/Toggle activated
-  Toggle freeze and allow increase
-  Toggle freeze and allow decrease
-  Set value to:
-  Decrease value with:
-  Increase value with:
 
-  }
+
   result:='';
   if memrec.VarType=vtAutoAssembler then
   begin
@@ -256,9 +248,9 @@ begin
   pagecontrol1.ActivePage:=tabsheet2;
   li:=listview1.items.add;
   li.Checked:=true;
-  li.SubItems.add(''); //on hotkey
-  li.SubItems.add(''); //value
-  li.SubItems.add(''); //description
+  li.SubItems.add('');
+  li.SubItems.add('');
+  li.SubItems.add('');
   li.Data:=nil;
   li.selected:=true;
 
@@ -360,7 +352,6 @@ begin
     hk:=memrec.Addhotkey(keys, getHotkeyAction, edtFreezeValue.text, edtDescription.text, cbOnlyWhileDown.checked );
 
 
-
   if cbActivateSound.ItemIndex=cbActivateSound.items.count-1 then
   begin
     if cbForceEnglishActivate.Checked then
@@ -406,7 +397,7 @@ end;
 procedure THotKeyForm.btnCancelClick(Sender: TObject);
 begin
   editHotkey:=false;
-  if (listview1.Selected<>nil) and (listview1.selected.data=nil) then //created hotkey
+  if (listview1.Selected<>nil) and (listview1.selected.data=nil) then
     listview1.selected.delete;
 
   pagecontrol1.ActivePage:=tabsheet1;
@@ -451,7 +442,7 @@ var
   offpossible: boolean;
 
 begin
-  edtFreezeValue.enabled:=(memrec.VarType<>vtAutoAssembler) and (cbFreezeDirection.itemindex >=5); //set value, increase by and decrease by
+  edtFreezeValue.enabled:=(memrec.VarType<>vtAutoAssembler) and (cbFreezeDirection.itemindex >=5);
 
   if (memrec.VarType=vtAutoAssembler) then
   begin
@@ -492,7 +483,6 @@ begin
   sbPlayDeactivate.enabled:=offpossible;
 
 
-
 end;
 
 procedure THotKeyForm.cbPlaySoundChange(Sender: TObject);
@@ -521,20 +511,19 @@ begin
 
   if not isModifier(key) then
   begin
-    //there can be only one non-modifier
+
     for i:=0 to 4 do
     begin
       if keys[i]=0 then break;
 
       if not isModifier(keys[i]) then
       begin
-        key:=0; //do not add
+        key:=0;
         break;
       end;
     end;
   end;
   {$endif}
-
 
 
   if keys[4]=0 then
@@ -575,7 +564,6 @@ begin
 end;
 
 
-
 procedure THotKeyForm.FormCreate(Sender: TObject);
 var lblLimiteHotkeySupport: tlabel;
 begin
@@ -591,7 +579,7 @@ begin
   {$endif}
 
 
-  edtActivateText.Hint:=rsTextToSpeechHint; //make it easier for translators
+  edtActivateText.Hint:=rsTextToSpeechHint;
   edtDeactivateText.Hint:=edtActivateText.Hint;
 
   edtActivateText.Text:=format(rsDefaultActivated, ['{MRDescription}']);
@@ -666,10 +654,6 @@ begin
   AdjustSpeedButtonSize(sbPlayDeactivate);
 
 
-
-
-
-
   maxwidth:=0;
   for i:=0 to cbFreezedirection.Items.Count-1 do
   begin
@@ -715,28 +699,20 @@ begin
     edtHotkey.Width:=cbFreezedirection.width;
 
   constraints.MinWidth:=width;
-  Constraints.MinHeight:=height; //panel2.height+panel1.Height+3*edtDescription.Height;
+  Constraints.MinHeight:=height;
 
   cbActivateSoundChange(cbActivateSound);
   cbDeactivateSoundChange(cbDeactivateSound);
 
 
   PageControl1.PageIndex:=0;
- // autosize:=false;
+
 
   if editHotkey then
   begin
     PageControl1.PageIndex:=1;
     edtHotkey.SetFocus;
   end;
-
-
- // panel1.Constraints.MinHeight:=btnCancel.Top+btnCancel.Height+2;
-
-
-
-
-
 
 
 end;

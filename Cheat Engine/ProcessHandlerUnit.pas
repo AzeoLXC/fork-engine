@@ -2,11 +2,6 @@ unit ProcessHandlerUnit;
 
 {$MODE Delphi}
 
-{
-Will handle all process specific stuff like openening and closing a process
-The ProcessHandler variable will be in cefuncproc, but a tabswitch to another
-process will set it to the different tab's process
-}
 
 interface
 
@@ -31,7 +26,7 @@ type TProcessHandler=class
     fprocesshandle: THandle;
     fpointersize: integer;
     fSystemArchitecture: TSystemArchitecture;
-    fOSABI: TOperatingsystemABI;  //for c-code
+    fOSABI: TOperatingsystemABI;
     fHexDigitPreference: integer;
     procedure setIs64bit(state: boolean);
     procedure setProcessHandle(processhandle: THandle);
@@ -40,7 +35,7 @@ type TProcessHandler=class
 
 
     procedure Open;
-    function isNetwork: boolean;  //perhaps name it isLinux ?
+    function isNetwork: boolean;
     procedure overridePointerSize(newsize: integer);
 
     property is64Bit: boolean read fIs64Bit write setIs64bit;
@@ -95,12 +90,12 @@ var
   arch: integer;
   abi: integer;
 begin
-  //outputdebugstring('TProcessHandler.setProcessHandle');
+
   if (fprocesshandle<>0) and (fprocesshandle<>getcurrentprocess) and (processhandle<>getcurrentprocess) then
   begin
     try
       closehandle(fprocesshandle);
-    except //debugger issue
+    except
     end;
     fprocesshandle:=0;
   end;
@@ -113,25 +108,25 @@ begin
     fIsAndroid:=c.isAndroid;
     arch:=c.getArchitecture(fprocesshandle);
     case arch of
-      0:   //i386
+      0:
       begin
         fSystemArchitecture:=archX86;
         setIs64Bit(false);
       end;
 
-      1: //x86_64
+      1:
       begin
         fSystemArchitecture:=archX86;
         setIs64Bit(true);
       end;
 
-      2: //arm
+      2:
       begin
         fSystemArchitecture:=archArm;
         setIs64Bit(false);
       end;
 
-      3: //arm64
+      3:
       begin
         fSystemArchitecture:=archArm;
         setIs64Bit(true);
@@ -148,11 +143,11 @@ begin
   else
   begin
     fIsAndroid:=false;
-    //outputdebugstring('setProcessHandle not windows');
+
 
     {$ifdef darwin}
     outputdebugstring('setProcessHandle');
-    if MacIsArm64 then  //rosetta2 or I finally ported it to full armv8
+    if MacIsArm64 then
     begin
       if isProcessTranslated(processid) then
       begin
@@ -196,8 +191,8 @@ end;
 procedure TProcessHandler.Open;
 var mn: string;
 begin
- // outputdebugstring('TProcessHandler.Open');
-  //GetFirstModuleNa
+
+
   {$ifndef jni}
 
   if processid<>0 then
@@ -209,7 +204,7 @@ begin
   end;
 
 
-  LUA_functioncall('onOpenProcess', [ptruint(processid)]);   //todo: Change to a callback array/list
+  LUA_functioncall('onOpenProcess', [ptruint(processid)]);
   {$endif}
 end;
 
@@ -227,5 +222,4 @@ initialization
   processhandler:=TProcessHandler.create;
 
 end.
-
 

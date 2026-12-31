@@ -12,7 +12,6 @@ uses
 const wm_fw_scandone=wm_user+1;
 type
 
-  { TFindWindow }
 
   TFindWindow = class(TForm)
     Panel1: TPanel;
@@ -33,12 +32,12 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
     memscan: TMemScan;
     procedure scandone(Sender: TObject);
 
   public
-    { Public declarations }
+
     firstscan: boolean;
   end;
 
@@ -74,14 +73,14 @@ end;
 
 procedure TFindWindow.btnOKClick(Sender: TObject);
 var startaddress,stopaddress: ptruint;
-    //cb: TCheckbox;
+
     valtype: TVariableType;
     i: integer;
 
 begin
   if memscan<>nil then
     freeandnil(memscan);
-  
+
   try
     startaddress:=StrToQWordEx('$'+editstart.text);
   except
@@ -95,7 +94,7 @@ begin
   end;
 
   if startaddress>stopaddress then
-  begin  //xor swap
+  begin
     startaddress:=startaddress xor stopaddress;
     stopaddress:=stopaddress xor startaddress;
     startaddress:=startaddress xor stopaddress;
@@ -142,8 +141,8 @@ begin
 
     if processhandler.is64bit then
     begin
-       //init just once if needed
-       if (editstop.Text = '') or (editstart.Text = '') then  // if not initialized
+
+       if (editstop.Text = '') or (editstart.Text = '') then
        begin
           editstop.text:='7FFFFFFFFFFFFFFF';
           editstart.Text:='0000000000000000';
@@ -152,8 +151,8 @@ begin
     end
     else
     begin
-      //init just once if needed
-      if (editstop.Text = '') or (editstart.Text = '') then  // if not initialized
+
+      if (editstop.Text = '') or (editstart.Text = '') then
       begin
          editstop.text:='7FFFFFFF';
          editstart.Text:='00000000';

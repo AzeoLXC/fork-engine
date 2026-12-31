@@ -2,7 +2,6 @@ unit platformenemy;
 
 {$mode objfpc}{$H+}
 
-//target practive object
 
 interface
 
@@ -11,7 +10,7 @@ uses
   globals;
 
 type
-  TPlatformEnemy=class(TGameObject)  //tutorial step 1. Targets have their own health (so not a TGameObjectWithHealth)
+  TPlatformEnemy=class(TGameObject)
   private
     instances: integer; static;
     ftexture: integer; static;
@@ -40,7 +39,7 @@ begin
   x:=x+distance;
 
   if x>maxx then
-  begin //don't bother with the overlap, this way it's easier for the player
+  begin
     speed:=-speed;
     x:=maxx;
   end;
@@ -105,7 +104,7 @@ end;
 destructor TPlatformEnemy.destroy;
 begin
   dec(instances);
-  if instances=0 then //destroy the texture
+  if instances=0 then
     glDeleteTextures(1,@ftexture);
 
   inherited destroy;

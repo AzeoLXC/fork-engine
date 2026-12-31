@@ -18,7 +18,6 @@ const cehotkeycount=32;
 
 type
 
-  { TframeHotkeyConfig }
 
   TframeHotkeyConfig = class(TFrame)
     btnExcludeProcesses: TButton;
@@ -60,13 +59,13 @@ type
     procedure ListBox1SelectionChange(Sender: TObject; User: boolean);
     procedure MenuItem1Click(Sender: TObject);
   private
-    { Private declarations }
+
     currentspeed: integer;
     increasespeed: boolean;
     procedure updatehotkey;
     procedure updatespeed;
   public
-    { Public declarations }
+
     newhotkeys: array [0..cehotkeycount-1] of tkeycombo;
     newspeedhackspeed1: tspeedhackspeed;
     newspeedhackspeed2: tspeedhackspeed;
@@ -266,7 +265,7 @@ begin
       for i:=0 to 4 do
       begin
         {$ifdef darwin}
-        if (newhotkeys[listbox1.ItemIndex][i]<>0) and (not ismodifier(key)) and (not ismodifier(newhotkeys[listbox1.ItemIndex][i])) then break;  //only one
+        if (newhotkeys[listbox1.ItemIndex][i]<>0) and (not ismodifier(key)) and (not ismodifier(newhotkeys[listbox1.ItemIndex][i])) then break;
         {$endif}
 
         if newhotkeys[listbox1.ItemIndex][i]=0 then

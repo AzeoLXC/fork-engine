@@ -1,7 +1,5 @@
 unit LuaClass;
 
-//Handles some of the common used class code
-
 
 {$mode delphi}
 
@@ -46,7 +44,7 @@ procedure luaclass_addRecordPropertyToTable(L: PLua_State; metatable: integer; u
 procedure luaclass_setAutoDestroy(L: PLua_State; metatable: integer; state: boolean);
 
 
-function luaclass_getClassObject(L: PLua_state; paramstart: pinteger=nil; paramcount: pinteger=nil): pointer; //inline;
+function luaclass_getClassObject(L: PLua_state; paramstart: pinteger=nil; paramcount: pinteger=nil): pointer;
 
 procedure luaclass_newClass(L: PLua_State; o: TObject; garbagecollectable: boolean=false); overload;
 procedure luaclass_newClass(L: PLua_State; o: pointer; InitialAddMetaDataFunction: TAddMetaDataFunction; garbagecollectable: boolean=false); overload;
@@ -54,17 +52,16 @@ procedure luaclass_newClass(L: PLua_State; o: TObject; InitialAddMetaDataFunctio
 procedure luaclass_newClassFunction(L: PLua_State; InitialAddMetaDataFunction: TAddMetaDataFunction; garbagecollectable: boolean=false);
 
 
-
 procedure luaclass_register(c: TClass; InitialAddMetaDataFunction: TAddMetaDataFunction);
 
-procedure luaclass_pushClass(L: PLua_State; o: TObject); stdcall; //for plugins
+procedure luaclass_pushClass(L: PLua_State; o: TObject); stdcall;
 
 implementation
 
 uses LuaClassArray, LuaObject, LuaComponent, luahandler;
 
-var lookuphelp: TPointerToPointerTree; //does not update after initialization (static)
-    lookuphelp2: TPointerToPointerTree; //for classes that inherit from the main classes (can update after initialization, dynamic)
+var lookuphelp: TPointerToPointerTree;
+    lookuphelp2: TPointerToPointerTree;
     lookuphelp2MREW: TMultiReadExclusiveWriteSynchronizer;
     objectcomparefunctionref: integer=0;
 
@@ -114,7 +111,7 @@ begin
 end;
 
 procedure luaclass_register(c: TClass; InitialAddMetaDataFunction: TAddMetaDataFunction);
-//registers the classes that are accessible by lua. Used by findBestClassForObject
+
 var cle: PClasslistentry;
     t: TClass;
 begin
@@ -146,20 +143,20 @@ begin
   best:=lookuphelp.Values[oclass];
   if best<>nil then exit(best^.f);
 
-  //not a main type, check the child types
+
   lookuphelp2MREW.beginread;
   best:=lookuphelp2.values[oclass];
   lookuphelp2MREW.endread;
   if best<>nil then exit(best^.f);
 
-  //find it in the static typestore
+
   oclass:=oclass.ClassParent;
   while oclass<>nil do
   begin
     best:=lookuphelp.Values[oclass];
     if best<>nil then
     begin
-      //add to the secondary list
+
       lookuphelp2MREW.Beginwrite;
       lookuphelp2.values[o.classtype]:=best;
       lookuphelp2MREW.endwrite;
@@ -170,7 +167,7 @@ begin
 end;
 
 procedure luaclass_newClassFunction(L: PLua_State; InitialAddMetaDataFunction: TAddMetaDataFunction; garbagecollectable: boolean=false);
-//converts the item at the top of the stack to a class object
+
 var userdata, metatable: integer;
 begin
 
@@ -203,8 +200,6 @@ begin
 end;
 
 
-
-
 procedure luaclass_newClass(L: PLua_State; o: TObject; garbagecollectable: boolean=false); overload;
 var InitialAddMetaDataFunction: TAddMetaDataFunction;
 begin
@@ -217,13 +212,13 @@ begin
     lua_pushnil(L);
 end;
 
-procedure luaclass_pushClass(L: PLua_State; o: TObject); stdcall; //for plugins
+procedure luaclass_pushClass(L: PLua_State; o: TObject); stdcall;
 begin
   luaclass_newClass(L,o);
 end;
 
-function luaclass_getClassObject(L: PLua_state; paramstart: pinteger=nil; paramcount: pinteger=nil): pointer;// inline;
-//called as first thing by class functions. This is in case a 6.2 code executed the function manually
+function luaclass_getClassObject(L: PLua_state; paramstart: pinteger=nil; paramcount: pinteger=nil): pointer;
+
 var t: integer;
     u: pointer;
 begin
@@ -260,15 +255,12 @@ begin
 
   if result=nil then
     raise exception.create(rsInvalidClassObject);
-{  begin
-    lua_pushstring(L, rsInvalidClassObject);
-    lua_error(L);
-  end;
-  }
+
+
 end;
 
 procedure luaclass_setDefaultStringArrayProperty(L: PLua_State; metatable: integer; userdata: integer; getf, setf: lua_CFunction);
-//this makes it so x[0], x[1], x[2],...,x.0 , x.1 , x.2,... will call these specific get/set handlers
+
 begin
   lua_pushstring(L, '__defaultstringgetindexhandler');
   if assigned(getf) then
@@ -295,7 +287,7 @@ begin
 end;
 
 procedure luaclass_setDefaultArrayProperty(L: PLua_State; metatable: integer; userdata: integer; getf, setf: lua_CFunction);
-//this makes it so x[0], x[1], x[2],...,x.0 , x.1 , x.2,... will call these specific get/set handlers
+
 begin
   lua_pushstring(L, '__defaultintegergetindexhandler');
   if assigned(getf) then
@@ -329,20 +321,20 @@ begin
   lua_newtable(L);
   t:=lua_gettop(L);
 
-  metatable2:=luaclass_createMetaTable(L); //create a luaclass metatable for this new table
+  metatable2:=luaclass_createMetaTable(L);
 
   lua_pushstring(L, '__norealclass');
   lua_pushboolean(L, true);
-  lua_settable(L, metatable2); //tell this metatable that it's not a "real" class, so it won't have to get properties or component names
+  lua_settable(L, metatable2);
 
 
   for i:=0 to RecordEntries.count-1 do
     luaclass_addPropertyToTable(L, metatable2, userdata, RecordEntries[i].name, RecordEntries[i].getf, RecordEntries[i].setf);
 
-  lua_setmetatable(L, t);  //pop the table from the stack and set it as metatatble to table T
+  lua_setmetatable(L, t);
 
 
-  lua_settable(L, metatable); //pop the table and the string from the table and set that to the metatable
+  lua_settable(L, metatable);
 end;
 
 procedure luaclass_addArrayPropertyToTable(L: PLua_State; metatable: integer; userdata: integer; propertyname: string; getf: lua_CFunction; setf: lua_CFunction=nil);
@@ -384,7 +376,7 @@ begin
 
   lua_settable(L, metatable);
 
-  //add a lowercase variant if needed
+
   if propertyname[1] in ['A'..'Z'] then
   begin
     propertyname[1]:=lowercase(propertyname[1]);
@@ -401,7 +393,7 @@ begin
 
   if functionname<>'' then
   begin
-    //add a secondary method where the name starts with a capital
+
     functionname[1]:=uppercase(functionname[1])[1];
     lua_pushstring(L, functionname);
     lua_pushvalue(L, userdata);
@@ -410,9 +402,9 @@ begin
   end;
 end;
 
-function luaclass_compare(L: PLua_State): integer; cdecl; //__eq
-//parameters: (O1, O2)
-//return nil or false for false
+function luaclass_compare(L: PLua_State): integer; cdecl;
+
+
 var o1, o2: TObject;
 begin
 
@@ -423,49 +415,48 @@ begin
   result:=1;
 end;
 
-function luaclass_newindex(L: PLua_State): integer; cdecl; //set
-//parameters: (self, key, newvalue)
+function luaclass_newindex(L: PLua_State): integer; cdecl;
+
 var metatable: integer;
 begin
   result:=0;
-  lua_getmetatable(L, 1); //get the metatable of self
-  metatable:=lua_gettop(L); //store the metatable index
+  lua_getmetatable(L, 1);
+  metatable:=lua_gettop(L);
 
-  lua_pushvalue(L, 2); //push the key
+  lua_pushvalue(L, 2);
 
-  lua_gettable(L, -2); //metatable[key]
+  lua_gettable(L, -2);
   if lua_istable(L ,-1) then
   begin
     lua_pushstring(L, '__set');
-    lua_gettable(L, -2); //table['__set']
+    lua_gettable(L, -2);
 
     if lua_isfunction(L, -1) then
     begin
-      lua_pushvalue(L, 3); //push newvalue    (so stack now holds, function, newvalue)
+      lua_pushvalue(L, 3);
       lua_call(L, 1, 0);
       exit;
     end;
   end;
 
 
-
   if lua_isnil(L, -1) then
   begin
-    //not in the list
+
     lua_pop(L,1);
 
-    //check if key is a number
+
     if lua_isnumber(L, 2) then
     begin
-      //check if there is a __defaultintegergetindexhandler defined in the metatable
+
       lua_pushstring(L, '__defaultintegersetindexhandler');
       lua_gettable(L, metatable);
       if lua_isfunction(L,-1) then
       begin
-        //yes
-        lua_pushvalue(L, 2); //key
-        lua_pushvalue(L, 3); //value
-        lua_call(L, 2,0); //call __defaultintegersetindexhandler(key, value);
+
+        lua_pushvalue(L, 2);
+        lua_pushvalue(L, 3);
+        lua_call(L, 2,0);
         exit;
       end
       else
@@ -474,14 +465,14 @@ begin
 
     if lua_type(L, 2)=LUA_TSTRING then
     begin
-      //check if there is a __defaultstringsetindexhandler defined in the metatable
+
       lua_pushstring(L, '__defaultstringsetindexhandler');
       lua_gettable(L, metatable);
       if lua_isfunction(L,-1) then
       begin
-        lua_pushvalue(L, 2); //key
-        lua_pushvalue(L, 3); //value
-        lua_call(L, 2, 0); //call __defaultstringsetindexhandler(key, value)
+        lua_pushvalue(L, 2);
+        lua_pushvalue(L, 3);
+        lua_call(L, 2, 0);
         exit;
       end
       else
@@ -489,22 +480,18 @@ begin
     end;
   end;
 
-  //this entry was not in the list
-  //Let's see if this is a published property or custom value
+
   lua_pushcfunction(L, lua_setProperty);
-  lua_pushvalue(L, 1); //userdata
-  lua_pushvalue(L, 2); //keyname
-  lua_pushvalue(L, 3); //value
+  lua_pushvalue(L, 1);
+  lua_pushvalue(L, 2);
+  lua_pushvalue(L, 3);
   lua_call(L,3,0);
 
 end;
 
-function luaclass_index(L: PLua_State): integer; cdecl; //get
-//parameters: (self, key)
-//called when a class object is indexed
-//return the metatable element with this name
+function luaclass_index(L: PLua_State): integer; cdecl;
 
-//wants to get the value of table[key] , but table isn'ty really a table
+
 var i: integer;
 
     metatable, metatable2: integer;
@@ -512,7 +499,6 @@ var i: integer;
     s: string;
     o: TObject;
 begin
-  //return the metatable element
 
 
   i:=lua_gettop(L);
@@ -521,44 +507,43 @@ begin
 
   if i=2 then
   begin
-    lua_getmetatable(L, 1); //get the metatable from the table and push i on the stack
+    lua_getmetatable(L, 1);
     metatable:=lua_gettop(L);
 
-    lua_pushvalue(L, 2); //push the key on the stack
+    lua_pushvalue(L, 2);
 
 
-    //lua_rawget(L, metatable);
-    lua_gettable(L, metatable); //get metatable[key]
+    lua_gettable(L, metatable);
 
     if lua_istable(L ,-1) then
     begin
-      //perhaps an array
-      //lua_getmetatable(L,-1);
+
+
       lua_pushstring(L, '__get');
       lua_gettable(L, -2);
 
       if lua_isfunction(L, -1) then
         lua_call(L, 0, 1)
-      else //return the table that was stored in the metatable (so undo the result of getting __get)
+      else
         lua_pop(L,1);
     end
     else
     begin
       if lua_isnil(L, -1) then
       begin
-        //this entry was not in the list
+
         lua_pop(L,1);
 
-        //check if the key can be a number
+
         if lua_isnumber(L, 2) then
         begin
-          //check if there is a __defaultintegergetindexhandler defined in the metatable
+
           lua_pushstring(L, '__defaultintegergetindexhandler');
           lua_gettable(L, metatable);
           if lua_isfunction(L,-1) then
           begin
-            lua_pushvalue(L, 2); //key
-            lua_call(L, 1, 1); //call __defaultintegergetindexhandler(key)
+            lua_pushvalue(L, 2);
+            lua_call(L, 1, 1);
             result:=1;
             exit;
           end;
@@ -574,42 +559,41 @@ begin
           exit;
         end;
 
-        //Let's see if this is a published property
+
         lua_pushcfunction(L, lua_getProperty);
-        lua_pushvalue(L, 1); //userdata
-        lua_pushvalue(L, 2); //keyname
+        lua_pushvalue(L, 1);
+        lua_pushvalue(L, 2);
         lua_call(L,2,1);
         result:=1;
 
         if lua_isnil(L, -1) then
         begin
-          //not a property
+
           lua_pop(L,1);
 
           o:=tobject(lua_touserdata(L,1)^);
           if o is TComponent then
           begin
             lua_pushcfunction(L, component_findComponentByName);
-            lua_pushvalue(L, 1); //userdata
-            lua_pushvalue(L, 2); //keyname
-            lua_call(L, 2, 1); //component_findComponentByName
+            lua_pushvalue(L, 1);
+            lua_pushvalue(L, 2);
+            lua_call(L, 2, 1);
 
             if not lua_isnil(L,-1) then exit(1);
 
-            //still here so not a component of the component
 
             lua_pop(L,1);
           end;
 
           if lua_type(L, 2)=LUA_TSTRING then
           begin
-            //check if there is a __defaultstringgetindexhandler defined in the metatable
+
             lua_pushstring(L, '__defaultstringgetindexhandler');
             lua_gettable(L, metatable);
             if lua_isfunction(L,-1) then
             begin
-              lua_pushvalue(L, 2); //key
-              lua_call(L, 1, 1); //call __defaultstringgetindexhandler(key)
+              lua_pushvalue(L, 2);
+              lua_call(L, 1, 1);
               exit(1);
             end
             else
@@ -619,7 +603,6 @@ begin
         end;
 
 
-
       end;
     end;
     result:=1;
@@ -627,7 +610,7 @@ begin
 
 end;
 
-function luaclass_garbagecollect(L: PLua_State): integer; cdecl; //gc
+function luaclass_garbagecollect(L: PLua_State): integer; cdecl;
 var autodestroy: boolean;
     o: tobject;
     mt: integer;
@@ -639,7 +622,7 @@ begin
   autodestroy:=lua_toboolean(L, -1);
   if autodestroy then
   begin
-    //kill it
+
 
     lua_pushstring(L, 'destroy');
     lua_gettable(L, mt);
@@ -652,7 +635,6 @@ begin
 end;
 
 
-
 procedure luaclass_setAutoDestroy(L: PLua_State; metatable: integer; state: boolean);
 begin
   lua_pushstring(L, '__autodestroy');
@@ -661,15 +643,15 @@ begin
 end;
 
 function luaclass_createMetaTable(L: Plua_State; garbagecollectable: boolean=false): integer;
-//creates a table to be used as a metatable
-//returns the stack index of the table
+
+
 begin
   lua_newtable(L);
   result:=lua_gettop(L);
 
-  luaclass_setAutoDestroy(L, result, garbagecollectable); //default do not destroy when garbage collected. Let the user do it
+  luaclass_setAutoDestroy(L, result, garbagecollectable);
 
-  //set the index method
+
   lua_pushstring(L, '__index');
   lua_pushcfunction(L, luaclass_index);
   lua_settable(L, result);
@@ -683,7 +665,7 @@ begin
   lua_settable(L, result);
 
   lua_pushstring(L, '__eq');
-  if objectcomparefunctionref=0 then //get it
+  if objectcomparefunctionref=0 then
   begin
     lua_pushcfunction(L, luaclass_compare);
     objectcomparefunctionref := luaL_ref(L, LUA_REGISTRYINDEX);
@@ -693,10 +675,7 @@ begin
   lua_settable(L, result);
 
 
-
 end;
-
-
 
 
 end.

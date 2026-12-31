@@ -10,7 +10,6 @@ uses
 
 type
 
-  { Tfrmbreakthread }
 
   Tfrmbreakthread = class(TForm)
     Label1: TLabel;
@@ -23,9 +22,9 @@ type
     procedure FormShow(Sender: TObject);
     procedure ThreadlistboxDblClick(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     threadhandle: thandle;
   end;
 

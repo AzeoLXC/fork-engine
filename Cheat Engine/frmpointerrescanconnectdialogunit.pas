@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmPointerrescanConnectDialog }
 
   TfrmPointerrescanConnectDialog = class(TForm)
     btnCancel: TButton;
@@ -23,9 +22,9 @@ type
     procedure btnOKClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     host: THostAddr;
     port: integer;
   end;
@@ -41,7 +40,6 @@ resourcestring
   rsHost = 'host:';
   rsCouldNotBeResolved = ' could not be resolved';
 
-{ TfrmPointerrescanConnectDialog }
 
 procedure TfrmPointerrescanConnectDialog.btnOKClick(Sender: TObject);
 var hr:THostResolver;

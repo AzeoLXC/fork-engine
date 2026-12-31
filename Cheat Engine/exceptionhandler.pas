@@ -5,11 +5,11 @@ unit exceptionhandler;
 interface
 
 uses
-  jwawindows, //I use jwawindows only for the purpose of the structure declaration of PVECTORED_EXCEPTION_HANDLER, I declare and assign AddVectoredExceptionHandler myself
+  jwawindows,
   windows, Classes, SysUtils;
 
 var
-  exceptrsp,exceptrbp, tryBegin, tryExcept: ptrUint; //globally accessible, set each time when a thread is about to raise an exception that needs to be handled
+  exceptrsp,exceptrbp, tryBegin, tryExcept: ptrUint;
 
 implementation
 
@@ -19,7 +19,6 @@ type TStackWalk64=function(MachineType: DWORD; hProcess: HANDLE; hThread: HANDLE
 type TSymFunctionTableAccess64=function(hProcess: HANDLE; AddrBase: Int64): PVOID; stdcall;
 type TSymGetModuleBase64=function(hProcess: HANDLE; qwAddr: Int64): Int64; stdcall;
 type TSymInitialize=function(hProcess: HANDLE; UserSearchPath: PSTR; fInvadeProcess: BOOL): BOOL; stdcall;
-
 
 
 var k,d: THandle;
@@ -35,78 +34,16 @@ function MyVectoredHandler(ExceptionInfo: PEXCEPTION_POINTERS): DWORD; stdcall;
 var sf: STACKFRAME64;
     tempcontext: CONTEXT;
 begin
-  //check if the exception falls within the region of the try block
-
-(*
- // else
-  begin
-    //secondary check
 
 
-
-    //do a stacktrace
-    tempcontext:=ExceptionInfo.ContextRecord^; //copy over the details
-    ZeroMemory(@sf,sizeof(sf));
-
-    sf.AddrPC.Offset:=tempcontext.{$ifdef cpu64}Rip{$else}eip{$endif};
-    sf.AddrPC.Mode:=AddrModeFlat;
-    sf.AddrFrame.Offset:=tempcontext.{$ifdef cpu64}rbp{$else}ebp{$endif};
-    sf.AddrFrame.Mode:=AddrModeFlat;
-    sf.AddrStack.Offset:=tempcontext.{$ifdef cpu64}rsp{$else}esp{$endif};
-    sf.AddrStack.Mode:=AddrModeFlat;
-
-    while StackWalk64(IMAGE_FILE_MACHINE_AMD64, GetCurrentProcess, GetCurrentThread, sf, @tempcontext, nil, SymFunctionTableAccess64, SymGetModuleBase64, nil) do
-    begin
-      if (sf.AddrPC.Offset>=tryBegin) and (sf.AddrPC.Offset<tryExcept) then
-      begin
-        //if so, adjust eip to go to the except block
-        ExceptionInfo.ContextRecord^.Rip:=tryExcept;
-        ExceptionInfo.ContextRecord^.rbp:=exceptrbp;
-        ExceptionInfo.ContextRecord^.rsp:=exceptrsp;
-        result:=EXCEPTION_CONTINUE_EXECUTION;
-        exit;
-      end;
-
-      sf.AddrPC.Offset:=tempcontext.Rip;
-      sf.AddrPC.Mode:=AddrModeFlat;
-      sf.AddrFrame.Offset:=tempcontext.rbp;
-      sf.AddrFrame.Mode:=AddrModeFlat;
-      sf.AddrStack.Offset:=tempcontext.rsp;
-      sf.AddrStack.Mode:=AddrModeFlat;
-
-    end;
-
-    result:=EXCEPTION_CONTINUE_SEARCH; //else let the other exception handlers deal with it
-  end;     *)
 end;
 
 
 initialization
-(*
-k:=LoadLibrary('kernel32.dll');
-  AddVectoredExceptionHandler:=GetProcAddress(k,'AddVectoredExceptionHandler');
-  RemoveVectoredExceptionHandler:=GetProcAddress(k,'RemoveVectoredExceptionHandler');
 
-  d:=LoadLibrary('Dbghelp.dll');
-  StackWalk64:=GetProcAddress(d,'StackWalk64');
-  SymFunctionTableAccess64:=GetProcAddress(d,'SymFunctionTableAccess64');
-  SymGetModuleBase64:=GetProcAddress(d,'SymGetModuleBase64');
-  SymInitialize:=GetProcAddress(d,'SymInitialize');
 
-  if assigned(SymInitialize) then
-    if SymInitialize(GetCurrentProcess, nil, true) then
-    begin
-      beep;
-    end;
-
-  if assigned(AddVectoredExceptionHandler) then
-    veh:=AddVectoredExceptionHandler(1, @MyVectoredHandler); //1 = Be the first handler to get the exception. (Note: Even an outputdebugstring raises an exception)
-*)
 finalization
-(*  if veh<>nil then
-    RemoveVectoredExceptionHandler(veh);
 
-  FreeLibrary(k); //never forget to unload kernel32.dll, it might not be needed anymore.... yeah....
-  *)
+
 end.
 

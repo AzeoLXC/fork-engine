@@ -12,7 +12,7 @@ uses
   jwawindows, windows, Classes, SysUtils, dotnethost{$ifndef standalonetest}, newkernelhandler{$endif};
   {$else}
   classes, SysUtils;
-  //todo: mono?
+
   {$endif}
 
 type
@@ -33,7 +33,7 @@ type
     destructor destroy; override;
   end;
 
-function compilecsharp(script: string; references: tstringlist; coreAssembly: string=''): string;  //compile the script and return the name of the generated file.  Will raise exception on error
+function compilecsharp(script: string; references: tstringlist; coreAssembly: string=''): string;
 
 implementation
 
@@ -50,14 +50,14 @@ PPROCESSENTRY32 = ^PROCESSENTRY32;
 tagPROCESSENTRY32 = record
   dwSize: DWORD;
   cntUsage: DWORD;
-  th32ProcessID: DWORD;          // this process
+  th32ProcessID: DWORD;
   th32DefaultHeapID: ULONG_PTR;
-  th32ModuleID: DWORD;           // associated exe
+  th32ModuleID: DWORD;
   cntThreads: DWORD;
-  th32ParentProcessID: DWORD;    // this process's parent process
-  pcPriClassBase: LONG;          // Base priority of process's threads
+  th32ParentProcessID: DWORD;
+  pcPriClassBase: LONG;
   dwFlags: DWORD;
-  szExeFile: array [0..MAX_PATH - 1] of Char;    // Path
+  szExeFile: array [0..MAX_PATH - 1] of Char;
 end;
 {$EXTERNALSYM tagPROCESSENTRY32}
 PROCESSENTRY32 = tagPROCESSENTRY32;
@@ -83,8 +83,6 @@ DirInfo: TSearchRec;
   i: integer;
 
 
-
-
   sa: array of string;
 
   pidlist: tstringlist;
@@ -101,17 +99,16 @@ begin
 
   usedtempdir:=IncludeTrailingPathDelimiter(usedtempdir)+strCheatEngine+pathdelim;
 
-  //first clean up my own crap
+
   for i:=counter-1 downto 0 do
     DeleteFile(usedtempdir+'ce-cscode-'+inttostr(getcurrentprocessid)+'-'+inttostr(i)+'.dll');
 
-  //and now search for other files
 
   SNAPHandle:=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
   zeromemory(@pe32, sizeof({$ifdef standalonetest}x{$else}pe32{$endif}));
   pe32.dwSize:=sizeof({$ifdef standalonetest}x{$else}pe32{$endif});
   pidlist:=tstringlist.create;
-  pidlist.sorted:=true; //speeds up indexof
+  pidlist.sorted:=true;
   if (snaphandle<>0) and (snaphandle<>INVALID_HANDLE_VALUE) then
   begin
     if Process32First(snaphandle, pe32) then
@@ -136,7 +133,7 @@ begin
       if length(sa)=4 then
       begin
         try
-          if pidlist.indexof(sa[2])=-1 then //does not exist (anymore) try to delete it
+          if pidlist.indexof(sa[2])=-1 then
             DeleteFile(usedtempdir + DirInfo.Name);
         except
         end;
@@ -233,7 +230,7 @@ begin
 
   r:=DotNetExecuteClassMethod({$ifdef standalonetest}'D:\git\cheat-engine\Cheat Engine\bin\CSCompiler.dll'{$else}CheatEngineDir+'CSCompiler.dll'{$endif},'CSCompiler','Compiler','NewCompiler',inttostr(ptruint(@delegates)));
 
-  //r:=DotNetExecuteClassMethod({$ifdef standalonetest}'D:\git\cheat-engine\Cheat Engine\bin\CSCompiler.dll'{$else}CheatEngineDir+'CSCompiler.dll'{$endif},'CSCompiler','Compiler','NewCompiler',inttostr(ptruint(@delegates)));
+
   if r<>1 then raise exception.create('C-Sharp compiler creation failed');
 
   pointer(dCompileCode):=delegates.CompileCode;

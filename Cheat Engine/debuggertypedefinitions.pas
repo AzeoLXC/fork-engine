@@ -26,7 +26,6 @@ type
   end;
 
 
-
 type
   TDebugRegisterType = (drtAny, drtExecute, drtWatch);
 
@@ -74,7 +73,7 @@ type
 
 type
   tregistermodificationBP32 = record
-    address: uint_ptr; //addres to break on
+    address: uint_ptr;
     change_eax: BOOL;
     change_ebx: BOOL;
     change_ecx: BOOL;
@@ -106,7 +105,7 @@ type
     new_sf: BOOL;
     new_of: BOOL;
 
-    change_FP: BYTE; //binary, each bit is a new FP
+    change_FP: BYTE;
     new_FP0: double;
     new_FP1: double;
     new_FP2: double;
@@ -116,7 +115,7 @@ type
     new_FP6: double;
     new_FP7: double;
 
-    change_XMM: DWORD; //binary, each nibble is an XMM register, and each bit of the nibble is a dword part of the xmm reg
+    change_XMM: DWORD;
     new_XMM0: TXMMFIELDS;
     new_XMM1: TXMMFIELDS;
     new_XMM2: TXMMFIELDS;
@@ -126,7 +125,7 @@ type
     new_XMM6: TXMMFIELDS;
     new_XMM7: TXMMFIELDS;
 
-    usesDouble: BYTE; //each bit specifies an xmm field what weas edited using a double specifier
+    usesDouble: BYTE;
   end;
 
 type
@@ -134,7 +133,7 @@ type
 
 type
   tregistermodificationBP64 = record
-    address: uint_ptr; //addres to break on
+    address: uint_ptr;
     change_eax: BOOL;
     change_ebx: BOOL;
     change_ecx: BOOL;
@@ -182,8 +181,8 @@ type
     new_sf: BOOL;
     new_of: BOOL;
 
-    change_FP: BYTE; //binary, each bit is a new FP
-    new_FP0: M128A; //only need the 10 bytes
+    change_FP: BYTE;
+    new_FP0: M128A;
     new_FP1: M128A;
     new_FP2: M128A;
     new_FP3: M128A;
@@ -192,7 +191,7 @@ type
     new_FP6: M128A;
     new_FP7: M128A;
 
-    change_XMM: QWORD; //binary, each nibble is an XMM register, and each bit of the nibble is a dword part of the xmm reg
+    change_XMM: QWORD;
     new_XMM0: TXMMFIELDS;
     new_XMM1: TXMMFIELDS;
     new_XMM2: TXMMFIELDS;
@@ -210,8 +209,8 @@ type
     new_XMM14: TXMMFIELDS;
     new_XMM15: TXMMFIELDS;
 
-    //for gui purposes only:
-    usesDouble: WORD; //each bit specifies an xmm field what was edited using a double specifier
+
+    usesDouble: WORD;
 
   end;
 
@@ -235,15 +234,12 @@ type
 
 TRegisterModificationBPEx=record
   address: ptruint;
-  mask: pointer; //same size as the context. Bit 1 means it gets changed, else unchanged
-  context: Pointer; //full context to set. Bits get set according to the bits in the contextmask (currentcontext.field=(currentcontext.field and (not mask.field)) or context.field
+  mask: pointer;
+  context: Pointer;
 end;
 
 PRegisterModificationBPEx = ^TRegisterModificationBPEx;
 
-
-
- // TBreakpointList=TFPGList<PBreakpoint>;
 
 function BreakPointTriggerIsWatchpoint(bpt: TBreakpointTrigger): boolean; inline;
 
@@ -251,17 +247,16 @@ function breakpointTriggerToString(bpt: TBreakpointTrigger): string;
 function breakpointMethodToString(bpm: TBreakpointMethod): string;
 function breakpointActionToString(bpa: TBreakpointAction): string;
 
-//kernel debug
+
 function SizeToBreakLength(size: integer): TBreakLength;
 function BreakPointTriggerToBreakType(bpt: TBreakpointTrigger): TBreakType;
-
 
 
 var int3byte: byte = $cc;
 
 implementation
 
-//this is a new one... (rebuild as usual)
+
 resourcestring
   rsOnExecute = 'On Execute';
   rsOnWrite = 'On Write';

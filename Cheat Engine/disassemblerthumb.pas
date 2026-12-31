@@ -2,12 +2,6 @@ unit DisassemblerThumb;
 
 {$mode objfpc}{$H+}
 
-{
-This disassembler is build based on the information in chapter F of the ARM DDI 0487A.e ID121714 Documentation
-
-it's main purpose is to give an basic overview of what is going on.
-And yes, this can require a bit of refactoring
-}
 
 interface
 
@@ -19,7 +13,7 @@ type
   private
     a: ptruint;
     opcode: uint16;
-    opcode2: uint16; //for 32-bit thumb2
+    opcode2: uint16;
 
     procedure ADC_R_T1;
     procedure ADC_R_T2;
@@ -215,7 +209,6 @@ type
     procedure LDMDB_T1;
 
 
-
     procedure MSR_BR_T1;
     procedure MSR_R_T1;
     procedure MRS_BR_T1;
@@ -257,7 +250,7 @@ type
 
     procedure NOP_T32;
 
-    //T32:
+
     procedure T32;
     procedure T32_DataProcessing_Reg;
     procedure T32_DataProcessing_Shifted_Reg;
@@ -273,9 +266,6 @@ type
     procedure T32_StoreSingleDataItem;
     procedure T32_Multiply_MultiplyAccumulate_AbsoluteDiff;
     procedure T32_LongMultiply_LongMultiplyAccumulate_Divide;
-
-
-
 
 
   public
@@ -294,7 +284,6 @@ uses
   ,macport, macportdefines
   {$endif}
   ;
-
 
 
 procedure TThumbDisassembler.T32_LongMultiply_LongMultiplyAccumulate_Divide;
@@ -401,7 +390,7 @@ begin
     case op2 shr 2 of
       0:
       begin
-        //Parallel Addition and subtraction, signed
+
         op1:=(opcode shr 4) and 7;
         op2:=(opcode shr 4) and 3;
 
@@ -435,7 +424,7 @@ begin
       end;
       1:
       begin
-        //Parallel addition and subtraction, unsigned
+
         op1:=(opcode shr 4) and 7;
         op2:=(opcode shr 4) and 3;
 
@@ -467,7 +456,7 @@ begin
       end;
       2:
       begin
-        //miscelanious operations
+
         op1:=(opcode shr 4) and 7;
         op2:=(opcode shr 4) and 3;
 
@@ -600,14 +589,14 @@ begin
     begin
       if (op1 shr 1)=1 then
       begin
-        //1*
+
         if rt<>15 then
         begin
           LDRSB_L_T1;
         end
         else
         begin
-          //rn=1111 rt=1111
+
           PLI_IL_T3;
 
         end;
@@ -615,7 +604,7 @@ begin
       else
       begin
 
-        //0*
+
         if rt<>15 then
         begin
           if op1=0 then
@@ -629,7 +618,7 @@ begin
         end;
       end;
     end
-    else //rn<>15
+    else
     case op1 of
       0:
       begin
@@ -652,24 +641,21 @@ begin
           end
           else
           begin
-            //op2<>0
+
             case op2 shr 2 of
               12:
               begin
                 if rt=15 then
                 begin
 
-                  //op1=00 op2=1100xx rn<>1111 rt=1111
-                  //1111100 0 0 0 0 1 xxxx 1111 1100xxxxxxxx
+
                   PLD_I_T2;
                 end;
               end;
 
               14:
               begin
-                //LDRBT
-                //op1=00 op2=1110xx rn<>1111 rt=1111
-                //1111100 0 0 0 0 1 xxxx 1111 1100xxxxxxxx
+
 
                 LDRBT_T1;
 
@@ -712,7 +698,7 @@ begin
           end
           else
           begin
-            //op2<>0
+
             case op2 shr 2 of
               12:
               begin
@@ -778,7 +764,7 @@ begin
       end;
     end;
   end
-  else //rn<>15
+  else
   case op1 of
     0:
     begin
@@ -792,7 +778,7 @@ begin
         begin
           if rt=15 then
           begin
-            PLD_R_T1;     //00 000000 xxxx 1111
+            PLD_R_T1;
 
           end
           else
@@ -802,7 +788,7 @@ begin
         end
         else
         begin
-          //op2<>0
+
           case op2 shr 2 of
             12:
             begin
@@ -854,7 +840,7 @@ begin
         end
         else
         begin
-          //op2<>0
+
           case op2 shr 2 of
             12:
             begin
@@ -935,12 +921,11 @@ begin
   rm:=rd;
 
 
-
   case (op1 shl 2) or op2 of
     0: STREX_T1;
     1: LDREX_T1;
     2,6,8,10,12,14: STRD_I_T1;
-    3, 7,9,11,13,15: if rn<>15 then LDRD_I_T1 else LDRD_L_T1; // else LDRD_Immediate;
+    3, 7,9,11,13,15: if rn<>15 then LDRD_I_T1 else LDRD_L_T1;
     4:
     begin
       case op3 of
@@ -1067,7 +1052,6 @@ begin
     end;
 
 
-
   end;
 
 end;
@@ -1089,7 +1073,7 @@ begin
     0:
     begin
       case L of
-        0: SRS_T1; //SRS
+        0: SRS_T1;
         1: RFE_T1;
       end;
     end;
@@ -1098,14 +1082,14 @@ begin
     begin
       case L of
         0: STM_T2;
-        1: LDM_T2; ////not W_Rn: $1D
+        1: LDM_T2;
       end;
     end;
 
     2:
     begin
       case L of
-        0: STMDB_T1; //not W_Rn: $1D
+        0: STMDB_T1;
         1: LDMDB_T1;
       end;
     end;
@@ -1155,7 +1139,7 @@ begin
 
           $3a:
           begin
-            //Change PE_State_and_Hints
+
             if ((opcode2 shl 8) and 7)<>0 then
             begin
               CPS_T2;
@@ -1176,7 +1160,7 @@ begin
           end;
           $3b:
           begin
-            //Misc_Control_instructions
+
             case ((opcode2 shr 4) and $f) of
               2: LastDisassembleData.opcode:='CLREX';
               4:
@@ -1198,7 +1182,7 @@ begin
               end;
             end;
           end;
-          $3c: BXJ_T1; //BXJ
+          $3c: BXJ_T1;
           $3d:
           begin
             if imm8=0 then
@@ -1258,7 +1242,7 @@ begin
 
     1,3:
     begin
-      //B
+
       B_T4;
     end;
 
@@ -1334,8 +1318,8 @@ begin
   end
   else
   begin
-    //rotate (explained on page 2530/2531)
-    imm32:=(1 shl 7) or (imm12 and $3f); //no, not a mistake, the 8th bit gets replaced by a 1
+
+    imm32:=(1 shl 7) or (imm12 and $3f);
     imm32:=RorDWord(imm32, imm12 shr 7);
   end;
 
@@ -1480,7 +1464,7 @@ procedure TThumbDisassembler.t32;
 var x: ptruint;
   op1, op2, op: byte;
 begin
-  //read opcode2
+
   {$ifdef armdev}
   opcode2:=pword(a+2)^;
   setlength(LastDisassembleData.Bytes,4);
@@ -1504,26 +1488,25 @@ begin
       begin
         if (op2 shr 2) and 1 = 0 then
         begin
-          //LoadStore multiple
+
           T32_LoadStore_Multiple;
         end
         else
         begin
-          //LoadStore-Exclusive, load acquire/store release table branch
+
           T32_STR_LDR_STL;
         end;
       end
       else
       if (op2 shr 5)=1 then
       begin
-        //Data-processing (shifted reg)
+
         T32_DataProcessing_Shifted_Reg;
       end
       else
       begin
-        //CoProcessor, Advanced SIMD, floating point instr...
 
-        //todo: perhaps in the future
+
       end;
     end;
 
@@ -1533,13 +1516,13 @@ begin
       begin
         if (op2 shr 5) and 1=0 then
         begin
-          //Data processing (modified immediate)
+
           T32_DataProcessing_Modified_Immediate;
 
         end
         else
         begin
-          //Data processing (plain binary immediate)
+
           T32_DataProcessing_Plain_Binary_Immediate;
 
         end;
@@ -1547,7 +1530,7 @@ begin
       end
       else
       begin
-        //Branches and miscellaneous
+
         T32_Branches_And_Miscellaneous_Control;
 
       end;
@@ -1558,23 +1541,23 @@ begin
     begin
       if (op2 shr 4=0) and ((op2 and 1)=0) then
       begin
-        //Store single data Item
+
         T32_StoreSingleDataItem;
 
       end
       else
-      if (op2 shr 5=0) then //00xxxxx
+      if (op2 shr 5=0) then
       begin
         case (op2 and 7) of
-          1: T32_LoadByte_MemoryHints; //LoadByte, memory hints
-          3: T32_LoadHalfWord_MemoryHints;//Load halfword, memory hints
-          5: T32_LoadWord;//Load word
-          7: ;//undefined
+          1: T32_LoadByte_MemoryHints;
+          3: T32_LoadHalfWord_MemoryHints;
+          5: T32_LoadWord;
+          7: ;
           else
           begin
             if ((op2 shr 4) and 1=1) and ((op2 and 1)=0) then
             begin
-              //Advanced SIMD element or structure load/store
+
             end;
 
           end;
@@ -1583,32 +1566,32 @@ begin
       else
       if (op2 shr 4)=2 then
       begin
-        //data processing (register)
+
         T32_DataProcessing_Reg;
       end
       else
       if (op2 shr 3)=6 then
       begin
-        //Multiply, multiple accumulate, and absolute difference
+
         T32_Multiply_MultiplyAccumulate_AbsoluteDiff;
       end
       else
       if (op2 shr 3)=7 then
       begin
-        //Long multiple, long multiple accumulate, and divide
+
         T32_LongMultiply_LongMultiplyAccumulate_Divide;
       end
       else
       if (op2 shr 6)=1 then
       begin
-        //CoProcessor, Advanced SIMD, and floating point instructions
+
       end;
 
 
     end;
   end;
 
-  //todo: implement me
+
 end;
 
 
@@ -2048,9 +2031,7 @@ begin
   end;
 
 
-
 end;
-
 
 
 procedure TThumbDisassembler.SETEND_T1;
@@ -3137,8 +3118,6 @@ begin
 end;
 
 
-
-
 procedure TThumbDisassembler.LDR_L_T1;
 var rt, imm8: byte;
 begin
@@ -3199,7 +3178,7 @@ begin
   j2:=(opcode2 shr 11) and 1;
   imm11:=opcode2 and $7ff;
 
-  //S:J2:J1:imm6:imm11:'0'
+
   imm32:=(j2 shl 18) or (j1 shl 17) or (imm6 shl 11) or imm11;
   imm32:=imm32 shl 1;
   if s=1 then imm32:=SignExtend(imm32, 19);
@@ -3224,11 +3203,10 @@ begin
   imm11:=opcode2 and $7ff;
 
 
-
   i1:=(not (j1 xor s)) and $1;
   i2:=(not (j2 xor s)) and $1;
 
-  //S:J2:J1:imm10:imm11:'0'
+
   imm32:=imm11;
   imm32:=imm32 or (imm10 shl 11);
   imm32:=imm32 or (i2 shl 21);
@@ -3236,7 +3214,7 @@ begin
   imm32:=imm32 or (s shl 23);
   imm32:=imm32 shl 1;
 
-  imm32:=signextend(imm32, 24); //S is bit 24 after the shl 1
+  imm32:=signextend(imm32, 24);
 
   LastDisassembleData.opcode:='B';
   LastDisassembleData.parameters:=inttohex(dword(a+4+imm32),8);
@@ -3261,7 +3239,7 @@ begin
   i1:=(not (j1 xor s)) and 1;
   i2:=(not (j2 xor s)) and 1;
 
-    //S:J2:J1:imm10:imm11:'0'
+
   imm32:=(s shl 23) or (i1 shl 22) or (i2 shl 21) or (imm10 shl 11) or imm11;
   imm32:=imm32 shl 1;
   imm32:=signextend(imm32, 24);
@@ -3289,7 +3267,7 @@ begin
   i1:=not (j1 xor s);
   i2:=not (j2 xor s);
 
-    //S:i1:i2:imm10h:imm10l:'00'
+
   imm32:=(s shl 22) or (i1 shl 21) or (i2 shl 20) or (imm10h shl 10) or imm10l;
   imm32:=imm32 shl 2;
   imm32:=signextend(imm32, 24);
@@ -3537,7 +3515,6 @@ begin
 end;
 
 
-
 procedure TThumbDisassembler.SBFX_T1;
 var rn, imm3, rd, imm2, widthm1: byte;
 begin
@@ -3775,7 +3752,6 @@ begin
   else
     LastDisassembleData.parameters:=ArmRegisters[rd]+','+ArmRegisters[rn]+','+ArmRegisters[rm]+' '+shift_s+inttohex(_type,1);
 end;
-
 
 
 procedure TThumbDisassembler.ADC_R_T1;
@@ -4641,7 +4617,7 @@ procedure TThumbDisassembler.MRS_R_T1;
 var
   r, rd: byte;
 begin
-  //todo: someday...
+
   r:=(opcode shr 4) and 1;
   rd:=(opcode shr 8) and $f;
 
@@ -4759,7 +4735,6 @@ begin
   end;
 
 
-
   if (p=1) and (w=0) then
     LastDisassembleData.parameters:=ArmRegisters[rt]+','+ArmRegisters[rt2]+',['+ArmRegisters[rn]+_imm+']'
   else
@@ -4795,7 +4770,6 @@ begin
     else
       _imm:=','+inttohex(imm8 shl 2,1);
   end;
-
 
 
   if (p=1) and (w=0) then
@@ -5090,9 +5064,9 @@ begin
   case (opcode shr 10) of
     $00..$0f:
     begin
-      //Shift, Add, Subtract, Move and Compare
+
       case (opcode shr 9) and $1f of
-        $0..$b: MOV_R_T2;     //000 0x xx -  000 10 xx
+        $0..$b: MOV_R_T2;
         $c: ADD_R_T1;
         $d: SUB_R_T1;
         $e: ADD_I_T1;
@@ -5107,11 +5081,11 @@ begin
 
     $10:
     begin
-      //data Processing 010000
-      case (opcode shr 6) and $f of //4 bits (bit 6-9)
-        0: AND_R_T1; //0100000000******
+
+      case (opcode shr 6) and $f of
+        0: AND_R_T1;
         1: EOR_R_T1;
-        2,3,4,7: MOV_RSR_T1; //010000001x - 0100000100 - 0100000111
+        2,3,4,7: MOV_RSR_T1;
         5: ADC_R_T1;
         6: SBC_R_T1;
         8: TST_R_T1;
@@ -5127,7 +5101,7 @@ begin
 
     $11:
     begin
-      //special Data Instructions And Branch And Exchange;
+
       case (opcode shr 6) and $f of
         0..3:
         begin
@@ -5174,7 +5148,7 @@ begin
 
     $14..$27:
     begin
-      //Load Store Single Data Item;
+
       case (opcode shr 9) and $7f of
         $28: STR_R_T1;
         $29: STRH_R_T1;
@@ -5198,7 +5172,7 @@ begin
     $2a..$2b: ADD_SP_I_T1;
     $2c..$2f:
     begin
-      //misc16
+
       case (opcode shr 5) and $7f of
         $0..$3: ADD_SP_I_T2;
         $4..$7: SUB_SP_I_T1;
@@ -5275,7 +5249,7 @@ begin
 end;
 
 initialization
-  OutputDebugString('DisassemblerThumb init');  //runs
+  OutputDebugString('DisassemblerThumb init');
 
 end.
 

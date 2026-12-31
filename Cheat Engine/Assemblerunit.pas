@@ -3,10 +3,8 @@
 
 unit Assemblerunit;
 
-//todo: case
 
 {$MODE Delphi}
-
 
 
 interface
@@ -18,8 +16,7 @@ uses
   dialogs,LCLIntf,sysutils{$ifdef windows},imagehlp{$endif}, ProcessHandlerUnit,vextypedef;
 {$endif}
 
-const opcodecount=1917+14;  //I wish there was a easier way than to handcount
-  //1112
+const opcodecount=1917+14;
 
 
 type
@@ -27,21 +24,18 @@ type
   EAssemblerExceptionOffsetTooBig=class(EAssemblerException);
 
 
-
-
 type
   TCEAATokenType=(
-  ttInvalidtoken, ttRegister8Bit, ttRegister16Bit, ttRegister32Bit, ttRegister64Bit, ttRegister8BitWithPrefix, //ttRegister64Bit and ttRegister8BitWithPrefix is just internal to set the rexflags
+  ttInvalidtoken, ttRegister8Bit, ttRegister16Bit, ttRegister32Bit, ttRegister64Bit, ttRegister8BitWithPrefix,
   ttRegisterMM, ttRegisterXMM, ttRegisterYMM, ttRegisterST, ttRegisterSreg,
   ttRegisterCR, ttRegisterDR, ttMemoryLocation, ttMemoryLocation8,
   ttMemoryLocation16, ttMemoryLocation32, ttMemoryLocation64,
   ttMemoryLocation80, ttMemoryLocation128, ttMemoryLocation256, ttValue);
 
 
-//opcode part (bytes)
 type Textraopcode=(eo_none,
-                   eo_reg0,eo_reg1,eo_reg2,eo_reg3,eo_reg4,eo_reg5,eo_reg6,eo_reg7, // /digit
-                   eo_reg, //  /r
+                   eo_reg0,eo_reg1,eo_reg2,eo_reg3,eo_reg4,eo_reg5,eo_reg6,eo_reg7,
+                   eo_reg,
                    eo_cb,eo_cw,eo_cd,eo_cp,
                    eo_ib,eo_iw,eo_id,
                    eo_prb,eo_prw,eo_prd,
@@ -49,9 +43,8 @@ type Textraopcode=(eo_none,
                   );
 
 
-//parameter part
 type tparam=(par_noparam,
-             //constant
+
              par_1,
              par_3,
              par_al,
@@ -65,11 +58,11 @@ type tparam=(par_noparam,
              par_ss,
              par_fs,
              par_gs,
-             //regs
+
              par_r8,
              par_r16,
              par_r32,
-             par_r64, //just for a few occasions
+             par_r64,
              par_mm,
              par_xmm,
              par_ymm,
@@ -78,7 +71,7 @@ type tparam=(par_noparam,
              par_sreg,
              par_cr,
              par_dr,
-             //memorylocs
+
              par_m8,
              par_m16,
              par_m32,
@@ -89,7 +82,7 @@ type tparam=(par_noparam,
              par_moffs8,
              par_moffs16,
              par_moffs32,
-             //regs+memorylocs
+
              par_rm8,
              par_rm16,
              par_rm32,
@@ -103,16 +96,16 @@ type tparam=(par_noparam,
              par_xmm_m64,
              par_xmm_m128,
              par_ymm_m256,
-             par_vm32x, //VSIB
-             par_vm32y, //VSIB
-             par_vm64x, //VSIB
-             par_vm64y, //VSIB
+             par_vm32x,
+             par_vm32y,
+             par_vm64x,
+             par_vm64y,
 
-            //values
+
              par_imm8,
              par_imm16,
              par_imm32,
-             //relatives
+
              par_rel8,
              par_rel16,
              par_rel32);
@@ -133,34 +126,33 @@ type topcode=record
   W1: boolean;
   invalidin64bit: boolean;
   invalidin32bit: boolean;
-  canDoAddressSwitch: boolean; //does it support the 0x67 address switch (e.g lea)
+  canDoAddressSwitch: boolean;
   defaulttype: boolean;
   hasvex: boolean;
   vexL: byte;
-  vexOpcodeExtension: TVEXOpcodeExtention; //e.g oe_F3;
-  vexLeadingOpcode: TVEXLeadingopcode; //lo_0f),
+  vexOpcodeExtension: TVEXOpcodeExtention;
+  vexLeadingOpcode: TVEXLeadingopcode;
   vexExtraParam: integer;
   vexSIB: boolean;
   continueSearchingWhenOffsetTooBig: boolean;
- // RexPrefixOffset: byte; //if specified specifies which byte should be used for the rexw (e.g f3 before rex )
 
-  //paramencoding: TParamEncoding;
+
 end;
 
 {$warn 3175 off}
 {$warn 3177 off}
 
 const opcodes: array [1..opcodecount] of topcode =(
-{ok}  (mnemonic:'AAA';opcode1:eo_none;opcode2:eo_none;paramtype1:par_noparam;paramtype2:par_noparam;paramtype3:par_noparam;bytes:1;bt1:$37;bt2:0;bt3:0), //no param
-{ok}  (mnemonic:'AAD';opcode1:eo_none;opcode2:eo_none;paramtype1:par_noparam;paramtype2:par_noparam;paramtype3:par_noparam;bytes:2;bt1:$d5;bt2:$0a;bt3:0),
-{ok}  (mnemonic:'AAD';opcode1:eo_ib;opcode2:eo_none;paramtype1:par_imm8;paramtype2:par_noparam;paramtype3:par_noparam;bytes:1;bt1:$d5;bt2:0;bt3:0),
-{ok}  (mnemonic:'AAM';opcode1:eo_none;paramtype1:par_noparam;bytes:2;bt1:$d4;bt2:$0a),
-{ok}  (mnemonic:'AAM';opcode1:eo_ib;paramtype1:par_imm8;bytes:1;bt1:$d4),
-{ok}  (mnemonic:'AAS';opcode1:eo_none;paramtype1:par_noparam;bytes:1;bt1:$3F; invalidin64bit:true),
-{ok}  (mnemonic:'ADC';opcode1:eo_ib;paramtype1:par_AL;paramtype2:par_imm8;bytes:1;bt1:$14),
-{ok}  (mnemonic:'ADC';opcode1:eo_iw;paramtype1:par_AX;paramtype2:par_imm16;bytes:2;bt1:$66;bt2:$15),
-{ok}  (mnemonic:'ADC';opcode1:eo_id;paramtype1:par_EAX;paramtype2:par_imm32;bytes:1;bt1:$15),
-{ok}  (mnemonic:'ADC';opcode1:eo_reg2;opcode2:eo_ib;paramtype1:par_rm8;paramtype2:par_imm8;bytes:1;bt1:$80),//verified
+  (mnemonic:'AAA';opcode1:eo_none;opcode2:eo_none;paramtype1:par_noparam;paramtype2:par_noparam;paramtype3:par_noparam;bytes:1;bt1:$37;bt2:0;bt3:0),
+  (mnemonic:'AAD';opcode1:eo_none;opcode2:eo_none;paramtype1:par_noparam;paramtype2:par_noparam;paramtype3:par_noparam;bytes:2;bt1:$d5;bt2:$0a;bt3:0),
+  (mnemonic:'AAD';opcode1:eo_ib;opcode2:eo_none;paramtype1:par_imm8;paramtype2:par_noparam;paramtype3:par_noparam;bytes:1;bt1:$d5;bt2:0;bt3:0),
+  (mnemonic:'AAM';opcode1:eo_none;paramtype1:par_noparam;bytes:2;bt1:$d4;bt2:$0a),
+  (mnemonic:'AAM';opcode1:eo_ib;paramtype1:par_imm8;bytes:1;bt1:$d4),
+  (mnemonic:'AAS';opcode1:eo_none;paramtype1:par_noparam;bytes:1;bt1:$3F; invalidin64bit:true),
+  (mnemonic:'ADC';opcode1:eo_ib;paramtype1:par_AL;paramtype2:par_imm8;bytes:1;bt1:$14),
+  (mnemonic:'ADC';opcode1:eo_iw;paramtype1:par_AX;paramtype2:par_imm16;bytes:2;bt1:$66;bt2:$15),
+  (mnemonic:'ADC';opcode1:eo_id;paramtype1:par_EAX;paramtype2:par_imm32;bytes:1;bt1:$15),
+  (mnemonic:'ADC';opcode1:eo_reg2;opcode2:eo_ib;paramtype1:par_rm8;paramtype2:par_imm8;bytes:1;bt1:$80),
   (mnemonic:'ADC';opcode1:eo_reg2;opcode2:eo_iw;paramtype1:par_rm16;paramtype2:par_imm16;bytes:2;bt1:$66;bt2:$81),
   (mnemonic:'ADC';opcode1:eo_reg2;opcode2:eo_id;paramtype1:par_rm32;paramtype2:par_imm32;bytes:1;bt1:$81),
   (mnemonic:'ADC';opcode1:eo_reg2;opcode2:eo_ib;paramtype1:par_rm16;paramtype2:par_imm8;bytes:2;bt1:$66;bt2:$83; signed: true),
@@ -188,8 +180,8 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'ADD';opcode1:eo_reg;paramtype1:par_r16;paramtype2:par_rm16;bytes:2;bt1:$66;bt2:$03),
   (mnemonic:'ADD';opcode1:eo_reg;paramtype1:par_r8;paramtype2:par_rm8;bytes:1;bt1:$02),
 
-  (mnemonic:'ADDPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$58), //should be xmm1,xmm2/m128 but is also handled in all the others, in fact all other modrm types have it, hmmmmm....
-  (mnemonic:'ADDPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$58), //I gues all reg,reg/mem can be handled like this. (oh well, i'm too lazy to change the code)
+  (mnemonic:'ADDPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$58),
+  (mnemonic:'ADDPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$58),
   (mnemonic:'ADDSD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m64;bytes:3;bt1:$f2;bt2:$0f;bt3:$58),
   (mnemonic:'ADDSS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m32;bytes:3;bt1:$f3;bt2:$0f;bt3:$58),
 
@@ -228,7 +220,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'ANDPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$54),
   (mnemonic:'ANDPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$54),
 
-  (mnemonic:'ARPL';opcode1:eo_reg;paramtype1:par_rm16;paramtype2:par_r16;bytes:1;bt1:$63), //eo_reg means I just need to find the reg and address
+  (mnemonic:'ARPL';opcode1:eo_reg;paramtype1:par_rm16;paramtype2:par_r16;bytes:1;bt1:$63),
 
   (mnemonic:'BEXTR';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;paramtype3:par_r32;bytes:1;bt1:$f7;hasvex:true; vexL:0; vexOpcodeExtension: oe_none; vexLeadingOpcode: lo_0f_38; vexExtraParam:3),
   (mnemonic:'BLENDPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;paramtype3:par_imm8;bytes:4;bt1:$66;bt2:$0f;bt3:$3a;bt4:$0d),
@@ -244,8 +236,8 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'BSF';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:2;bt1:$0f;bt2:$bc),
   (mnemonic:'BSR';opcode1:eo_reg;paramtype1:par_r16;paramtype2:par_rm16;bytes:3;bt1:$66;bt2:$0f;bt3:$bd),
   (mnemonic:'BSR';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:2;bt1:$0f;bt2:$bd),
-  (mnemonic:'BSWAP';opcode1:eo_prd;paramtype1:par_r32;bytes:2;bt1:$0f;bt2:$c8), //eo_prd
-  (mnemonic:'BSWAP';opcode1:eo_prw;paramtype1:par_r16;bytes:3;bt1:$66;bt2:$0f;bt3:$c8), //eo_prw
+  (mnemonic:'BSWAP';opcode1:eo_prd;paramtype1:par_r32;bytes:2;bt1:$0f;bt2:$c8),
+  (mnemonic:'BSWAP';opcode1:eo_prw;paramtype1:par_r16;bytes:3;bt1:$66;bt2:$0f;bt3:$c8),
 
   (mnemonic:'BT';opcode1:eo_reg;paramtype1:par_rm16;paramtype2:par_r16;bytes:3;bt1:$66;bt2:$0f;bt3:$a3),
   (mnemonic:'BT';opcode1:eo_reg;paramtype1:par_rm32;paramtype2:par_r32;bytes:2;bt1:$0f;bt2:$a3),
@@ -267,9 +259,9 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'BTS';opcode1:eo_reg5;opcode2:eo_ib;paramtype1:par_rm16;paramtype2:par_imm8;bytes:3;bt1:$66;bt2:$0f;bt3:$ba),
   (mnemonic:'BTS';opcode1:eo_reg5;opcode2:eo_ib;paramtype1:par_rm32;paramtype2:par_imm8;bytes:2;bt1:$0f;bt2:$ba),
   (mnemonic:'BZHI';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;paramtype3:par_r32;bytes:1;bt1:$f5;hasvex:true; vexL:0; vexOpcodeExtension: oe_none; vexLeadingOpcode: lo_0f_38; vexExtraParam:3),
-  //no $66 $E8 because it makes the address it jumps to 16 bit
+
   (mnemonic:'CALL';opcode1:eo_cd;paramtype1:par_rel32;bytes:1;bt1:$e8),
-  //also no $66 $ff /2
+
   (mnemonic:'CALL';opcode1:eo_reg2;paramtype1:par_rm32;bytes:1;bt1:$ff;W0:true),
   (mnemonic:'CBW';opcode1:eo_none;paramtype1:par_noparam;bytes:2;bt1:$66;bt2:$98),
   (mnemonic:'CDQ';bytes:1;bt1:$99),
@@ -343,10 +335,9 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'CMOVZ';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:2;bt1:$0f;bt2:$44),
 
 
-
-  (mnemonic:'CMP';opcode1:eo_ib;paramtype1:par_AL;paramtype2:par_imm8;bytes:1;bt1:$3C), //2 bytes
-  (mnemonic:'CMP';opcode1:eo_iw;paramtype1:par_AX;paramtype2:par_imm16;bytes:2;bt1:$66;bt2:$3D), //4 bytes
-  (mnemonic:'CMP';opcode1:eo_id;paramtype1:par_EAX;paramtype2:par_imm32;bytes:1;bt1:$3D), //5 bytes
+  (mnemonic:'CMP';opcode1:eo_ib;paramtype1:par_AL;paramtype2:par_imm8;bytes:1;bt1:$3C),
+  (mnemonic:'CMP';opcode1:eo_iw;paramtype1:par_AX;paramtype2:par_imm16;bytes:2;bt1:$66;bt2:$3D),
+  (mnemonic:'CMP';opcode1:eo_id;paramtype1:par_EAX;paramtype2:par_imm32;bytes:1;bt1:$3D),
   (mnemonic:'CMP';opcode1:eo_reg7;opcode2:eo_ib;paramtype1:par_rm8;paramtype2:par_imm8;bytes:1;bt1:$80),
   (mnemonic:'CMP';opcode1:eo_reg7;opcode2:eo_ib;paramtype1:par_rm16;paramtype2:par_imm8;bytes:2;bt1:$66;bt2:$83; signed: true),
   (mnemonic:'CMP';opcode1:eo_reg7;opcode2:eo_ib;paramtype1:par_rm32;paramtype2:par_imm8;bytes:1;bt1:$83; signed: true),
@@ -373,7 +364,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'CMPXCHG';opcode1:eo_reg;paramtype1:par_rm8;paramtype2:par_r8;bytes:2;bt1:$0f;bt2:$b0),
   (mnemonic:'CMPXCHG';opcode1:eo_reg;paramtype1:par_rm16;paramtype2:par_r16;bytes:3;bt1:$66;bt2:$0f;bt3:$b1),
   (mnemonic:'CMPXCHG';opcode1:eo_reg;paramtype1:par_rm32;paramtype2:par_r32;bytes:2;bt1:$0f;bt2:$b1),
-  (mnemonic:'CMPXCHG8B';opcode1:eo_reg1;paramtype1:par_m64;bytes:2;bt1:$0f;bt2:$c7), //no m64 as eo, seems it's just a /1
+  (mnemonic:'CMPXCHG8B';opcode1:eo_reg1;paramtype1:par_m64;bytes:2;bt1:$0f;bt2:$c7),
 
   (mnemonic:'COMISD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m64;bytes:3;bt1:$66;bt2:$0f;bt3:$2f),
   (mnemonic:'COMISS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m32;bytes:2;bt1:$0f;bt2:$2f),
@@ -385,7 +376,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'CRC32';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:4;bt1:$f2;bt2:$0f;bt3:$38;bt4:$f1),
 
 
-  (mnemonic:'CVTDQ2PD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m64;bytes:3;bt1:$f3;bt2:$0f;bt3:$e6),  //just a gues, the documentation didn't say anything about a /r, and the disassembler of delphi also doesn't recognize it
+  (mnemonic:'CVTDQ2PD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m64;bytes:3;bt1:$f3;bt2:$0f;bt3:$e6),
   (mnemonic:'CVTDQ2PS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$5b),
   (mnemonic:'CVTPD2DQ';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$f2;bt2:$0f;bt3:$e6),
   (mnemonic:'CVTPD2PI';opcode1:eo_reg;paramtype1:par_mm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$2d),
@@ -466,7 +457,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'FCMOVU';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$DA;bt2:$d8),
   (mnemonic:'FCOM';opcode1:eo_reg2;paramtype1:par_m32;bytes:1;bt1:$d8; W0: true),
   (mnemonic:'FCOM';opcode1:eo_reg2;paramtype1:par_m64;bytes:1;bt1:$dc; W0: true),
-  (mnemonic:'FCOM';opcode1:eo_pi;paramtype1:par_st0;paramtype2:par_st;bytes:2;bt1:$d8;bt2:$d0),  
+  (mnemonic:'FCOM';opcode1:eo_pi;paramtype1:par_st0;paramtype2:par_st;bytes:2;bt1:$d8;bt2:$d0),
   (mnemonic:'FCOM';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$d8;bt2:$d0),
   (mnemonic:'FCOM';bytes:2;bt1:$d8;bt2:$d1),
   (mnemonic:'FCOMI';opcode1:eo_pi;paramtype1:par_st0;paramtype2:par_st;bytes:2;bt1:$db;bt2:$f0),
@@ -487,15 +478,15 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'FDIV';opcode1:eo_reg6;paramtype1:par_m32;bytes:1;bt1:$d8; W0: true),
   (mnemonic:'FDIV';opcode1:eo_reg6;paramtype1:par_m64;bytes:1;bt1:$dc; W0: true),
   (mnemonic:'FDIV';opcode1:eo_pi;paramtype1:par_st0;paramtype2:par_st;bytes:2;bt1:$d8;bt2:$f0),
-  (mnemonic:'FDIV';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$d8;bt2:$f0),  
+  (mnemonic:'FDIV';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$d8;bt2:$f0),
   (mnemonic:'FDIV';opcode1:eo_pi;paramtype1:par_st;paramtype2:par_st0;bytes:2;bt1:$dc;bt2:$f8),
   (mnemonic:'FDIVP';opcode1:eo_pi;paramtype1:par_st;paramtype2:par_st0;bytes:2;bt1:$de;bt2:$f8),
-  (mnemonic:'FDIVP';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$de;bt2:$f8),  
+  (mnemonic:'FDIVP';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$de;bt2:$f8),
   (mnemonic:'FDIVP';bytes:2;bt1:$de;bt2:$f9),
   (mnemonic:'FDIVR';opcode1:eo_reg7;paramtype1:par_m32;bytes:1;bt1:$d8; W0: true),
   (mnemonic:'FDIVR';opcode1:eo_reg7;paramtype1:par_m64;bytes:1;bt1:$dc; W0: true),
   (mnemonic:'FDIVR';opcode1:eo_pi;paramtype1:par_st0;paramtype2:par_st;bytes:2;bt1:$d8;bt2:$f8),
-  (mnemonic:'FDIVR';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$d8;bt2:$f8),  
+  (mnemonic:'FDIVR';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$d8;bt2:$f8),
   (mnemonic:'FDIVR';opcode1:eo_pi;paramtype1:par_st;paramtype2:par_st0;bytes:2;bt1:$dc;bt2:$f0),
   (mnemonic:'FDIVRP';opcode1:eo_pi;paramtype1:par_st;paramtype2:par_st0;bytes:2;bt1:$de;bt2:$f0),
   (mnemonic:'FDIVRP';bytes:2;bt1:$de;bt2:$f1),
@@ -517,7 +508,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'FIDIVR';opcode1:eo_reg7;paramtype1:par_m16;bytes:1;bt1:$de),
 
 
-  (mnemonic:'FILD';opcode1:eo_reg0;paramtype1:par_m32;bytes:1;bt1:$db; W0: true), //screw this, going for a default of m32
+  (mnemonic:'FILD';opcode1:eo_reg0;paramtype1:par_m32;bytes:1;bt1:$db; W0: true),
   (mnemonic:'FILD';opcode1:eo_reg0;paramtype1:par_m16;bytes:1;bt1:$df; W0: true),
   (mnemonic:'FILD';opcode1:eo_reg5;paramtype1:par_m64;bytes:1;bt1:$df; W0: true),
 
@@ -636,7 +627,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'FUCOMPP';bytes:2;bt1:$da;bt2:$e9),
 
   (mnemonic:'FWAIT';bytes:1;bt1:$9b),
-  
+
   (mnemonic:'FXAM';bytes:2;bt1:$d9;bt2:$e5),
   (mnemonic:'FXCH';opcode1:eo_pi;paramtype1:par_st;bytes:2;bt1:$d9;bt2:$c8),
   (mnemonic:'FXCH';bytes:2;bt1:$d9;bt2:$c9),
@@ -676,7 +667,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'IMUL';opcode1:eo_reg;opcode2:eo_iw;paramtype1:par_r16;paramtype2:par_rm16;paramtype3:par_imm16;bytes:2;bt1:$66;bt2:$69),
   (mnemonic:'IMUL';opcode1:eo_reg;opcode2:eo_id;paramtype1:par_r32;paramtype2:par_rm32;paramtype3:par_imm32;bytes:1;bt1:$69),
-
 
 
   (mnemonic:'IN';opcode1:eo_ib;paramtype1:par_al;paramtype2:par_imm8;bytes:1;bt1:$e4),
@@ -739,7 +729,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'JMP';opcode1:eo_cb;paramtype1:par_rel8;bytes:1;bt1:$eb),
   (mnemonic:'JMP';opcode1:eo_cd;paramtype1:par_rel32;bytes:1;bt1:$e9),
   (mnemonic:'JMP';opcode1:eo_reg4;paramtype1:par_rm32;bytes:1;bt1:$ff;W0:true),
-
 
 
   (mnemonic:'JNA';opcode1:eo_cb;paramtype1:par_rel8;bytes:1;bt1:$76),
@@ -854,7 +843,7 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'MONITOR';bytes:3;bt1:$0f;bt2:$01;bt3:$c8),
 
-  (mnemonic:'MOV';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:1;bt1:$8b; continueSearchingWhenOffsetTooBig: true), //8b prefered over 89 in case of r32,r32, and over a1
+  (mnemonic:'MOV';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:1;bt1:$8b; continueSearchingWhenOffsetTooBig: true),
 
   (mnemonic:'MOV';opcode1:eo_id;paramtype1:par_al;paramtype2:par_moffs8;bytes:1;bt1:$a0),
   (mnemonic:'MOV';opcode1:eo_id;paramtype1:par_ax;paramtype2:par_moffs16;bytes:2;bt1:$66;bt2:$a1),
@@ -872,7 +861,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'MOV';opcode1:eo_reg;paramtype1:par_rm16;paramtype2:par_sreg;bytes:2;bt1:$66;bt2:$8c),
   (mnemonic:'MOV';opcode1:eo_reg;paramtype1:par_sreg;paramtype2:par_rm16;bytes:2;bt1:$66;bt2:$8e),
-
 
 
   (mnemonic:'MOV';opcode1:eo_prb;paramtype1:par_r8;paramtype2:par_imm8;bytes:1;bt1:$b0),
@@ -954,7 +942,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'MOVQ';opcode1:eo_reg;paramtype1:par_rm32;paramtype2:par_xmm;bytes:3;bt1:$66;bt2:$0f;bt3:$7e),
 
 
-
   (mnemonic:'MOVQ2DQ';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_mm;bytes:3;bt1:$66;bt2:$0f;bt3:$d6),
 
   (mnemonic:'MOVSB';bytes:1;bt1:$a4),
@@ -976,7 +963,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'MOVSX';opcode1:eo_reg;paramtype1:par_r16;paramtype2:par_rm8;bytes:3;bt1:$66;bt2:$0f;bt3:$be),
   (mnemonic:'MOVSX';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm8;bytes:2;bt1:$0f;bt2:$be),
   (mnemonic:'MOVSX';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm16;bytes:2;bt1:$0f;bt2:$bf),
-  (mnemonic:'MOVSXD';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:1;bt1:$63),   //actuall r64,rm32 but the usage of the 64-bit register turns it into a rex_w itself
+  (mnemonic:'MOVSXD';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:1;bt1:$63),
 
 
   (mnemonic:'MOVUPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$10),
@@ -1010,7 +997,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'NEG';opcode1:eo_reg3;paramtype1:par_rm16;bytes:2;bt1:$66;bt2:$f7),
   (mnemonic:'NEG';opcode1:eo_reg3;paramtype1:par_rm32;bytes:1;bt1:$f7),
 
-  (mnemonic:'NOP';bytes:1;bt1:$90),  //NOP nop Nop nOp noP NoP nOp NOp nOP
+  (mnemonic:'NOP';bytes:1;bt1:$90),
   (mnemonic:'NOP';opcode1:eo_reg0;paramtype1:par_rm16;bytes:3;bt1:$66;bt2:$0f;bt3:$1f),
   (mnemonic:'NOP';opcode1:eo_reg0;paramtype1:par_rm32;bytes:2;bt1:$0f;bt2:$1f),
 
@@ -1055,7 +1042,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'PABSD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:4;bt1:$66;bt2:$0f;bt3:$38;bt4:$1e),
   (mnemonic:'PABSW';opcode1:eo_reg;paramtype1:par_mm;paramtype2:par_mm_m64;bytes:3;bt1:$0f;bt2:$38;bt3:$1d),
   (mnemonic:'PABSW';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:4;bt1:$66;bt2:$0f;bt3:$38;bt4:$1d),
-
 
 
   (mnemonic:'PACKSSDW';opcode1:eo_reg;paramtype1:par_mm;paramtype2:par_mm_m64;bytes:2;bt1:$0f;bt2:$6b),
@@ -1145,7 +1131,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'PCPPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$53),
   (mnemonic:'PCPSS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$f3;bt2:$0f;bt3:$53),
-
 
 
   (mnemonic:'PDEP';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;paramtype3:par_r32;bytes:1;bt1:$f5;hasvex:true; vexL:0; vexOpcodeExtension: oe_f2; vexLeadingOpcode: lo_0f_38; vexExtraParam:3),
@@ -1355,7 +1340,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'PSRLW';opcode1:eo_reg2;opcode2:eo_ib;paramtype1:par_xmm;paramtype2:par_imm8;bytes:3;bt1:$66;bt2:$0f;bt3:$71),
 
 
-
   (mnemonic:'PSUBB';opcode1:eo_reg;paramtype1:par_mm;paramtype2:par_mm_m64;bytes:2;bt1:$0f;bt2:$f8),
   (mnemonic:'PSUBB';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$f8),
 
@@ -1364,8 +1348,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'PSUBQ';opcode1:eo_reg;paramtype1:par_mm;paramtype2:par_mm_m64;bytes:2;bt1:$0f;bt2:$fb),
   (mnemonic:'PSUBQ';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:3;bt1:$66;bt2:$0f;bt3:$fb),
-
-
 
 
   (mnemonic:'PSUBSB';opcode1:eo_reg;paramtype1:par_mm;paramtype2:par_mm_m64;bytes:2;bt1:$0f;bt2:$e8),
@@ -1419,7 +1401,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'PUSH';opcode1:eo_ib;paramtype1:par_imm8;bytes:1;bt1:$6a),
   (mnemonic:'PUSH';opcode1:eo_id;paramtype1:par_imm32;bytes:1;bt1:$68),
-//  (mnemonic:'PUSH';opcode1:eo_iw;paramtype1:par_imm16;bytes:2;bt1:$66;bt2:$68),
 
 
   (mnemonic:'PUSH';opcode1:eo_prd;paramtype1:par_r32;bytes:1;bt1:$50;W0: true),
@@ -1497,8 +1478,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'RETN';opcode1:eo_iw;paramtype1:par_imm16;bytes:1;bt1:$c2),
 
 
-
-
   (mnemonic:'ROL';opcode1:eo_reg0;paramtype1:par_rm32;paramtype2:par_1;bytes:1;bt1:$d1),
   (mnemonic:'ROL';opcode1:eo_reg0;paramtype1:par_rm32;paramtype2:par_cl;bytes:1;bt1:$d3),
   (mnemonic:'ROL';opcode1:eo_reg0;opcode2:eo_ib;paramtype1:par_rm32;paramtype2:par_imm8;bytes:1;bt1:$c1),
@@ -1536,7 +1515,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'RSQRTPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$52),
   (mnemonic:'RSQRTSS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m32;bytes:3;bt1:$f3;bt2:$0f;bt3:$52),
-
 
 
   (mnemonic:'SAHF';bytes:1;bt1:$9e),
@@ -1647,7 +1625,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'SHLX';opcode1:eo_reg;opcode2:eo_ib;paramtype1:par_r32;paramtype2:par_rm32;bytes:1;bt1:$f7;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38;vexExtraParam:3),
 
 
-
   (mnemonic:'SHR';opcode1:eo_reg5;paramtype1:par_rm8;paramtype2:par_1;bytes:1;bt1:$d0),
   (mnemonic:'SHR';opcode1:eo_reg5;paramtype1:par_rm8;paramtype2:par_cl;bytes:1;bt1:$d2),
   (mnemonic:'SHR';opcode1:eo_reg5;opcode2:eo_ib;paramtype1:par_rm8;paramtype2:par_imm8;bytes:1;bt1:$c0),
@@ -1715,7 +1692,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'SUBSS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m32;bytes:3;bt1:$f3;bt2:$0f;bt3:$5c),
   (mnemonic:'SWAPGS';bytes:3;bt1:$0f;bt2:$01;bt3:$f8),
 
-  (mnemonic:'SYSCALL';bytes:2;bt1:$0f;bt2:$05{; invalidin32bit:true}),
+  (mnemonic:'SYSCALL';bytes:2;bt1:$0f;bt2:$05),
   (mnemonic:'SYSENTER';bytes:2;bt1:$0f;bt2:$34),
   (mnemonic:'SYSEXIT';bytes:2;bt1:$0f;bt2:$35),
 
@@ -1784,7 +1761,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VBROADCASTSD';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_xmm_m64;bytes:1;bt1:$19;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38),
   (mnemonic:'VBROADCASTSS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m32;bytes:1;bt1:$18;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38),
   (mnemonic:'VBROADCASTSS';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_xmm_m32;bytes:1;bt1:$18;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38),
-
 
 
   (mnemonic:'VCMPPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128;paramtype4:par_imm8; bytes:1;bt1:$c2;hasvex:true; vexL:0; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0F; vexExtraParam:2),
@@ -1995,7 +1971,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VFNMSUBADD231PS';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256; bytes:1;bt1:$B7;W0:true;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38; vexExtraParam:2),
 
 
-  //todo: add modrm support for vm*
   (mnemonic:'VGATHERDPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_vm32x;paramtype3:par_xmm; bytes:1;bt1:$92;W1:true;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38; vexExtraParam:3; vexSIB:true),
   (mnemonic:'VGATHERQPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_vm64x;paramtype3:par_xmm; bytes:1;bt1:$93;W1:true;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38; vexExtraParam:3; vexSIB:true),
   (mnemonic:'VGATHERDPD';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_vm32x;paramtype3:par_ymm; bytes:1;bt1:$92;W1:true;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_38; vexExtraParam:3; vexSIB:true),
@@ -2051,7 +2026,7 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VMAXSD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m64; bytes:1;bt1:$5f;hasvex:true; vexL:0; vexOpcodeExtension: oe_f2; vexLeadingOpcode: lo_0F; vexExtraParam:2),
   (mnemonic:'VMAXSS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m32; bytes:1;bt1:$5f;hasvex:true; vexL:0; vexOpcodeExtension: oe_f3; vexLeadingOpcode: lo_0F; vexExtraParam:2),
 
-  (mnemonic:'VMCALL';bytes:3;bt1:$0f;bt2:$01;bt3:$c1),  
+  (mnemonic:'VMCALL';bytes:3;bt1:$0f;bt2:$01;bt3:$c1),
   (mnemonic:'VMCLEAR';opcode1:eo_reg6;paramtype1:par_m64;bytes:3;bt1:$66;bt2:$0f;bt3:$c7),
 
   (mnemonic:'VMINPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128; bytes:1;bt1:$5d;hasvex:true; vexL:0; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0F; vexExtraParam:2),
@@ -2122,7 +2097,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VMOVNTPS';opcode1:eo_reg;paramtype1:par_m256;paramtype2:par_ymm;bytes:1;bt1:$2b;hasvex:true; vexL:1; vexOpcodeExtension: oe_none; vexLeadingOpcode: lo_0F),
 
 
-
   (mnemonic:'VMOVQ';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m64;bytes:1;bt1:$7e;hasvex:true; vexOpcodeExtension: oe_f3; vexLeadingOpcode: lo_0f),
   (mnemonic:'VMOVQ';opcode1:eo_reg;paramtype1:par_xmm_m64;paramtype2:par_xmm;bytes:1;bt1:$d6;hasvex:true; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0f),
   (mnemonic:'VMOVQ';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_rm32;bytes:1;bt1:$6e;hasvex:true; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0f),
@@ -2175,7 +2149,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VMULSS';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256; bytes:1;bt1:$59;hasvex:true; vexL:1; vexOpcodeExtension: oe_f3; vexLeadingOpcode: lo_0F; vexExtraParam:2),
 
 
-
   (mnemonic:'VMWRITE';opcode1:eo_reg;paramtype1:par_r32;paramtype2:par_rm32;bytes:2;bt1:$0f;bt2:$79;W0:true),
   (mnemonic:'VMXOFF';bytes:3;bt1:$0f;bt2:$01;bt3:$c4),
   (mnemonic:'VMXON';opcode1:eo_reg6;paramtype1:par_m64;bytes:3;bt1:$f3;bt2:$0f;bt3:$c7),
@@ -2222,8 +2195,6 @@ const opcodes: array [1..opcodecount] of topcode =(
 
   (mnemonic:'VPADDW';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128; bytes:1;bt1:$fd;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F; vexExtraParam:2),
   (mnemonic:'VPADDW';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256; bytes:1;bt1:$fd;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F; vexExtraParam:2),
-
-
 
 
   (mnemonic:'VPALIGNR';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128; bytes:1;bt1:$0f;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F_3A; vexExtraParam:2),
@@ -2298,8 +2269,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VPERMPD';opcode1:eo_reg;opcode2:eo_ib;paramtype1:par_ymm;paramtype2:par_ymm_m256;paramtype3:par_imm8;bytes:1;bt1:$01;hasvex:true; vexL:1; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0F_3A),
   (mnemonic:'VPERMPS';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256;bytes:1;bt1:$16;hasvex:true; vexL:1; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0F_38; vexExtraParam:2),
   (mnemonic:'VPERMQ';opcode1:eo_reg;opcode2:eo_ib;paramtype1:par_ymm;paramtype2:par_ymm_m256;paramtype3:par_imm8;bytes:1;bt1:$00;hasvex:true; vexL:1; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0F_3A),
-
-
 
 
   (mnemonic:'VPEXTRB';opcode1:eo_reg;paramtype1:par_rm8;paramtype2:par_xmm;paramtype3:par_imm8; bytes:1;bt1:$14;hasvex:true; vexL:0; vexOpcodeExtension: oe_66; vexLeadingOpcode: lo_0F_3A),
@@ -2465,7 +2434,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VPSLLW';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256; bytes:1;bt1:$f1;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F; vexExtraParam:2),
 
 
-
   (mnemonic:'VPSRAD';opcode1:eo_reg4;opcode2:eo_ib;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_imm8;bytes:1;bt1:$72;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F; vexExtraParam:1),
   (mnemonic:'VPSRAD';opcode1:eo_reg4;opcode2:eo_ib;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_imm8;bytes:1;bt1:$72;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F; vexExtraParam:1),
   (mnemonic:'VPSRAD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128; bytes:1;bt1:$e2;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;vexLeadingOpcode: lo_0F; vexExtraParam:2),
@@ -2604,7 +2572,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'VUNPCKLPS';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256; bytes:1;bt1:$14;hasvex:true; vexL:1; vexOpcodeExtension: oe_none;vexLeadingOpcode: lo_0F; vexExtraParam:2),
 
 
-
   (mnemonic:'VXORPD';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128; bytes:1;bt1:$57;hasvex:true; vexL:0; vexOpcodeExtension: oe_66;   vexLeadingOpcode: lo_0f; vexExtraParam:2),
   (mnemonic:'VXORPD';opcode1:eo_reg;paramtype1:par_ymm;paramtype2:par_ymm;paramtype3:par_ymm_m256; bytes:1;bt1:$57;hasvex:true; vexL:1; vexOpcodeExtension: oe_66;   vexLeadingOpcode: lo_0f; vexExtraParam:2),
   (mnemonic:'VXORPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm;paramtype3:par_xmm_m128; bytes:1;bt1:$57;hasvex:true; vexL:0; vexOpcodeExtension: oe_none; vexLeadingOpcode: lo_0f; vexExtraParam:2),
@@ -2668,8 +2635,6 @@ const opcodes: array [1..opcodecount] of topcode =(
   (mnemonic:'XORPS';opcode1:eo_reg;paramtype1:par_xmm;paramtype2:par_xmm_m128;bytes:2;bt1:$0f;bt2:$57;),
 
 
-
-
   (mnemonic:'XRSTOR';opcode1:eo_reg5;paramtype1:par_m32;bytes:2;bt1:$0f;bt2:$ae; W0:true),
   (mnemonic:'XRSTOR64';opcode1:eo_reg5;paramtype1:par_m32;bytes:2;bt1:$0f;bt3:$ae; W1:true),
   (mnemonic:'XRSTORS';opcode1:eo_reg3;paramtype1:par_m32;bytes:2;bt1:$0f;bt2:$c7; W0:true),
@@ -2714,7 +2679,7 @@ type TassemblerPreference=(apNone=0, apShort=1, apLong=2, apFar=3);
 function Assemble(opcode:string; address: ptrUint;var bytes: TAssemblerBytes; assemblerPreference: TassemblerPreference=apNone; skiprangecheck: boolean=false): boolean;
 function GetOpcodesIndex(opcode: string): integer;
 
-//function tokenize(opcode:string; var tokens: ttokens): boolean;
+
 function gettokentype(var token:string;token2: string): TCEAATokenType;
 function getreg(reg: string;exceptonerror:boolean): integer; overload;
 function getreg(reg: string): integer; overload;
@@ -2724,11 +2689,10 @@ function TokenToRegisterbit(token:string): TCEAATokenType;
 type TSingleLineAssembler=class
   private
     RexPrefix: Byte;
-    RexPrefixLocation: integer; //index into the bytes array
+    RexPrefixLocation: integer;
 
-//    VexPrefix: TVex
 
-    relativeAddressLocation: integer; //index into the bytes array containing the start of th relative 4 byte address
+    relativeAddressLocation: integer;
     actualdisplacement: qword;
     needsAddressSwitchPrefix: boolean;
     usesVexSIB: boolean;
@@ -2768,7 +2732,6 @@ end;
 
 threadvar
   sla: TSingleLineAssembler;
-//var SingleLineAssembler: TSingleLineAssembler;
 
 
 var parameter1,parameter2,parameter3: integer;
@@ -2848,10 +2811,8 @@ end;
 
 
 function GetOpcodesIndex(opcode: string): integer;
-{
-will return the first entry in the opcodes list for this opcode
-If not found, -1
-}
+
+
 var i: integer;
     index1,index2: integer;
     bestindex: PIndexArray;
@@ -2862,7 +2823,7 @@ begin
   if length(opcode)>0 then
   begin
     index1:=ord(opcode[1])-ord('A');
-    if (index1<0) or (index1>25) then exit; //not alphabetical
+    if (index1<0) or (index1>25) then exit;
 
     bestindex:=@assemblerindex[index1];
     if (bestindex[0].startentry=-1) then exit;
@@ -2873,8 +2834,8 @@ begin
       if (index2>=0) and (index2<=25) then
       begin
         bestindex:=@assemblerindex[index1].SubIndex[index2];
-        if bestindex[0].startentry=-1 then exit; //no subitem2
-      end;  //else not alphabetical
+        if bestindex[0].startentry=-1 then exit;
+      end;
 
     end;
 
@@ -2889,19 +2850,19 @@ begin
 
     if maxindex>opcodecount then
     begin
-     // messagebox(0,pchar(opcode+':'+inttostr(maxindex)),'aaa',0);
+
       maxindex:=opcodecount;
     end;
 
-    //now scan from minindex to maxindex for opcode
+
     for i:=minindex to maxindex do
       if opcodes[i].mnemonic=opcode then
       begin
-        result:=i; //found it
+        result:=i;
         exit;
       end else if opcodes[i].mnemonic[1]<>opcode[1] then exit;
 
-    //still here, not found, -1
+
   end;
 end;
 
@@ -2948,7 +2909,7 @@ procedure AddString(var bytes: Tassemblerbytes; s: string);
 var i,j: integer;
 begin
   j:=length(bytes);
-  setlength(bytes,length(bytes)+length(s)-2); //not the quotes;
+  setlength(bytes,length(bytes)+length(s)-2);
 
   for i:=2 to length(s)-1 do
   begin
@@ -2987,7 +2948,7 @@ begin
 
   if ((msb=1) and (vup<>$ffffffff)) or
      ((msb=0) and (vup<>$00000000)) then
-     result:=64; //can not be encoded using a 32 bit value
+     result:=64;
 
 end;
 
@@ -3020,13 +2981,13 @@ begin
 
   if result=32 then
   begin
-    //still
+
     vup:=value shr 32;
     msb:=(value shr 31) and 1;
 
     if ((msb=1) and (vup<>$ffffffff)) or
        ((msb=0) and (vup<>$00000000)) then
-       result:=64; //can not be encoded using a 32 bit value
+       result:=64;
   end;
 end;
 
@@ -3034,7 +2995,7 @@ function StringValueToType(value: string): integer;
 var x: qword;
     err: integer;
 begin
-  //this function converts a sttring to a valuetype depending on how it is written
+
   result:=0;
 
   val(value,x,err);
@@ -3056,11 +3017,10 @@ begin
       result:=16;
   end;
 
-  if result=0 then result:=ValueToType(x); //not a specific ammount of characters given
+  if result=0 then result:=ValueToType(x);
 end;
 
 
-{old obsolete but still being called}
 function getreg(reg: string;exceptonerror:boolean): integer; overload;
 begin
   reg:=uppercase(reg);
@@ -3101,7 +3061,7 @@ begin
           end;
         end;
 
-        if reg='PC' then exit(32); //special number
+        if reg='PC' then exit(32);
       end;
 
     end
@@ -3136,7 +3096,7 @@ function getreg(reg: string): integer; overload;
 begin
   result:=getreg(reg,true);
 end;
-{^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^}
+
 
 function TSingleLineAssembler.getreg(reg: string;exceptonerror:boolean): integer; overload;
 begin
@@ -3176,9 +3136,8 @@ begin
 end;
 
 
-
 function TokenToRegisterbit(token:string): TCEAATokenType;
-//todo: Optimize with a case statement A->AL/AH/AX , B->BL/ .....
+
 begin
   token:=uppercase(token);
   result:=ttRegister32bit;
@@ -3208,7 +3167,7 @@ begin
           if token='XMM15' then exit(ttRegisterXMM);
         end;
 
-        exit(ttInvalidtoken); //no other registers start with X
+        exit(ttInvalidtoken);
       end;
 
       'Y':
@@ -3402,10 +3361,10 @@ begin
 
   result:=tokenToRegisterbit(token);
 
-  //filter these 2 words
+
   token:=StringReplace(token,'LONG ','',[rfIgnoreCase]);
   token:=StringReplace(token,'SHORT ','',[rfIgnoreCase]);
-  token:=StringReplace(token,'FAR ','',[rfIgnoreCase]);   
+  token:=StringReplace(token,'FAR ','',[rfIgnoreCase]);
 
   temp:=ConvertHexStrToRealStr(token);
   if temp<>'' then
@@ -3417,12 +3376,6 @@ begin
       token:=temp;
     end;
   end;
-
-
-  //see if it is a memorylocation
-  //can start with [ or ptr [
-  //temp:=StringReplace(token,'PTR [', '[',[rfIgnoreCase]);
-
 
 
   brp:=pos('[',token);
@@ -3449,7 +3402,7 @@ begin
       exit;
     end;
 
-    //I need the helper param to figure it out
+
     case TokenToRegisterbit(token2) of
       ttRegister8bit,ttRegister8BitWithPrefix:
         result:=ttMemorylocation8;
@@ -3527,22 +3480,22 @@ begin
   if length(t)<3 then exit(false);
 
   case t[1] of
-    'B' : //Byte, BYTE PTR
+    'B' :
     begin
-      if (t[2]='Y') and (t[3]='T') then //could be BYTE
+      if (t[2]='Y') and (t[3]='T') then
         exit((t='BYTE') or (t='BYTE PTR'));
     end;
 
-    'D': //DQWORD, DWORD, DQWORD PTR, DWORD PTR
+    'D':
     begin
       case t[2] of
-        'Q' : //DQWORD or DQWORD PTR
+        'Q' :
         begin
           if t[3]='W' then
             exit((t='DQWORD') or (t='DQWORD PTR'));
         end;
 
-        'W' : //DWORD or DWORD PTR
+        'W' :
         begin
           if t[3]='O' then
             exit((t='DWORD') or (t='DWORD PTR'));
@@ -3550,40 +3503,40 @@ begin
       end;
     end;
 
-    'F' : //FAR
+    'F' :
     begin
       if (t[2]='A') and (t[3]='R') then
         exit(t='FAR');
     end;
 
-    'L' : //LONG
+    'L' :
     begin
       if (t[2]='O') and (t[3]='N') then
         exit(t='LONG');
     end;
 
-    'Q': //QWORD, QWORD PTR
+    'Q':
     begin
-      if (t[2]='W') and (t[3]='O') then //could be QWORD
+      if (t[2]='W') and (t[3]='O') then
         exit((t='QWORD') or (t='QWORD PTR'));
     end;
 
-    'S' : //SHORT
+    'S' :
     begin
       if (t[2]='H') and (t[3]='O') then
         exit(t='SHORT');
     end;
 
-    'T': //TBYTE, TWORD, TBYTE PTR, TWORD PTR,
+    'T':
     begin
       case t[2] of
-        'B' : //TBYTE or TBYTE PTR
+        'B' :
         begin
           if t[3]='Y' then
             exit((t='TBYTE') or (t='TBYTE PTR'));
         end;
 
-        'W' : //TWORD or TWORD PTR
+        'W' :
         begin
           if t[3]='O' then
             exit((t='TWORD') or (t='TWORD PTR'));
@@ -3592,13 +3545,13 @@ begin
 
     end;
 
-    'W' : //WORD, WORD PTR
+    'W' :
     begin
-      if (t[2]='O') and (t[3]='R') then //could be WORD
+      if (t[2]='O') and (t[3]='R') then
         exit((t='WORD') or (t='WORD PTR'));
     end;
 
-    'P': //PTR
+    'P':
     begin
       exit(t='PTR');
     end;
@@ -3618,11 +3571,11 @@ var i,j,err,err2: integer;
 
     split: array of string;
 begin
-  if length(token)=0 then exit(false); //empty string
+  if length(token)=0 then exit(false);
 
   if token[1]='#' then
   begin
-    val(copy(token,1),i,err); //just an integer
+    val(copy(token,1),i,err);
     if err=0 then exit(true);
   end;
 
@@ -3633,11 +3586,8 @@ begin
   last:=-1;
 
 
-
-  { 5.4: special pointer notation case }
   if (length(token)>4) and (token[1]+token[2]='[[') and (token[length(token)]=']') then
   begin
-    //looks like a pointer in a address specifier (idiot user detected...)
 
 
     temp:='['+inttohex(symhandler.getaddressfromname(copy(token,2,length(token)-2), true,haserror),8)+']';
@@ -3647,8 +3597,6 @@ begin
       raise EAssemblerException.create(rsInvalid);
   end;
 
-
-  { 5.4 ^^^ }
 
   temp:='';
   i:=1;
@@ -3664,7 +3612,7 @@ begin
       end
       else
       begin
-        //start of a quote
+
         quotechar:=token[i];
         inquote:=true;
       end;
@@ -3672,17 +3620,17 @@ begin
 
     if not inquote then
     begin
-      if token[i] in ['[',']','+','-',' '] then //6.8.4 (added ' ' for FAR, LONG, SHORT)
+      if token[i] in ['[',']','+','-',' '] then
       begin
         if temp<>'' then
         begin
           setlength(tokens,length(tokens)+1);
-          //if token[i]=' ' then temp:=temp+' ';
+
           tokens[length(tokens)-1]:=temp;
           temp:='';
         end;
 
-        if (length(tokens)>0) and (token[i] in ['+','-']) and (tokens[length(tokens)-1]=' ') then //relative offset ' +xxx'
+        if (length(tokens)>0) and (token[i] in ['+','-']) and (tokens[length(tokens)-1]=' ') then
         begin
           temp:=temp+token[i];
           inc(i);
@@ -3709,13 +3657,13 @@ begin
 
   for i:=0 to length(tokens)-1 do
   begin
-    if (length(tokens[i])>=1) and (not (tokens[i][1] in ['[',']','+','-','*',' '])) then //3/16/2011: 11:15 (replaced or with and)
+    if (length(tokens[i])>=1) and (not (tokens[i][1] in ['[',']','+','-','*',' '])) then
     begin
       val('$'+tokens[i],j,err);
-      if (err<>0) and (getreg(tokens[i],false)=-1) and (isReservedToken(tokens[i])=false) then    //not a hexadecimal value and not a register
+      if (err<>0) and (getreg(tokens[i],false)=-1) and (isReservedToken(tokens[i])=false) then
       begin
         j:=pos('*', tokens[i]);
-        if j>0 then //getreg failed, but could be it's the 'other' one
+        if j>0 then
         begin
           split:=tokens[i].Split('*');
           if (length(split)=2) and
@@ -3727,13 +3675,13 @@ begin
 
         temp:=inttohex(symhandler.getaddressfromname(tokens[i], true, haserror,nil),8);
         if not haserror then
-          tokens[i]:=temp //can be rewritten as a hexadecimal
+          tokens[i]:=temp
         else
         begin
           if (i<length(tokens)-1) then
           begin
-            //perhaps it can be concatenated with the next one
-            if (length(tokens[i+1])>0) and (not (tokens[i+1][1] in ['''','"','[',']','(',')',' '])) then //not an invalid token char
+
+            if (length(tokens[i+1])>0) and (not (tokens[i+1][1] in ['''','"','[',']','(',')',' '])) then
             begin
               tokens[i+1]:=tokens[i]+tokens[i+1];
               tokens[i]:='';
@@ -3745,9 +3693,6 @@ begin
   end;
 
 
-  //do some calculations
-
-  //check multiply first
   for i:=1 to length(tokens)-2 do
   begin
     if tokens[i]='*' then
@@ -3766,10 +3711,10 @@ begin
 
   for i:=1 to length(tokens)-2 do
   begin
-    //get the value of the token before and after this token
+
     val('$'+tokens[i-1],a,err);
     val('$'+tokens[i+1],b,err2);
-    //if no error, check if this token is a mathemetical value
+
     if (err=0) and (err2=0) then
     begin
       case tokens[i][1] of
@@ -3792,7 +3737,7 @@ begin
     end
     else
     begin
-      if (err2=0) and (tokens[i]<>'') and (tokens[i][1]='-') and (tokens[i-1]<>'#') then //before is not a valid value, but after it is. and this is a -  (so -value) (don't mess with #-10000)
+      if (err2=0) and (tokens[i]<>'') and (tokens[i][1]='-') and (tokens[i-1]<>'#') then
       begin
         tokens[i]:='+';
         tokens[i+1]:=inttohex(-b,8);
@@ -3830,10 +3775,10 @@ begin
   for i:=1 to length(opcode) do
   begin
 
-    //check if this is a quote char
+
     if (opcode[i]='''') or (opcode[i]='"') then
     begin
-      if quoted then //check if it's the end quote
+      if quoted then
       begin
         if opcode[i]=quotechar then
           quoted:=false;
@@ -3845,8 +3790,7 @@ begin
       end;
     end;
 
-    //check if we encounter a token seperator. (space or , )
-    //but only check when it's not inside a quoted string
+
     if (i=length(opcode)) or ((not quoted) and ((opcode[i]=' ') or (opcode[i]=',')))  then
     begin
 
@@ -3860,47 +3804,30 @@ begin
       tokens[length(tokens)-1]:=copy(opcode,last,j);
 
 
-      //7.5: Removed the "everything is uppercase" assumption.  Start being case sensitive
-       {
-      if (j>0) and (tokens[length(tokens)-1][1]<>'$') and ((j<7) or (pos('KERNEL_',uppercase(tokens[length(tokens)-1]))=0)) then //only uppercase if it's not kernel_
-      begin
-        //don't uppercase empty strings, kernel_ strings or strings starting with $
-
-        if length(tokens[length(tokens)-1])>2 then
-        begin
-          if not (tokens[length(tokens)-1][1] in ['''', '"']) then //if not a quoted string then make it uppercase
-            tokens[length(tokens)-1]:=uppercase(tokens[length(tokens)-1]);
-        end
-        else
-          tokens[length(tokens)-1]:=uppercase(tokens[length(tokens)-1]);
-      end; }
-
-
-      //6.1: Optimized this lookup. Instead of a 18 compares a full string lookup on each token it now only compares up to 4 times
       t:=uppercase(tokens[length(tokens)-1]);
 
 
       isPartial:=false;
-      if length(t)>=3 then //3 characters are good enough to get the general idea, then do a string compare to verify
+      if length(t)>=3 then
       begin
         case t[1] of
-          'B' : //Byte, BYTE PTR
+          'B' :
           begin
-            if (t[2]='Y') and (t[3]='T') then //could be BYTE
+            if (t[2]='Y') and (t[3]='T') then
               isPartial:=(t='BYTE') or (t='BYTE PTR');
 
           end;
 
-          'D': //DQWORD, DWORD, DQWORD PTR, DWORD PTR
+          'D':
           begin
             case t[2] of
-              'Q' : //DQWORD or DQWORD PTR
+              'Q' :
               begin
                 if t[3]='W' then
                   isPartial:=(t='DQWORD') or (t='DQWORD PTR');
               end;
 
-              'W' : //DWORD or DWORD PTR
+              'W' :
               begin
                 if t[3]='O' then
                   isPartial:=(t='DWORD') or (t='DWORD PTR');
@@ -3908,40 +3835,40 @@ begin
             end;
           end;
 
-          'F' : //FAR
+          'F' :
           begin
             if (t[2]='A') and (t[3]='R') then
               isPartial:=(t='FAR');
           end;
 
-          'L' : //LONG
+          'L' :
           begin
             if (t[2]='O') and (t[3]='N') then
               isPartial:=(t='LONG');
           end;
 
-          'Q': //QWORD, QWORD PTR
+          'Q':
           begin
-            if (t[2]='W') and (t[3]='O') then //could be QWORD
+            if (t[2]='W') and (t[3]='O') then
               isPartial:=(t='QWORD') or (t='QWORD PTR');
           end;
 
-          'S' : //SHORT
+          'S' :
           begin
             if (t[2]='H') and (t[3]='O') then
               isPartial:=(t='SHORT');
           end;
 
-          'T': //TBYTE, TWORD, TBYTE PTR, TWORD PTR,
+          'T':
           begin
             case t[2] of
-              'B' : //TBYTE or TBYTE PTR
+              'B' :
               begin
                 if t[3]='Y' then
                   isPartial:=(t='TBYTE') or (t='TBYTE PTR');
               end;
 
-              'W' : //TWORD or TWORD PTR
+              'W' :
               begin
                 if t[3]='O' then
                   isPartial:=(t='TWORD') or (t='TWORD PTR');
@@ -3950,9 +3877,9 @@ begin
 
           end;
 
-          'W' : //WORD, WORD PTR
+          'W' :
           begin
-            if (t[2]='O') and (t[3]='R') then //could be WORD
+            if (t[2]='O') and (t[3]='R') then
               isPartial:=(t='WORD') or (t='WORD PTR');
           end;
 
@@ -3969,7 +3896,7 @@ begin
 
         if (length(tokens)>1) then
         begin
-          //Rewrite
+
           rewrite(tokens[length(tokens)-1]);
         end;
       end;
@@ -3977,7 +3904,7 @@ begin
 
   end;
 
-  //remove useless tokens
+
   i:=0;
   while i<length(tokens) do
   begin
@@ -3996,7 +3923,7 @@ end;
 
 procedure setsibscale(var sib: byte;i:byte);
 begin
-  //showmessage('sibscale: i='+inttostr(i));
+
   sib:=(sib and $3f) or (i shl 6);
 end;
 
@@ -4049,9 +3976,9 @@ begin
       hasmultiply:=true;
       case reg[i+1] of
         '1': setsibscale(sib, 0);
-        '2': setsibscale(sib, 1); //*2
-        '4': setsibscale(sib, 2); //*4
-        '8': setsibscale(sib, 3); //*8
+        '2': setsibscale(sib, 1);
+        '4': setsibscale(sib, 2);
+        '8': setsibscale(sib, 3);
         else
           raise EAssemblerException.create(rsInvalidMultiplier);
 
@@ -4075,7 +4002,7 @@ begin
     if pos('ECX',reg)>0 then setsibindex(sib,1) else
     if pos('EDX',reg)>0 then setsibindex(sib,2) else
     if pos('EBX',reg)>0 then setsibindex(sib,3) else
-    if ((reg='') or (pos('ESP',reg)>0)) then setsibindex(sib,4) else //if esp it is invalid, but if the user types it it'll compile
+    if ((reg='') or (pos('ESP',reg)>0)) then setsibindex(sib,4) else
     if pos('EBP',reg)>0 then setsibindex(sib,5) else
     if pos('ESI',reg)>0 then setsibindex(sib,6) else
     if pos('EDI',reg)>0 then setsibindex(sib,7) else
@@ -4084,7 +4011,7 @@ begin
   else
   begin
     if usesVexSIB then
-    begin              //vgatherqps xmm7,[ymm1*2+00000000],xmm5
+    begin
       if ((reg='') or (pos('RSP',reg)>0)) then setsibindex(sib,4) else
       begin
         if reg.StartsWith('XMM') or reg.StartsWith('YMM') then
@@ -4104,7 +4031,7 @@ begin
       if pos('RCX',reg)>0 then setsibindex(sib,1) else
       if pos('RDX',reg)>0 then setsibindex(sib,2) else
       if pos('RBX',reg)>0 then setsibindex(sib,3) else
-      if ((reg='') or (pos('RSP',reg)>0)) then setsibindex(sib,4) else //if esp it is invalid, but if the user types it it'll compile
+      if ((reg='') or (pos('RSP',reg)>0)) then setsibindex(sib,4) else
       if pos('RBP',reg)>0 then setsibindex(sib,5) else
       if pos('RSI',reg)>0 then setsibindex(sib,6) else
       if pos('RDI',reg)>0 then setsibindex(sib,7) else
@@ -4117,7 +4044,7 @@ begin
       if pos('R14',reg)>0 then setsibindex(sib,14) else
       if pos('R15',reg)>0 then setsibindex(sib,15) else
       begin
-        //in case addressswitch is needed
+
         if pos('EAX',reg)>0 then setsibindex(sib,0) else
         if pos('ECX',reg)>0 then setsibindex(sib,1) else
         if pos('EDX',reg)>0 then setsibindex(sib,2) else
@@ -4128,13 +4055,12 @@ begin
         if pos('EDI',reg)>0 then setsibindex(sib,7) else
           raise EAssemblerException.create(rsWTFIsA+reg);
 
-        //still here, so I guess so
+
         needsAddressSwitchPrefix:=true;
       end;
     end;
   end;
 end;
-
 
 
 procedure TSingleLineAssembler.setmodrm(var modrm:tassemblerbytes;address:string; offset: integer);
@@ -4152,7 +4078,7 @@ var regs: string;
     reg: array[-1..1] of string;
     found: boolean;
 begin
-  //first split the address string up
+
   setlength(splitup,0);
   found:=false;
   go:=false;
@@ -4176,7 +4102,7 @@ begin
       begin
         setlength(splitup,length(splitup)+1);
         splitup[length(splitup)-1]:=copy(address,start,i-start);
-        start:=i; //copy the + or - sign
+        start:=i;
         go:=false;
       end;
     end;
@@ -4203,14 +4129,14 @@ begin
     if length(temp)=0 then raise EAssemblerException.create(rsIDontUnderstandWhatYouMeanWith+address);
     if temp[1]='$' then val(temp,test,j) else val('$'+temp,test,j);
 
-    if j>0 then //a register or a stupid user
+    if j>0 then
     begin
       if increase=false then
         raise EAssemblerException.create(rsNegativeRegistersCanNotBeEncoded);
       regs:=regs+temp+'+';
     end
     else
-    begin  //a value
+    begin
       if increase then inc(disp,test) else dec(disp,test);
     end;
 
@@ -4218,8 +4144,7 @@ begin
   end;
   if length(regs)>0 then regs:=copy(regs,1,length(regs)-1);
 
-  //regs and disp are now set
-  //compare the regs with posibilities     (only 1 time +, and only 1 time *)
+
   j:=0; k:=0;
 
   for i:=1 to length(regs) do
@@ -4254,7 +4179,6 @@ begin
   k:=1;
 
 
-
   if (reg1<>'') and (reg2='') and (pos('*',reg1)>0) then
   begin
     setmod(modrm[0],0);
@@ -4269,18 +4193,18 @@ begin
 
   if (reg[k]='') and (reg[-k]='') then
   begin
-    //no registers, just a address
+
     setrm(modrm[0],5);
     setmod(modrm[0],0);
 
     if processhandler.is64Bit then
     begin
-      if (disp<=$7FFFFFFF) and (abs(int64(faddress-disp))>$7FFFFFF0) then //rough estimate
+      if (disp<=$7FFFFFFF) and (abs(int64(faddress-disp))>$7FFFFFF0) then
       begin
-        //this can be solved with an 0x25 SIB byte
+
         setlength(modrm,2);
         setrm(modrm[0],4);
-        setsibbase(modrm[1],5); //no base
+        setsibbase(modrm[1],5);
         setsibindex(modrm[1],4);
         setsibscale(modrm[1],0);
       end
@@ -4300,7 +4224,7 @@ begin
     reg[k]:=uppercase(reg[k]);
     reg[-k]:=uppercase(reg[-k]);
 
-    if (reg[k]='ESP') or (reg[-k]='ESP') or (reg[k]='RSP') or (reg[-k]='RSP') then //esp takes precedence
+    if (reg[k]='ESP') or (reg[-k]='ESP') or (reg[k]='RSP') or (reg[-k]='RSP') then
     begin
       if reg[-k]='ESP' then k:=-k;
       if reg[-k]='RSP' then k:=-k;
@@ -4319,14 +4243,14 @@ begin
       if reg[-k]='EAX' then k:=-k;
       if reg[-k]='RAX' then k:=-k;
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
 
         setsibbase(modrm[1],0);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],0); //no sib needed
+      end else setrm(modrm[0],0);
       found:=true;
       exit;
     end;
@@ -4336,13 +4260,13 @@ begin
       if reg[-k]='ECX' then k:=-k;
       if reg[-k]='RCX' then k:=-k;
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
         setsibbase(modrm[1],1);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],1); //no sib needed
+      end else setrm(modrm[0],1);
       found:=true;
       exit;
     end;
@@ -4352,13 +4276,13 @@ begin
       if reg[-k]='EDX' then k:=-k;
       if reg[-k]='RDX' then k:=-k;
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
         setsibbase(modrm[1],2);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],2); //no sib needed
+      end else setrm(modrm[0],2);
       found:=true;
       exit;
     end;
@@ -4368,13 +4292,13 @@ begin
       if reg[-k]='EBX' then k:=-k;
       if reg[-k]='RBX' then k:=-k;
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
         setsibbase(modrm[1],3);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],3); //no sib needed
+      end else setrm(modrm[0],3);
       found:=true;
       exit;
     end;
@@ -4401,13 +4325,13 @@ begin
 
       if disp=0 then setmod(modrm[0],1);
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
         setsibbase(modrm[1],5);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],5); //no sib needed
+      end else setrm(modrm[0],5);
       found:=true;
       exit;
     end;
@@ -4417,13 +4341,13 @@ begin
       if reg[-k]='ESI' then k:=-k;
       if reg[-k]='RSI' then k:=-k;
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
         setsibbase(modrm[1],6);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],6); //no sib needed
+      end else setrm(modrm[0],6);
       found:=true;
       exit;
     end;
@@ -4433,13 +4357,13 @@ begin
       if reg[-k]='EDI' then k:=-k;
       if reg[-k]='RDI' then k:=-k;
 
-      if (reg[-k]<>'') then //sib needed
+      if (reg[-k]<>'') then
       begin
         setrm(modrm[0],4);
         setlength(modrm,2);
         setsibbase(modrm[1],7);
         createsibscaleindex(modrm[1],reg[-k]);
-      end else setrm(modrm[0],7); //no sib needed
+      end else setrm(modrm[0],7);
       found:=true;
       exit;
     end;
@@ -4450,13 +4374,13 @@ begin
       begin
         if reg[-k]='R8' then k:=-k;
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],8);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],8); //no sib needed
+        end else setrm(modrm[0],8);
         found:=true;
         exit;
       end;
@@ -4465,13 +4389,13 @@ begin
       begin
         if reg[-k]='R9' then k:=-k;
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],9);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],9); //no sib needed
+        end else setrm(modrm[0],9);
         found:=true;
         exit;
       end;
@@ -4480,13 +4404,13 @@ begin
       begin
         if reg[-k]='R10' then k:=-k;
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],10);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],10); //no sib needed
+        end else setrm(modrm[0],10);
         found:=true;
         exit;
       end;
@@ -4495,13 +4419,13 @@ begin
       begin
         if reg[-k]='R11' then k:=-k;
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],11);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],11); //no sib needed
+        end else setrm(modrm[0],11);
         found:=true;
         exit;
       end;
@@ -4525,13 +4449,13 @@ begin
         if disp=0 then setmod(modrm[0],1);
 
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],13);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],13); //no sib needed
+        end else setrm(modrm[0],13);
         found:=true;
         exit;
       end;
@@ -4540,13 +4464,13 @@ begin
       begin
         if reg[-k]='R14' then k:=-k;
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],14);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],14); //no sib needed
+        end else setrm(modrm[0],14);
         found:=true;
         exit;
       end;
@@ -4555,13 +4479,13 @@ begin
       begin
         if reg[-k]='R15' then k:=-k;
 
-        if (reg[-k]<>'') then //sib needed
+        if (reg[-k]<>'') then
         begin
           setrm(modrm[0],4);
           setlength(modrm,2);
           setsibbase(modrm[1],15);
           createsibscaleindex(modrm[1],reg[-k]);
-        end else setrm(modrm[0],15); //no sib needed
+        end else setrm(modrm[0],15);
         found:=true;
         exit;
       end;
@@ -4578,8 +4502,6 @@ begin
   end;
 
 
-
- // hgihkjjkjj
 end;
 
 function TSingleLineAssembler.createModRM(var bytes: tassemblerbytes;reg:integer;param: string):boolean;
@@ -4594,11 +4516,11 @@ begin
   address:=copy(param,pos('[',param)+1,pos(']',param)-pos('[',param)-1);
   if address='' then
   begin
-    //register //modrm c0 to ff
+
     setmod(modrm[0],3);
 
     param:=uppercase(param);
-    //todo: case
+
     if (param='RAX') or (param='EAX')  or (param='AX')   or (param='AL')   or (param='MM0') or (param='XMM0') or (param='YMM0') then setrm(modrm[0],0) else
     if (param='RCX') or (param='ECX')  or (param='CX')   or (param='CL')   or (param='MM1') or (param='XMM1') or (param='YMM1') then setrm(modrm[0],1) else
     if (param='RDX') or (param='EDX')  or (param='DX')   or (param='DL')   or (param='MM2') or (param='XMM2') or (param='YMM2') then setrm(modrm[0],2) else
@@ -4618,7 +4540,7 @@ begin
     raise EAssemblerException.create(rsIDontUnderstandWhatYouMeanWith+param);
   end else setmodrm(modrm,address, length(bytes));
 
-  //setreg
+
   if reg>7 then
   begin
     if processhandler.is64bit then
@@ -4647,7 +4569,7 @@ begin
   RexPrefixLocation:=length(bytes);
 
   if opcodes[i].bt1 in [$66, $f2, $f3] then
-    inc(RexPrefixLocation); //mandatory prefixes come before the rex byte
+    inc(RexPrefixLocation);
 
   add(bytes,[opcodes[i].bt1]);
   if opcodes[i].bytes>1 then add(bytes,[opcodes[i].bt2]);
@@ -4676,9 +4598,8 @@ begin
 end;
 
 procedure TSingleLineAssembler.setRex_W(state: boolean);
-{
-Set bit 3 to the appropriate state
-}
+
+
 begin
   if state then
     rexprefix:=(rexprefix and $f7) or 8
@@ -4692,9 +4613,8 @@ begin
 end;
 
 procedure TSingleLineAssembler.setRex_R(state: boolean);
-{
-Set bit 2 to the appropriate state
-}
+
+
 begin
   if state then
     rexprefix:=(rexprefix and $fb) or 4
@@ -4709,9 +4629,8 @@ begin
 end;
 
 procedure TSingleLineAssembler.setRex_X(state: boolean);
-{
-Set bit 2 to the appropriate state
-}
+
+
 begin
   if state then
     rexprefix:=(rexprefix and $fd) or 2
@@ -4726,9 +4645,8 @@ begin
 end;
 
 procedure TSingleLineAssembler.setRex_B(state: boolean);
-{
-Set bit 2 to the appropriate state
-}
+
+
 begin
   if state then
     rexprefix:=(rexprefix and $fe) or 1
@@ -4736,7 +4654,6 @@ begin
     rexprefix:=(rexprefix and $Fe)
 
 end;
-
 
 
 function Assemble(opcode:string; address: ptrUint;var bytes: TAssemblerBytes; assemblerPreference: TassemblerPreference=apNone; skiprangecheck: boolean=false): boolean;
@@ -4834,7 +4751,7 @@ var tokens: ttokens;
     oldParamtype1, oldParamtype2: TCEAATokenType;
     paramtype1,paramtype2,paramtype3,paramtype4: TCEAATokenType;
     parameter1,parameter2,parameter3,parameter4: string;
-    parameter1uc, parameter2uc: string; //uppercase variant of parameter1 and 2
+    parameter1uc, parameter2uc: string;
     vtype,v2type: integer;
     signedvtype,signedv2type: integer;
 
@@ -4859,7 +4776,6 @@ var tokens: ttokens;
 
     cannotencodewithrexw: boolean=false;
 
-    //cpuinfo: TCPUIDResult;
 
     bts: TAssemblerBytes;
     errorifnotfound: string;
@@ -4903,7 +4819,6 @@ begin
   is64bit:=processhandler.is64Bit;
 
 
-
   {$ifdef checkassembleralphabet}
   for i:=2 to opcodecount do
     if opcodes[i].mnemonic<opcodes[i-1].mnemonic then
@@ -4933,7 +4848,7 @@ begin
 
 
   case tokens[0][1] of
-    'A':  //A* //allign
+    'A':
     begin
       if tokens[0]='ALIGN' then
       begin
@@ -4959,15 +4874,15 @@ begin
       end;
     end;
 
-    'D': //D*
+    'D':
     begin
       if tokens[0]='DB' then
       begin
         for i:=1 to nroftokens-1 do
         begin
-          if tokens[i][1]='''' then //string
+          if tokens[i][1]='''' then
           begin
-            //find the original non uppercase stringpos in the opcode
+
             j:=pos(tokens[i],uppercase(opcode));
 
             if j>0 then
@@ -4975,14 +4890,14 @@ begin
               tempstring:=copy(opcode,j,length(tokens[i]));
               addstring(bytes,tempstring);
             end
-            else addstring(bytes,tokens[i]); //lets try to save face...
+            else addstring(bytes,tokens[i]);
           end
           else
-          begin    //db 00 00 ?? ?? ?? ?? 00 00
+          begin
             if ((length(tokens[i])>=1) and (tokens[i][1] in ['?','*'])) and
                ((length(tokens[i])<2) or ((length(tokens[i])=2) and (tokens[i][2]=tokens[i][1]))) then
             begin
-              //wildcard
+
               v:=0;
               ReadProcessMemory(processhandle,pointer(address+i-1), @b, 1, br);
               add(bytes, b);
@@ -4990,7 +4905,7 @@ begin
             else
             if (length(tokens[i])>=1) and (tokens[i][1] in ['-','+']) then
             begin
-              //increase/decrease by
+
               v:=0;
               ReadProcessMemory(processhandle,pointer(address+i-1), @b, 1, br);
               j:=HexStrToInt(tokens[i]);
@@ -5010,7 +4925,7 @@ begin
       begin
         for i:=1 to nroftokens-1 do
         begin
-          if tokens[i][1]='''' then //string
+          if tokens[i][1]='''' then
           begin
             j:=pos(tokens[i],uppercase(opcode));
 
@@ -5048,13 +4963,13 @@ begin
       end;
     end;
 
-    'N': //N*
+    'N':
     begin
-      if (processhandler.SystemArchitecture=archX86) and (length(tokens)=2) and ((tokens[0]='NOP') and (length(tokens[1])>=1) and (tokens[1][1] in ['a'..'f','A'..'F','0'..'9'])) then //NOP HEXVALUE
+      if (processhandler.SystemArchitecture=archX86) and (length(tokens)=2) and ((tokens[0]='NOP') and (length(tokens[1])>=1) and (tokens[1][1] in ['a'..'f','A'..'F','0'..'9'])) then
       begin
         try
           j:=HexStrToInt(tokens[1]);
-         // cpuinfo:=CPUID(1);
+
           if isintel and (((CPUID(1).eax shr 8) and $f) in [$6,$f]) or isamd then
           begin
             while j>0 do
@@ -5088,11 +5003,8 @@ begin
 
           exit(true);
         except
-          //could be nop EAX or whatever....
-        end;
-        //build a list of NOP's
 
-        //check if this cpu supports multibyte nops, else 0x90 times j
+        end;
 
 
       end;
@@ -5113,14 +5025,11 @@ begin
 
   if processhandler.SystemArchitecture=archarm then
   begin
-    //handle it by the arm assembler
-   // for i:=0 to nroftokens do
-   //   tempstring:=tempstring+tokens[i]+' ';   //seperators like "," are gone, but the armassembler doesn't really care about that  (only tokens matter)
+
+
     outputdebugstring('TSingleLineAssembler.Assembler: Assembling ARM instruction '+opcode+' at '+inttohex(address,8));
     exit(ArmAssemble(address, opcode, bytes));
   end;
-
-
 
 
   mnemonic:=-1;
@@ -5136,7 +5045,7 @@ begin
 
   if mnemonic=-1 then exit;
 
-  for i:=mnemonic downto 0 do //uppercase everything preceding and including the mnemonic
+  for i:=mnemonic downto 0 do
     tokens[i]:=uppercase(tokens[i]);
 
   if handlePseudoOps(tokens, mnemonic) then
@@ -5151,12 +5060,6 @@ begin
     if tokens[i]='REPE' then bytes[i]:=$f3 else
     if tokens[i]='LOCK' then bytes[i]:=$f0;
   end;
-
-
-
-
-  //this is just to speed up the finding of the right opcode
-  //I could have done a if mnemonic=... then ... else if mnemonic=... then ..., but that would be slow, VERY SLOW
 
 
   if (nroftokens-1)>=mnemonic+1 then parameter1:=tokens[mnemonic+1] else parameter1:='';
@@ -5174,7 +5077,7 @@ begin
     overrideFar:=overrideLong or (Pos('FAR ',tempstring)>0);
 
 
-  if not (overrideShort or overrideLong or overridefar) and (assemblerPreference<>apNone) then //no override choice by the user and not a normal preference
+  if not (overrideShort or overrideLong or overridefar) and (assemblerPreference<>apNone) then
   begin
     case assemblerPreference of
       apFar: overrideFar:=true;
@@ -5189,27 +5092,27 @@ begin
   paramtype3:=gettokentype(parameter3,'');
   paramtype4:=gettokentype(parameter4,'');
 
-  parameter1uc:=uppercase(parameter1);  //might have been updated by gettokentype
+  parameter1uc:=uppercase(parameter1);
   parameter2uc:=uppercase(parameter2);
 
   if processhandler.is64Bit then
   begin
     if (paramtype1=ttRegister8BitWithPrefix) then
     begin
-      RexPrefix:=RexPrefix or $40; //it at least has a prefix now
+      RexPrefix:=RexPrefix or $40;
       paramtype1:=ttRegister8Bit;
     end;
 
     if (paramtype2=ttRegister8BitWithPrefix) then
     begin
-      RexPrefix:=RexPrefix or $40; //it at least has a prefix now
+      RexPrefix:=RexPrefix or $40;
       paramtype2:=ttRegister8Bit;
     end;
 
     if (paramtype1=ttRegister64Bit) then
     begin
-      REX_W:=true;   //64-bit opperand
-      paramtype1:=ttRegister32Bit; //we can use the normal 32-bit interpretation assembler code
+      REX_W:=true;
+      paramtype1:=ttRegister32Bit;
     end;
 
     if (paramtype2=ttRegister64bit) then
@@ -5238,18 +5141,17 @@ begin
   end;
 
 
-
-  if tokens[0][1]='R' then //R*
+  if tokens[0][1]='R' then
   begin
-    if (length(tokens)=2) and (length(tokens[0])=4) and (copy(tokens[0],1,3)='RES') then //only 2 tokens, the first token is 4 chars and it starts with RES
+    if (length(tokens)=2) and (length(tokens[0])=4) and (copy(tokens[0],1,3)='RES') then
     begin
-      //RES* X
+
 
       case tokens[0][4] of
-        'B' : i:=1; //1 byte long entries
-        'W' : i:=2; //2 byte long entries
-        'D' : i:=4; //4 byte long entries
-        'Q' : i:=8; //8 byte long entries
+        'B' : i:=1;
+        'W' : i:=2;
+        'D' : i:=4;
+        'Q' : i:=8;
         else raise EAssemblerException.create(rsInvalid);
       end;
 
@@ -5259,7 +5161,7 @@ begin
       if ReadProcessMemory(processhandle,pointer(address), @bytes[0], i, br)=false then
       begin
         for j:=0 to i-1 do
-          bytes[j]:=0; //init the bytes to 0 (actually it should be uninitialized, but really... (Use structs for that)}
+          bytes[j]:=0;
       end;
 
       result:=true;
@@ -5287,15 +5189,6 @@ begin
       bytes[length(bytes)-1]:=$36;
     end;
 
-{
-    if pos('DS:',parameter1)>0 then
-    begin
-      //don't set it, unless bp in 16 bit addressing mode is used (0x67 prefix)
-      //which is a notation ce does NOT support and will never support, so, bye bye
-      //setlength(bytes,length(bytes)+1);
-      //bytes[length(bytes)-1]:=$3e;
-    end;
-    }
 
     if pos('FS:',parameter1uc)>0 then
     begin
@@ -5330,13 +5223,6 @@ begin
       bytes[length(bytes)-1]:=$36;
     end;
 
-    {
-    if pos('DS:',parameter2)>0 then
-    begin
-      setlength(bytes,length(bytes)+1);
-      bytes[length(bytes)-1]:=$3e;
-    end;
-    }
 
     if pos('FS:',parameter2uc)>0 then
     begin
@@ -5372,7 +5258,7 @@ begin
     end
     else
     begin
-      //first v field is already in use, use v2
+
       v2:=StrToQWordEx(parameter2);
       v2type:=StringValueToType(parameter2);
     end;
@@ -5387,7 +5273,7 @@ begin
     end
     else
     begin
-      //first v field is already in use, use v2
+
       v2:=StrToQWordEx(parameter3);
       v2type:=StringValueToType(parameter3);
     end;
@@ -5405,24 +5291,24 @@ begin
 
   result:=false;
 
-  //to make it easier for people that don't like the relative addressing limit
-  if (not overrideShort) and (not overrideLong) and (processhandler.is64Bit) then   //if 64-bit and no override is given
+
+  if (not overrideShort) and (not overrideLong) and (processhandler.is64Bit) then
   begin
-    //check if this is a jmp or call with relative value
+
 
     if (tokens[mnemonic]='JMP') or (tokens[mnemonic]='CALL') or (tokens[mnemonic][1]='J') then
     begin
       if paramtype1=ttValue then
       begin
-        //if the relative distance is too big, then replace with with jmp/call [2], jmp+8, DQ address
+
         if address>v then
           v2:=address-v
         else
           v2:=v-address;
 
-        if (v2>$7fffffff) or (overrideFar) then //the user WANTS it to be called as a 'far' jump even if it's not needed
+        if (v2>$7fffffff) or (overrideFar) then
         begin
-          //restart
+
           setlength(bytes,0);
           rexprefix:=0;
 
@@ -5435,16 +5321,15 @@ begin
           else
           if (tokens[mnemonic]='CALL') then
           begin
-            add(bytes,[$15]); //call
+            add(bytes,[$15]);
             AddDword(bytes, 2);
             Add(bytes, [$eb, $08]);
           end
           else
           if (tokens[mnemonic][1]='J') then
           begin
-            //J* +2
-            //jmp short +14
-            //jmp far address
+
+
             bytes:=[];
             assemble(tokens[mnemonic]+' +2', 0, bytes);
 
@@ -5471,7 +5356,7 @@ begin
   end;
 
 
-  j:=GetOpcodesIndex(tokens[mnemonic]); //index scan, better than sorted
+  j:=GetOpcodesIndex(tokens[mnemonic]);
   if j=-1 then exit;
 
   startoflist:=j;
@@ -5498,7 +5383,7 @@ begin
 
     if (opcodes[j].W0) then
     begin
-      //undo rex_w change
+
       if paramtype1=ttMemoryLocation32 then
         paramtype1:=gettokentype(parameter1,parameter2);
 
@@ -5512,18 +5397,18 @@ begin
 
 
     case opcodes[j].paramtype1 of
-      par_noparam: if (parameter1='') then     //no param
+      par_noparam: if (parameter1='') then
       begin
-        //no param
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //no_param,no_param,no_param
+
 
             if (opcodes[j].opcode1=eo_none) and (opcodes[j].opcode1=eo_none) then
             begin
-              //eo_none,eo_none--no_param,no_param,no_param
+
               addopcode(bytes,j);
               result:=true;
               exit;
@@ -5534,10 +5419,10 @@ begin
 
       par_imm8: if (paramtype1=ttValue) then
       begin
-        //imm8,
+
         if (opcodes[j].paramtype2=par_al) and (parameter2uc='AL') then
         begin
-          //imm8,al
+
           addopcode(bytes,j);
           add(bytes,[v]);
           result:=true;
@@ -5546,7 +5431,7 @@ begin
 
         if (opcodes[j].paramtype2=par_ax) and (parameter2uc='AX') then
         begin
-          //imm8,ax /?
+
           addopcode(bytes,j);
           add(bytes,[v]);
           result:=true;
@@ -5555,7 +5440,7 @@ begin
 
         if (opcodes[j].paramtype2=par_eax) and ((parameter2uc='EAX') or (parameter2uc='RAX')) then
         begin
-          //imm8,eax
+
           addopcode(bytes,j);
           add(bytes,[v]);
           result:=true;
@@ -5563,12 +5448,11 @@ begin
         end;
 
 
-
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
           if vtype=16 then
           begin
-            //see if there is also a 'opcode imm16' variant
+
             k:=startoflist;
             while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
             begin
@@ -5585,10 +5469,9 @@ begin
           end;
 
 
-
           if (vtype=32) or (signedvtype>8)  then
           begin
-            //see if there is also a 'opcode imm32' variant
+
             k:=startoflist;
             while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
             begin
@@ -5607,7 +5490,6 @@ begin
           end;
 
 
-          //op imm8
           addopcode(bytes,j);
           add(bytes,[byte(v)]);
           result:=true;
@@ -5617,14 +5499,14 @@ begin
 
       par_imm16: if (paramtype1=ttValue) then
       begin
-        //imm16,
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //imm16
+
 
           if (vtype=32) or (signedvtype>8) then
           begin
-            //see if there is also a 'opcode imm32' variant
+
             k:=startoflist;
             while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
             begin
@@ -5651,7 +5533,7 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //imm16,imm8,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -5667,7 +5549,7 @@ begin
       begin
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //imm32
+
           if (signedvtype=64) and rex_w then Invalid64BitValueFor32BitField(v);
 
           addopcode(bytes,j);
@@ -5688,7 +5570,7 @@ begin
             val('$'+copy(parameter1,k+1,l-k-1),v,k);
             if k=0 then
             begin
-              //verified, it doesn't have a registerbase in it
+
               addopcode(bytes,j);
 
               if processhandler.is64Bit then
@@ -5714,7 +5596,7 @@ begin
             val('$'+copy(parameter1,k+1,l-k-1),v,k);
             if k=0 then
             begin
-              //verified, it doesn't have a registerbase in it
+
               addopcode(bytes,j);
               if processhandler.is64Bit then
                 addqword(bytes,v)
@@ -5739,7 +5621,7 @@ begin
             val('$'+copy(parameter1,k+1,l-k-1),v,k);
             if k=0 then
             begin
-              //verified, it doesn't have a registerbase in it
+
               addopcode(bytes,j);
               if processhandler.is64Bit then
                 addqword(bytes,v)
@@ -5755,7 +5637,7 @@ begin
 
       par_3: if (paramtype1=ttValue) and (v=3) then
       begin
-        //int 3
+
         addopcode(bytes,j);
         result:=true;
         exit;
@@ -5763,11 +5645,11 @@ begin
 
       PAR_AL: if (parameter1uc='AL') then
       begin
-        //AL,
+
 
         if (opcodes[j].paramtype2=par_dx) and (parameter2uc='DX') then
         begin
-          //opcode al,dx
+
           addopcode(bytes,j);
           result:=true;
           exit;
@@ -5775,12 +5657,12 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //AL,imm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if (opcodes[j].opcode1=eo_ib) and (opcodes[j].opcode2=eo_none) then
             begin
-              //verified: AL,imm8
+
               addopcode(bytes,j);
               add(bytes,[byte(v)]);
               result:=true;
@@ -5799,7 +5681,7 @@ begin
             val('$'+copy(parameter2,k+1,l-k-1),v,k);
             if k=0 then
             begin
-              //verified, it doesn't have a registerbase in it
+
               addopcode(bytes,j);
               if processhandler.is64Bit then
                 addqword(bytes,v)
@@ -5817,10 +5699,10 @@ begin
 
       PAR_AX: if (parameter1uc='AX') then
       begin
-        //AX,
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2uc='') then
         begin
-          //opcode AX
+
           addopcode(bytes,j);
           result:=true;
           exit;
@@ -5828,22 +5710,22 @@ begin
 
         if (opcodes[j].paramtype2=par_dx) and (parameter2uc='DX') then
         begin
-          //opcode ax,dx
+
           addopcode(bytes,j);
           result:=true;
           exit;
         end;
 
-        //r16
+
         if (opcodes[j].paramtype2=par_r16) and (paramtype2=ttRegister16bit) then
         begin
-          //eax,r32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32,eax
+
             if opcodes[j].opcode1=eo_prw then
             begin
-              //opcode+rd
+
               addopcode(bytes,j);
               inc(bytes[length(bytes)-1],getreg(parameter2));
               result:=true;
@@ -5855,10 +5737,10 @@ begin
 
         if (opcodes[j].paramtype2=par_imm16) and (paramtype2=ttValue) then
         begin
-          //AX,imm16
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //params confirmed it is a ax,imm16
+
             if (opcodes[j].opcode1=eo_iw) and (opcodes[j].opcode2=eo_none) then
             begin
               addopcode(bytes,j);
@@ -5878,7 +5760,7 @@ begin
             val('$'+copy(parameter2,k+1,l-k-1),v,k);
             if k=0 then
             begin
-              //verified, it doesn't have a registerbase in it
+
               addopcode(bytes,j);
               if processhandler.is64bit then
                 addqword(bytes,v)
@@ -5895,30 +5777,30 @@ begin
 
       PAR_EAX: if ((parameter1uc='EAX') or (parameter1uc='RAX')) then
       begin
-        //eAX,
+
         if (opcodes[j].paramtype2=par_dx) and (parameter2uc='DX') then
         begin
-          //opcode eax,dx
+
           addopcode(bytes,j);
           result:=true;
           exit;
         end;
 
-        //r32
+
         if (opcodes[j].paramtype2=par_r32) and (paramtype2=ttRegister32bit) then
         begin
-          //eax,r32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32,eax
+
             if opcodes[j].opcode1=eo_prd then
             begin
-              //opcode+rd
+
               addopcode(bytes,j);
               k:=getreg(parameter2);
               if k>7 then
               begin
-                rex_b:=true; //extention to the opcode field
+                rex_b:=true;
                 k:=k and 7;
               end;
 
@@ -5931,7 +5813,7 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //eax,imm8
+
 
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
@@ -5944,22 +5826,22 @@ begin
 
         if (opcodes[j].paramtype2=par_imm32) and (paramtype2=ttValue) then
         begin
-          //EAX,imm32,
+
 
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //eax,imm32
+
 
             if signedvtype=8 then
             begin
-              //check if there isn't a rm32,imm8 , since that's less bytes
+
               k:=startoflist;
               while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
               begin
                 if (opcodes[k].paramtype1=par_rm32) and
                    (opcodes[k].paramtype2=par_imm8) then
                 begin
-                  //yes, there is
+
                   addopcode(bytes,k);
                   result:=createmodrm(bytes,eotoreg(opcodes[k].opcode1),parameter1);
                   add(bytes,[v]);
@@ -5990,7 +5872,7 @@ begin
             val('$'+copy(parameter2,k+1,l-k-1),v,k);
             if k=0 then
             begin
-              //verified, it doesn't have a registerbase in it
+
               addopcode(bytes,j);
 
               if processhandler.is64Bit then
@@ -6095,10 +5977,10 @@ begin
       begin
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //opcode r8
+
           if opcodes[j].opcode1=eo_prb then
           begin
-            //opcode+rd
+
             addopcode(bytes,j);
             k:=getreg(parameter1);
             if k>7 then
@@ -6114,7 +5996,7 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //r8, imm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if opcodes[j].opcode1=eo_prb then
@@ -6123,7 +6005,7 @@ begin
               k:=getreg(parameter1);
               if k>7 then
               begin
-                rex_b:=true; //extension to the opcode
+                rex_b:=true;
                 k:=k and 7;
               end;
               inc(bytes[length(bytes)-1],k);
@@ -6136,7 +6018,7 @@ begin
 
         if (opcodes[j].paramtype2=par_rm8) and (isrm8(paramtype2)) then
         begin
-          //r8,rm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6150,10 +6032,10 @@ begin
       begin
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //opcode r16
+
           if opcodes[j].opcode1=eo_prw then
           begin
-            //opcode+rw
+
             addopcode(bytes,j);
             k:=getreg(parameter1);
             if k>7 then
@@ -6169,13 +6051,13 @@ begin
 
         if (opcodes[j].paramtype2=par_ax) and (parameter2uc='AX') then
         begin
-          //r16,ax,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r16,ax
+
             if opcodes[j].opcode1=eo_prw then
             begin
-              //opcode+rd
+
               addopcode(bytes,j);
               k:=getreg(parameter1);
               if k>7 then
@@ -6193,12 +6075,12 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //r16, imm8
+
           if (opcodes[j].opcode1=eo_reg) and (opcodes[j].opcode2=eo_ib) then
           begin
             if vtype>8 then
             begin
-              //search for r16/imm16
+
               k:=startoflist;
               while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
               begin
@@ -6250,7 +6132,7 @@ begin
 
         if (opcodes[j].paramtype2=par_rm8) and (isrm8(paramtype2)) then
         begin
-          //r16,r/m8 (eg: movzx)
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6262,7 +6144,7 @@ begin
 
         if (opcodes[j].paramtype2=par_rm16) and (isrm16(paramtype2)) then
         begin
-          //r16,r/m16
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6274,10 +6156,10 @@ begin
           begin
             if (opcodes[j].opcode2=eo_ib) then
             begin
-              //r16,r/m16,imm8
+
               if vtype>8 then
               begin
-                //see if there is a //r16,r/m16,imm16
+
                 k:=startoflist;
                 while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
                 begin
@@ -6307,10 +6189,10 @@ begin
       begin
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //opcode r32
+
           if opcodes[j].opcode1=eo_prd then
           begin
-            //opcode+rd
+
             addopcode(bytes,j);
             k:=getreg(parameter1);
             if k>7 then
@@ -6324,7 +6206,7 @@ begin
           end
           else
           begin
-            //reg0..reg7
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
             exit;
@@ -6333,11 +6215,11 @@ begin
 
         if (opcodes[j].paramtype2=par_r32) and (paramtype2=ttRegister32Bit) then
         begin
-          //r32,r32,
+
 
           if (opcodes[j].paramtype3=par_rm32) and (isrm32(paramtype3)) then
           begin
-            //r32,r32,rm32
+
             if opcodes[j].vexExtraParam=2 then
             begin
               addopcode(bytes,j);
@@ -6349,7 +6231,7 @@ begin
 
           if (opcodes[j].paramtype3=par_m32) and (paramtype3=ttmemorylocation32) then
           begin
-            //r32,r32,m32
+
             if opcodes[j].vexExtraParam=2 then
             begin
               addopcode(bytes,j);
@@ -6361,16 +6243,15 @@ begin
         end;
 
 
-        //eax
         if (opcodes[j].paramtype2=par_eax) and ((parameter2uc='EAX') or (parameter2uc='RAX')) then
         begin
-          //r32,eax,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32,eax
+
             if opcodes[j].opcode1=eo_prd then
             begin
-              //opcode+rd
+
               addopcode(bytes,j);
               k:=getreg(parameter1);
               if k>7 then
@@ -6388,7 +6269,7 @@ begin
 
         if (opcodes[j].paramtype2=par_mm) and (paramtype2=ttRegistermm) then
         begin
-          //r32, mm,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6398,7 +6279,7 @@ begin
 
           if (opcodes[j].paramtype3=par_imm8) and (paramtype3=ttValue) then
           begin
-            //r32, mm,imm8
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             add(bytes,[v]);
@@ -6409,7 +6290,7 @@ begin
 
         if (opcodes[j].paramtype2=par_ymm) and (paramtype2=ttRegisterymm) then
         begin
-          //r32,ymm,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6420,7 +6301,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //r32,xmm,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6461,7 +6342,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m32) and (isxmm_m32(paramtype2)) then
         begin
-          //r32,xmm/m32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6472,7 +6353,7 @@ begin
 
         if (opcodes[j].paramtype2=par_mm_m64) and (ismm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //r32,mm/m64
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -6480,7 +6361,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m64) and (isxmm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //r32,xmm/m64
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6501,10 +6382,10 @@ begin
 
         if (opcodes[j].paramtype2=par_m32) and (paramtype2=ttMemorylocation32) then
         begin
-          //r32,m32,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32,m32
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -6513,10 +6394,10 @@ begin
 
         if (opcodes[j].paramtype2=par_m128) and ((paramtype2=ttMemorylocation128) or (ismemorylocationdefault(parameter2))) then
         begin
-          //r32,m128,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32,m128
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -6525,7 +6406,7 @@ begin
 
         if (opcodes[j].paramtype2=par_rm8) and (isrm8(paramtype2) or (ismemorylocationdefault(parameter2))) then
         begin
-          //r32,rm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6536,7 +6417,7 @@ begin
 
         if (opcodes[j].paramtype2=par_rm16) and (isrm16(paramtype2) or (ismemorylocationdefault(parameter2))) then
         begin
-          //r32,rm16
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6547,7 +6428,7 @@ begin
 
         if (opcodes[j].paramtype2=par_rm32) and (isrm32(paramtype2)) then
         begin
-          //r32,r/m32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if (opcodes[j].opcode1=eo_reg) then
@@ -6555,9 +6436,9 @@ begin
               addopcode(bytes,j);
               result:=createmodrm(bytes,getreg(parameter1),parameter2);
 
-              if opcodes[j].continueSearchingWhenOffsetTooBig and (relativeAddressLocation<>-1) then //kinda hacky
+              if opcodes[j].continueSearchingWhenOffsetTooBig and (relativeAddressLocation<>-1) then
               begin
-                //uses riprelative addressing and there is an alternate version
+
                 if actualdisplacement>(address+length(bytes)) then
                   v:=actualdisplacement-(address+length(bytes))
                 else
@@ -6565,7 +6446,7 @@ begin
 
                 if v>$7fffffff then
                 begin
-                  //OutputDebugString('Assembler could not assemble using r32,rm32: searching of alternatives');
+
                   errorifnotfound:=rsOffsetTooBig;
                   setlength(bytes,0);
                   paramtype1:=oldParamtype1;
@@ -6573,7 +6454,7 @@ begin
                   relativeAddressLocation:=-1;
                   inc(j);
                   result:=false;
-                  continue; //find something else
+                  continue;
                 end;
               end;
               exit;
@@ -6615,7 +6496,6 @@ begin
               end;
 
 
-              //r32,r/m32,imm8
               addopcode(bytes,j);
               result:=createmodrm(bytes,getreg(parameter1),parameter2);
               add(bytes,[v]);
@@ -6625,7 +6505,7 @@ begin
 
           if opcodes[j].paramtype3=par_r32 then
           begin
-            //r32,rm32,r32
+
             if opcodes[j].vexExtraParam=3 then
             begin
               addopcode(bytes,j);
@@ -6640,7 +6520,7 @@ begin
 
         if (opcodes[j].paramtype2=par_imm32) and (paramtype2=ttValue) then
         begin
-          //r32,imm32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if opcodes[j].opcode1=eo_prd then
@@ -6662,12 +6542,12 @@ begin
               exit;
             end;
 
-            if opcodes[j].opcode1=eo_reg then  //probably imul reg,imm32
+            if opcodes[j].opcode1=eo_reg then
             begin
               if signedvtype=8 then
               begin
                 k:=startoflist;
-                while (k<=endoflist) and (opcodes[k].mnemonic=tokens[mnemonic]) do //check for an reg,imm8
+                while (k<=endoflist) and (opcodes[k].mnemonic=tokens[mnemonic]) do
                 begin
                   if (opcodes[k].paramtype1=par_r32) and
                      (opcodes[k].paramtype2=par_imm8) then
@@ -6696,7 +6576,7 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //r32, imm8
+
 
             if opcodes[j].opcode1=eo_prd then
             begin
@@ -6707,7 +6587,7 @@ begin
               exit;
             end;
 
-            if opcodes[j].opcode1=eo_reg then  //probably imul r32,imm8
+            if opcodes[j].opcode1=eo_reg then
             begin
               addopcode(bytes,j);
               createmodrm(bytes,getreg(parameter1),parameter1);
@@ -6724,7 +6604,7 @@ begin
       begin
         if (opcodes[j].paramtype2=par_rm16) and (isrm16(paramtype2)) then
         begin
-          //sreg,rm16
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -6759,10 +6639,10 @@ begin
 
       par_rm8: if (isrm8(paramtype1) or (ismemorylocationdefault(parameter1) and opcodes[j].defaulttype) ) then
       begin
-        //r/m8,
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //opcode r/m8
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
           exit;
@@ -6785,10 +6665,10 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //r/m8,imm8,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //verified it IS r/m8,imm8
+
             addopcode(bytes,j);
             createmodrm(bytes,eoToReg(opcodes[j].opcode1),parameter1);
             add(bytes,[byte(v)]);
@@ -6799,7 +6679,7 @@ begin
 
         if (opcodes[j].paramtype2=par_r8) and (paramtype2=ttRegister8bit) then
         begin
-          // r/m8,r8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6810,7 +6690,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterXMM) then
         begin
-          // r/m8,xmm
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -6822,10 +6702,10 @@ begin
 
       par_rm16: if (isrm16(paramtype1)) then
       begin
-        //r/m16,
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //opcode r/m16
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
           exit;
@@ -6844,15 +6724,15 @@ begin
           begin
             if vtype=16 then
             begin
-              //perhaps there is a r/m16,imm16
+
               k:=startoflist;
               while k<=endoflist do
               begin
-                if opcodes[k].mnemonic<>tokens[mnemonic] then break; //nope, so continue with r/m,imm16
+                if opcodes[k].mnemonic<>tokens[mnemonic] then break;
                 if ((opcodes[k].paramtype1=par_rm16) and (opcodes[k].paramtype2=par_imm16)) and ((opcodes[k].paramtype3=par_noparam) and (parameter3='')) then
                 begin
-                  //yes, there is
-                  //r/m16,imm16
+
+
                   addopcode(bytes,k);
                   createmodrm(bytes,eoToReg(opcodes[k].opcode1),parameter1);
                   addword(bytes,word(v));
@@ -6862,7 +6742,7 @@ begin
                 inc(k);
               end;
             end;
-            //nope, so it IS r/m16,8
+
             addopcode(bytes,j);
             createmodrm(bytes,eoToReg(opcodes[j].opcode1),parameter1);
             add(bytes,[byte(v)]);
@@ -6873,20 +6753,20 @@ begin
 
         if (opcodes[j].paramtype2=par_imm16) and (paramtype2=ttValue) then
         begin
-          //r/m16,imm
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if vtype=8 then
             begin
-              //see if there is a r/m16,imm8 (or if this is the one) (optimisation)
+
               k:=startoflist;
               while k<=endoflist do
               begin
-                if opcodes[k].mnemonic<>tokens[mnemonic] then break; //nope, so continue with r/m,imm16
+                if opcodes[k].mnemonic<>tokens[mnemonic] then break;
                 if ((opcodes[k].paramtype1=par_rm16) and (opcodes[k].paramtype2=par_imm8)) and ((opcodes[k].paramtype3=par_noparam) and (parameter3='')) then
                 begin
-                  //yes, there is
-                  //r/m16,imm8
+
+
                   addopcode(bytes,k);
                   createmodrm(bytes,eoToReg(opcodes[k].opcode1),parameter1);
                   add(bytes,[byte(v)]);
@@ -6907,7 +6787,7 @@ begin
 
         if (opcodes[j].paramtype2=par_r16) and (paramtype2=ttRegister16bit) then
         begin
-          //r/m16,r16,
+
 
           if (opcodes[j].paramtype3=par_cl) and (parameter3='CL') then
           begin
@@ -6925,7 +6805,7 @@ begin
 
           if (opcodes[j].paramtype3=par_imm8) and (paramtype3=ttValue) then
           begin
-            //rm16, r16,imm8
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter2),parameter1);
             add(bytes,[v]);
@@ -6937,7 +6817,7 @@ begin
         begin
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r/m16,sreg
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter2),parameter1);
             exit;
@@ -6946,7 +6826,7 @@ begin
 
         if (opcodes[j].paramtype2=par_cl) and (parameter2uc='CL') then
         begin
-          //rm16,cl
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
           exit;
@@ -6956,10 +6836,10 @@ begin
 
       par_rm32: if (isrm32(paramtype1) or isrm32(oldParamtype1)) then
       begin
-        //r/m32,
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //no 2nd parameter so it is 'opcode r/m32'
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,eoToReg(opcodes[j].opcode1),parameter1);
           exit;
@@ -6975,20 +6855,20 @@ begin
 
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //rm32,imm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
 
             if (vtype>8) or (opcodes[j].signed and (signedvtype>8)) then
             begin
-              //the user requests a bigger than 8-bit value, so see if there is also a rm32,imm32 (there are no r/m32,imm16)
+
               k:=startoflist;
               while k<=endoflist do
               begin
                 if opcodes[k].mnemonic<>tokens[mnemonic] then break;
                 if ((opcodes[k].paramtype1=par_rm32) and (opcodes[k].paramtype2=par_imm32)) and ((opcodes[k].paramtype3=par_noparam) and (parameter3='')) then
                 begin
-                  //yes, there is
+
                   if (signedvtype=64) and rex_w then Invalid64BitValueFor32BitField(v);
 
                   addopcode(bytes,k);
@@ -7001,7 +6881,7 @@ begin
               end;
             end;
 
-            //r/m32,imm8
+
             addopcode(bytes,j);
             createmodrm(bytes,eoToReg(opcodes[j].opcode1),parameter1);
             add(bytes,[byte(v)]);
@@ -7013,19 +6893,19 @@ begin
 
         if (opcodes[j].paramtype2=par_imm32) and (paramtype2=ttValue) then
         begin
-          //r/m32,imm
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if signedvtype=8 then
             begin
-              //see if there is a r/m32,imm8 (or if this is the one) (optimisation)
+
               k:=startoflist;
               while k<=endoflist do
               begin
-                if opcodes[k].mnemonic<>tokens[mnemonic] then break; //nope, so continue with r/m,imm16
+                if opcodes[k].mnemonic<>tokens[mnemonic] then break;
                 if ((opcodes[k].paramtype1=par_rm32) and (opcodes[k].paramtype2=par_imm8)) and ((opcodes[k].paramtype3=par_noparam) and (parameter3='')) and ((not opcodes[k].signed) or (signedvtype=8)) then
                 begin
-                  //yes, there is
+
                   addopcode(bytes,k);
                   createmodrm(bytes,eoToReg(opcodes[k].opcode1),parameter1);
                   add(bytes,[byte(v)]);
@@ -7035,10 +6915,10 @@ begin
                 inc(k);
               end;
             end;
-            //no there's none
+
             if (signedvtype=64) and rex_w then
             begin
-              //perhaps it's an old user and assumes it can be sign extended automagically
+
               Invalid64BitValueFor32BitField(v);
 
             end;
@@ -7053,7 +6933,7 @@ begin
 
         if (opcodes[j].paramtype2=par_cl) and (parameter2uc='CL') then
         begin
-          //rm32,cl
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
           exit;
@@ -7062,7 +6942,7 @@ begin
 
         if (opcodes[j].paramtype2=par_r32) and (paramtype2=ttRegister32bit) then
         begin
-          //r/m32,r32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -7088,10 +6968,10 @@ begin
 
         if (opcodes[j].paramtype2=par_mm) and (paramtype2=ttRegistermm) then
         begin
-          //r32/m32,mm,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32/m32,mm
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter2), parameter1);
             exit;
@@ -7101,10 +6981,10 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //r32/m32,xmm,  (movd for example)
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //r32/m32,xmm
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter2), parameter1);
             exit;
@@ -7123,10 +7003,10 @@ begin
 
       par_mm: if (paramtype1=ttRegistermm) then
       begin
-        //mm,xxxxx
+
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //mm,imm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -7145,7 +7025,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //mm,xmm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7153,10 +7033,10 @@ begin
 
         if (opcodes[j].paramtype2=par_r32_m16) and ( (paramtype1=ttRegister32bit) or (paramtype2=ttMemorylocation16) or ismemorylocationdefault(parameter2) ) then
         begin
-          //mm,r32/m16,
+
           if (opcodes[j].paramtype3=par_imm8) and (paramtype3=ttValue) then
           begin
-            //imm8
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7165,10 +7045,10 @@ begin
 
         if (opcodes[j].paramtype2=par_rm32) and (isrm32(paramtype2)) then
         begin
-          //mm,rm32
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //mm,rm32
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7176,11 +7056,9 @@ begin
         end;
 
 
-
-
         if (opcodes[j].paramtype2=par_xmm_m32) and (isxmm_m32(paramtype2)) then
         begin
-          //mm,xmm/m32
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7188,7 +7066,7 @@ begin
 
         if (opcodes[j].paramtype2=par_mm_m64) and (ismm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //mm,mm/m64
+
           if opcodes[j].paramtype3=par_noparam then
           begin
             addopcode(bytes,j);
@@ -7207,7 +7085,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m64) and (isxmm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //mm,xmm/m64
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7215,7 +7093,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m128) and (isxmm_m128(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //mm,xmm/m128
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7226,7 +7104,7 @@ begin
       begin
         if (opcodes[j].paramtype2=par_mm) and (paramtype2=ttRegistermm) then
         begin
-          //mm/m64, mm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter2),parameter1);
           exit;
@@ -7235,10 +7113,10 @@ begin
 
       par_xmm_m32: if (isxmm_m32(paramtype1) or ((paramtype1=ttMemorylocation32) and (parameter1[1]='[')))  then
       begin
-        //xmm/m32,
+
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //xmm/m32, xmm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter2),parameter1);
           exit;
@@ -7247,10 +7125,10 @@ begin
 
       par_xmm_m64: if (isxmm_m64(paramtype1) or ((paramtype1=ttMemorylocation32) and (parameter1[1]='[')))  then
       begin
-        //xmm/m64,
+
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //xmm/m64, xmm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter2),parameter1);
           exit;
@@ -7259,10 +7137,10 @@ begin
 
       par_xmm_m128: if (isxmm_m128(paramtype1) or ((paramtype1=ttMemorylocation32) and (parameter1[1]='[')))  then
       begin
-        //xmm/m128,
+
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //xmm/m128, xmm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter2),parameter1);
           exit;
@@ -7271,10 +7149,10 @@ begin
 
       par_ymm_m256: if (isymm_m256(paramtype1) or ((paramtype1=ttMemorylocation32) and (parameter1[1]='[')))  then
       begin
-        //ymm_m256,
+
         if (opcodes[j].paramtype2=par_ymm) and (paramtype2=ttRegisterymm) then
         begin
-          //ymm_m256, ymm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter2),parameter1);
           exit;
@@ -7283,10 +7161,10 @@ begin
 
       par_ymm: if paramtype1=ttRegisterYMM then
       begin
-        //ymm,
+
         if (opcodes[j].paramtype2=par_xmm_m16) and (isxmm_m16(paramtype2,parameter2)) then
         begin
-          //ymm,xmm/m16
+
           if opcodes[j].paramtype3=par_noparam then
           begin
             addopcode(bytes,j);
@@ -7298,7 +7176,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m32) and (isxmm_m32(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //ymm,xmm/m32
+
           if opcodes[j].paramtype3=par_noparam then
           begin
             addopcode(bytes,j);
@@ -7309,7 +7187,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m64) and (isxmm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //ymm,xmm/m64
+
           if opcodes[j].paramtype3=par_noparam then
           begin
             addopcode(bytes,j);
@@ -7320,7 +7198,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m128) and (isxmm_m128(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //ymm,xmm/m128
+
           if opcodes[j].paramtype3=par_noparam then
           begin
             addopcode(bytes,j);
@@ -7331,10 +7209,10 @@ begin
 
         if (opcodes[j].paramtype2=par_ymm) and (paramtype2=ttRegisterymm) then
         begin
-          //ymm,ymm,
+
           if (opcodes[j].paramtype3=par_imm8) and (paramtype3=ttValue) then
           begin
-            //ymm,ymm,imm8
+
             if opcodes[j].vexExtraParam=1 then
             begin
               addopcode(bytes,j);
@@ -7354,10 +7232,10 @@ begin
 
           if (opcodes[j].paramtype3=par_m128) and ((paramtype3=ttMemoryLocation128) or (ismemorylocationdefault(parameter3))) then
           begin
-            //ymm,ymm,m128,
+
             if opcodes[j].paramtype4=par_noparam then
             begin
-              //ymm,ymm,m128
+
               if (opcodes[j].vexExtraParam=2) then
               begin
                 addopcode(bytes,j);
@@ -7370,10 +7248,10 @@ begin
 
           if (opcodes[j].paramtype3=par_m256) and ((paramtype3=ttMemoryLocation256) or (ismemorylocationdefault(parameter3))) then
           begin
-            //ymm,ymm,m256,
+
             if opcodes[j].paramtype4=par_noparam then
             begin
-              //ymm,ymm,m256
+
               if (opcodes[j].vexExtraParam=2) then
               begin
                 addopcode(bytes,j);
@@ -7387,7 +7265,7 @@ begin
 
           if (opcodes[j].paramtype3=par_ymm_m256) and (isymm_m256(paramtype3) or ((paramtype3=ttMemorylocation32) and (parameter3[1]='['))) then
           begin
-            //ymm,ymm,ymm/m256
+
             if opcodes[j].paramtype4=par_noparam then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -7401,7 +7279,7 @@ begin
 
             if opcodes[j].paramtype4=par_imm8 then
             begin
-              //ymm,ymm,ymm/m256,imm8
+
               addopcode(bytes,j);
               VEXvvvv:=(not getreg(parameter2)) and $f;
               result:=createmodrm(bytes,getreg(parameter1),parameter3);
@@ -7411,7 +7289,7 @@ begin
 
             if (opcodes[j].paramtype4=par_ymm) and (paramtype4=ttRegisterYMM) then
             begin
-              //ymm,ymm,ymm/m128,ymm
+
               addopcode(bytes,j);
               VEXvvvv:=(not getreg(parameter2)) and $f;
               result:=createmodrm(bytes,getreg(parameter1),parameter3);
@@ -7423,10 +7301,10 @@ begin
 
         if (opcodes[j].paramtype2=par_m128) and ((paramtype2=ttMemoryLocation128) or (ismemorylocationdefault(parameter2))) then
         begin
-          //ymm,m128,
+
           if opcodes[j].paramtype3=par_noparam then
           begin
-            //ymm,m128
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7435,10 +7313,10 @@ begin
 
         if (opcodes[j].paramtype2=par_m256) and ((paramtype2=ttMemoryLocation256) or (ismemorylocationdefault(parameter2))) then
         begin
-          //ymm,m256,
+
           if opcodes[j].paramtype3=par_noparam then
           begin
-            //ymm,m256
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7448,10 +7326,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm32x) and ((paramtype2=ttMemorylocation32) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('YMM')=false) then
         begin
-          //ymm,vm32x,
+
           if (opcodes[j].paramtype3=par_ymm) and (paramtype3=ttRegisterYMM) then
           begin
-            //ymm,vm32x,ymm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7464,10 +7342,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm32y) and ((paramtype2=ttMemorylocation32) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('XMM')=false) then
         begin
-          //ymm,vm32y,
+
           if (opcodes[j].paramtype3=par_ymm) and (paramtype3=ttRegisterYMM) then
           begin
-            //ymm,vm32y,ymm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7480,10 +7358,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm64x) and ((paramtype2=ttMemorylocation64) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('YMM')=false) then
         begin
-          //ymm,vm64x,
+
           if (opcodes[j].paramtype3=par_ymm) and (paramtype3=ttRegisterYMM) then
           begin
-            //ymm,vm64x,ymm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7496,10 +7374,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm64y) and ((paramtype2=ttMemorylocation64) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('XMM')=false) then
         begin
-          //ymm,vm64y,
+
           if (opcodes[j].paramtype3=par_ymm) and (paramtype3=ttRegisterYMM) then
           begin
-            //ymm,vm64y,ymm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7512,12 +7390,11 @@ begin
       end;
 
 
-
       par_xmm: if (paramtype1=ttRegisterxmm) then
       begin
         if (opcodes[j].paramtype2=par_imm8) and (paramtype2=ttValue) then
         begin
-          //xmm,imm8
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -7529,20 +7406,19 @@ begin
 
         if (opcodes[j].paramtype2=par_mm) and (paramtype2=ttRegistermm) then
         begin
-          //xmm,mm
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
         end;
 
 
-
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //xmm,xmm,
+
           if opcodes[j].paramtype3=par_noparam then
           begin
-            //xmm,xmm
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7550,7 +7426,7 @@ begin
 
           if opcodes[j].paramtype3=par_imm8 then
           begin
-            //xmm,xmm,imm8
+
             if opcodes[j].vexExtraParam=1 then
             begin
               VEXvvvv:=(not getreg(parameter1)) and $f;
@@ -7570,7 +7446,7 @@ begin
 
           if (opcodes[j].paramtype3=par_xmm) and (paramtype3=ttRegisterXMM) then
           begin
-            //xmm,xmm,xmm
+
             if opcodes[j].vexExtraParam=2 then
             begin
               addopcode(bytes,j);
@@ -7582,7 +7458,7 @@ begin
 
           if (opcodes[j].paramtype3=par_r32_m8) and ((paramtype3=ttRegister32Bit) or (paramtype3=ttMemoryLocation8) or (isMemoryLocationDefault(parameter2)) ) then
           begin
-            //xmm,xmm,r32/m8,
+
             if opcodes[j].paramtype4=par_noparam then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -7596,7 +7472,7 @@ begin
 
             if opcodes[j].paramtype4=par_imm8 then
             begin
-              //xmm,xmm,r32/m8,imm8
+
               addopcode(bytes,j);
               VEXvvvv:=(not getreg(parameter2)) and $f;
               result:=createmodrm(bytes,getreg(parameter1),parameter3);
@@ -7609,7 +7485,7 @@ begin
 
           if (opcodes[j].paramtype3=par_rm32) and (isrm32(paramtype3) or ((paramtype3=ttMemorylocation32) and (parameter3[1]='['))) then
           begin
-            //xmm,xmm,rm32
+
             if opcodes[j].paramtype4=par_noparam then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -7623,7 +7499,7 @@ begin
 
             if opcodes[j].paramtype4=par_imm8 then
             begin
-              //xmm,xmm,rm32,imm8
+
               addopcode(bytes,j);
               VEXvvvv:=(not getreg(parameter2)) and $f;
               result:=createmodrm(bytes,getreg(parameter1),parameter3);
@@ -7635,7 +7511,7 @@ begin
 
           if (opcodes[j].paramtype3=par_xmm_m32) and (isxmm_m32(paramtype3) or ((paramtype3=ttMemorylocation32) and (parameter3[1]='['))) then
           begin
-            //xmm,xmm,xmm/m32,
+
             if opcodes[j].paramtype4=par_noparam then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -7649,7 +7525,7 @@ begin
 
             if opcodes[j].paramtype4=par_imm8 then
             begin
-              //xmm,xmm,xmm/m32,imm8
+
               addopcode(bytes,j);
               VEXvvvv:=(not getreg(parameter2)) and $f;
               result:=createmodrm(bytes,getreg(parameter1),parameter3);
@@ -7661,7 +7537,7 @@ begin
 
           if (opcodes[j].paramtype3=par_m64) and ((paramtype3=ttMemorylocation64) or (ismemorylocationdefault(parameter3))) then
           begin
-            //xmm,xmm,m64,
+
             if (opcodes[j].vexExtraParam=2) then
             begin
               addopcode(bytes,j);
@@ -7673,7 +7549,7 @@ begin
 
           if (opcodes[j].paramtype3=par_m128) and ((paramtype3=ttMemorylocation128) or (ismemorylocationdefault(parameter3))) then
           begin
-            //xmm,xmm,m128,
+
             if (opcodes[j].vexExtraParam=2) then
             begin
               addopcode(bytes,j);
@@ -7685,7 +7561,7 @@ begin
 
           if (opcodes[j].paramtype3=par_xmm_m64) and (isxmm_m64(paramtype3) or ((paramtype3=ttMemorylocation32) and (parameter3[1]='['))) then
           begin
-            //xmm,xmm,xmm/m64
+
             if opcodes[j].paramtype4=par_noparam then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -7699,7 +7575,7 @@ begin
 
             if opcodes[j].paramtype4=par_imm8 then
             begin
-              //xmm,xmm,xmm/m64,imm8
+
               if opcodes[j].vexExtraParam=2 then
               begin
                 addopcode(bytes,j);
@@ -7713,10 +7589,10 @@ begin
 
           if (opcodes[j].paramtype3=par_xmm_m128) and (isxmm_m128(paramtype3) or ((paramtype3=ttMemorylocation32) and (parameter3[1]='['))) then
           begin
-            //xmm,xmm,xmm/m128,
+
             if opcodes[j].paramtype4=par_noparam then
             begin
-              //xmm,xmm,xmm/m128
+
               if opcodes[j].vexExtraParam=2 then
               begin
                 addopcode(bytes,j);
@@ -7728,7 +7604,7 @@ begin
 
             if (opcodes[j].paramtype4=par_xmm) and (paramtype4=ttRegisterXMM) then
             begin
-              //xmm,xmm,xmm/128,xmm  (vblendvpd/vps)
+
               if opcodes[j].vexExtraParam=2 then
               begin
                 addopcode(bytes,j);
@@ -7741,7 +7617,7 @@ begin
 
             if opcodes[j].paramtype4=par_imm8 then
             begin
-              //xmm,xmm,xmm/m128,imm8
+
               if opcodes[j].vexExtraParam=2 then
               begin
                 addopcode(bytes,j);
@@ -7756,10 +7632,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm32x) and ((paramtype2=ttMemorylocation32) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('YMM')=false) then
         begin
-          //xmm,vm32x,
+
           if (opcodes[j].paramtype3=par_xmm) and (paramtype3=ttRegisterXMM) then
           begin
-            //xmm,vm64x,xmm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7772,10 +7648,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm32y) and ((paramtype2=ttMemorylocation32) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('XMM')=false) then
         begin
-          //xmm,vm32x,
+
           if (opcodes[j].paramtype3=par_xmm) and (paramtype3=ttRegisterXMM) then
           begin
-            //xmm,vm64x,xmm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7788,10 +7664,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm64x) and ((paramtype2=ttMemorylocation64) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('YMM')=false) then
         begin
-          //xmm,vm64x,
+
           if (opcodes[j].paramtype3=par_xmm) and (paramtype3=ttRegisterXMM) then
           begin
-            //xmm,vm64x,xmm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7804,10 +7680,10 @@ begin
 
         if (opcodes[j].paramtype2=par_vm64y) and ((paramtype2=ttMemorylocation64) or ismemorylocationdefault(parameter2)) and (parameter2.Contains('XMM')=false) then
         begin
-          //xmm,vm64y,
+
           if (opcodes[j].paramtype3=par_xmm) and (paramtype3=ttRegisterXMM) then
           begin
-            //xmm,vm64y,xmm,
+
 
             if (opcodes[j].vexExtraParam=3) then
             begin
@@ -7820,7 +7696,7 @@ begin
 
         if (opcodes[j].paramtype2=par_ymm_m256) and (isymm_m256(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //xmm,ymm/m256
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7828,7 +7704,7 @@ begin
 
         if (opcodes[j].paramtype2=par_m32) and ((paramtype2=ttMemorylocation32) or (ismemorylocationdefault(parameter2))) then
         begin
-          //xmm,m32
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7836,7 +7712,7 @@ begin
 
         if (opcodes[j].paramtype2=par_m64) and ((paramtype2=ttMemorylocation64) or (ismemorylocationdefault(parameter2))) then
         begin
-          //xmm,m64
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,getreg(parameter1),parameter2);
           exit;
@@ -7844,7 +7720,7 @@ begin
 
         if (opcodes[j].paramtype2=par_m128) and ((paramtype2=ttMemoryLocation128) or (ismemorylocationdefault(parameter2))) then
         begin
-          //xmm,m128,
+
           if opcodes[j].paramtype3=par_noparam then
           begin
             addopcode(bytes,j);
@@ -7864,7 +7740,7 @@ begin
 
         if (opcodes[j].paramtype2=par_r32_m8) and ((paramtype2=ttRegister32Bit) or (paramtype2=ttMemoryLocation8) or (isMemoryLocationDefault(parameter2)) ) then
         begin
-          //xmm,r32/m8,
+
           if (opcodes[j].paramtype3=par_imm8) and (paramtype3=ttValue) then
           begin
             addopcode(bytes,j);
@@ -7877,10 +7753,10 @@ begin
 
         if (opcodes[j].paramtype2=par_rm32) and (isrm32(paramtype2)) then
         begin
-          //xmm,rm32,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,rm32
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7889,10 +7765,10 @@ begin
 
         if (opcodes[j].paramtype2=par_mm_m64) and (ismm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='['))) then
         begin
-          //xmm,mm/m64
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,mm/m64
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7901,10 +7777,10 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m8) and isxmm_m8(paramtype2,parameter2) then
         begin
-          //xmm,xmm/m8,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,xmm/m8
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7913,10 +7789,10 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m16) and isxmm_m16(paramtype2,parameter2) then
         begin
-          //xmm,xmm/m16,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,xmm/m16
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7925,11 +7801,11 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m32) and isxmm_m32(paramtype2) then
         begin
-          //xmm,xmm/m32,
-          //even if the user didn't intend for it to be xmm,m64 it will be, that'll teach the lazy user to forget opperand size
+
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,xmm/m32
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7947,10 +7823,10 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m64) and (isxmm_m64(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='[')))  then
         begin
-          //even if the user didn't intend for it to be xmm,m64 it will be, that'll teach the lazy user to forget opperand size
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,xmm/m64
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7968,10 +7844,10 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm_m128) and (isxmm_m128(paramtype2) or ((paramtype2=ttMemorylocation32) and (parameter2[1]='[')))  then
         begin
-          //xmm,xmm/m128,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
-            //xmm,xmm/m128
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,getreg(parameter1),parameter2);
             exit;
@@ -7979,7 +7855,7 @@ begin
 
           if (opcodes[j].paramtype3=par_imm8) and (paramtype3=ttValue) then
           begin
-            //xmm,xmm/m128,imm8
+
             addopcode(bytes,j);
             createmodrm(bytes,getreg(parameter1),parameter2);
             add(bytes,[v]);
@@ -7992,12 +7868,11 @@ begin
 
       par_m8: if ((paramtype1=ttMemorylocation8) or ismemorylocationdefault(parameter1)) then
       begin
-        //m8,xxx
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //m8
-          //                                 //check if it is especially designed to be 32 bit, or if it is a default anser
-          //verified, it is a 8 bit location, and if it was detected as 8 it was due to defaulting to 32
+
+
           addopcode(bytes,j);
           result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
           exit;
@@ -8010,7 +7885,7 @@ begin
         begin
           if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
           begin
-            //opcode+rd
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
             exit;
@@ -8052,15 +7927,14 @@ begin
       par_m64:
       if (paramtype1=ttMemorylocation64) or (paramtype1=ttMemorylocation32)  then
       begin
-        //m64,
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //m64
-          //
+
 
           if (gettokentype(parameter1,parameter2)=ttMemoryLocation64) or ismemorylocationdefault(parameter1) then
           begin
-            //verified, it is a 64 bit location, and if it was detected as 32 it was due to defaulting to 32
+
             addopcode(bytes,j);
             result:=createmodrm(bytes,eotoreg(opcodes[j].opcode1),parameter1);
             exit;
@@ -8069,7 +7943,7 @@ begin
 
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //m64,xmm
+
           if (opcodes[j].paramtype3=par_noparam) or (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -8091,10 +7965,10 @@ begin
 
       par_m128: if ((paramtype1=ttMemorylocation128) or (ismemorylocationdefault(parameter1))) then
       begin
-        //m128,
+
         if (opcodes[j].paramtype2=par_xmm) and (paramtype2=ttRegisterxmm) then
         begin
-          //m128,xmm
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -8104,7 +7978,7 @@ begin
 
           if (opcodes[j].paramtype3=par_xmm) and (paramtype3=ttRegisterXMM) then
           begin
-            //m128,xmm,xmm
+
             if (opcodes[j].paramtype4=par_noparam) and (parameter4='') then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -8121,10 +7995,10 @@ begin
 
       par_m256: if ((paramtype1=ttMemorylocation256) or (ismemorylocationdefault(parameter1))) then
       begin
-        //m256,
+
         if (opcodes[j].paramtype2=par_ymm) and (paramtype2=ttRegisterymm) then
         begin
-          //m256,ymm,
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             addopcode(bytes,j);
@@ -8134,7 +8008,7 @@ begin
 
           if (opcodes[j].paramtype3=par_ymm) and (paramtype3=ttRegisterYMM) then
           begin
-            //m256,ymm,ymm
+
             if (opcodes[j].paramtype4=par_noparam) and (parameter4='') then
             begin
               if opcodes[j].vexExtraParam=2 then
@@ -8154,19 +8028,19 @@ begin
       begin
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //rel8
+
 
           if (parameter1[1] in ['-','+']) then
           begin
             if ((not overrideShort) and (vtype>8)) or (overrideLong) then
             begin
-              //see if there is a 32 bit equivalent opcode (notice I dont do rel 16 because that'll completely screw up eip)
+
               k:=startoflist;
               while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
               begin
                 if (opcodes[k].paramtype1=par_rel32) and (opcodes[k].paramtype2=par_noparam) then
                 begin
-                  //yes, there is a 32 bit version
+
                   addopcode(bytes,k);
                   adddword(bytes,v);
                   result:=true;
@@ -8185,19 +8059,18 @@ begin
           end
           else
           begin
-            //user typed in a direct address
 
-  //        if (not overrideShort) and ((OverrideLong) or (valueTotype(      v-address-       (opcodes[j].bytes+1) )>8) ) then
+
             if (not overrideShort) and ((OverrideLong) or (valueToType((v-address-Integer(opcodes[j].bytes+1)))>8) ) then
             begin
-              //the user tried to find a relative address out of it's reach
-              //see if there is a 32 bit version of the opcode
+
+
               k:=startoflist;
               while (k<=opcodecount) and (opcodes[k].mnemonic=tokens[mnemonic]) do
               begin
                 if (opcodes[k].paramtype1=par_rel32) and (opcodes[k].paramtype2=par_noparam) then
                 begin
-                  //yes, there is a 32 bit version
+
                   addopcode(bytes,k);
                   adddword(bytes,dword(v-address-ptruint(opcodes[k].bytes+4)));
                   result:=true;
@@ -8208,12 +8081,12 @@ begin
             end
             else
             begin
-              //8 bit version
+
 
               addopcode(bytes,j);
 
               b:=ptruint(v-address-ptruint((opcodes[j].bytes+1))) and $ff;
-             // b:=b and $ff;
+
 
               add(bytes,[b]);
               result:=true;
@@ -8230,7 +8103,7 @@ begin
         begin
           if parameter1[1] in ['-','+'] then
           begin
-            //opcode rel32
+
 
             addopcode(bytes,j);
             adddword(bytes,v);
@@ -8238,7 +8111,7 @@ begin
             exit;
           end else
           begin
-            //user typed in a direct address
+
             addopcode(bytes,j);
 
             adddword(bytes,dword(v-address-ptruint(opcodes[j].bytes+4)));
@@ -8250,15 +8123,15 @@ begin
 
       par_st0: if ((parameter1uc='ST(0)') or (parameter1uc='ST')) then
       begin
-        //st(0),
+
         if (opcodes[j].paramtype2=par_st) and (paramtype2=ttRegisterst) then
         begin
-          //st(0),st(x),
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if (opcodes[j].opcode1=eo_pi) then
             begin
-              //opcode+i
+
               addopcode(bytes,j);
               k:=getreg(parameter2);
               if k>7 then
@@ -8277,10 +8150,10 @@ begin
 
       par_st:  if (paramtype1=ttRegisterst) then
       begin
-        //st(x),
+
         if (opcodes[j].paramtype2=par_noparam) and (parameter2='') then
         begin
-          //st(x)
+
           addopcode(bytes,j);
           k:=getreg(parameter1);
           if k>7 then
@@ -8295,12 +8168,12 @@ begin
 
         if (opcodes[j].paramtype2=par_st0) and ((parameter2uc='ST(0)') or (parameter2uc='ST')) then
         begin
-          //st(x),st(0)
+
           if (opcodes[j].paramtype3=par_noparam) and (parameter3='') then
           begin
             if (opcodes[j].opcode1=eo_pi) then
             begin
-              //opcode+i
+
               addopcode(bytes,j);
               k:=getreg(parameter1);
               if k>7 then
@@ -8330,7 +8203,7 @@ begin
 
     if result then
     begin
-      //insert rex prefix if needed
+
       if processhandler.is64bit then
       begin
         if opcodes[j].W0 then
@@ -8342,21 +8215,18 @@ begin
 
       if opcodes[j].hasvex then
       begin
-        //setup a vex prefix. Check if a 2 byte or 3 byte prefix is needed
-        //3 byte is needed when mmmmmm(vexLeadingOpcode>1) or rex.X/B or W are used
 
-        //vexOpcodeExtension: oe_F2; vexLeadingOpcode: lo_0f
 
         bigvex:=(opcodes[j].vexLeadingOpcode>lo_0f) or REX_B or REX_X or REX_W;
 
         if bigvex=false then
         begin
-          //2byte vex
+
           setlength(bytes,length(bytes)+2);
           for i:=length(bytes)-1 downto RexPrefixLocation+2 do
             bytes[i]:=bytes[i-2];
 
-          bytes[RexPrefixLocation]:=$c5; //2 byte VEX
+          bytes[RexPrefixLocation]:=$c5;
           PVex2Byte(@bytes[RexPrefixLocation+1])^.pp:=integer(opcodes[j].vexOpcodeExtension);
           PVex2Byte(@bytes[RexPrefixLocation+1])^.L:=opcodes[j].vexl;
           PVex2Byte(@bytes[RexPrefixLocation+1])^.vvvv:=VEXvvvv;
@@ -8365,12 +8235,12 @@ begin
         end
         else
         begin
-          //3byte vex
+
           setlength(bytes,length(bytes)+3);
           for i:=length(bytes)-1 downto RexPrefixLocation+3 do
             bytes[i]:=bytes[i-3];
 
-          bytes[RexPrefixLocation]:=$c4; //3 byte VEX
+          bytes[RexPrefixLocation]:=$c4;
           PVex3Byte(@bytes[RexPrefixLocation+1])^.mmmmm:=integer(opcodes[j].vexLeadingOpcode);
           PVex3Byte(@bytes[RexPrefixLocation+1])^.B:=ifthen(REX_B,0,1);
           PVex3Byte(@bytes[RexPrefixLocation+1])^.X:=ifthen(REX_X,0,1);
@@ -8378,12 +8248,12 @@ begin
           PVex3Byte(@bytes[RexPrefixLocation+1])^.pp:=integer(opcodes[j].vexOpcodeExtension);
           PVex3Byte(@bytes[RexPrefixLocation+1])^.L:=opcodes[j].vexl;
           PVex3Byte(@bytes[RexPrefixLocation+1])^.vvvv:=VEXvvvv;
-          PVex3Byte(@bytes[RexPrefixLocation+1])^.W:=ifthen(REX_W,1,0); //not inverted
+          PVex3Byte(@bytes[RexPrefixLocation+1])^.W:=ifthen(REX_W,1,0);
 
           if relativeAddressLocation<>-1 then inc(relativeAddressLocation,3);
         end;
 
-        RexPrefix:=0;  //vex and rex can not co-exist
+        RexPrefix:=0;
       end;
 
       if processhandler.is64bit then
@@ -8391,7 +8261,7 @@ begin
         if RexPrefix<>0 then
         begin
           if RexPrefixLocation=-1 then raise EAssemblerException.create(rsAssemblerError);
-          RexPrefix:=RexPrefix or $40; //just make sure this is set
+          RexPrefix:=RexPrefix or $40;
           setlength(bytes,length(bytes)+1);
           for i:=length(bytes)-1 downto RexPrefixLocation+1 do
             bytes[i]:=bytes[i-1];
@@ -8404,7 +8274,7 @@ begin
 
         if relativeAddressLocation<>-1 then
         begin
-          //adjust the specified address so it's relative (The outside of range check is already done in the modrm generation)
+
           if actualdisplacement>(address+length(bytes)) then
             v:=actualdisplacement-(address+length(bytes))
           else
@@ -8413,19 +8283,15 @@ begin
           if v>$7fffffff then
           begin
             setlength(bytes,0);
-            //result:=HandleTooBigAddress(opcode,address, bytes, actualdisplacement);
 
-            if skiprangecheck=false then  //for syntax checking
+
+            if skiprangecheck=false then
               raise EAssemblerExceptionOffsetTooBig.create(rsOffsetTooBig);
           end
           else
             pdword(@bytes[relativeAddressLocation])^:=actualdisplacement-(address+length(bytes));
 
         end;
-
-
-
-
 
 
       end;
@@ -8439,15 +8305,15 @@ begin
       if (skiprangecheck=false) then
         raise EAssemblerExceptionOffsetTooBig.Create(errorifnotfound)
       else
-        exit(true);  //just a syntaxcheck. Everything is ok except the range
+        exit(true);
     end;
   end;
 
-  if needsAddressSwitchPrefix then //add it
+  if needsAddressSwitchPrefix then
   begin
     if canDoAddressSwitch then
     begin
-      //put 0x67 in front
+
       setlength(bytes,length(bytes)+1);
       for i:=length(bytes)-1 downto 1 do
         bytes[i]:=bytes[i-1];
@@ -8463,7 +8329,7 @@ end;
 procedure TSingleLineAssembler.Invalid64BitValueFor32BitField(v: qword);
 var newv: qword;
 begin
-  if ((v shr 32)=0) and ((v shr 31 and 1)=1) then //could be saved
+  if ((v shr 32)=0) and ((v shr 31 and 1)=1) then
   begin
     newv:=qword($ffffffff00000000) or v;
     if (naggedTheUserAboutWrongSignedValue=false) and (GetCurrentThreadId=MainThreadID) then
@@ -8479,32 +8345,10 @@ begin
     raise EAssemblerException.create(rsInvalidValueFor32Bit);
 end;
 
-//following routine is not finished and even when it is it's just useless
+
 function TSingleLineAssembler.HandleTooBigAddress(opcode: string; address: ptrUint;var bytes: TAssemblerBytes; actualdisplacement: integer): boolean;
-{
-offset too big
-rewrite this instruction
-jmp +32
-storage:
-.....
-
-push rax
-mov rax,actualdisplacement
-mov rax,[rax]
-mov [rsp-8],rax
-pop rax  //note that it will now be stored at rsp-10
-mov [rsp-10],ecx  original instruction   :mov [181000010],rsp
-push rax
-push rbx
-mov rax,[storage]
-mov [actual],rax
-pop rbx
-pop rax
 
 
-addressconfig:
-dq displacement
-}
 var
   push1: TAssemblerBytes;
   movrax1: TAssemblerBytes;
@@ -8534,7 +8378,7 @@ begin
 
     if result then
     begin
-      //and
+
       setlength(bytes,length(push1)+length(movrax1)+length(movrax2)+length(movaddressconfig)+length(pop1)+length(modifiedoriginal));
       j:=0;
 
@@ -8610,7 +8454,7 @@ var pseudoopequations: array [0..31] of string = ('EQ', 'LT', 'LE', 'ONORD','NEQ
                                                   'EQ_US', 'NGE_UQ', 'NGT_UQ', 'FALSE_OS', 'NEQ_OS', 'GE_OQ','GT_OQ','TRUE_US');
 
 initialization
-//setup the index for the assembler
+
 
   for i:=0 to 25 do
   begin
@@ -8622,35 +8466,34 @@ initialization
     begin
       if ord(opcodes[j].mnemonic[1])=(ord('A')+i) then
       begin
-        //found the first entry with this as first character
+
         if lastindex<>nil then
           lastindex[0].nextentry:=j;
 
         lastindex:=@assemblerindex[i];
         assemblerindex[i].startentry:=j;
-        assemblerindex[i].SubIndex:=nil; //default initialization
+        assemblerindex[i].SubIndex:=nil;
         lastentry:=j;
         break;
       end;
 
       if ord(opcodes[j].mnemonic[1])>(ord('A')+i) then
-        break; //passed it
+        break;
 
     end;
 
   end;
 
 
-
   if assemblerindex[25].startentry<>-1 then
     assemblerindex[25].NextEntry:=opcodecount;
 
-  //fill in the subindexes
+
   for i:=0 to 25 do
   begin
     if assemblerindex[i].startentry<>-1 then
     begin
-      //initialize subindex
+
       getmem(assemblerindex[i].SubIndex,26*sizeof(tindex));
       for j:=0 to 25 do
       begin
@@ -8660,7 +8503,7 @@ initialization
       end;
 
       lastindex:=nil;
-      if (assemblerindex[i].NextEntry=-1) then //last one in the list didn't get a assignment
+      if (assemblerindex[i].NextEntry=-1) then
         assemblerindex[i].NextEntry:=opcodecount+1;
 
       for j:=0 to 25 do
@@ -8711,14 +8554,6 @@ initialization
 
   for i:=0 to 31 do
     addPseudoOpListEntry('VCMP'+pseudoopequations[i]+'PS', @pseudoOpVCMPPS,i);
-
-
-
-
-
-
-
-
 
 
   GetThreadManager(tm);

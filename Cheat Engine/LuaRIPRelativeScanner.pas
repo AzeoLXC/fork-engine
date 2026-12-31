@@ -33,9 +33,9 @@ begin
     exit;
   end;
 
-  if lua_gettop(L)=2 then //could be (modulename, includebooleans), or (startaddress, stopaddress)
+  if lua_gettop(L)=2 then
   begin
-    if lua_isboolean(L,2) then //modulename, includeboolean
+    if lua_isboolean(L,2) then
     begin
       modulename:=Lua_ToString(L, 1);
       includelongjumps:=lua_toboolean(L, 2);
@@ -43,7 +43,7 @@ begin
       result:=1;
       exit;
     end
-    else //startaddress, stopaddress
+    else
     begin
       if lua_type(L, 1)=LUA_TSTRING then
         startaddress:=symhandler.getAddressFromName(Lua_ToString(L, 1))
@@ -62,7 +62,7 @@ begin
     end;
   end;
 
-  if lua_gettop(L)=3 then    //startaddress, stopaddress, includelongjumps
+  if lua_gettop(L)=3 then
   begin
     if lua_type(L, 1)=LUA_TSTRING then
       startaddress:=symhandler.getaddressFromName(Lua_ToString(L, 1))

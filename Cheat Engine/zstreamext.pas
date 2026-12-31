@@ -22,7 +22,7 @@ resourcestring
 function TcompressionstreamWithPositionSupport.Seek(const Offset: Int64; Origin: TSeekOrigin): Int64;
 begin
   if (origin=soCurrent) and (offset=0) then
-    result:=raw_written //fsource.position
+    result:=raw_written
   else
     raise exception.create(rsASeekWasDoneForAnotherPurpose);
 end;

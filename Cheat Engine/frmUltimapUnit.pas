@@ -18,19 +18,18 @@ uses
   betterControls, Clipbrd;
 
 
-
 type
   PBranchdata=^TBranchData;
   TBranchData=record
     toAddress: PtrUInt;
     lastFromAddress: ptruint;
-    //other stuff to come (e.g: triggered since last check)
+
     count: integer;
 {$ifdef predictlog}
     predicted: boolean;
 {$endif}
-    isCalled: boolean;  //the worker sets this to true when called. The user check sets this to false
-    wrong: boolean; //set to true if a user check has failed
+    isCalled: boolean;
+    wrong: boolean;
 
     Previous: PBranchData;
     Next: PBranchData;
@@ -62,7 +61,6 @@ type
 
 type
 
-  { TfrmUltimap }
 
   TfrmUltimap = class(TForm)
     btnExecuted: TButton;
@@ -142,7 +140,7 @@ type
     procedure pmSetHotkeyPopup(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
     branchtree: TAvgLvlTree;
     branchtreeCS: syncobjs.TCriticalSection;
     workers: Array of TUltimap_DataHandlerThread;
@@ -153,12 +151,11 @@ type
     callTable: TMap;
     retTable: TMap;
     iscalldisassembler: TDisassembler;
-    isretdisassembler: TDisassembler;   //not really needed...
+    isretdisassembler: TDisassembler;
 
 
     FilterHotkey: array [0..2] of TGenericHotkey;
     paused: boolean;
-
 
 
     target_cr3: qword;
@@ -170,8 +167,8 @@ type
 
     procedure flush;
   public
-    { public declarations }
-  end; 
+
+  end;
 
 var
   frmUltimap: TfrmUltimap;
@@ -210,12 +207,12 @@ resourcestring
   rsUULastFilterResults = 'Last filter results: filtered out %d left: %d';
 
 {$ifdef cpu64}
-const kernelbase=QWORD($800000000000);        //sign extended to :$ffff800000000000
+const kernelbase=QWORD($800000000000);
 {$else}
 const kernelbase=DWORD($80000000);
 {$endif}
 
-{TUltimap_DataHandlerThread}
+
 procedure TUltimap_DataHandlerThread.UpdateBranchData(branchdata: PBranchData; BTS: PBTS);
 begin
   InterLockedIncrement(branchdata.count);
@@ -249,7 +246,7 @@ begin
   for i:=0 to size-1 do
   begin
     if (buf[i].LastBranchFrom>=kernelbase) then
-      continue; //don't add returns from kernelmode (interrupt/taskswitches. Useless info)
+      continue;
 
     lbt:=buf[i].LastBranchTo;
 
@@ -258,21 +255,20 @@ begin
 
     if tn<>nil then
     begin
-      UpdateBranchData(tn.Data, @buf[i]); //update the node
+      UpdateBranchData(tn.Data, @buf[i]);
       inc(old);
     end
     else
     begin
-      //not yet in the list, add it
 
-      //aquire lock if I didn't have it yet
+
       if not haslock then
       begin
-        branchtreeCS.Enter; //once I get a lock I won't release it until i'm completely done with my part
+        branchtreeCS.Enter;
 
         haslock:=true;
 
-        //check if it already has been added
+
         tn:=branchtree.Find(@temp);
         if tn<>nil then
           UpdateBranchData(tn.Data, @buf[i]);
@@ -280,8 +276,8 @@ begin
       else
       begin
         inc(new);
-        //I already had the lock so I an be sure nothing else added this
-        //add it
+
+
         getmem(newbranchdata, sizeof(TBranchData));
         newbranchdata.count:=1;
         newbranchdata.toAddress:=lbt;
@@ -323,7 +319,7 @@ begin
   end;
 
   if haslock then
-    branchtreeCS.Leave; //release lock
+    branchtreeCS.Leave;
 
   OutputDebugString(rsUUOld+inttostr(old)+rsUUNew+inttostr(new));
 end;
@@ -349,7 +345,7 @@ begin
 
         buf:=pointer(UltimapDataEvent.Address);
         try
-          //OutputDebugString(format('1=%x 2=%x 3=%x 4=%x\n',[buf[0], buf[1], buf[2], buf[3]]));
+
           map(buf, UltimapDataEvent.Size div sizeof(TBTS));
         except
           OutputDebugString(rsUUErrorDuringMap);
@@ -363,21 +359,19 @@ begin
         begin
           flushcs.enter;
 
-          if isflushing then //check again in case it changed back...
+          if isflushing then
           begin
-            //Is this cpuid in the list?
+
 
             if not (integer(UltimapDataEvent.CpuID) in cpulist) then
             begin
-              //If not, add it and increase workdone
+
               cpulist:=cpulist+[integer(UltimapDataEvent.CpuID)];
 
               inc(workdone);
               if workdone>=workercount then
                 setevent(hashandled);
             end;
-
-
 
 
           end;
@@ -389,21 +383,19 @@ begin
     end;
 
 
-
   end;
 
-  //just make sure it's really finished (could be there are still multiple threads waiting to continue)
+
   while ultimap_waitForData(10, @UltimapDataEvent) do
     ultimap_continue(@UltimapDataEvent);
 
   {$endif}
 end;
 
-{ TfrmUltimap }
 
 function TfrmUltimap.branchcompare(Tree: TAvgLvlTree; Data1, Data2: Pointer): integer;
 begin
-  //used to sort the binary tree
+
   result:=CompareValue(pbranchdata(Data1).toAddress, pbranchdata(Data2).toAddress);
 end;
 
@@ -415,7 +407,7 @@ var
   filename: widestring;
 
   i: integer;
-  //eprocess: qword;
+
 begin
   if isAMD then
     raise exception.create(rsUUSorryButThisFeatureIsOnlyAvailableOnIntelCpus);
@@ -430,14 +422,10 @@ begin
 
   LoadDBK32;
 
-  {$ifndef NOVMX}  //for debugging purpose
+  {$ifndef NOVMX}
   NeedsDBVM;
   {$endif}
 
-
-  //eprocess:=GetPEProcess(processid);
-
-  //OutputDebugString('Going to start ultimap for processid '+inttohex(processid,1)+' which has EProcess: '+inttohex(eprocess,8));
 
   GetCR3FromPID(processid, target_cr3);
   OutputDebugString('CR3='+inttohex(target_cr3,8));
@@ -453,13 +441,8 @@ begin
     raise exception.create(rsUUTheMaximumNumberOfWorkersIs64);
 
 
-
-
   branchtree:=TAvgLvlTree.CreateObjectCompare(branchcompare);
   branchtreeCS:=TCriticalSection.Create;
-
-  //setSelectiveMSR; Looks like I was wrong, this is Last Branch Record only, no data store
-
 
 
   if ultimap(target_cr3, (1 shl 6) or (1 shl 7) or (1 shl 9) or (1 shl 8), bufsize, cbLogToFile.checked, pwidechar(filename), workercount) then
@@ -479,10 +462,8 @@ begin
   end;
 
 
-
-
   paused:=false;
-//  btnPause.tag:=1;
+
   btnPause.caption:=rsUUPause;
   btnPause.enabled:=true;
   btnStop.enabled:=true;
@@ -599,7 +580,7 @@ begin
 end;
 
 procedure TfrmUltimap.Button5Click(Sender: TObject);
-//generate a pointerlist with valid entries, then set the count to the number of not wrong entries
+
 var n: TAvgLvlTreeNode;
   d: PBranchdata;
   count: integer;
@@ -615,7 +596,6 @@ begin
   maxvalidlist:=length(validlist);
 
 
-  //first find the count
   n:=branchtree.FindLowest;
   if n<>nil then
   begin
@@ -627,7 +607,7 @@ begin
       begin
         inc(count);
 
-        //check if enough memory is available for this list, if not, allocate it
+
         if count>=maxvalidlist then
         begin
           maxvalidlist:=maxvalidlist*4;
@@ -673,7 +653,6 @@ begin
 end;
 
 
-
 procedure TfrmUltimap.btnRetClick(Sender: TObject);
 begin
   applyfilter(5);
@@ -702,8 +681,8 @@ var iscall: boolean;
   x: string;
   a: ptruint;
 begin
-  //check if it's a call
-  if callTable=nil then //create the calltable first
+
+  if callTable=nil then
   begin
     callTable:=TMap.Create(ituPtrSize,sizeof(boolean));
     iscalldisassembler:=Tdisassembler.create;
@@ -711,8 +690,8 @@ begin
 
   if not calltable.GetData(address, iscall) then
   begin
-    //not yet in the list
-    //add if it's a call or not
+
+
     a:=address;
     iscalldisassembler.disassemble(a, x);
     iscall:=iscalldisassembler.LastDisassembleData.iscall;
@@ -728,8 +707,8 @@ var isret: boolean;
   x: string;
   a: ptruint;
 begin
-  //check if it's a ret
-  if rettable=nil then //create the calltable first
+
+  if rettable=nil then
   begin
     rettable:=TMap.Create(ituPtrSize,sizeof(boolean));
     isretdisassembler:=Tdisassembler.create;
@@ -737,8 +716,8 @@ begin
 
   if not rettable.GetData(address, isret) then
   begin
-    //not yet in the list
-    //add if it's a ret or not
+
+
     a:=address;
     isretdisassembler.disassemble(a, x);
     isret:=iscalldisassembler.LastDisassembleData.isret;
@@ -776,7 +755,7 @@ begin
 
   if f=4 then
   begin
-    //show a modulelist to pick from
+
     list:=tstringlist.Create;
     GetModuleList(list, true);
     try
@@ -785,18 +764,17 @@ begin
       begin
         r:=showmodal;
 
-       // showmessage('showmodal returned '+inttostr(r));
 
         if r<>mrok then exit;
 
-       // showmessage('itemindex='+inttostr(itemindex));
+
         if itemindex=-1 then exit;
 
 
         startaddress:=tmoduledata(list.objects[itemindex]).moduleaddress;
         stopaddress:=tmoduledata(list.objects[itemindex]).moduleaddress+tmoduledata(list.objects[itemindex]).modulesize;
 
-       // showMessage('startaddress='+inttohex(startaddress,8));
+
       end;
 
     finally
@@ -824,8 +802,8 @@ begin
         if not d.wrong then
         begin
           case f of
-            0: if not d.isCalled then d.wrong:=true; //filter out routines that where not called
-            1: if d.isCalled then d.wrong:=true;     //filter out routines that where called
+            0: if not d.isCalled then d.wrong:=true;
+            1: if d.isCalled then d.wrong:=true;
             2: if iscall(d.lastFromAddress)=false then d.wrong:=true;
             3: if d.count<>countvalue then d.wrong:=true;
             4: if InRangeQ(d.toAddress, startaddress, stopaddress)=false then d.wrong:=true;
@@ -901,7 +879,7 @@ begin
   begin
     for i:=0 to 2 do
     begin
-      if x[6*i+0]=1 then  //active hotkey
+      if x[6*i+0]=1 then
       begin
         case i of
           0: ne:=btnExecuted.onclick;
@@ -915,7 +893,7 @@ begin
         kc[3]:=x[6*i+4];
         kc[4]:=x[6*i+5];
 
-        //register the hotkey
+
         FilterHotkey[i]:=TGenericHotkey.create(ne, kc)
       end;
 
@@ -929,7 +907,7 @@ procedure TfrmUltimap.FormDestroy(Sender: TObject);
 var x: array of integer;
   i: integer;
 begin
-  setlength(x, 3*6); //hk0active,k1,k2,k3,k4,k5,hk1active,k1,k2,k3,k4,k5, hk2active,k1,k2,k3,k4,k5
+  setlength(x, 3*6);
   for i:=0 to length(x)-1 do
     x[i]:=0;
 
@@ -1098,7 +1076,6 @@ begin
   begin
     i:=pmSetHotkey.PopupComponent.Tag;
 
-   // showmessage(pmSetHotkey.PopupComponent.Name);
 
     miSetHotkey.enabled:=FilterHotkey[i]=nil;
     miRemoveHotkey.enabled:=not miSetHotkey.enabled;
@@ -1129,8 +1106,6 @@ begin
   isFlushing:=false;
 
 
-
-  //reset
   flushcs.enter;
   try
     cpulist:=[];
@@ -1142,13 +1117,13 @@ begin
   end;
 
 
-  ultimap_flush; //trigger all cpu cores to flush their data to the workers
+  ultimap_flush;
   WaitForSingleObject(hashandled, 5000);
 
-  //reset
+
   isFlushing:=false;
 
-  //flush twice (it's a big turd)
+
   flushcs.enter;
   try
     cpulist:=[];
@@ -1162,14 +1137,13 @@ begin
   WaitForSingleObject(hashandled, 5000);
 
 
-  //done flushing
-  isFlushing:=false;  //no more wasted cycles checking the critical section
+  isFlushing:=false;
 
   {$endif}
 end;
 
 initialization
-//{$i frmUltimapUnit.lrs}
+
 
 end.
 

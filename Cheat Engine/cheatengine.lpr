@@ -12,9 +12,9 @@ uses
   {$IFDEF UNIX}{$IFDEF UseCThreads}
   cthreads,
   {$ENDIF}{$ENDIF}
-  Interfaces, {CEInterfaces,} // this includes the LCL widgetset
+  Interfaces,
   {$ifdef darwin}
-  //
+
   macport, macportdefines,coresymbolication, macexceptiondebuggerinterface,
   macCreateRemoteThread, macumm, machotkeys, macPipe,
   {$endif}
@@ -127,9 +127,8 @@ uses
 
 {$R cheatengine.res}
 {$IFDEF windows}
-//{$R manifest.res}  //lazarus now has this build in (but sucks as it explicitly turns of dpi aware)
-//{$R Sounds.rc}
-//{$R images.rc}
+
+
 {$ifdef cpu32}
 {$SetPEFlags $20}
 {$endif}
@@ -144,10 +143,8 @@ uses
 {$endif}
 
 
-
-
 procedure HandleParameters;
-{Keep in mind: Responsible for not making the mainform visible}
+
 var i: integer;
   mainformvisible: boolean;
   p: string;
@@ -164,7 +161,6 @@ begin
     begin
       p:=paramstr(i);
 
-      //ShowMessage('Param '+inttostr(i)+' = '+p);
 
       if p<>'' then
       begin
@@ -174,7 +170,7 @@ begin
 
         if p[1]='-' then
         begin
-          //could be -ORIGIN
+
           if uppercase(copy(p,1,8))='-ORIGIN:' then
             origin:=AnsiDequotedStr(copy(p,9, length(p)-8),'"');
 
@@ -182,12 +178,12 @@ begin
         else
         if (pos('.CETRAINER', uppercase(p))>0) or (pos('.CT', uppercase(p))>0) then
         begin
-          //add the path of this CT to the lua lookup
+
           LUA_DoScript('package.path = package.path .. [[;'+ExtractFilePath(p)+'?.lua]];');
 
           mainformvisible:=uppercase(ExtractFileExt(p))<>'.CETRAINER';
 
-          tabletoload:=p; //mark this trainer to be loaded
+          tabletoload:=p;
         end;
       end;
 
@@ -195,8 +191,8 @@ begin
 
     if tabletoload<>'' then
     begin
-      //it needs to load a table
-      if fileexists(tabletoload)=false then //try to fix this
+
+      if fileexists(tabletoload)=false then
       begin
         if fileexists(WinCPToUTF8(tabletoload)) then
           tabletoload:=WinCPToUTF8(tabletoload)
@@ -217,7 +213,7 @@ begin
           LoadTable(tabletoload,false);
           MainForm.Savedialog1.FileName:=tabletoload;
         finally
-          if ExtractFileName(tabletoload)='CET_TRAINER.CETRAINER' then //Let's just hope no-one names their trainer exactly this...
+          if ExtractFileName(tabletoload)='CET_TRAINER.CETRAINER' then
             DeleteFile(tabletoload);
         end;
       except
@@ -237,7 +233,7 @@ begin
   for i:=0 to mainform.LuaForms.count-1 do
     if tceform(mainform.luaforms[i]).visible then
     begin
-      //first visible window in the formlist becomes the new taskbar window
+
       try
         tceform(mainform.luaforms[i]).ShowInTaskBar:=stAlways;
         tceform(mainform.luaforms[i]).formstyle:=fsStayOnTop;
@@ -267,17 +263,17 @@ end;
 
 procedure TFormFucker.addFormEvent(Sender: TObject; Form: TCustomForm);
 begin
-  //fuuuuucking time
+
   if (form<>nil) and (overridefont<>nil) then
   begin
-    if (form is TsynCompletionForm)=false then   //dus nut wurk with this
+    if (form is TsynCompletionForm)=false then
       form.Font:=overridefont;
   end;
 end;
 
 procedure setScaledTrue;
 begin
-  application.Scaled:=true; //put it here because the lazarus ide will just nuke it on setting change otherwise
+  application.Scaled:=true;
 end;
 
 var
@@ -310,13 +306,12 @@ begin
   doTranslation;
 
 
-  //first check if this is a trainer.
   istrainer:=false;
   for i:=1 to Paramcount do
   begin
     if pos('.CETRAINER', uppercase(ParamStr(i)))>0 then
     begin
-      istrainer:=true; //a trainer could give some extra parameters like dpiaware , but that is fine
+      istrainer:=true;
 
       if pos('CET_TRAINER.CETRAINER', uppercase(ParamStr(i)))>0 then
         isExeTrainer:=true;
@@ -330,7 +325,7 @@ begin
 
   if not istrainer then
   begin
-    //check the user preferences
+
     {$ifdef darwin}
     macPortFixRegPath;
     {$endif}
@@ -384,10 +379,9 @@ begin
       end;
     end;
 
-    if uppercase(ParamStr(i))='NOAUTORUN' then  //don't load any extentions yet
+    if uppercase(ParamStr(i))='NOAUTORUN' then
       noautorun:=true;
   end;
-
 
 
   symhandlerInitialize;

@@ -1,7 +1,5 @@
 unit userbytedisassembler;
-{
-Lets the user input bytes and those will then get disassembled
-}
+
 
 {$mode ObjFPC}{$H+}
 

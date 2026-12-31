@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmStructuresNewStructure }
 
   TfrmStructuresNewStructure = class(TForm)
     btnCancel: TButton;
@@ -33,15 +32,14 @@ type
     function getGuessSize: integer;
     procedure setGuessSize(v: integer);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     property structName: string read getStructName write setStructName;
     property useAutoTypes: boolean read getUseAutoTypes;
     property guessFieldTypes: boolean read getGuessFieldTypes;
     property guessSize: integer read getGuessSize write setGuessSize;
   end;
-
 
 
 implementation
@@ -57,7 +55,6 @@ resourcestring
 
 {$R *.lfm}
 
-{ TfrmStructuresNewStructure }
 
 procedure TfrmStructuresNewStructure.setStructName(v: string);
 begin

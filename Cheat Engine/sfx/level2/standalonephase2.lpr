@@ -7,7 +7,7 @@ uses
   cthreads,
   {$ENDIF}{$ENDIF}
   Classes, main
-  { you can add units after this };
+  ;
 
 {$ifdef cpu64}
   {$ifdef release}

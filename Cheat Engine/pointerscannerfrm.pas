@@ -2,7 +2,6 @@ unit pointerscannerfrm;
 
 {$MODE Delphi}
 
-//todo: Make a command prompt version of the distributed scanning pointerscan client, and make it functional in linux as well (real servers)
 
 interface
 
@@ -38,29 +37,9 @@ const open_scanner=wm_user+3;
 
 type
   Tfrmpointerscanner=class;
-  {
-  TPointerscanListener=class(tthread)
-  private
-
-    serverip: string;
-    serverport:word;
-    pointerscannerform: Tfrmpointerscanner;
-
-    procedure DoPointerscan;
-    procedure DoRescan;
-    procedure DoSendResults;
-    procedure DoCommand(command: byte; srecv: sockaddr_in; recvsize: tsocklen; port:word);
-  public
-    executingCommand: boolean;
-    done: boolean;
-    procedure execute; override;
-    constructor create(owner: TfrmPointerscanner; suspended: boolean);
-  end;      }
 
 
-
-
-  TRescanWorker=class(TThread) //todo: move to seperate unit
+  TRescanWorker=class(TThread)
   private
     procedure flushresults;
     function isMatchToValue(p: pointer): boolean;
@@ -91,7 +70,6 @@ type
     endoffsetvalues: array of dword;
 
 
-    //---
     Pointerscanresults: TPointerscanresultReader;
     pointermap: TPointerListHandler;
 
@@ -102,8 +80,8 @@ type
 
     evaluated: qword;
 
-    useluafilter: boolean; //when set to true each pointer will be passed on to the luafilter function
-    luafilter: string; //function name of the luafilter
+    useluafilter: boolean;
+    luafilter: string;
 
     done: boolean;
     procedure execute; override;
@@ -111,7 +89,7 @@ type
   end;
 
 
-  Trescanpointers=class(tthread) //todo: move to seperate unit
+  Trescanpointers=class(tthread)
   private
     rescanworkercount: integer;
     rescanworkers: array of TRescanWorker;
@@ -152,10 +130,10 @@ type
     startOffsetValues: array of dword;
     endoffsetvalues: array of dword;
 
-    novaluecheck: boolean; //when set to true the value and final address are not compared, just check that he final address is in fact readable
-    filterOutAccessible: boolean; //when set to true, final address should be not accessible
-    useluafilter: boolean; //when set to true each pointer will be passed on to the luafilter function
-    luafilter: string; //function name of the luafilter
+    novaluecheck: boolean;
+    filterOutAccessible: boolean;
+    useluafilter: boolean;
+    luafilter: string;
 
     waitforall: boolean;
 
@@ -163,8 +141,6 @@ type
     destructor destroy; override;
   end;
 
-
-  { Tfrmpointerscanner }
 
   Tfrmpointerscanner = class(TForm)
     btnConnect: TButton;
@@ -211,7 +187,7 @@ type
     N2: TMenuItem;
     Open1: TMenuItem;
     Pointerscanner1: TMenuItem;
-    Method3Fastspeedandaveragememoryusage1: TMenuItem;   //I should probably rename this, it's not really, 'average memory usage' anymore...
+    Method3Fastspeedandaveragememoryusage1: TMenuItem;
     N1: TMenuItem;
     miInfoPopup: TPopupMenu;
     pmType: TPopupMenu;
@@ -269,21 +245,17 @@ type
     procedure lvResultsDblClick(Sender: TObject);
     procedure cbTypeChange(Sender: TObject);
   private
-    { Private declarations }
+
     loadedFormPosition: boolean;
     start:tdatetime;
 
     rescan: trescanpointers;
     rescanpointerform: TFrmRescanPointer;
 
-      {
-    distributedworkfolder: string;
-
-    PointerscanListener: TPointerscanListener;    }
 
     infonodes: record
       statistics: record
-        node: TTreenode; //+ statistics
+        node: TTreenode;
         stats: record
           totalTimeScanning: TTreenode;
 
@@ -305,36 +277,36 @@ type
 
 
       localworkers: record
-        node: TTreenode;  // + localworkers
+        node: TTreenode;
         workernodes: array of record
-          node: TTreenode; //threadnr (status)
+          node: TTreenode;
         end;
       end;
 
       network: record
-        node: TTreenode; // + network
+        node: TTreenode;
 
-        parent: TTreenode;   //ip+port or disconnected
+        parent: TTreenode;
         parentnodes: record
           lastUpdateSent: TTreenode;
         end;
 
         connectingto: TTreenode;
         connectingToNodes: array of record
-          data: TTreenode; //ip, port, trusted
+          data: TTreenode;
         end;
         connectedTo: TTreenode;
         connectedToNodes: array of record
-          node: TTreenode; //ip:port (status)
+          node: TTreenode;
           data: record
             disconnectreason: TTreenode;
-            trusted: TTreenode; //trusted: true/false
-            totalthreadcount: TTreenode; //Total threadcount: %d
-            resultsfound: TTreenode; //Total results found: %d
-            pathqueuesize: TTreenode; //Queuesize: %d
-            totalpathquesize: TTreenode; //Total queuesize: %d
-            totalpathsEvaluated: TTreenode; //Total paths evaluated: %d
-            pathspersecond: TTreenode; //Paths per second: %d
+            trusted: TTreenode;
+            totalthreadcount: TTreenode;
+            resultsfound: TTreenode;
+            pathqueuesize: TTreenode;
+            totalpathquesize: TTreenode;
+            totalpathsEvaluated: TTreenode;
+            pathspersecond: TTreenode;
             lastupdate: TTreenode;
           end;
 
@@ -351,21 +323,17 @@ type
     procedure resyncloadedmodulelist;
     procedure OpenPointerfile(filename: widestring);
     procedure stopscan(savestate: boolean);
-    procedure PointerscanDone(sender: TObject; hasError: boolean; errorstring: string); //called by the pointerscan controller thread when done
+    procedure PointerscanDone(sender: TObject; hasError: boolean; errorstring: string);
   public
-    { Public declarations }
+
     Staticscanner: TPointerscanController;
 
     Pointerscanresults: TPointerscanresultReader;
 
-    SkipNextScanSettings: boolean; //set to true if you wish to start the scan with the predefined settings in the pointerscan settings form
-    {
-    procedure JoinPointerscan(host: string='127.0.0.1'; port: word=52737; threadcount: integer=1; scannerpriority:TThreadPriority=tpHigher; UseLoadedPointermap: boolean=false; LoadedPointermapFilename: string='');
-    procedure JoinRescan(server: string; port: dword);  }
-  end;
+    SkipNextScanSettings: boolean;
 
-//var
-//  frmPointerScanner: TfrmPointerScanner;
+
+  end;
 
 
 implementation
@@ -466,19 +434,10 @@ resourcestring
   rsAreYouSureYouWishYouForceADisconnect = 'Are you sure you wish you force a disconnect. The current paths will be lost';
   rsCEInjectedPointerscan = 'CE Injected Pointerscan';
 
-//----------------------- scanner info --------------------------
-//----------------------- staticscanner -------------------------
-
-
 
 {$ifdef benchmarkps}
 
-  //totalpathsevaluated: qword;
 
- {
-var
- starttime: dword;
-  startcount: qword;  }
 {$endif}
 
 
@@ -506,9 +465,7 @@ begin
     freeandnil(rescan);
   end;
 
-  {
-  if (PointerscanListener<>nil) then
-    PointerscanListener.executingCommand:=false; //start listening for new commands   }
+
 end;
 
 procedure Tfrmpointerscanner.PointerscanDone(sender: TObject; hasError: boolean; errorstring: string);
@@ -522,10 +479,10 @@ begin
 
   {$ifdef windows}
   if staticscanner.useHeapData then
-    frmMemoryAllocHandler.memrecCS.leave;  //continue adding new entries
+    frmMemoryAllocHandler.memrecCS.leave;
   {$endif}
 
-  //update the treeview
+
   if staticscanner.haserror then
     messagedlg(rsErrorDuringScan+': '+staticscanner.errorString, mtError, [mbok] , 0);
 
@@ -534,184 +491,13 @@ begin
   if SkipNextScanSettings then close;
 end;
 
-{
-procedure TPointerscanListener.DoPointerscan;
-var cpucount: integer;
-begin
-  //join a pointerscan
-  cpucount:=GetCPUCount;
-  if HasHyperthreading then
-    cpucount:=(cpucount div 2)+1;
-
-  pointerscannerform.JoinPointerscan(serverip, serverport, cpucount);
-
-end;
-
-procedure TPointerscanListener.DoRescan;
-begin
-  pointerscannerform.JoinRescan(serverip, serverport);
-end;
-
-procedure TPointerscanListener.DoSendResults;
-begin
-
-end;
-
-procedure TPointerscanListener.DoCommand(command: byte; srecv: sockaddr_in; recvsize: tsocklen; port:word);
-begin
-  if executingCommand then exit; //already doing something
-
-  executingCommand:=true;
-  serverip:=NetAddrToStr(srecv.sin_addr);
-  serverport:=port;
-
-  case command of
-    0: synchronize(DoPointerscan);
-    1: synchronize(DoRescan);
-    2: synchronize(DoSendResults);
-  end;
-
-end;
-
-procedure TPointerscanListener.execute;
-var
-  s: TSocket;
-  srecv: sockaddr_in;
-  recvsize: tsocklen;
-  cecommand: packed record
-    id: byte; // 0xce
-    operation: byte;
-    port: word;
-    test: word;
-  end;
-  i: integer;
-begin
-  i:=0;
-
-  s:=fpsocket(PF_INET, SOCK_DGRAM, 0);
-  if s>=0 then
-  begin
-    srecv.sin_family:=PF_INET;
-    srecv.sin_addr.s_addr:=htonl(INADDR_ANY);
-    srecv.sin_port:=htons(3297);
-    i:=fpbind(s, @srecv, sizeof(srecv));
-
-    while (i>=0) and (not terminated) do
-    begin
-      ZeroMemory(@srecv, sizeof(srecv));
-      recvsize:=sizeof(srecv);
-
-      i:=fprecvfrom(s, @cecommand, sizeof(cecommand), 0, @srecv, @recvsize);
-      if (i=sizeof(cecommand)) and (cecommand.id=$ce) and (cecommand.test=word((cecommand.id+cecommand.operation+cecommand.port)*599)) then
-        DoCommand(cecommand.operation, srecv, recvsize, cecommand.port);
-    end;
-
-  end;
-
-  CloseSocket(s);
-  done:=true; //todo: Perhaps relaunch ?
-end;
-
-constructor TPointerscanListener.create(owner: Tfrmpointerscanner; suspended: boolean);
-begin
-  self.pointerscannerform:=owner;
-  inherited create(suspended);
-end;
-          }
-
-
-//---------------------------------main--------------------------
-               {
-procedure Tfrmpointerscanner.JoinRescan(server: string; port: dword);
-begin
-  if rescan<>nil then
-    freeandnil(rescan);
-
-  rescan:=trescanpointers.create(true);
-  rescan.ownerform:=self;
-  rescan.progressbar:=progressbar1;
-
-
-  rescan.distributedrescan:=true;
-  rescan.distributedrescanWorker:=true;
-  rescan.distributedserver:=server;
-  rescan.distributedport:=port;
-  rescan.distributedworkfolder:=distributedworkfolder;
-  pnlprogress.visible:=true;
-
-  rescan.start;
-end;
-       }
-       {
-procedure Tfrmpointerscanner.JoinPointerscan(host: string='127.0.0.1'; port: word=52737; threadcount: integer=1; scannerpriority:TThreadPriority=tpHigher; UseLoadedPointermap: boolean=false; LoadedPointermapFilename: string='');
-begin
-
-  new1.click; //setup the gui
-
-  totalpathsevaluated:=0;
-  startcount:=0;
-  starttime:=0;
-
-
-  btnStopScan.enabled:=true;
-  btnStopScan.Caption:=rsStop;
-
-  pgcPScandata.Visible:=false;
-  open1.Enabled:=false;
-  new1.enabled:=false;
-  rescanmemory1.Enabled:=false;
-
-  cbType.Visible:=false;
-  lvResults.Visible:=false;
-
-
-
-  //launch the scanner
-  staticscanner:=TPointerscanController.Create(true);
-
-
-  label5.caption:=rsGeneratingPointermap;
-  pnlProgress.Visible:=true;
-
-
-  staticscanner.distributedScanning:=true;
-  staticscanner.distributedWorker:=true;
-  staticscanner.distributedServer:=host;
-  staticscanner.distributedport:=port;
-  staticscanner.progressbar:=progressbar1;
-  staticscanner.threadcount:=threadcount;
-  staticscanner.scannerpriority:=scannerpriority;
-  staticscanner.UseLoadedPointermap:=UseLoadedPointermap;
-  staticscanner.LoadedPointermapFilename:=LoadedPointermapFilename;
-
-  staticscanner.filename:=IncludeTrailingPathDelimiter(distributedworkfolder);
-  staticscanner.pointerlisthandler:=pointerlisthandler;
-
-  open1.Enabled:=false;
-
-  staticscanner.start;
-
-  pgcPScandata.Visible:=true;
-end;     }
 
 procedure Tfrmpointerscanner.miJoinDistributedScanClick(Sender: TObject);
-{var
-  f: tfrmPointerscanConnectDialog;}
+
 
 begin
-{
-  f:=tfrmPointerscanConnectDialog.create(self);
-  if f.showmodal=mrok then
-  begin
-    if distributedworkfolder='' then
-      miSetWorkFolder.Click;
 
-    if distributedworkfolder='' then exit;
 
-    JoinPointerscan(f.edthost.text, f.port, f.threadcount, f.scannerpriority, f.cbUseLoadedPointermap.checked, f.odLoadPointermap.FileName);
-  end;
-
-  f.free;   }
 end;
 
 procedure Tfrmpointerscanner.miResumeClick(Sender: TObject);
@@ -720,35 +506,7 @@ var
   f: tfrmresumePointerScan;
   filename: string;
 
-{
-maxlevel: dword
-structsize: dword; //sz
-totalpathsevaluated: dword
-compressedptr: byte;  //boolean
-unalligned: byte; //boolen
-noloop: byte; //boolean
-muststartwithbase; byte //boolean
-LimitToMaxOffsetsPerNode: byte //boolean
-onlyOneStaticInPath: byte; //boolean
-instantrescan: byte //boolean (not really needed, but it's a nice padding)
-mustEndWithSpecificOffset: byte; //boolean ( ^ ^ )
-maxoffsetspernode: integer;
-basestart: qword;
-basestop: qword;
 
-
-mustendwithoffsetlistlength: integer
-mustendwithoffsetlist[]: dword*mustendwithoffsetlistlength
-
-
-
-instantrescancount: integer;
-instantrescanentry []: record[] [
-  filenamelength: integer
-  filename: char[filenamelength] //full path
-  address: qword
-]
-}
 var
   threadcount: integer;
 
@@ -763,8 +521,8 @@ var
   muststartwithbase: boolean;
   LimitToMaxOffsetsPerNode:boolean;
   onlyOneStaticInPath:boolean;
-  instantrescan:boolean; //(not really needed, but it's a nice padding)
-  mustEndWithSpecificOffset:boolean;// ( ^ ^ )
+  instantrescan:boolean;
+  mustEndWithSpecificOffset:boolean;
   maxoffsetspernode: integer;
   basestart: qword;
   basestop: qword;
@@ -783,7 +541,7 @@ var
 
 begin
   {$ifdef windows}
-  //show a dialog where the user can pick the number of threads to scan
+
   if (pointerscanresults<>nil) and Pointerscanresults.CanResume then
   begin
     filename:=Pointerscanresults.filename;
@@ -795,12 +553,9 @@ begin
     end;
 
 
-
-
-
     maxlevel:=config.ReadDWord;
     structsize:=config.ReadDWord;
-    totalpathsevaluated:=config.ReadQWord; //IGNORED
+    totalpathsevaluated:=config.ReadQWord;
     compressedptr:=config.ReadByte=1;
     unalligned:=config.ReadByte=1;
     staticonly:=config.ReadByte=1;
@@ -845,9 +600,6 @@ begin
         instantrescanentries[i].filename:=f.instantrescanfiles[i];
 
 
-      //new1.click;
-
-      //default scan
       staticscanner:=TPointerscanController.Create(true);
 
       btnStopScan.enabled:=true;
@@ -903,7 +655,6 @@ begin
           staticscanner.instantrescanfiles[i].plist:=nil;
 
 
-          //create a new progressbar to show how long it'll take
           pb:=TProgressBar.Create(self);
           pb.parent:=pnlProgressBar;
           pb.position:=0;
@@ -988,14 +739,14 @@ begin
   if frmpointerscannersettings=nil then
     frmpointerscannersettings:=tfrmpointerscannersettings.create(application);
 
-  if frmpointerscannersettings.Visible then exit; //already open, so no need to make again
+  if frmpointerscannersettings.Visible then exit;
 
 
   if SkipNextScanSettingsWasTrue or (frmpointerscannersettings.Showmodal=mrok) then
   begin
     new1.click;
 
-    if frmpointerscannersettings.rbGeneratePointermap.checked then //show a .scandata dialog instad of a .ptr
+    if frmpointerscannersettings.rbGeneratePointermap.checked then
     begin
       if not savedialog2.execute then
       begin
@@ -1011,8 +762,6 @@ begin
     end;
 
 
-
-        
     btnStopScan.enabled:=true;
     btnStopScan.Caption:=rsStop;
 
@@ -1025,14 +774,6 @@ begin
     lvResults.Visible:=false;
 
 
-
-
-    //initialize array's
-
-
-
-
-    //default scan
     staticscanner:=TPointerscanController.Create(true);
 
 
@@ -1045,8 +786,6 @@ begin
       staticscanner.allowIncomingChildren:=frmpointerscannersettings.cbAllowRuntimeWorkers.Checked;
       staticscanner.listenport:=frmpointerscannersettings.distributedport;
       staticscanner.childpassword:=frmpointerscannersettings.edtDistributedPassword.text;
-
-
 
 
       staticscanner.initializer:=true;
@@ -1143,7 +882,6 @@ begin
             staticscanner.instantrescanfiles[length(staticscanner.instantrescanfiles)-1].plist:=nil;
 
 
-            //create a new progressbar to show how long it'll take
             pb:=TProgressBar.Create(self);
             pb.parent:=pnlProgressBar;
             pb.position:=0;
@@ -1176,7 +914,7 @@ begin
         end;
 
         if length(staticscanner.instantrescanfiles)=0 then
-          staticscanner.instantrescan:=false; //no rescan at all
+          staticscanner.instantrescan:=false;
       end
       else
         pnlProgress.ClientHeight:=ProgressBar1.Top+progressbar1.height+1;
@@ -1190,14 +928,14 @@ begin
 
        {$ifdef windows}
       if staticscanner.useHeapData then
-        frmMemoryAllocHandler.memrecCS.enter; //stop adding entries to the list
+        frmMemoryAllocHandler.memrecCS.enter;
        {$endif}
 
-      //check if the user choose to scan for addresses or for values
+
       staticscanner.findValueInsteadOfAddress:=frmpointerscannersettings.rbFindValue.checked;
       if staticscanner.findValueInsteadOfAddress then
       begin
-        //if values, check what type of value
+
         floataccuracy:=pos(FloatSettings.DecimalSeparator,frmpointerscannersettings.cbAddress.Text);
         if floataccuracy>0 then
           floataccuracy:=length(frmpointerscannersettings.cbAddress.Text)-floataccuracy;
@@ -1223,7 +961,7 @@ begin
             staticscanner.valuetype:=vtDouble;
             val(frmpointerscannersettings.cbAddress.Text, staticscanner.valuescandouble, i);
             if i>0 then raise exception.Create(Format(rsIsNotAValidDoubleValue, [frmpointerscannersettings.cbAddress.Text]));
-            staticscanner.valuescandoubleMax:=staticscanner.valuescandouble+(1/(power(10,floataccuracy)));            
+            staticscanner.valuescandoubleMax:=staticscanner.valuescandouble+(1/(power(10,floataccuracy)));
           end;
         end;
       end;
@@ -1309,7 +1047,7 @@ end;
 procedure Tfrmpointerscanner.miForceDisconnectClick(Sender: TObject);
 var childid: integer;
 begin
-  //disconnect this one
+
 
   if MessageDlg(rsAreYouSureYouWishYouForceADisconnect, mtWarning, [mbyes, mbno], 0, mbNo)<>mryes then exit;
 
@@ -1359,7 +1097,6 @@ begin
     if InputQuery(rsPSExportToDatabase,rsPSGiveaNameForTheseResults, name)=false then exit;
 
 
-
     SQLite3.DatabaseName:=filename;
     sqlite3.Connected:=true;
 
@@ -1369,7 +1106,7 @@ begin
       tablenames:=tstringlist.create;
       sqlite3.GetTableNames(tablenames, false);
 
-      //build the tables if necesary
+
       if tablenames.IndexOf('pointerfiles')=-1 then
       begin
         sqlite3.ExecuteDirect('CREATE TABLE pointerfiles ('+
@@ -1401,7 +1138,6 @@ begin
       end;
 
 
-
       if tablenames.IndexOf('modules')=-1 then
       begin
         sqlite3.ExecuteDirect('create table modules(ptrid integer not null, moduleid integer not null, name char(256) not null, primary key (ptrid, moduleid) );');
@@ -1427,7 +1163,7 @@ begin
       end
       else
       begin
-        //might need an update
+
         fieldnames:=tstringlist.create;
         sqlite3.GetFieldNames('results', fieldnames);
 
@@ -1443,7 +1179,6 @@ begin
       SQLQuery.SQL.Text:='Select ptrid from pointerfiles where name="'+name+'"';
       SQLQuery.Active:=true;
 
-      //SQLQuery.Params;
 
       if SQLQuery.RecordCount>0 then
       begin
@@ -1464,8 +1199,6 @@ begin
       SQLQuery.Active:=false;
 
 
-
-      //and now fill it
       cursor:=crHourGlass;
 
 
@@ -1479,7 +1212,6 @@ begin
       pnlProgress.visible:=true;
 
       Update;
-
 
 
       maxlevel:=inttostr(pointerscanresults.offsetCount);
@@ -1528,7 +1260,7 @@ begin
       resultidcolumnsave:=true;
       if messagedlg(rsPSExportToDatabaseBiggerSizeOrNot_resultid, mtConfirmation, [mbyes, mbno], 0) = mrno then resultidcolumnsave:=false;
 
-      //for j:=0 to Pointerscanresults.count-1 do
+
       j:=0;
       while j<=Pointerscanresults.count-1 do
       begin
@@ -1544,7 +1276,7 @@ begin
 
         if resultidcolumnsave then
           s:='INSERT INTO results(ptrid, resultid, offsetcount, moduleid, moduleoffset'+offsetlist+') values ('+ptrid+','+inttostr(j)+','+inttostr(p.offsetcount)+','+inttostr(p.modulenr)+','+inttostr(p.moduleoffset)+offsetvalues+')'
-        else 
+        else
           s:='INSERT INTO results(ptrid, offsetcount, moduleid, moduleoffset'+offsetlist+') values ('+ptrid+','+inttostr(p.offsetcount)+','+inttostr(p.modulenr)+','+inttostr(p.moduleoffset)+offsetvalues+')';
 
         sqlite3.ExecuteDirect(s);
@@ -1561,7 +1293,6 @@ begin
 
       SQLTransaction.Commit;
       SQLTransaction.Active:=false;
-
 
 
     finally
@@ -1669,7 +1400,7 @@ begin
       if (SQLQuery.RecordCount=0) or (SQLQuery.RecordCount>1) then
         raise exception.create(rsPSInvalidDatabase);
 
-      query2:=TSQLQuery.Create(self);  //extra query
+      query2:=TSQLQuery.Create(self);
       query2.DataBase:=SQLite3;
 
 
@@ -1679,8 +1410,6 @@ begin
 
       ptrid:=SQLQuery.FieldByName('ptrid').text;
 
-
-      //save the modulelist
 
       try
 
@@ -1699,7 +1428,7 @@ begin
           if query2.FieldByName('moduleid').AsInteger=i then
           begin
             name:=query2.FieldByName('name').AsString;
-            //OutputDebugString(pchar(name));
+
 
             ptrfile.WriteAnsiString(name);
             ptrfile.WriteQWord(0);
@@ -1708,7 +1437,7 @@ begin
           end
           else
           begin
-            //this one seems to be missing
+
             ptrfile.WriteAnsiString('Bogus');
             ptrfile.WriteQword(0);
           end;
@@ -1802,9 +1531,7 @@ begin
     compressedEntry:=nil;
     resultptrfile:=nil;
 
-{      totalcount: qword;
-  importedcount: qword;
-  }
+
     importedcount:=0;
 
     sqlquery.sql.text:='select count(*) as count from results where ptrid='+ptrid;
@@ -1838,7 +1565,7 @@ begin
         compressedEntrySize:=MaxBitCountModuleOffset+MaxBitCountModuleIndex+MaxBitCountLevel+MaxBitCountOffset*(maxlevel-mustendwithoffsetlistlength);
         compressedEntrySize:=(compressedEntrySize+7) div 8;
 
-        getmem(compressedEntry, compressedEntrySize+4); //+4 so there's some space for overhead (writing using a dword pointer to the last byte)
+        getmem(compressedEntry, compressedEntrySize+4);
 
 
         MaskModuleIndex:=0;
@@ -1861,30 +1588,28 @@ begin
         if compressed then
         begin
           ;
-          //-------------------------------------------
+
           bit:=0;
 
           pqword(compressedEntry)^:=sqlquery.FieldByName('moduleoffset').AsLargeInt;
           bit:=bit+MaxBitCountModuleOffset;
 
-          bd8:=bit shr 3; //bit div 8;
+          bd8:=bit shr 3;
           pdword(@compressedEntry[bd8])^:=sqlquery.FieldByName('moduleid').AsInteger;
           bit:=bit+MaxBitCountModuleIndex;
 
 
-          bd8:=bit shr 3; //bit div 8;
-          bm8:=bit and $7; //bit mod 8;
+          bd8:=bit shr 3;
+          bm8:=bit and $7;
 
           pdword(@compressedEntry[bd8])^:=pdword(@compressedEntry[bd8])^ and (not (MaskLevel shl bm8)) or ((sqlquery.FieldByName('offsetcount').AsInteger-mustendwithoffsetlistlength) shl bm8);
-          bit:=bit+MaxBitCountLevel;    //next section
+          bit:=bit+MaxBitCountLevel;
 
 
-
-          //compress the offsets
           for i:=1 to sqlquery.FieldByName('offsetcount').AsInteger-mustendwithoffsetlistlength do
           begin
-            bd8:=bit shr 3; //bit div 8;
-            bm8:=bit and $7; //bit mod 8;
+            bd8:=bit shr 3;
+            bm8:=bit and $7;
 
             if alligned then
               pdword(@compressedEntry[bd8])^:=pdword(@compressedEntry[bd8])^ and (not (MaskOffset shl bm8)) or ((sqlquery.FieldByName('offset'+inttostr(i)).AsInteger shr 2) shl bm8)
@@ -1895,7 +1620,7 @@ begin
           end;
 
           resultptrfile.WriteBuffer(compressedEntry^, compressedEntrySize);
-          //-------------------------------------------
+
         end
         else
         begin
@@ -1905,7 +1630,7 @@ begin
           for i:=1 to maxlevel do
             resultptrfile.WriteDWord(sqlquery.FieldByName('offset'+inttostr(i)).AsInteger);
         end;
-        //SQLQuery.FieldByName('');
+
         SQLQuery.next;
         inc(importedcount);
 
@@ -1952,7 +1677,6 @@ begin
     lvResults.Visible:=false;
 
 
-    //create a new pointerscanner that acts as a node
     staticscanner:=TPointerscanController.create(true);
 
     staticscanner.OnStartScan:=PointerscanStart;
@@ -2006,14 +1730,10 @@ begin
 end;
 
 
-
 procedure Tfrmpointerscanner.miSetWorkFolderClick(Sender: TObject);
 begin
 
 end;
-
-
-
 
 
 procedure Tfrmpointerscanner.FormDestroy(Sender: TObject);
@@ -2096,10 +1816,10 @@ end;
 procedure Tfrmpointerscanner.cbTypeDropDown(Sender: TObject);
 var i: integer;
 begin
-  //fill in custom types
+
   while cbtype.Items.Count>8 do
   begin
-    cbtype.Items.Delete(8); //delete the ones in the list
+    cbtype.Items.Delete(8);
   end;
 
   for i:=0 to customtypes.Count-1 do
@@ -2154,8 +1874,8 @@ begin
 
   {$ifdef windows}
   c:=column.index;
-  if c=lvResults.ColumnCount-1 then exit; //raise exception.create('The result/value list is unsortable');
-  if Pointerscanresults.count<=1 then exit; //don't even bother
+  if c=lvResults.ColumnCount-1 then exit;
+  if Pointerscanresults.count<=1 then exit;
 
 
   frmSortPointerlist:=TfrmSortPointerlist.Create(self);
@@ -2166,11 +1886,11 @@ begin
 
   if frmSortPointerlist.dowork(column.index, oldname , tempname, tempfilelist) then
   begin
-    //sorting done
+
 
     new1.Click;
 
-    //delete the old pointerfiles
+
     for i:=0 to oldlist.Count-1 do
     begin
       s:=oldlist[i];
@@ -2248,7 +1968,7 @@ begin
   end;
 
   try
-    //collect data and then update the treeview
+
     zeromemory(@statistics, sizeof(statistics));
 
     statistics.totalTimeScanning:=0;
@@ -2267,16 +1987,16 @@ begin
 
       if statistics.totalTimeScanning>0 then
       begin
-        statistics.totalpathspersecond:=(statistics.totalPathsEvaluated / statistics.totalTimeScanning)*1000; //paths / second
-        statistics.localPathsPersecond:=(statistics.localPathsEvaluated / statistics.totalTimeScanning)*1000; //paths / second
+        statistics.totalpathspersecond:=(statistics.totalPathsEvaluated / statistics.totalTimeScanning)*1000;
+        statistics.localPathsPersecond:=(statistics.localPathsEvaluated / statistics.totalTimeScanning)*1000;
       end;
 
       statistics.pointersinmap:=staticscanner.getPointerlistHandlerCount;
       statistics.pathqueuesize:=staticscanner.pathqueuelength;
       statistics.pathqueueoverflow:=length(staticscanner.overflowqueue);
       statistics.resultsfound:=staticscanner.getTotalResultsFound;
-      statistics.timeSpentWriting:=ceil((staticscanner.getTotalTimeWriting / 1000) / staticscanner.threadcount); //time spend writing in seconds
-      statistics.percentageTimeSpentWriting:=(statistics.timeSpentWriting / (statistics.totalTimeScanning / 1000)) * 100; //time spend writing in seconds / total time div
+      statistics.timeSpentWriting:=ceil((staticscanner.getTotalTimeWriting / 1000) / staticscanner.threadcount);
+      statistics.percentageTimeSpentWriting:=(statistics.timeSpentWriting / (statistics.totalTimeScanning / 1000)) * 100;
 
       staticscanner.getMinAndMaxPath(statistics.minpath, statistics.maxpath);
       statistics.minpaths:='';
@@ -2305,13 +2025,13 @@ begin
       sl.free;
     end;
 
-    //setup the basics if it hasn't been setup yet
+
     with infonodes.statistics.stats do
     begin
 
       if infonodes.statistics.node=nil then
       begin
-        //create the statistics node and the childnodes
+
         infonodes.statistics.node:=tvInfo.Items.Add(nil, rsPSStatistics);
 
         pointersInMap:=tvInfo.Items.AddChild(infonodes.statistics.node,'');
@@ -2332,8 +2052,6 @@ begin
         minpath:=tvInfo.Items.AddChild(infonodes.statistics.node,'');
 
 
-        //maxpath:=tvInfo.Items.AddChild(infonodes.statistics.node,'');
-
         infonodes.statistics.node.Expand(true);
       end;
 
@@ -2346,15 +2064,11 @@ begin
       totalPathsPerSecond.Text:=format(rsPSTotalPathsSeconds, [statistics.totalpathspersecond]);
 
 
-
-
       pathQueue.Text:=rsPSStaticQueueSize+inttostr(statistics.pathqueuesize)+rsPSDynamicqueuSize+inttostr(statistics.pathqueueoverflow);
       resultsFound.Text:=rsPSResultsFound+inttostr(statistics.resultsfound);
       timeSpentWriting.Text:=rsPSTimeSpentWriting+inttostr(statistics.timeSpentWriting)+format(' (%.2f %%)', [statistics.percentageTimeSpentWriting]) ;
 
       minpath.text:=rsPSLowestKnownPath+statistics.minpaths;
-     // maxpath.text:='Highest known path:'+statistics.maxpaths;
-
 
 
       totalPathsEvaluated.visible:=statistics.shownetwork;
@@ -2365,7 +2079,7 @@ begin
     if infonodes.localworkers.node=nil then
       infonodes.localworkers.node:=tvInfo.Items.Add(nil, rsPSThreads);
 
-    for i:=length(infonodes.localworkers.workernodes)-1 downto length(scanners) do //delete the nodes that are too many
+    for i:=length(infonodes.localworkers.workernodes)-1 downto length(scanners) do
       if infonodes.localworkers.workernodes[i].node<>nil then
         infonodes.localworkers.workernodes[i].node.free;
 
@@ -2384,7 +2098,7 @@ begin
 
       if staticscanner.hasNetworkResponsibility then
       begin
-        //display network info
+
         if infonodes.network.node=nil then
           infonodes.network.node:=tvInfo.Items.Add(nil,rsPSNetwork);
 
@@ -2394,16 +2108,14 @@ begin
             infonodes.network.connectingToNodes[i].data.Free;
 
         setlength(infonodes.network.connectingToNodes, length(connectinglist));
-        //connecting to:
+
         if infonodes.network.connectingto=nil then
           infonodes.network.connectingto:=tvInfo.Items.AddChild(infonodes.network.node,rsPSConnectingTo);
 
 
-
-
         for i:=0 to length(connectinglist)-1 do
         begin
-          if infonodes.network.connectingToNodes[i].data=nil then //create a new one
+          if infonodes.network.connectingToNodes[i].data=nil then
             infonodes.network.connectingToNodes[i].data:=tvinfo.Items.AddChild(infonodes.network.connectingto,'');
 
           s:=connectinglist[i].ip+':'+inttostr(connectinglist[i].port);
@@ -2421,8 +2133,6 @@ begin
 
         setlength(infonodes.network.connectedToNodes, length(connectionlist));
 
-
-        //connected to:
 
         if Staticscanner.initializer=false then
         begin
@@ -2448,18 +2158,16 @@ begin
             end;
 
 
-
-
           end
           else
           begin
-            //mark that it has no parent (yet/anymore)
+
             if parentdata.waitingforreconnect then
               infonodes.network.parent.Text:=rsPSParentDisconnectedWaitingForReconnect
             else
               infonodes.network.parent.Text:=rsPSParentNone;
 
-            //if there are nodes, delete them
+
             if infonodes.network.parentnodes.lastUpdateSent<>nil then
               freeandnil(infonodes.network.parentnodes.lastUpdateSent);
           end;
@@ -2470,7 +2178,7 @@ begin
 
         for i:=0 to length(connectionlist)-1 do
         begin
-          if infonodes.network.connectedToNodes[i].node=nil then //create it
+          if infonodes.network.connectedToNodes[i].node=nil then
           begin
             infonodes.network.connectedToNodes[i].node:=tvInfo.Items.AddChild(infonodes.network.connectedTo, s);
             tn:=infonodes.network.connectedToNodes[i].node;
@@ -2485,7 +2193,7 @@ begin
               totalpathquesize:=tvInfo.Items.AddChild(tn, '');
               totalpathsEvaluated:=tvInfo.Items.AddChild(tn, '');
               lastUpdate:=tvInfo.Items.AddChild(tn, '');
-             // pathspersecond:=tvInfo.Items.AddChild(tn, '');
+
             end;
           end;
 
@@ -2524,7 +2232,7 @@ begin
             totalpathquesize.text:=rsPSTotalQueuesize+inttostr(connectionlist[i].totalpathqueuesize);
             totalpathsEvaluated.text:=rsPSPathsEvaluated+inttostr(connectionlist[i].pathsevaluated);
             lastupdate.text:=rsPSLastUpdate+inttostr((GetTickCount64-connectionlist[i].lastUpdateReceived) div 1000);
-            //pathspersecond.text:='Paths/second: '+inttostr(connectionlist[i].pathspersecond);
+
           end;
         end;
 
@@ -2535,7 +2243,7 @@ begin
     end;
 
   except
-   // showmessage('exception happened');
+
     on e:exception do
     begin
       OutputDebugString(rsPSPscanguiUpdateTimerError+e.message);
@@ -2582,15 +2290,13 @@ begin
   col_pointsto.AutoSize:=true;
 
 
-
-
   panel1.Caption:=rsPointercount+':'+inttostr(Pointerscanresults.count);
 
 
   if (Pointerscanresults.count>1000000) then
   begin
     lvResults.Items.Count:=1000000;
-   // showmessage(rsOnlyTheFirst1000000EntriesWillBeDisplayed);
+
   end
   else
     lvResults.Items.Count:=Pointerscanresults.count;
@@ -2677,14 +2383,14 @@ begin
 
     if useluafilter then
     begin
-      //create a new lua thread
+
       L:=GetLuaState;
 
       lua_getglobal(L, pchar(luafilter));
       lfun:=lua_gettop(L);
 
-      //create a table for the offset
-      lua_createtable(L, Pointerscanresults.offsetCount+1,0);   //+1 for a nil
+
+      lua_createtable(L, Pointerscanresults.offsetCount+1,0);
       ltable:=lua_gettop(L);
     end;
 
@@ -2694,7 +2400,6 @@ begin
     address:=0;
     address2:=0;
     pointersize:=processhandler.pointersize;
-
 
 
     getmem(tempvalue,valuesize);
@@ -2728,23 +2433,19 @@ begin
             address:=pointermap.getAddressFromModuleIndexPlusOffset(p.modulenr,p.moduleoffset);
 
 
-
-
-
           if address>0 then
           begin
             inc(address, offsetBase);
             baseaddress:=address;
 
-            //if the base must be in a range then check if the base address is in the given range
+
             if (not mustbeinrange) or (inrangex(address, baseStart, baseEnd)) then
             begin
-              //don't care or in range.
 
-              //check if start offet values are given
+
               if length(startOffsetValues)>0 then
               begin
-                //check the offsets
+
                 for i:=0 to length(startOffsetValues)-1 do
                   if p.offsets[p.offsetcount-1-i]<>startOffsetValues[i] then
                   begin
@@ -2771,7 +2472,7 @@ begin
 
               if valid then
               begin
-                //evaluate the pointer to address
+
                 if pointermap=nil then
                 begin
                   for i:=p.offsetcount-1 downto 0 do
@@ -2781,13 +2482,13 @@ begin
                     if (pi.data<>nil) then
                     begin
                       tempaddress:=0;
-                      j:=address and $fff; //offset into the page
-                      k:=min(pointersize, 4096-j); //bytes to read from this page
+                      j:=address and $fff;
+                      k:=min(pointersize, 4096-j);
 
 
                       if (k<pointersize) then
                       begin
-                        //more bytes are needed
+
                         copymemory(@tempaddress, @pi.data[j], k);
 
                         pi:=rescanhelper.FindPage((address shr 12)+1);
@@ -2818,7 +2519,6 @@ begin
                 end
                 else
                 begin
-                  //use pointermap
 
 
                   for i:=p.offsetcount-1 downto 0 do
@@ -2834,28 +2534,22 @@ begin
                 end;
               end;
 
-              //mgr.inz.Player patch:
-              //if everything until "evaluate the pointer to address" was fine
-              //and user wants all valid (false positive valid) pointers to be removed
-              //(so, wants to keep with final address not evaluated), invert valid status.
-              //Also, do not check final address readability and do not compare address/value.
 
               if filterOutAccessible and rangeAndStartOffsetsEndOffsets_Valid then
                 valid:=not valid;
 
 
-
               if (not filterOutAccessible) and valid then
               begin
-                if pointermap=nil then //if no pointermap is used, check the value or at least if it's readable
+                if pointermap=nil then
                 begin
                   if novaluecheck or forvalue then
                   begin
-                    //evaluate the address (address must be accessible)
+
                     if rescanhelper.ispointer(address) then
                     begin
 
-                      if novaluecheck=false then //check if the value is correct
+                      if novaluecheck=false then
                       begin
 
                         value:=nil;
@@ -2882,13 +2576,13 @@ begin
                         value:=tempvalue;
 
                         if (not valid) or (value=nil) or (not isMatchToValue(value)) then
-                          valid:=false; //invalid value
+                          valid:=false;
                       end;
-                    end else valid:=false; //unreadable address
+                    end else valid:=false;
                   end
                   else
                   begin
-                    //check if the address matches
+
                     if address<>PointerAddressToFind then
                       valid:=false;
                   end;
@@ -2897,31 +2591,31 @@ begin
 
               if valid and useluafilter then
               begin
-                //check the lua function
-                //first set the offsets
+
+
                 for i:=0 to p.offsetcount-1 do
                 begin
                   lua_pushinteger(L, p.offsets[i]);
                   lua_rawseti(L, ltable, i+1);
                 end;
 
-                //end the table with a nil marker
+
                 lua_pushnil(L);
                 lua_rawseti(L, ltable, p.offsetcount+1);
 
-                //setup the function call
-                lua_pushvalue(L, lfun);           //function
-                lua_pushinteger(L, baseaddress);  //base
-                lua_pushvalue(L, ltable);         //offsets
-                lua_pushinteger(L, address);      //address
-                lua_call(L, 3,1);                 //call and don't expect any errors
+
+                lua_pushvalue(L, lfun);
+                lua_pushinteger(L, baseaddress);
+                lua_pushvalue(L, ltable);
+                lua_pushinteger(L, address);
+                lua_call(L, 3,1);
                 valid:=lua_toboolean(L, -1);
                 lua_pop(L, 1);
               end;
 
               if valid then
               begin
-                //checks passed, it's valid
+
                 if pointerscanresults.compressedptr then
                   p:=pointerscanresults.LastRawPointer;
 
@@ -2931,7 +2625,7 @@ begin
               end;
 
 
-            end; //must be in range and it wasn't in the range
+            end;
           end;
         end;
 
@@ -2967,14 +2661,11 @@ begin
 
 end;
 
-//------RescanPointers-------
-
 
 procedure TRescanpointers.closeOldFile;
 begin
   ownerform.New1Click(ownerform.new1);
 end;
-
 
 
 procedure TRescanpointers.execute;
@@ -2992,7 +2683,6 @@ var
   result: tfilestream;
 
 
-  //rpmcontainer: TReadProcessMemoryContainer;
   temp: dword;
 
 
@@ -3051,15 +2741,11 @@ begin
   end;
 
 
-
-
-  //fill the modulelist with baseaddresses
   try
-    //the modulelist now holds the baseaddresses (0 if otherwise)
+
     TotalPointersToEvaluate:=pointerscanresults.count;
 
 
-    //spawn all threads
     rescanworkercount:=GetCPUCount;
     if HasHyperthreading then rescanworkercount:=ceil((rescanworkercount / 2)+(rescanworkercount / 4));
 
@@ -3094,7 +2780,7 @@ begin
       rescanworkers[i].startEntry:=blocksize*i;
       rescanworkers[i].entriestocheck:=blocksize;
       if i=rescanworkercount-1 then
-        rescanworkers[i].entriestocheck:=TotalPointersToEvaluate-rescanworkers[i].startEntry; //to the end
+        rescanworkers[i].entriestocheck:=TotalPointersToEvaluate-rescanworkers[i].startEntry;
 
 
       rescanworkers[i].mustbeinrange:=mustbeinrange;
@@ -3119,11 +2805,10 @@ begin
     end;
 
 
-
     {$ifdef windows}
-    while WaitForMultipleObjects(rescanworkercount, @threadhandles[0], true, 250) = WAIT_TIMEOUT do      //wait
+    while WaitForMultipleObjects(rescanworkercount, @threadhandles[0], true, 250) = WAIT_TIMEOUT do
     begin
-      //query all threads the number of pointers they have evaluated
+
       PointersEvaluated:=0;
       for i:=0 to rescanworkercount-1 do
         inc(PointersEvaluated,rescanworkers[i].evaluated);
@@ -3148,13 +2833,10 @@ begin
 
     {$endif}
 
-    //no timeout, so finished or crashed
 
-
-    //destroy workers
     for i:=0 to rescanworkercount-1 do
     begin
-      rescanworkers[i].WaitFor; //just to be sure
+      rescanworkers[i].WaitFor;
 
       if rescanworkers[i].Pointerscanresults<>nil then
         freeandnil(rescanworkers[i].Pointerscanresults);
@@ -3174,7 +2856,7 @@ begin
       oldptr.free;
     end;
 
-    //delete the old files of the destination filename that could conflict
+
     oldfiles:=tstringlist.create;
     try
       findAllResultFilesForThisPtr(filename, oldfiles);
@@ -3185,11 +2867,9 @@ begin
     end;
 
 
-
-    //rename the newresults to results
     for i:=0 to rescanworkercount-1 do
     begin
-      DeleteFile(filename+'.results.'+inttostr(i));  //just to be sure (oldfiles should have cleaned this up)
+      DeleteFile(filename+'.results.'+inttostr(i));
       RenameFile(filename+'.newresults.'+inttostr(i), filename+'.results.'+inttostr(i));
     end;
 
@@ -3221,21 +2901,11 @@ begin
 end;
 
 
-
 procedure Tfrmpointerscanner.miJoinDistributedRescanClick(Sender: TObject);
-//var f: tfrmPointerrescanConnectDialog;
+
 begin
- { f:=tfrmPointerrescanConnectDialog.create(self);
-  if f.showmodal=mrok then
-  begin
-    //create a rescanpointers object
-    if distributedworkfolder='' then
-      miSetWorkFolder.Click;
 
-    if distributedworkfolder='' then exit;
 
-    JoinRescan(f.edtHost.text, f.port);
-  end;    }
 end;
 
 procedure Tfrmpointerscanner.Rescanmemory1Click(Sender: TObject);
@@ -3316,11 +2986,10 @@ begin
 
           if cbRepeat.Checked then
           begin
-            //show the stop rescan repeat button
+
             btnStopRescanLoop.Visible:=true;
             btnStopRescanLoop.BringToFront;
           end;
-
 
 
           rescan.filename:=utf8toansi(savedialog1.filename);
@@ -3343,7 +3012,7 @@ begin
               rescan.startOffsetValues[i]:=startOffsetValues[i];
           end
           else
-            setlength(rescan.startOffsetValues,0); //shouldn't be necessary, but just in case
+            setlength(rescan.startOffsetValues,0);
 
 
           if cbMustEndWithSpecificOffsets.checked then
@@ -3359,7 +3028,6 @@ begin
             rescan.overwrite:=true;
 
 
-
           Rescanmemory1.Enabled:=false;
           new1.Enabled:=false;
 
@@ -3371,7 +3039,6 @@ begin
                 address:=StrToQWordEx('$'+edtAddress.Text);
 
 
-              //rescan the pointerlist
               except
                 raise exception.create(rsPSFindByAddressPart1+edtaddress.text+rsPSFindByAddressPart2);
               end;
@@ -3383,7 +3050,7 @@ begin
             else
             begin
 
-              //if values, check what type of value
+
               floataccuracy:=pos(FloatSettings.DecimalSeparator,edtAddress.Text);
               if floataccuracy>0 then
                 floataccuracy:=length(edtAddress.Text)-floataccuracy;
@@ -3423,25 +3090,10 @@ begin
           rescan.useLuaFilter:=cbLuaFilter.checked;
           rescan.LuaFilter:=edtRescanFunction.text;
 
-          {
-          if (Pointerscanresults.externalScanners>0) and (cbDistributedRescan.checked) then
-          begin
-            rescan.distributedport:=distributedport;
-            rescan.distributedrescan:=true;
-            rescan.distributedrescanWorker:=false;
-
-            rescan.broadcastThisScanner:=cbDistributedRescan.Checked;
-            rescan.potentialWorkerList:=resolvediplist;
-
-            rescan.waitforall:=cbWaitForAll.checked;
-          end;        }
-
 
           rescan.originalptrfile:=Pointerscanresults.filename;
 
           rescan.offsetBase:=offset;
-
-
 
 
           rescan.start;
@@ -3470,21 +3122,16 @@ end;
 procedure tfrmpointerscanner.rescandone(var message: tmessage);
 
 
-{
-The rescan is done. rescan.oldpointerlist (the current pointerlist) can be deleted
-and the new pointerlist becomes the current pointerlist
-}
 begin
   doneui;
 
   if rescan<>nil then
     freeandnil(rescan);
-    
 
 
   if (rescanpointerform<>nil) and rescanpointerform.cbRepeat.checked then
   begin
-    //repeat
+
     Rescanmemory1.Click;
   end
   else
@@ -3552,7 +3199,7 @@ begin
       if not (staticscanner.useheapdata or staticscanner.findValueInsteadOfAddress) then
         c:=MessageDlg(rsPSDoYouWishToResumeTheCurrentPointerscanAtaLaterTime, mtInformation,[mbyes, mbno, mbCancel], 0)
       else
-        c:=mrno; //you can't resume scans that do a valuescan or use heapdata
+        c:=mrno;
     end;
 
     case c of
@@ -3574,7 +3221,7 @@ begin
 
   new1.Click;
 
-  action:=cafree; //on close free itself
+  action:=cafree;
 end;
 
 procedure Tfrmpointerscanner.openscanner(var message: tmessage);
@@ -3598,7 +3245,7 @@ begin
   if staticscanner<>nil then
     freeandnil(staticscanner);
 
- 
+
   pnlData.Visible:=false;
   panel1.Caption:='';
   open1.Enabled:=true;
@@ -3625,7 +3272,6 @@ begin
 
   caption:=rsPointerScan;
 end;
-
 
 
 procedure Tfrmpointerscanner.FormCreate(Sender: TObject);
@@ -3691,11 +3337,9 @@ var
   p: PPointerscanResult;
   i: integer;
   s: string;
-  check: boolean; 
-{  doublevalue: double;
-  bytevalue: byte absolute doublevalue;
-  dwordvalue: dword absolute doublevalue; //make sure of the same memory
-  floatvalue: single absolute doublevalue;}
+  check: boolean;
+
+
   x: ptruint;
 
   address: ptrUint;
@@ -3709,7 +3353,7 @@ begin
   begin
 
     p:=Pointerscanresults.getPointer(item.index, address);
-    if p<>nil then //just to be safe
+    if p<>nil then
     begin
       if p.modulenr=-1 then
         item.Caption:=inttohex(p.moduleoffset,8)
@@ -3755,28 +3399,6 @@ begin
 
         s:=inttohex(address,8) + ' = ' + readAndParseAddress(address, vartype, ct,miHexadecimal.checked, miSigned.checked, 128);
 
-       {
-
-        if cbType.ItemIndex<>-1 then
-        begin
-          s:=s+' = ';
-
-          case cbType.ItemIndex of
-
-          end;
-          if cbType.ItemIndex in [3,8] then
-            check:=readprocessmemory(processhandle, pointer(address),@doublevalue,8,x) else
-            check:=readprocessmemory(processhandle, pointer(address),@doublevalue,4,x);
-
-          if check then
-          begin
-            case cbType.ItemIndex of
-              0: s:=s+inttostr(dwordvalue);
-              1: s:=s+floattostr(floatvalue);
-              2: s:=s+floattostr(doublevalue);
-            end;
-          end else s:=s+'??';
-        end;      }
 
         item.SubItems.Add(s);
 
@@ -3868,5 +3490,4 @@ initialization
   {$i pointerscannerfrm.lrs}
 
 end.
-
 

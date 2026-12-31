@@ -1,6 +1,5 @@
 unit LuaPipeServer;
 
-//pipe server class specifically made for lua. Only 1 client and 1 server connection at a time
 
 {$mode delphi}
 
@@ -54,18 +53,6 @@ begin
   a.nLength:=sizeof(a);
   a.bInheritHandle:=TRUE;
   ConvertStringSecurityDescriptorToSecurityDescriptor('D:(D;;FA;;;NU)(A;;0x12019f;;;WD)(A;;0x12019f;;;CO)', SDDL_REVISION_1, a.lpSecurityDescriptor, nil);
-
-  //AllocateAndInitializeSid();
-  {
-  LPCWSTR LOW_INTEGRITY_SDDL_SACL_W = L"S:(ML;;NW;;;LW)"
-  ;
-  PSECURITY_DESCRIPTOR securitydescriptor;
-  ConvertStringSecurityDescriptorToSecurityDescriptorW(LOW_INTEGRITY_SDDL_SACL_W,SDDL_REVISION_1,&securitydescriptor,NULL);
-  sa.nLength = sizeof
-  (SECURITY_ATTRIBUTES);
-  sa.lpSecurityDescriptor = securitydescriptor;
-  sa.bInheritHandle = TRUE;
-  }
 
 
   pipe:=CreateNamedPipe(pchar('\\.\pipe\'+pipename), PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT, 1,inputsize, outputsize, INFINITE, @a);

@@ -1,26 +1,11 @@
-(******************************************************************************
- *                                                                            *
- *  File:        lauxlib.pas                                                  *
- *  Authors:     TeCGraf           (C headers + actual Lua libraries)         *
- *               Lavergne Thomas   (original translation to Pascal)           *
- *               Bram Kuijvenhoven (update to Lua 5.1.1 for FreePascal)       *
- *  Description: Lua auxiliary library                                        *
- *                                                                            *
- ******************************************************************************)
+
 
 (*
 ** $Id: lauxlib.h,v 1.59 2003/03/18 12:25:32 roberto Exp $
 ** Auxiliary functions for building Lua libraries
 ** See Copyright Notice in lua.h
 *)
-(*
-** Translated to pascal by Lavergne Thomas
-** Notes :
-**    - Pointers type was prefixed with 'P'
-** Bug reports :
-**    - thomas.lavergne@laposte.net
-**   In french or in english
-*)
+
 
 {$IFDEF FPC}{$MODE OBJFPC}{$H+}{$ENDIF}
 
@@ -31,12 +16,12 @@ interface
 uses
   Lua{$ifdef darwin},mactypes{$endif};
 
-// functions added for Pascal
+
 procedure lua_pushstring(L: Plua_State; const s: string);
 
-// compatibilty macros
-function luaL_getn(L: Plua_State; n: Integer): Integer; // calls lua_objlen
-procedure luaL_setn(L: Plua_State; t, n: Integer); // does nothing!
+
+function luaL_getn(L: Plua_State; n: Integer): Integer;
+procedure luaL_setn(L: Plua_State; t, n: Integer);
 
 type
   luaL_reg = record
@@ -65,7 +50,7 @@ function luaL_newmetatable(L: Plua_State; const tname: PChar): Integer; cdecl;
 function luaL_checkudata(L: Plua_State; ud: Integer; const tname: PChar): Pointer; cdecl;
 
 procedure luaL_where(L: Plua_State; lvl: Integer); cdecl;
-//function luaL_error(L: Plua_State; const fmt: PChar; args: array of const): Integer; CDecl; // note: C's ... to array of const conversion is not portable to Delphi
+
 
 function luaL_checkoption(L: Plua_State; narg: Integer; def: PChar; lst: PPChar): Integer; cdecl;
 
@@ -77,16 +62,11 @@ function luaL_loadbuffer(L: Plua_State; const buff: PChar; size: size_t; const n
 function luaL_loadstring(L: Plua_State; const s: PChar): Integer; cdecl;
 
 function luaL_newstate: Plua_State; cdecl;
-function lua_open: Plua_State; // compatibility; moved from unit lua to lauxlib because it needs luaL_newstate
+function lua_open: Plua_State;
 
 function luaL_gsub(L: Plua_State; const s, p, r: PChar): PChar; cdecl;
 function luaL_findtable(L: Plua_State; idx: Integer; const fname: PChar; szhint: Integer): PChar; cdecl;
 
-(*
-** ===============================================================
-** some useful macros
-** ===============================================================
-*)
 
 procedure luaL_argcheck(L: Plua_State; cond: Boolean; numarg: Integer; extramsg: PChar);
 function luaL_checkstring(L: Plua_State; n: Integer): PChar;
@@ -103,18 +83,9 @@ function lua_dostring(L: Plua_State; const str: PChar): Integer;
 
 procedure lua_Lgetmetatable(L: Plua_State; tname: PChar);
 
-// not translated:
-// #define luaL_opt(L,f,n,d)	(lua_isnoneornil(L,(n)) ? (d) : f(L,(n)))
-
-
-(*
-** =======================================================
-** Generic Buffer manipulation
-** =======================================================
-*)
 
 const
-  // note: this is just arbitrary, as it related to the BUFSIZ defined in stdio.h ...
+
   LUAL_BUFFERSIZE = 4096;
 
 type
@@ -123,14 +94,14 @@ type
     size: size_t;
     n: size_t;
     L: Plua_State;
-    buffer: array [0..LUAL_BUFFERSIZE - 1] of Char; // warning: see note above about LUAL_BUFFERSIZE
+    buffer: array [0..LUAL_BUFFERSIZE - 1] of Char;
   end;
   PluaL_Buffer = ^luaL_Buffer;
 
-procedure luaL_addchar(B: PluaL_Buffer; c: Char); // warning: see note above about LUAL_BUFFERSIZE
+procedure luaL_addchar(B: PluaL_Buffer; c: Char);
 
-(* compatibility only (alias for luaL_addchar) *)
-procedure luaL_putchar(B: PluaL_Buffer; c: Char); // warning: see note above about LUAL_BUFFERSIZE
+
+procedure luaL_putchar(B: PluaL_Buffer; c: Char);
 
 procedure luaL_addsize(B: PluaL_Buffer; n: Integer);
 
@@ -142,19 +113,13 @@ procedure luaL_addvalue(B: PluaL_Buffer); cdecl;
 procedure luaL_pushresult(B: PluaL_Buffer); cdecl;
 
 
-(* compatibility with ref system *)
-
-(* pre-defined references *)
 const
   LUA_NOREF  = -2;
   LUA_REFNIL = -1;
-  
+
 procedure lua_unref(L: Plua_State; ref: Integer);
 procedure lua_getref(L: Plua_State; ref: Integer);
 
-(*
-** Compatibility macros and functions
-*)
 
 function luaL_check_lstr(L: Plua_State; numArg: Integer; len: Psize_t): PChar;
 function luaL_opt_lstr(L: Plua_State; numArg: Integer; const def: PChar; len: Psize_t): PChar;
@@ -182,7 +147,7 @@ end;
 
 procedure luaL_setn(L: Plua_State; t, n: Integer);
 begin
-  // does nothing as this operation is deprecated
+
 end;
 
 procedure luaL_openlib(L: Plua_State; const libname: PChar; const lr: PluaL_reg; nup: Integer); cdecl; external LUA_LIB_NAME;

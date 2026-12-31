@@ -14,7 +14,7 @@ implementation
 uses luahandler, LuaClass, LuaObject, LuaByteTable, mainunit2;
 
 type
-  TLuaSettings=class    //A wrapper for the registry object to make access to the cheat engine settings easier and uniform
+  TLuaSettings=class
   private
     freg: Tregistry;
     fpath: string;
@@ -181,7 +181,7 @@ begin
   if paramcount>=2 then
   begin
     index:=lua_tostring(L,paramstart);
-    if lua_isnil(L,paramstart+1) then //delete
+    if lua_isnil(L,paramstart+1) then
     begin
       s.delete(index);
       exit;
@@ -220,7 +220,7 @@ begin
     end
     else
     begin
-      //bytetable result
+
       mstream:=tmemorystream.create;
       s.getBinaryValue(index, mstream);
       CreateByteTableFromPointer(L,mstream.Memory, mstream.Size);
@@ -262,7 +262,7 @@ begin
     else
     if lua_istable(L,2) then
     begin
-      //bytetable
+
       size:=lua_objlen(L, 2);
       getmem(buffer, size);
       readBytesFromTable(L,2,buffer, size);

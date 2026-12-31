@@ -20,7 +20,6 @@ function CPUID(index: dword; index2: dword=0): TCPUIDResult;
 implementation
 
 
-
 {$ifndef CPUAARCH64}
 
 {$ifdef cpu32}
@@ -59,7 +58,7 @@ end;
 procedure _cpuid(p: pointer); stdcall; assembler;
 asm
   mov r8,p
-  mov r9,rbx //save rbx
+  mov r9,rbx
   mov eax,[r8]
   mov ebx,[r8+4]
   mov ecx,[r8+8]
@@ -71,10 +70,10 @@ asm
   mov [r8+8],ecx
   mov [r8+12],edx
 
-  mov rbx,r9 //restore rbx
+  mov rbx,r9
 end;
 {$endif}
-{$endif} //cpuaarch64
+{$endif}
 
 function CPUID(index: dword; index2: dword=0): TCPUIDResult;
 var

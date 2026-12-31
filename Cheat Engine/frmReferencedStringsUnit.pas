@@ -24,7 +24,6 @@ type
     destructor destroy; override;
   end;
 
-  { TfrmReferencedStrings }
 
   TfrmReferencedStrings = class(TForm)
     rsImageList: TImageList;
@@ -51,12 +50,12 @@ type
     procedure FindDialog1Find(Sender: TObject);
     procedure FindNext1Click(Sender: TObject);
   private
-    { Private declarations }
-    stringlist: TStringlist; //fitting name...
+
+    stringlist: TStringlist;
     stringfiller: TDelayedStringfiller;
     procedure LoadStringlist;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -68,7 +67,7 @@ uses DissectCodeunit, DissectCodeThread, MemoryBrowserFormUnit, ProcessHandlerUn
 
 
 function getStringFromAddress(address: ptrUint; var isUnicode: boolean): string;
-{Reads the string at the given address}
+
 var
   c: pchar;
   wc: pwidechar absolute c;
@@ -87,14 +86,13 @@ begin
   try
     if ReadProcessMemory(processhandle, pointer(address), c, 512, x) then
     begin
-      //evaluate the string (is it widestring or ascii) , and place a 0 terminator when invalid char
 
-      //test for ascii
+
       notascii:=false;
       for i:=0 to 511 do
         if not (c[i] in [#32..#127]) then
         begin
-          if i>=4 then //long enough ascii string
+          if i>=4 then
           begin
             c[i]:=#0;
             s:=c;
@@ -103,10 +101,10 @@ begin
           end;
 
           notascii:=true;
-          break; //still here, so not an ascii string
+          break;
         end;
 
-      if not notascii then //it IS a ascii string (big one)
+      if not notascii then
       begin
         c[511]:=#0;
         s:=c;
@@ -177,7 +175,7 @@ end;
 
 
 procedure TfrmReferencedStrings.LoadStringlist;
-//checks the dissectcodethread object for the string addresses
+
 var
   i: integer;
   x: TStringReference;
@@ -206,7 +204,6 @@ begin
   dissectcode.getstringlist(stringlist);
 
 
-
   stringfiller:=tdelayedstringfiller.create(true);
   stringfiller.s:=stringlist;
   stringfiller.start;
@@ -216,7 +213,7 @@ end;
 
 procedure TfrmReferencedStrings.FormShow(Sender: TObject);
 begin
-  //cleanup the stringlist
+
   lbRefList.items.clear;
   lvStringlist.Items.Clear;
   lvStringlist.Items.Count:=0;
@@ -389,7 +386,7 @@ begin
   if finddialog1.FindText='' then
     finddialog1.Execute
   else
-    FindDialog1Find(finddialog1); //next scan
+    FindDialog1Find(finddialog1);
 end;
 
 procedure TfrmReferencedStrings.FindDialog1Find(Sender: TObject);
@@ -398,7 +395,7 @@ begin
   startindex:=lvstringlist.ItemIndex;
   if startindex=-1 then startindex:=0;
 
-  if frFindNext in finddialog1.Options then //start from next index
+  if frFindNext in finddialog1.Options then
     inc(startindex);
 
   for i:=startindex to lvStringlist.Items.Count-1 do
@@ -412,7 +409,7 @@ begin
     end;
   end;
 
-  beep; //not found
+  beep;
 end;
 
 initialization

@@ -1,7 +1,5 @@
 unit frmFilePatcherUnit;
 
-{Not implemented as I currently don't see a real use for it}
-
 
 {$mode delphi}
 
@@ -12,7 +10,6 @@ uses
 
 type
 
-  { TfrmFilePatcher }
 
   TfrmFilePatcher = class(TForm)
     Button1: TButton;
@@ -26,11 +23,11 @@ type
     procedure AutoOrManual(Sender: TObject);
     procedure Button1Click(Sender: TObject);
   private
-    { private declarations }
+
     fmodule: string;
     procedure setModule(m: string);
   public
-    { public declarations }
+
     property module: string read fmodule write setModule;
   end;
 
@@ -61,10 +58,9 @@ end;
 
 procedure TfrmFilePatcher.Button1Click(Sender: TObject);
 begin
-  //get the filename to patch
-  //get the base address to read from
-end;
 
+
+end;
 
 
 end.

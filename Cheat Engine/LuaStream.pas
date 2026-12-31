@@ -40,7 +40,7 @@ begin
       oldsize:=stream.size;
       stream.size:=newsize;
 
-      //zero the new bytes
+
       FillByte(pointer(ptruint(tmemorystream(stream).Memory)+oldsize)^, newsize-oldsize,0);
     end
     else
@@ -104,15 +104,15 @@ begin
       try
         stream.Read(buf^, count);
 
-        //everything ok, create a table
-        lua_newtable(L); //pobably 2
+
+        lua_newtable(L);
         table:=lua_gettop(L);
 
         for i:=0 to count-1 do
         begin
           lua_pushinteger(L, i+1);
           lua_pushinteger(L, buf[i]);
-          lua_settable(L, table); //set table[i+1]=buf[i]
+          lua_settable(L, table);
         end;
 
         result:=1;
@@ -278,7 +278,6 @@ begin
 end;
 
 
-
 function stream_readString(L: PLua_State): integer; cdecl;
 var
   stream: Tstream;
@@ -362,14 +361,14 @@ begin
   stream:=luaclass_getClassObject(L);
   if lua_gettop(L)>=1 then
   begin
-    //table index is at 1
+
     if lua_istable(L, 1) then
     begin
       if lua_gettop(L)>=2 then
       {$if FPC_FULLVERSION < 030200}
         count:=min(int64(lua_objlen(L, 1)), int64(lua_tointeger(L, 2)))
       {$else}
-        count:=min(lua_objlen(L, 1), lua_tointeger(L, 2)) //prevent the length from exeeding the table
+        count:=min(lua_objlen(L, 1), lua_tointeger(L, 2))
       {$endif}
       else
         count:=lua_objlen(L, 1);
@@ -379,7 +378,7 @@ begin
         for i:=0 to count-1 do
         begin
           lua_pushinteger(L, i+1);
-          lua_gettable(L, 1); //get table[i+1]
+          lua_gettable(L, 1);
           buf[i]:=lua_tointeger(L, -1);
           lua_pop(L, 1);
         end;

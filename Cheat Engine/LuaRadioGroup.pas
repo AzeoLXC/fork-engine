@@ -106,7 +106,7 @@ begin
   result:=1;
 end;
 
-function radiogroup_setonClick(L: PLua_State): integer; cdecl; //for some reason the radiogroup has it's own fonclick variable
+function radiogroup_setonClick(L: PLua_State): integer; cdecl;
 var
   control: TCustomRadioGroup;
   f: integer;

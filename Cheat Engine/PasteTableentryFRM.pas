@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmPasteTableentry }
 
   TfrmPasteTableentry = class(TForm)
     Button1: TButton;
@@ -29,18 +28,15 @@ type
     Panel1: TPanel;
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var
   frmPasteTableentry: TfrmPasteTableentry;
 
 implementation
-
-
-{ TfrmPasteTableentry }
 
 
 procedure TfrmPasteTableentry.FormShow(Sender: TObject);

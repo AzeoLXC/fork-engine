@@ -125,10 +125,10 @@ begin
     lua_pop(L, lua_gettop(L));
     i:=indexOfLuaFileByName(f);
     if i<>-1 then
-      result:=pushLuaTableFile(L, i) //return the tableFile, not the stream. To get the stream, use  tablefile_getData
+      result:=pushLuaTableFile(L, i)
     else
     begin
-      i:=indexOfLuaFileByName(f, true); //internal file
+      i:=indexOfLuaFileByName(f, true);
       if i<>-1 then
         result:=pushLuaTableFile(L, i, true);
     end;

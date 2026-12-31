@@ -43,7 +43,7 @@ end;
 
 function TRemoteThread.waitForThread(timeout: integer): integer;
 begin
-  result:=-1; //not yet implemented
+  result:=-1;
   {$ifdef windows}
   result:=WaitForSingleObject(h,timeout);
   {$endif}
@@ -55,7 +55,6 @@ begin
     result:=WAIT_TIMEOUT;
 
   {$endif}
-
 
 
 end;

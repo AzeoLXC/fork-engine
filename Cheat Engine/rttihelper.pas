@@ -1,6 +1,5 @@
 unit rttihelper;
 
-{helper for rtti structures}
 
 {$mode delphi}
 
@@ -25,13 +24,8 @@ begin
 end;
 
 function getRTTIClassNamePascal(StructureBaseAddress: ptruint; var classname: string): boolean;
-{
 
-vInstanceSize: SizeInt;
-vInstanceSize2: SizeInt;
-vParentRef: pointer
-vClassName: PShortString;
-}
+
 var
   vtable: ptruint;
   classnameaddress: ptruint;
@@ -48,7 +42,7 @@ begin
     classnameaddress:=0;
     if readprocessmemory(processhandle, pointer(vtable+processhandler.pointersize*3), @classnameaddress,processhandler.pointersize,x) then
     begin
-      //make sure it is a proper shortstring.  (byte, chars[byte],0)
+
       if readprocessmemory(processhandle, pointer(classnameaddress), @cname[0],256,x) then
       begin
         count:=cname[0];
@@ -60,7 +54,7 @@ begin
               break;
           end;
 
-          //still here
+
           if (count>0) and (count<255) and (cname[count+1]=0) then
           begin
             classname:=pchar(@cname[1]);
@@ -73,7 +67,7 @@ begin
   end;
 end;
 
-//based on visual studio 2017 rtti stuff
+
 function getRTTIClassNameVS2017(StructureBaseAddress: ptruint; var classname: string): boolean;
 const UNDNAME_NAME_ONLY=$1000;
 var
@@ -83,7 +77,7 @@ var
   mi: tmoduleinfo;
 
   something: packed record
-    somethingtype: dword; //1 for 64-bit it seems
+    somethingtype: dword;
     dword1: dword;
     dword2: dword;
     dwTypeInfo: dword;
@@ -123,21 +117,15 @@ begin
     begin
       if symhandler.getmodulebyaddress(rttiinfo,mi) then
       begin
-        //inside a module                     |||||||||||
-        //01 00 00 00 00 00 00 00 00 00 00 00 D8 50 00 00 50 37 00 00 80 37 00 00   = 64-bit
-        //00 00 00 00 00 00 00 00 00 00 00 00 90 30 EC 00 88 24 EC 00 00 00 00 00   = 32-bit
+
+
         if readprocessmemory(processhandle, pointer(rttiinfo), @something,sizeof(something), x) then
         begin
-          if something.somethingtype=1 then //dwTypeInfo is relative to the modulebase
+          if something.somethingtype=1 then
             TypeInfoAddress:=mi.baseaddress+something.dwTypeInfo
-          else //dwTypeInfo is the exact address
+          else
             TypeInfoAddress:=something.dwTypeInfo;
 
-          //                                    ^^^^^^^^^^^
-          //                            undecorated name          decoratedname[1]
-          //->48 32 6D 5F F6 7F 00 00   00 00 00 00 00 00 00 00   2E 3F 41 56 74 65 73 74
-          //->48 32 6D 22 F7 7F 00 00   00 AE 7A F5 BE 01 00 00   2E 3F 41 56 74 65 73 74
-          //->14 21 9E 00               00 00 00 00               2E 3F 41 56 74 65 73 74 32 40 40 00 14 21 9E 00  = 32bit
 
           cp:=nil;
           if processhandler.is64Bit then
@@ -161,7 +149,7 @@ begin
             end;
           end;
 
-          if cp<>nil then //found the string
+          if cp<>nil then
           begin
             s:='?'+cp;
 
@@ -181,7 +169,7 @@ begin
 
             if isvalidstring(classname) then exit(true);
 
-            //everything matches (including the .?AV line), except the name is bad, still useful as an identifier
+
             classname:='unknown classid ';
             for i:=0 to 15 do
             begin
@@ -206,7 +194,7 @@ begin
   if getRTTIClassNameVS2017(StructureBaseAddress, classname) then exit(True);
   if getRTTIClassNamePascal(StructureBaseAddress, classname) then exit(True);
 
-  //todo: add other compilers
+
 end;
 
 end.

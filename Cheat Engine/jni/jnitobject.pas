@@ -14,12 +14,10 @@ function JObjectToTObject(PEnv: PJNIEnv; Obj: JObject): TObject;
 implementation
 
 
-
-//experiment: make a memscan class in java and give it references to things like memscan_firstscan where the java class contains the memscan long
 var field_object: JFieldID;
 
 function JObjectToTObject(PEnv: PJNIEnv; Obj: JObject): TObject;
-//pre: obj Must be a TObject descendant
+
 begin
   result:=TObject(penv^.GetLongField(penv, obj, field_object));
 end;
@@ -27,7 +25,7 @@ end;
 procedure TObject_destroy(PEnv: PJNIEnv; Obj: JObject); cdecl;
 var o: TObject;
 begin
-  //get the "object" field inside Obj, free what it represents, and then set it to 0
+
   log('TObject_destroy');
 
   o:=JObjectToTObject(PEnv, Obj);

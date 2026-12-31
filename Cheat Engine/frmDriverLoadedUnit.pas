@@ -1,5 +1,5 @@
 unit frmDriverLoadedUnit;
-//just something funny
+
 
 {$mode delphi}
 
@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmDriverLoaded }
 
   TfrmDriverLoaded = class(TForm)
     Label1: TLabel;
@@ -21,10 +20,10 @@ type
     procedure Timer1Timer(Sender: TObject);
     procedure Timer2Timer(Sender: TObject);
   private
-    { private declarations }
+
 
   public
-    { public declarations }
+
   end;
 
 procedure ShowDriverLoaded;
@@ -46,7 +45,7 @@ var
 
 
 begin
-//  TfrmDriverLoaded.ClassName;
+
   {$IFDEF windows}
   s:='';
   s2:='';
@@ -70,7 +69,6 @@ begin
 
   frmDriverLoaded:=TfrmDriverLoaded.Create(nil);
   if a[0] then frmDriverLoaded.caption:=s else frmDriverLoaded.caption:=s2;
-
 
 
   frmDriverLoaded.show;

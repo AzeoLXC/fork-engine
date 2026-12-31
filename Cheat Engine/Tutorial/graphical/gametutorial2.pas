@@ -2,9 +2,6 @@ unit GameTutorial2;
 
 {$mode objfpc}{$H+}
 
-//step2:
-//2 targets, that shoot at the player as well.
-//targets and player share the same health decreasing code
 
 interface
 
@@ -19,7 +16,7 @@ type
     player: TPlayerWithHealth;
     target1,target2: TPlayerWithHealth;
 
-    bullets: array of Tbullet; //max 5 bullets on the screen at once
+    bullets: array of Tbullet;
 
     shotsfired: integer;
 
@@ -109,11 +106,11 @@ begin
 
     if key=vk_space then
     begin
-      if ct<lastshot+100 then exit; //rate limit the amount of bullets
+      if ct<lastshot+100 then exit;
 
       i:=getNextBulletPos;
 
-      //create a bullet
+
       bullets[i]:=tbullet.create(player);
       bullets[i].x:=player.x;
       bullets[i].y:=player.y;
@@ -122,8 +119,7 @@ begin
 
       lastshot:=ct;
 
-      //let the enemies shoot as well
-      //target the player pos
+
       if target1<>nil then
         target1.rotation:=((arctan2(player.y-target1.y, player.x-target1.x))*(180)/pi)+90;
 
@@ -257,15 +253,13 @@ begin
     if player.y>1 then player.y:=1;
     if player.y<-1 then player.y:=-1;
   end;
-  //adjust targets to point to player
-  //....
+
 
   if target1<>nil then
     target1.rotation:=((arctan2(player.y-target1.y, player.x-target1.x))*(180)/pi)+90;
 
   if target2<>nil then
     target2.rotation:=((arctan2(player.y-target2.y, player.x-target2.x))*(180)/pi)+90;
-
 
 
   for i:=0 to length(bullets)-1 do
@@ -288,7 +282,7 @@ begin
         begin
           player.explode;
 
-          //remove all bullets
+
           for j:=0 to length(bullets)-1 do
             freeandnil(bullets[j]);
         end;
@@ -300,9 +294,8 @@ begin
           freeandnil(bullets[i]);
       end;
 
-      //and yes, you can let them shoot eachother (except megabombs)
 
-      if (bullets[i]<>nil) and (bullets[i].megabomb=false) and (target1<>nil) and (target1.isdead=false) and bullets[i].checkCollision(target1) then //perhaps use a vector based on old x,y and new x,y
+      if (bullets[i]<>nil) and (bullets[i].megabomb=false) and (target1<>nil) and (target1.isdead=false) and bullets[i].checkCollision(target1) then
       begin
         target1.damage(bullets[i].damage);
 
@@ -312,7 +305,7 @@ begin
           if (target2<>nil) and (target2.isdead=false) then
           begin
             spawnEnemyText;
-            target2.health:=min(target2.health+20, target2.MaxHealth);  //just increase the level of assholerly a little bit more
+            target2.health:=min(target2.health+20, target2.MaxHealth);
           end;
         end;
 
@@ -320,7 +313,7 @@ begin
       end;
 
 
-      if (bullets[i]<>nil) and (bullets[i].megabomb=false) and (target2<>nil) and (target2.isdead=false) and bullets[i].checkCollision(target2) then //perhaps use a vector based on old x,y and new x,y
+      if (bullets[i]<>nil) and (bullets[i].megabomb=false) and (target2<>nil) and (target2.isdead=false) and bullets[i].checkCollision(target2) then
       begin
         target2.damage(bullets[i].damage);
 
@@ -372,8 +365,8 @@ begin
 
   if (player<>nil) and player.isdead and (player.blownup) then
   begin
-    //recreate the player
-    //game over, restart
+
+
     usemegabombs:=false;
     if target1<>nil then
       target1.enemycharged:=false;
@@ -568,7 +561,7 @@ begin
   status.text:='Player Health: '#13#10'100';
 
   infobutton:=TStaticGUIObject.create(p,'infobutton.png',0.1,0.1);
-  infobutton.rotationpoint.y:=1;  //so the bottom will be the y pos
+  infobutton.rotationpoint.y:=1;
   infobutton.x:=-1;
   infobutton.y:=1;
   infobutton.OnClick:=@infopopup;

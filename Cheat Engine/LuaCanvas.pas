@@ -1,7 +1,5 @@
 unit LuaCanvas;
-{
-This unit will be used to register TCanvas class methods to lua
-}
+
 
 {$mode delphi}
 
@@ -16,7 +14,6 @@ procedure drawWithMask(DestCanvas:TCanvas; Dx,Dy,Dw,Dh:integer; graph:TRasterIma
 implementation
 
 uses luaclass, luaobject, textrender;
-
 
 
 function canvas_clear(L: PLua_State): integer; cdecl;
@@ -181,7 +178,7 @@ begin
   canvas:=luaclass_getClassObject(L);
   if lua_gettop(L)=1 then
   begin
-    //could be a rect
+
     if lua_istable(L,1) then
     begin
       r:=lua_toRect(L,1);
@@ -262,7 +259,6 @@ begin
     canvas.DrawFocusRect(r);
   end;
 end;
-
 
 
 function canvas_textOut(L: PLua_State): integer; cdecl;

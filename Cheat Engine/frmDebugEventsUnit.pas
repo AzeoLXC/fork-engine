@@ -1,4 +1,4 @@
-unit frmDebugEventsUnit; 
+unit frmDebugEventsUnit;
 
 {$mode delphi}
 
@@ -18,7 +18,6 @@ type
 
 type
 
-  { TfrmDebugEvents }
 
   TfrmDebugEvents = class(TForm)
     Button1: TButton;
@@ -32,18 +31,17 @@ type
     procedure lbDebugEventsDblClick(Sender: TObject);
     procedure MenuItem1Click(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     procedure clear;
-  end; 
+  end;
 
 var
   frmDebugEvents: TfrmDebugEvents;
 
 implementation
 
-{ TfrmDebugEvents }
 
 uses frmRegistersunit;
 
@@ -64,7 +62,7 @@ procedure TfrmDebugEvents.lbDebugEventsDblClick(Sender: TObject);
 var r: TRegisters;
     d: PDebugEventData;
 begin
-  //fetch detailed info
+
   if lbDebugEvents.ItemIndex<>-1 then
   begin
     d:=PDebugEventData(lbDebugEvents.Items.Objects[lbdebugevents.ItemIndex]);

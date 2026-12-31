@@ -11,7 +11,7 @@ uses
 
 type EDotNetException=class(Exception);
 
-function DotNetExecuteClassMethod(assemblypath: string; namespace: string; classname: string; methodname: string; parameters: string): integer; //MUST be a "public static int methodname(string str)"  but it's enough to get the initialization done anyhow
+function DotNetExecuteClassMethod(assemblypath: string; namespace: string; classname: string; methodname: string; parameters: string): integer;
 
 implementation
 
@@ -24,13 +24,12 @@ type
   PHMODULE=^HMODULE;
 
 
-
   ICLRRuntimeHost = interface (IUnknown)
     ['{90F1A06C-7712-4762-86B5-7A5EBA6BDB02}']
     function Start: HRESULT; stdcall;
     function Stop: HRESULT; stdcall;
-    function SetHostControl(pHostControl: {IHostControl}IUnknown): HRESULT; stdcall;
-    function GetCLRControl(out pCLRControl: {ICLRControl}IUnknown): HRESULT; stdcall;
+    function SetHostControl(pHostControl: IUnknown): HRESULT; stdcall;
+    function GetCLRControl(out pCLRControl: IUnknown): HRESULT; stdcall;
     function UnloadAppDomain(dwAppDomainId: DWORD;  fWaitUntilDone: BOOL): HRESULT; stdcall;
     function ExecuteInAppDomain(dwAppDomainId: DWORD; pCallback: pointer; cookie: pointer): HRESULT; stdcall;
     function GetCurrentAppDomainId(pdwAppDomainId: PDWORD): HRESULT; stdcall;
@@ -58,9 +57,9 @@ type
     ['{D332DB9E-B9B3-4125-8207-A14884F53216}']
     function GetRunTime(pwzVersion: LPCWSTR; riid: REFIID; out ppRuntime: ICLRRuntimeInfo): HRESULT; stdcall;
     function GetVersionFromFile(pwzFilePath: LPCWSTR; pwzBuffer: LPWSTR; pcchBuffer: pdword): HRESULT; stdcall;
-    function EnumerateInstalledRuntimes(out ppEnumerator: {IEnumUnknown}IUnknown): HRESULT; stdcall;
-    function EnumerateLoadedRuntimes(hndProcess: Handle; out ppEnumerator: {IEnumUnknown}IUnknown): HRESULT; stdcall;
-    function RequestRuntimeLoadedNotification(pCallbackFunction: {RuntimeLoadedCallbackFnPtr}pointer): HRESULT; stdcall;
+    function EnumerateInstalledRuntimes(out ppEnumerator: IUnknown): HRESULT; stdcall;
+    function EnumerateLoadedRuntimes(hndProcess: Handle; out ppEnumerator: IUnknown): HRESULT; stdcall;
+    function RequestRuntimeLoadedNotification(pCallbackFunction: pointer): HRESULT; stdcall;
     function QueryLegacyV2RuntimeBinding(riid: REFIID; ppUnk: pointer): HRESULT; stdcall;
     function ExitProcess(iExitCode: INT32): HRESULT; stdcall;
   end;
@@ -75,7 +74,6 @@ const
   IID_ICLRRuntimeHost : TGUID = '{90F1A06C-7712-4762-86B5-7A5EBA6BDB02}';
 
 
-
 var
   CLRCreateInstance: function(clsid: REFCLSID; riid: REFIID; out int: IUnknown): HRESULT; stdcall;
   hMSCorEE: HModule;
@@ -84,7 +82,7 @@ var
 {$endif}
 
 function DotNetExecuteClassMethod(assemblypath: string; namespace: string; classname: string; methodname: string; parameters: string): integer;
-//raises EDotNetException on error
+
 {$ifdef windows}
 var
   fullclassname: widestring;
@@ -160,14 +158,12 @@ begin
 
   result:=ret;
 {$else}
-//mono
+
   raise EDotNetException.create('Not yet implemented');
 {$endif}
 
 
-
 end;
-
 
 
 end.

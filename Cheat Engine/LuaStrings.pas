@@ -68,7 +68,7 @@ begin
   strings.endupdate;
 end;
 
-function strings_remove(L: Plua_State): integer; cdecl;  //compat with ce 6
+function strings_remove(L: Plua_State): integer; cdecl;
 var
   strings: TStrings;
   s: string;
@@ -124,7 +124,6 @@ var
 begin
   result:=0;
   strings:=luaclass_getClassObject(L,@paramstart,@paramcount);
-
 
 
   if paramcount>=1 then
@@ -338,7 +337,7 @@ begin
 
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'Data', strings_getData, strings_setData);
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'String', strings_getString, strings_setString);
-  luaclass_setDefaultArrayProperty(L, metatable, userdata, strings_getString, strings_setString); //so strings[12] will call strings.getString(12)
+  luaclass_setDefaultArrayProperty(L, metatable, userdata, strings_getString, strings_setString);
 end;
 
 procedure initializeLuaStrings;

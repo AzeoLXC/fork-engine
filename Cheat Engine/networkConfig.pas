@@ -17,9 +17,6 @@ uses
 
 type
 
-  { TfrmNetworkConfig }
-
-
 
   TfrmNetworkConfig = class(TForm)
     btnConnect: TButton;
@@ -49,12 +46,12 @@ type
     procedure miRefreshClick(Sender: TObject);
     procedure PopupMenu1Popup(Sender: TObject);
   private
-    { private declarations }
+
 
   public
-    { public declarations }
+
     procedure requestlist;
-  end; 
+  end;
 
 var
   frmNetworkConfig: TfrmNetworkConfig;
@@ -137,7 +134,7 @@ var li: tlistitem;
 begin
   if frmNetworkConfig<>nil then
   begin
-    li:=frmNetworkConfig.lvIPList.Items.Insert(0); //add to the top
+    li:=frmNetworkConfig.lvIPList.Items.Insert(0);
     li.Caption:=server.ip;
     li.SubItems.Add(inttostr(server.port));
   end;
@@ -152,7 +149,6 @@ var
   sout: sockaddr_in;
   i: integer;
 
-  //l: socklen_t;
 
   srecv: sockaddr_in;
   recvsize: integer;
@@ -163,7 +159,6 @@ var
   end;
 
 begin
-  //send a broadcast asking which devices  (port 3296)
 
 
   if s>=0 then
@@ -199,11 +194,11 @@ begin
           i:=fprecvfrom(s, @packet, sizeof(packet), 0, @srecv, @recvsize);
           if (i>0) and (not terminated) then
           begin
-           // showmessage('packet.checksum='+inttohex(packet.checksum,8)+' - y='+inttohex(y,8));
+
             if packet.checksum=y then
             begin
-             // showmessage('address='+inttohex(srecv.sin_addr.s_addr,8)+' port='+inttostr(packet.port));
-              //add to list
+
+
               server.ip:=NetAddrToStr(srecv.sin_addr);
               server.port:=packet.port;
               if not terminated then
@@ -213,7 +208,6 @@ begin
 
 
         until (i<=0) or (terminated);
-
 
 
       end;
@@ -254,7 +248,7 @@ begin
 
   if getConnection=nil then
   begin
-    if host.s_addr<>0 then //it's 0 when it terminated earlier
+    if host.s_addr<>0 then
     begin
       host.s_addr:=0;
       if MainThreadID=GetCurrentThreadId then
@@ -268,7 +262,6 @@ begin
   InitializeNetworkInterface;
 end;
 
-{ TfrmNetworkConfig }
 
 procedure TfrmNetworkConfig.requestlist;
 var
@@ -282,7 +275,7 @@ begin
     freeandnil(discovery);
   end;
 
-  //delete discovered entries
+
   for i:=lvIPList.items.count-1 downto 0 do
   begin
     if lvIPList.items[i].Data=nil then
@@ -303,7 +296,6 @@ begin
 end;
 
 
-
 procedure TfrmNetworkConfig.btnConnectClick(Sender: TObject);
 var
   reg: Tregistry;
@@ -314,7 +306,7 @@ var
 begin
   CEconnect(trim(edtHost.text), strtoint(trim(edtPort.text)));
 
-  //check if this is in the list
+
   he:=nil;
   li:=nil;
   ip:=edtHost.text;
@@ -348,7 +340,7 @@ begin
     li.SubItems.add('');
   end;
 
-  if li.data=nil then //update a found entry to history entry
+  if li.data=nil then
     li.data:=THistoryEntry.create;
 
   he:=THistoryEntry(li.data);
@@ -368,7 +360,7 @@ begin
     li.subitems[0]:=he.port;
   end;
 
-  //still here so the connection is made
+
   reg:=tregistry.create;
   try
     if reg.OpenKey('\Software\'+strCheatEngine+'\',false) then
@@ -464,7 +456,7 @@ begin
         begin
           he:=lvIPList.items[i].Data;
           inc(count);
-          if count<=10 then  //limit to 10 entries
+          if count<=10 then
           begin
             sl.add(he.ip);
             sl.add(he.port);
@@ -515,7 +507,6 @@ begin
       edthost.text:=item.caption;
 
 
-
     edtport.text:=item.subitems[0];
   end;
 end;
@@ -539,8 +530,6 @@ procedure TfrmNetworkConfig.PopupMenu1Popup(Sender: TObject);
 begin
   midelete.enabled:=(lvIPList.Selected<>nil) and (lvIPList.Selected.Data<>nil);
 end;
-
-
 
 
 end.

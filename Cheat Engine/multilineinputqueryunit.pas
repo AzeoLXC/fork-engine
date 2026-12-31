@@ -14,8 +14,6 @@ uses
   Classes, SysUtils, FileUtil, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   LCLType, math, betterControls;
 
-{ TfrmMultilineInputQuery }
-
 
 function MultilineInputQuery(const ACaption, APrompt : String; Values : TStrings) : Boolean; overload;
 function MultilineInputQuery(const ACaption, APrompt : String; var Value : String) : Boolean; overload;

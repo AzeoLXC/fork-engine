@@ -16,7 +16,7 @@ type
 
   TVEHDebugInterface=class(TDebuggerInterface)
   private
-    guid: TGUID; //to indentify this specific debugger
+    guid: TGUID;
     guidstring: string;
 
     HasDebugEvent: THandle;
@@ -26,10 +26,10 @@ type
     VEHDebugView: PVEHDebugSharedMem;
 
     active: boolean;
-    is64bit: boolean; //stored local so it doesn't have to evaluate the property (saves some time)
+    is64bit: boolean;
     hasPausedProcess: boolean;
 
-    fisInjectedEvent: boolean; //obsolete(ish)
+    fisInjectedEvent: boolean;
     wasInjectedEvent: boolean;
     injectedEvents: TList;
 
@@ -40,7 +40,7 @@ type
 
     CurrentThread: THandle;
 
-    threads: TMap;  //internal threadhandle map
+    threads: TMap;
 
     procedure SynchronizeNoBreakList;
     procedure DoThreadPoll;
@@ -85,7 +85,7 @@ resourcestring
 type
   TInjectedEvent=class
   public
-    eventtype: (etThreadCreate,etThreadDestroy); //0=create thread, 1=destroythread
+    eventtype: (etThreadCreate,etThreadDestroy);
     threadid: integer;
   end;
 
@@ -124,7 +124,7 @@ begin
     if doVersionCheck and (owner.VEHDebugView.VEHVersion<>$cece0000+VEHVERSION) then
     begin
       inc(invalidversion);
-      if invalidversion=10 then //(10*500 ms=5 seconds);
+      if invalidversion=10 then
         queue(invalidVersionMessage);
     end;
   end;
@@ -181,7 +181,7 @@ var c: PContext;
 begin
 
 
-  if (not wasInjectedEvent) and isFrozenThread then //use the VEHDebugView context
+  if (not wasInjectedEvent) and isFrozenThread then
   begin
     result:=true;
 
@@ -189,9 +189,8 @@ begin
     {$ifdef cpu64}
     if not is64bit then
     begin
-      //the given context needs to be converted to 32-bit
 
-      //c32.ContextFlags:=lpcontext.ContextFlags;
+
       c32.Dr0:=lpcontext.Dr0;
       c32.Dr1:=lpcontext.Dr1;
       c32.Dr2:=lpcontext.Dr2;
@@ -224,12 +223,12 @@ begin
 
     end else c^:=lpContext;
 
-   // end;// else lpContext:=c^;
+
     {$else}
     c^:=lpContext;
     {$endif}
 
-    //Interesting effect: result:=NewKernelHandler.SetThreadContext(hThread,lpContext);
+
   end
   else
     result:=NewKernelHandler.SetThreadContext(hThread,lpContext);
@@ -243,9 +242,9 @@ var c: PContext;
 {$endif}
 
 begin
-  if (not wasInjectedEvent) and isFrozenThread then //use the VEHDebugView context
+  if (not wasInjectedEvent) and isFrozenThread then
   begin
-    //OutputDebugString('VEH GetThreadContext. From frozen');
+
     result:=true;
     c:=@VEHDebugView.CurrentContext[0];
     {$ifdef cpu64}
@@ -289,7 +288,7 @@ begin
   end
   else
   begin
-   // OutputDebugString('VEH GetThreadContext. not frozen');
+
     result:=NewKernelHandler.GetThreadContext(hThread,lpContext);
   end;
 end;
@@ -310,7 +309,7 @@ var i: integer;
 
     r:dword;
 begin
-  currentThread:=0;  //just making sure
+  currentThread:=0;
 
   fisInjectedEvent:=false;
   wasInjectedEvent:=false;
@@ -318,14 +317,14 @@ begin
   begin
     wasInjectedEvent:=true;
 
-    //fill in lpDebugEvent
+
     inj:=TInjectedEvent(injectedEvents[0]);
     lpDebugEvent.dwProcessId:=processid;
     lpDebugEvent.dwThreadId:=inj.ThreadId;
     lpDebugEvent.Exception.dwFirstChance:=1;
     if inj.eventtype=etThreadCreate then
     begin
-      //create thread
+
 
       lpDebugEvent.dwDebugEventCode:=CREATE_THREAD_DEBUG_EVENT;
       lpDebugEvent.CreateThread.hThread:=OpenThread(THREAD_ALL_ACCESS,false, inj.ThreadId);
@@ -346,7 +345,7 @@ begin
     end
     else
     begin
-      //destroy thread
+
       lpDebugEvent.dwDebugEventCode:=EXIT_THREAD_DEBUG_EVENT;
       lpDebugEvent.ExitThread.dwExitCode:=0;
 
@@ -371,15 +370,13 @@ begin
     ZeroMemory(@lpDebugEvent, sizeof(TdebugEvent));
 
 
-   // lpDebugEvent.dwDebugEventCode:=EXCEPTION_DEBUG_EVENT; //exception
     lpDebugEvent.dwProcessId:=VEHDebugView.ProcessID;
     lpDebugEvent.dwThreadId:=VEHDebugView.ThreadID;
     lpDebugEvent.Exception.dwFirstChance:=1;
 
 
-
     case VEHDebugView.Exception64.ExceptionCode of
-      $ce000000: //create process
+      $ce000000:
       begin
         lpDebugEvent.dwDebugEventCode:=CREATE_PROCESS_DEBUG_EVENT;
         lpDebugEvent.CreateProcessInfo.hFile:=0;
@@ -395,7 +392,7 @@ begin
         suspendthread(CurrentThread);
       end;
 
-      $ce000001: //create thread
+      $ce000001:
       begin
         lpDebugEvent.dwDebugEventCode:=CREATE_THREAD_DEBUG_EVENT;
         if threads.GetData(lpDebugEvent.dwThreadId,lpDebugEvent.CreateThread.hThread)=false then
@@ -413,7 +410,7 @@ begin
 
       end;
 
-      $ce000002: //destroy thread
+      $ce000002:
       begin
         lpDebugEvent.dwDebugEventCode:=EXIT_THREAD_DEBUG_EVENT;
         lpDebugEvent.ExitThread.dwExitCode:=0;
@@ -448,7 +445,7 @@ begin
 
       else
       begin
-        //unknown event, standard exception
+
         lpDebugEvent.dwDebugEventCode:=EXCEPTION_DEBUG_EVENT;
         lpDebugEvent.Exception.ExceptionRecord.ExceptionRecord:=nil;
         {$ifdef cpu64}
@@ -489,7 +486,6 @@ begin
           {$endif}
 
 
-
         end;
 
       end;
@@ -500,7 +496,7 @@ begin
   end;
 
   if (lastthreadpoll>0) and (gettickcount64>lastthreadpoll+500) then
-    DoThreadPoll; //adds injected events if needed
+    DoThreadPoll;
 end;
 
 function TVEHDebugInterface.ContinueDebugEvent(dwProcessId: DWORD; dwThreadId: DWORD; dwContinueStatus: DWORD): BOOL;
@@ -552,16 +548,11 @@ begin
 
     result:=false;
 
-   { if symhandler.getmodulebyname('vehdebug'+prefix+'.dll',mi) then
-      exit; //no reattach supported right now     }
-
-
-
 
     CreateGUID(guid);
     guidstring:='"'+GUIDToString(guid)+'"';
 
-    //guidstring:='Global\'+GUIDToString(guid);
+
     OutputDebugString('Creating filemap with name '+pchar(guidstring));
     debuggerAttachStatus:='Creating filemap';
     ConfigFileMapping:=CreateFileMapping(INVALID_HANDLE_VALUE,nil,PAGE_READWRITE,0,sizeof(TVEHDebugSharedMem),pchar(guidstring));
@@ -597,12 +588,11 @@ begin
 
     debuggerAttachStatus:='Started hearbeat';
 
-    VEHDebugView.ThreadWatchMethod:=0; //vehthreadwatchmethod;
+    VEHDebugView.ThreadWatchMethod:=0;
     if VEHRealContextOnThreadCreation then
       VEHDebugView.ThreadWatchMethodConfig:=TPOLL_TCREATEREALCONTEXT
     else
       VEHDebugView.ThreadWatchMethodConfig:=0;;
-
 
 
     HasDebugEvent:=CreateEvent(nil, false, false, nil);
@@ -658,12 +648,12 @@ begin
 
       s.Add('CreateThread("vehdebug'+prefix+'.InitializeVEH")');
 
-      //Clipboard.SetTextBuf(pchar(s.text));
+
       debuggerAttachStatus:='Assembling VEH injection script';
 
       if autoassemble(s,false) then
       begin
-        //debugger is attached and ready to go
+
         active:=true;
         THeartBeat(Heartbeat).StartVersionCheck;
         debuggerAttachStatus:='VEH injection script assembled succesful';
@@ -671,7 +661,7 @@ begin
       else
       begin
         debuggerAttachStatus:='VEH injection script failed';
-//        showmessage(s.text);
+
       end;
 
       result:=true;
@@ -765,7 +755,7 @@ begin
   begin
     if lastthreadlist.IndexOf(currentlist[i])=-1 then
     begin
-      //new thread event
+
       inj:=TInjectedEvent.create;
       inj.eventtype:=etThreadCreate;
       inj.threadid:=strtoint('$'+currentlist[i]);
@@ -780,7 +770,7 @@ begin
   begin
     if currentlist.IndexOf(lastthreadlist[i])=-1 then
     begin
-      //destroyed thread event
+
       inj:=TInjectedEvent.create;
       inj.eventtype:=etThreadDestroy;
       inj.threadid:=strtoint('$'+lastthreadlist[i]);

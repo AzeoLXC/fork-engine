@@ -17,9 +17,6 @@ uses luaclass, LuaObject, savedscanhandler;
 resourcestring
   rsNotAllParametersHaveBeenProvided = 'Not all parameters have been provided';
 
-//memscan_firstScan(memscan, scanOption, vartype, roundingtype, input1, input2, startAddress,
-//                  stopAddress, protectionflags, alignmenttype, "alignmentparam", isHexadecimalInput,
-//                  isNotABinaryString, isunicodescan, iscasesensitive, ispercentagescan);
 
 function memscan_newScan(L: Plua_State): integer; cdecl;
 var memscan: TMemscan;

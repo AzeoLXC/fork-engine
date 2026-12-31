@@ -3,7 +3,6 @@ unit frmUltimap2Unit;
 {$mode OBJFPC}{$H+}
 
 
-
 interface
 
 uses
@@ -80,16 +79,16 @@ type
 
   PUltimap2WorkerCommandData=^TUltimap2WorkerCommandData;
 
-  TUltimap2Worker=class(TThread) //many
+  TUltimap2Worker=class(TThread)
   private
     commands: TQueue;
     commandsCS: TcriticalSection;
 
     hasCommandEvent: TEvent;
 
-    localregiontree: TAvgLvlTree; //just pointers to the memory
+    localregiontree: TAvgLvlTree;
     lastRegion: PRegionInfo;
-    filecount: integer; //number of tracefiles saved
+    filecount: integer;
 
     filemap: TFileMapping;
 
@@ -174,7 +173,7 @@ type
     procedure execute; override;
   end;
 
-  TUltimap2FilterThread=class(tthread) //1
+  TUltimap2FilterThread=class(tthread)
   private
     filterSemaphore: THandle;
     workqueue: ^PRegionInfo;
@@ -203,7 +202,7 @@ type
     event: TDataDispatcherEvent;
     case TDataDispatcherEvent of
       ddeResumeProcessingOfThread,ddeResumeProcessingOfThread: (threadhandle: thandle);
-      //ddeSuspendProcessingOfThread: (threadhandle: thandle);
+
       ddeFlush,ddeStartFileProcessing: (done: TEvent);
   end;
   PDataDispatcherEventData=^TDataDispatcherEventData;
@@ -212,7 +211,7 @@ type
     threadid: qword;
     appliedranges: boolean;
     paused: boolean;
-    pausecount: integer; //if not 0 paused will be set to true when it turns from 1 to 0
+    pausecount: integer;
     waspaused: boolean;
     lastoffset: dword;
     overflowsseen: dword;
@@ -227,7 +226,7 @@ type
     filehandle: thandle;
     overlapped: OVERLAPPED;
 
-    WriteCompleteDataPart1: record   //datablock used when async writing the back part of the buffer before the front
+    WriteCompleteDataPart1: record
       h:PIPT_TRACE_HEADER;
       datastartpart2: pointer;
       lengthpart2: dword;
@@ -252,7 +251,7 @@ type
     events: TQueue;
 
 
-    hasEvent: TEvent; //in case the dispatcher has received ddeStopProcessingData mode and is now idling
+    hasEvent: TEvent;
 
     paused: boolean;
 
@@ -264,7 +263,7 @@ type
 
     ownerform: TfrmUltimap2;
 
-    waspaused: boolean; //set when the first processdata after a resume
+    waspaused: boolean;
 
     ranges: TURangeArray;
 
@@ -294,7 +293,6 @@ type
     destructor Destroy; override;
   end;
 
-  { TfrmUltimap2 }
 
   TfrmUltimap2 = class(TForm)
     btnAddRange: TButton;
@@ -421,8 +419,8 @@ type
     procedure tProcessorTimer(Sender: TObject);
     procedure tThreadlistUpdaterTimer(Sender: TObject);
   private
-    { private declarations }
-    debugmode: boolean; //when set the kernelmode part is disabled, but processing of files sitll happens
+
+    debugmode: boolean;
 
     ranges: TURangeArray;
 
@@ -436,7 +434,7 @@ type
     workers: array of TUltimap2Worker;
 
     fstate: TRecordState;
-    PostProcessingFilter: TFilterOption; //called when all threads enter the done state
+    PostProcessingFilter: TFilterOption;
     Filtercount: byte;
     FilterRangeFrom, FilterRangeTo: qword;
 
@@ -453,7 +451,7 @@ type
     maxfilesize: integer;
     LastTotalDataCollected: qword;
 
-    filterHotkey: array [-1..1] of TGenericHotkey; //-1,0,1 due to existing tags
+    filterHotkey: array [-1..1] of TGenericHotkey;
 
     iptdatadispatcher: TIPTDataDispatcher;
 
@@ -479,7 +477,7 @@ type
 
     property state:TRecordState read fstate write setState;
   public
-    { public declarations }
+
     allNewAreInvalid: boolean;
 
     function IsMatchingAddress(address: ptruint; count: pinteger=nil): boolean;
@@ -534,9 +532,6 @@ rsRangesNeedDBVMInWindows10 = 'To use ranges with Ultimap2 in windows 10, you '
   +' want to run DBVM?';
 rsYouMustSelectABuffersize = 'You must select a buffersize';
 
-//worker
-
-
 
 function iptReadMemory(buffer: PByte; size: SIZE_T; asid: PPT_ASID; ip: uint64; context: pointer): integer; cdecl;
 var worker: TUltimap2Worker;
@@ -548,7 +543,7 @@ begin
   result:=0;
 
   worker:=TUltimap2Worker(context);
-  //watch for page boundaries
+
 
   if (worker.lastRegion=nil) or (ip<worker.lastRegion^.address) or (ip>=(worker.lastRegion^.address+worker.lastRegion^.size)) then
   begin
@@ -570,7 +565,7 @@ begin
       worker.lastRegion:=PRegionInfo(n.Data)
     else
     begin
-      //self.lastRegion:=nil;
+
       worker.lastregion:=worker.addIPBlockToRegionTree(ip);
       if worker.lastregion=nil then
         exit(-integer(pte_nomap))
@@ -598,8 +593,6 @@ begin
 
 end;
 
-
-//--------------------TIPTDataDispatcher:---------------------//
 
 procedure TIPTDataDispatcher.showError;
 begin
@@ -788,10 +781,10 @@ var
 begin
   {$IFDEF WINDOWS}
   h:=overlapped^.hEvent;
-  //hevent is just a pointer to workersActive
+
   e:=plongint(h);
 
-  InterLockedDecrement(e^);   //I don't think an interlocked is necesary as the overlapped routine runs in an APC from the caller thread
+  InterLockedDecrement(e^);
   {$ENDIF}
 end;
 
@@ -802,7 +795,7 @@ var
   h: PIPT_TRACE_HEADER;
 begin
   {$IFDEF WINDOWS}
-  //hevent is a pointer to the threadinfo
+
   ti:=PUltimap2ThreadInfo(overlapped^.hevent);
   h:=ti^.WriteCompleteDataPart1.h;
 
@@ -818,7 +811,6 @@ begin
     InterLockedDecrement(ti^.WriteCompleteDataPart1.workersActive^);
   {$ENDIF}
 end;
-
 
 
 function TIPTDataDispatcher.processData: boolean;
@@ -840,9 +832,7 @@ begin
   result:=false;
 
 
-
   {$IFDEF WINDOWS}
-  //get the IPT data, and assign worker threads to either save to disk, or process it
 
 
   if GetProcessIptTraceSize(processhandle, s)=false then
@@ -871,7 +861,7 @@ begin
   workersActive:=0;
   while ptruint(h)<last do
   begin
-    if not threadlist.GetData(h^.ThreadId, ti) then //I can read without a lock, as i'm the only writer
+    if not threadlist.GetData(h^.ThreadId, ti) then
     begin
       ti:=getmem(sizeof(TUltimap2ThreadInfo));
       ti^.threadid:=h^.threadid;
@@ -887,7 +877,7 @@ begin
 
       if length(ranges)>0 then
       begin
-        //set it to record only the specified range
+
         th:=OpenThread(THREAD_ALL_ACCESS,false, h^.threadid);
         if th<>0 then
         begin
@@ -904,7 +894,7 @@ begin
         if ti^.paused=false then
         begin
           ti^.paused:=true;
-          ti^.pausecount:=2; //skip this and the next time so all useless data is skipped (the speed of collecting should make this a non issue)
+          ti^.pausecount:=2;
         end;
       end;
 
@@ -915,7 +905,7 @@ begin
 
       ti^.worker:=TUltimap2Worker.create(false, ti^.threadid, ownerform, Handle);
 
-      if logtofolder then //create a file for this thread
+      if logtofolder then
       begin
         ti^.filename:=strnew(pchar(outputfolder+rsthread+inttohex(ti^.threadid,1)+'.trace'));
         ti^.filehandle:=CreateFile(ti^.filename,GENERIC_WRITE, FILE_SHARE_READ, nil,CREATE_ALWAYS, FILE_FLAG_OVERLAPPED,0);
@@ -953,14 +943,11 @@ begin
         for i:=0 to 7 do
           pbyte(@lastbytes)[i]:=h^.Trace[(h^.TraceSize+(ti^.lastoffset-8+i)) mod h^.TraceSize];
 
-      if (ti^.totaldata<>0) and (ti^.lastbytes<>lastbytes) then  //the buffer got overwritten
+      if (ti^.totaldata<>0) and (ti^.lastbytes<>lastbytes) then
       begin
         if not (waspaused or ti^.waspaused) then
           inc(ti^.lostData);
       end;
-
-
-
 
 
       if h^.RingBufferOffset>0 then
@@ -977,16 +964,15 @@ begin
       begin
         inc(ti^.overflowsseen);
 
-        //data from ti^.lastoffset to h^.tracesize and from 0 to h^.RingBufferOffset have to be processed
 
         if logtofolder then
         begin
-          //pass this data to the file
+
           ti^.overlapped.hEvent:=thandle(ti);
           ti^.overlapped.Offset:=$ffffffff;
           ti^.overlapped.OffsetHigh:=$ffffffff;
           ti^.WriteCompleteDataPart1.h:=h;
-          ti^.WriteCompleteDataPart1.workersActive:=@workersActive; //should never change
+          ti^.WriteCompleteDataPart1.workersActive:=@workersActive;
           ti^.WriteCompleteDataPart1.datastartpart2:=@h^.Trace[0];
           ti^.WriteCompleteDataPart1.lengthpart2:=h^.RingBufferOffset;
 
@@ -995,12 +981,12 @@ begin
         end
         else
         begin
-          //pass these blocks on to a decoder
+
           ti^.worker.processWindowsIPTDataWithRollOver(@h^.Trace[ti^.lastoffset], h^.TraceSize-ti^.lastoffset, @h^.Trace[0], h^.RingBufferOffset, PAPCFUNC(@processingComplete), @workersActive);
-          // debug speed: QueueUserAPC(PAPCFUNC(@processingComplete), handle, ULONG_PTR(@workersActive));
+
         end;
 
-        //todo: copy/process data
+
         inc(ti^.totaldata, h^.TraceSize-ti^.lastoffset);
         ti^.lastoffset:=0;
       end
@@ -1009,7 +995,7 @@ begin
 
         if logtofolder then
         begin
-          //pass this data to the file (2)
+
           ti^.overlapped.hEvent:=thandle(@workersActive);
           ti^.overlapped.Offset:=$ffffffff;
           ti^.overlapped.OffsetHigh:=$ffffffff;
@@ -1017,10 +1003,10 @@ begin
         end
         else
         begin
-          //pass this block on to a decoder (2)
+
           ti^.worker.processWindowsIPTData(@h^.Trace[ti^.lastoffset], h^.RingBufferOffset-ti^.lastoffset, PAPCFUNC(@processingComplete), @workersActive);
 
-          // QueueUserAPC(PAPCFUNC(@processingComplete), handle, ULONG_PTR(@workersActive));
+
         end;
 
       end;
@@ -1029,7 +1015,7 @@ begin
 
       ti^.lastoffset:=h^.RingBufferOffset;
 
-      //update lastbytes
+
       lastbytes:=0;
       if ti^.lastoffset>=8 then
         lastbytes:=pqword(@h^.trace[ti^.lastoffset-8])^
@@ -1056,7 +1042,6 @@ begin
     if h^.tracesize=0 then break;
     h:=PIPT_TRACE_HEADER(ptruint(@h^.Trace[0])+h^.tracesize);
   end;
-
 
 
   while (workersActive>0) and (not terminated) do
@@ -1110,7 +1095,7 @@ begin
           begin
             if processData=false then
             if processData=false then
-              processData; //try 3 times at most
+              processData;
 
             waspaused:=paused;
             if dde^.done<>nil then
@@ -1187,8 +1172,6 @@ begin
   threadlistMREW.Free;
 
 
-
-
   inherited destroy;
 end;
 
@@ -1205,10 +1188,9 @@ begin
   inherited create(CreateSuspended, StackSize);
 end;
 
-//---------------------TUltimap2Worker:-----------------------//
 
 function TUltimap2Worker.addIPPageToRegionTree(IP: QWORD): PRegionInfo;
-//Write lock must be obtained beforehand
+
 var
   page: pbyte;
   baseaddress: ptruint;
@@ -1222,7 +1204,7 @@ begin
   getmem(page,4096);
   if ReadProcessMemory(processhandle, pointer(baseaddress),page, 4096, br) then
   begin
-    //successful read, add it
+
     getmem(p, sizeof(TRegionInfo));
     p^.address:=baseaddress;
     p^.size:=br;
@@ -1230,7 +1212,7 @@ begin
     getmem(p^.info, 4096*sizeof(TByteInfo));
 
     if ownerform.allNewAreInvalid then
-      FillMemory(p^.info, p^.size, $ff) //marks it as filtered out
+      FillMemory(p^.info, p^.size, $ff)
     else
       zeromemory(p^.info, p^.size*sizeof(TByteInfo));
 
@@ -1251,7 +1233,7 @@ var
   i: integer;
   br: ptruint;
 begin
-  //read the memory and add it if necesary
+
   result:=nil;
 
   ownerForm.regiontreeMREW.Beginwrite;
@@ -1259,9 +1241,8 @@ begin
 
   try
     e.address:=ip;
-    if ownerForm.regiontree.Find(@e)<>nil then exit; //something else already added it
+    if ownerForm.regiontree.Find(@e)<>nil then exit;
 
-    //find which pages are in and which ones are not.  Scan till a page is inside a region, or until a memory address is not found
 
     baseaddress:=ip and (not qword($fff));
 
@@ -1270,11 +1251,11 @@ begin
       if mbi.State=MEM_COMMIT then
       begin
         currentAddress:=baseaddress+4096;
-        while currentAddress<endaddress do //scan till the end and see if it's in the list
+        while currentAddress<endaddress do
         begin
           e.address:=currentAddress;
 
-          if ownerForm.regiontree.Find(@e)<>nil then //found something
+          if ownerForm.regiontree.Find(@e)<>nil then
             break;
 
           inc(currentAddress,4096);
@@ -1282,7 +1263,7 @@ begin
 
         endaddress:=currentAddress;
 
-        //scan backwards (using virtualqueryex and the regiontree)
+
         i:=0;
         currentaddress:=baseaddress-4096;
         while (VirtualQueryEx(processhandle, pointer(baseaddress), mbi, sizeof(mbi))=sizeof(mbi)) and (i<16) do
@@ -1291,7 +1272,7 @@ begin
             break;
 
           e.address:=currentAddress;
-          if ownerForm.regiontree.Find(@e)<>nil then //found something
+          if ownerForm.regiontree.Find(@e)<>nil then
             break;
 
           dec(currentAddress, 4096);
@@ -1300,7 +1281,6 @@ begin
 
         baseaddress:=currentaddress+4096;
 
-        //allocate memory for this and fill it
 
         getmem(p, sizeof(TRegionInfo));
         p^.address:=baseaddress;
@@ -1313,9 +1293,9 @@ begin
         ReadProcessMemory(processhandle, pointer(baseaddress),p^.memory, p^.size, br);
         if br<endaddress-baseaddress then
         begin
-          p^.size:=br; //fix size
+          p^.size:=br;
 
-          if (br=0) or (ip>(baseaddress+br)) then //failure. Try a single page
+          if (br=0) or (ip>(baseaddress+br)) then
           begin
             ownerForm.freeRegion(p);
             exit(addIPPageToRegionTree(IP));
@@ -1345,7 +1325,7 @@ end;
 procedure TUltimap2Worker.HandleIPForRegion(ip: qword; c: pt_insn_class; region: PRegionInfo);
 var index: integer;
 begin
-  //do something with this IP
+
   index:=ip-region^.address;
 
   if (region^.info[index].flags=bifInvalidated) then exit;
@@ -1407,7 +1387,7 @@ begin
   end
   else
   begin
-    //not yet in the local list. check global
+
     ownerform.regiontreeMREW.Beginread;
     n:=ownerform.regiontree.Find(@e);
     if n<>nil then
@@ -1420,7 +1400,7 @@ begin
 
     if lastRegion<>nil then
     begin
-      localregiontree.Add(lastregion); //add to the local region tree, so no locking has to be applied next time
+      localregiontree.Add(lastregion);
       HandleIPForRegion(ip, c, lastRegion);
     end;
   end;
@@ -1432,7 +1412,7 @@ begin
   result:=false;
   if fromfile then
   begin
-    //wait for the fileready event
+
     if (id=qword(-1)) or (processFile.WaitFor(timeout)=wrSignaled) then
     begin
       if id<>qword(-1) then
@@ -1440,7 +1420,7 @@ begin
 
       if fileexists(filename) then
       begin
-        if fileexists(filename+'.processing') then   //'shouldn't' happen
+        if fileexists(filename+'.processing') then
           deletefile(filename+'.processing');
 
         if id=qword(-1) then
@@ -1465,11 +1445,10 @@ begin
         end;
 
 
-
       end;
     end
     else
-      done:=true; //nothing to process. There is no file...
+      done:=true;
   end
   else
   begin
@@ -1588,9 +1567,6 @@ begin
   end;
 
 
-
-
-
   if (insn.flag0 and (1 shl 6))=(1 shl 6) then
   begin
     output.add('-------Interrupted-------');
@@ -1621,7 +1597,7 @@ begin
   OutputDebugString(format('%d: Ultimap2Worker data available. Size=%d',[id, e.size]));
   try
     try
-      //process the data between e.Address and e.Address+e.Size
+
       totalsize:=e.Size;
       iptConfig.beginaddress:=pointer(e.Address);
       iptConfig.endaddress:=pointer(e.Address+e.Size);
@@ -1632,10 +1608,10 @@ begin
         try
           pt_insn_set_image(decoder, callbackImage);
 
-          if parseAsText then //create the textfile
+          if parseAsText then
           begin
             if windowsBasedIPT then
-              name:='thread'+inttohex(e.Cpunr,4)+'_trace.txt' //cpunr is threadid here
+              name:='thread'+inttohex(e.Cpunr,4)+'_trace.txt'
             else
               name:='cpu'+inttostr(e.cpunr)+'_trace.txt' ;
 
@@ -1650,7 +1626,6 @@ begin
             end
           end;
 
-          //scan through this decoder
 
           i:=0;
           while (pt_insn_sync_forward(decoder)>=0) and (not terminated) do
@@ -1676,7 +1651,7 @@ begin
                 i:=0;
 
 
-                if parseAsText and (tf<>nil) then //flush to the file
+                if parseAsText and (tf<>nil) then
                 begin
                   ts.SaveToStream(tf);
                   ts.clear;
@@ -1698,13 +1673,13 @@ begin
 
           if parseAsText and (tf<>nil) then
           begin
-            if ts.Count>0 then //flush
+            if ts.Count>0 then
             begin
               ts.SaveToStream(tf);
               ts.clear;
             end;
 
-            freeandnil(tf); //close
+            freeandnil(tf);
           end;
         end;
       end;
@@ -1823,7 +1798,7 @@ begin
   begin
     if windowsBasedIPT then
     begin
-      //wait for a command
+
       hasCommandEvent.WaitFor({$ifdef XDEBUG}1000{$else}INFINITE{$endif});
 
       repeat
@@ -1959,7 +1934,7 @@ begin
   {$ENDIF}
 end;
 
-procedure TUltimap2FilterWorker.FilterExecuted(ri: TRegionInfo);  //removes executed entries
+procedure TUltimap2FilterWorker.FilterExecuted(ri: TRegionInfo);
 var
   i: integer;
   bi: PByteInfo;
@@ -1969,18 +1944,18 @@ begin
   bi:=ri.info;
   for i:=0 to ri.size-1 do
   begin
-    if (w[i]>0) and ((w[i] and 1)=0) then //has info and not yet invalidated
+    if (w[i]>0) and ((w[i] and 1)=0) then
     begin
-      if (bi[i].flags and bifExecuted)<>0 then //filter it out
+      if (bi[i].flags and bifExecuted)<>0 then
       begin
-        w[i]:=1; //invalidate
+        w[i]:=1;
         inc(invalidated);
       end;
     end;
   end;
 end;
 
-procedure TUltimap2FilterWorker.FilterNotExecuted(ri: TRegionInfo);      //removes entries marked as not executed (since last filter op)
+procedure TUltimap2FilterWorker.FilterNotExecuted(ri: TRegionInfo);
 var
   i: integer;
   bi: PByteInfo;
@@ -1990,21 +1965,21 @@ begin
   bi:=ri.info;
   for i:=0 to ri.size-1 do
   begin
-    if (w[i]>0) and ((w[i] and 1)=0) then //has info and not yet invalidated
+    if (w[i]>0) and ((w[i] and 1)=0) then
     begin
-      if (bi[i].flags and bifExecuted)=0 then //filter it out
+      if (bi[i].flags and bifExecuted)=0 then
       begin
-        w[i]:=1; //invalidate
+        w[i]:=1;
         inc(invalidated);
       end
-      else //mark as not executed for next filter op
+      else
         bi[i].flags:=bi[i].flags xor bifExecuted;
 
     end;
   end;
 end;
 
-procedure TUltimap2FilterWorker.FilterNonCallInstruction(ri: TRegionInfo);    //removes if not call
+procedure TUltimap2FilterWorker.FilterNonCallInstruction(ri: TRegionInfo);
 var
   i: integer;
   bi: PByteInfo;
@@ -2014,14 +1989,14 @@ begin
   bi:=ri.info;
   for i:=0 to ri.size-1 do
   begin
-    if (w[i]>0) and ((w[i] and 1)=0) then //has info and not yet invalidated
+    if (w[i]>0) and ((w[i] and 1)=0) then
     begin
-      if (bi[i].flags and bifIsCall)=0 then //filter it out
+      if (bi[i].flags and bifIsCall)=0 then
       begin
-        w[i]:=1; //invalidate
+        w[i]:=1;
         inc(invalidated);
       end
-      else //mark as not executed for next filter op
+      else
         bi[i].flags:=bi[i].flags and (not bifExecuted);
     end;
   end;
@@ -2037,20 +2012,20 @@ begin
   bi:=ri.info;
   for i:=0 to ri.size-1 do
   begin
-    if (w[i]>0) and ((w[i] and 1)=0) then //has info and not yet invalidated
+    if (w[i]>0) and ((w[i] and 1)=0) then
     begin
-      if bi[i].count <> callcount then //filter it out
+      if bi[i].count <> callcount then
       begin
-        w[i]:=1; //invalidate
+        w[i]:=1;
         inc(invalidated);
       end
-      else //mark as not executed for next filter op
+      else
         bi[i].flags:=bi[i].flags and (not bifExecuted);
     end;
   end;
 end;
 
-procedure TUltimap2FilterWorker.FilterNotInRange(ri: TRegionInfo); //mark all ranges not in this list as invalid
+procedure TUltimap2FilterWorker.FilterNotInRange(ri: TRegionInfo);
 var
   i: integer;
   bi: PByteInfo;
@@ -2060,18 +2035,18 @@ var
 begin
   bi:=ri.info;
 
-       //after it                        before it
-  if (ri.address>rangestop) or (ri.address+ri.size<rangestart) then //mark it all invalid
+
+  if (ri.address>rangestop) or (ri.address+ri.size<rangestart) then
     FillMemory(ri.info, sizeof(TByteInfo)*ri.size,$ff)
   else
   begin
     startindex:=rangestart-ri.address;
 
-    if startindex>0 then //invalidate the part up to this point
+    if startindex>0 then
       FillMemory(ri.info, sizeof(TByteInfo)*startindex,$ff);
 
     stopindex:=startindex+(rangestop-rangestart);
-    //everything after stopindex is invalid
+
     if stopindex<ri.size then
       FillMemory(@ri.info[stopindex], sizeof(TByteInfo)*(ri.size-stopindex),$ff);
   end;
@@ -2085,7 +2060,7 @@ var
 begin
   bi:=ri.info;
   for i:=0 to ri.size-1 do
-    if (w[i]>0) and ((w[i] and 1)=0) then //has info and not yet invalidated
+    if (w[i]>0) and ((w[i] and 1)=0) then
       bi[i].count:=0;
 end;
 
@@ -2106,14 +2081,14 @@ begin
   {$ifdef windows}
 
   case filteroption of
-    foExecuted: filterRoutine:=@FilterExecuted;//
+    foExecuted: filterRoutine:=@FilterExecuted;
     foNotExecuted: filterRoutine:=@FilterNotExecuted;
     foNonCALLInstructions: filterRoutine:=@FilterNonCallInstruction;
     foExecuteCountNotEqual: filterRoutine:=@FilterExecutionCountNoEqual;
     foNotInRange: filterRoutine:=@FilterNotInRange;
     foResetCount: filterRoutine:=@FilterResetCount;
     foResetAll: filterRoutine:=@FilterResetAll;
-    else //unknown, or foNone
+    else
       exit;
   end;
 
@@ -2127,7 +2102,7 @@ begin
 
       queueCS.Enter;
       dec(queuepos^);
-      if queuepos^<0 then //should never happen as the only time it can happen is after the thread has been set to terminated
+      if queuepos^<0 then
       begin
         OutputDebugString('error: queuepos<0');
         queuecs.Leave;
@@ -2137,7 +2112,7 @@ begin
       done:=false;
       queuecs.Leave;
 
-      //scan it's region according to the scan options
+
       filterRoutine(ri);
 
       done:=true;
@@ -2148,7 +2123,6 @@ begin
   {$endif}
 end;
 
-{TUltimap2FilterThread}
 
 procedure TUltimap2FilterThread.EnableGUI;
 begin
@@ -2197,14 +2171,11 @@ begin
   end;
 
 
-
   try
-    //scan and check for terminated to see when it should terminate
+
     regiontreeMREW.Beginread;
     try
       e:=TAvgLvlTreeNodeEnumerator.Create(regiontree);
-
-
 
 
       while e.MoveNext do
@@ -2235,7 +2206,7 @@ begin
       regiontreeMREW.Endread;
     end;
 
-    //wait for all the workers to finish their job
+
     if terminated then
       for i:=0 to length(workers)-1 do
         workers[i].Terminate;
@@ -2244,7 +2215,7 @@ begin
     while (queuepos>0) and (not terminated) do
       sleep(50);
 
-    //queuepos=0 , wait till the last one is done
+
     if not terminated then
     begin
       alldone:=false;
@@ -2289,9 +2260,6 @@ begin
   {$endif}
 end;
 
-{ TfrmUltimap2 }
-
-//RegionCompare
 
 function TfrmUltimap2.RegionCompare(Tree: TAvgLvlTree; Data1, Data2: pointer): integer;
 var
@@ -2301,19 +2269,14 @@ var
 begin
   d1:=data1;
   d2:=data2;
-  {
-  a:=d1^.address;
-  start:=d2^.address;
-  stop:=d2^.address+d2^.size;
 
-  outputdebugstring(pchar(format('is %x in %x - %x', d1^.address, start,stop)); }
 
   if (d1^.address>=d2^.address) and (d1^.address<d2^.address+d2^.size) then
   begin
     result:=0
   end
   else
-    result:=CompareValue(d2^.address, d1^.address); //not inside
+    result:=CompareValue(d2^.address, d1^.address);
 end;
 
 
@@ -2395,25 +2358,24 @@ begin
 end;
 
 
-
 procedure TfrmUltimap2.FlushResults(f: TFilterOption=foNone);
 var i:integer;
 begin
   {$ifdef windows}
- // OutputDebugString('TfrmUltimap2.FlushResults');
+
   if cbWindowsBasedIPT.checked=false then
   begin
     ultimap2_resetTraceSize;
 
-  //  OutputDebugString('1');
+
     ultimap2_flush;
 
-   // OutputDebugString('2');
+
   end;
 
   if rbLogToFolder.checked and (state=rsRecording) then
   begin
-   // OutputDebugString('3');
+
     if cbPauseTargetWhileProcessing.checked then
     begin
       advancedoptions.Pausebutton.down := True;
@@ -2424,11 +2386,11 @@ begin
     begin
       iptdatadispatcher.flushAndWait;
       iptdatadispatcher.startFileProcessing;
-      lvThreads.Columns[3].Visible:=true;   //processing column visible
+      lvThreads.Columns[3].Visible:=true;
     end
     else
     begin
-      //signal the worker threads to process the files first
+
       for i:=0 to length(workers)-1 do
       begin
         workers[i].totalsize:=0;
@@ -2438,13 +2400,10 @@ begin
     end;
     tActivator.enabled:=true;
 
-   // OutputDebugString('4');
-
 
     btnShowResults.enabled:=false;
     btnRecordPause.enabled:=false;
 
-    //when the worker threads are all done, this will become enabled
 
     PostProcessingFilter:=f;
     state:=rsProcessing;
@@ -2452,24 +2411,23 @@ begin
 
     if f<>foNone then
     begin
-      //OutputDebugString('5');
+
       FilterGUI(false);
-     // OutputDebugString('6');
+
     end;
-   // OutputDebugString('7');
+
   end
   else
   begin
 
-    //OutputDebugString('8');
-    //flush only returns after all data has been handled, or the data has already been handled by the file workers
+
     if f<>foNone then
     begin
-     // OutputDebugString('9');
+
       Filter(f);
-      //OutputDebugString('10');
+
     end;
-   // OutputDebugString('11');
+
   end;
   {$endif}
 end;
@@ -2532,7 +2490,7 @@ begin
 
   FreeValidList;
 
-  //cleanup everything
+
   for i:=0 to length(workers)-1 do
     workers[i].Terminate;
 
@@ -2559,7 +2517,6 @@ begin
   enableConfigGUI;
 
 
-
   if (debuggerthread<>nil) and (useintelptfordebug=false) then
     debuggerthread.initIntelPTTracing;
 
@@ -2571,7 +2528,7 @@ end;
 
 procedure TfrmUltimap2.lowerIPTSize;
 begin
-  //called when the size seems to be too big
+
   if cbWinIPTBufferSize.itemindex>0 then
     cbWinIPTBufferSize.itemindex:=cbWinIPTBufferSize.itemindex-1
   else
@@ -2601,12 +2558,11 @@ begin
 
   if not StartProcessIptTracing(processhandle, options) then
   begin
-    //perhaps it was already running
+
     StopProcessIptTracing(processhandle);
     if not StartProcessIptTracing(processhandle, options) then
       raise exception.create('Failure starting windows based IPT session: '+getlasterror.ToString);
   end;
-
 
 
   if length(ranges)>0 then
@@ -2669,22 +2625,14 @@ begin
   OutputDebugString('tbRecordPauseChange click');
   if state=rsProcessing then exit;
   try
-    //if ssCtrl in GetKeyShiftState then
-   //   debugmode:=true;
 
 
     if ((ultimap2Initialized=0) or (processid<>ultimap2Initialized)) then
     begin
-      //first time init
+
       if ultimap2Initialized<>0 then
         cleanup;
 
-      {ok, I know some of you AMD users will be wasting time removing this check
-      and spending countless of hours trying to make this work, but trust me. It
-      won't work. Your cpu doesn't have the required features
-
-      Eric (db)
-      }
 
       if not debugmode then
       begin
@@ -2697,12 +2645,10 @@ begin
           raise exception.create(rsSorryButYourCPUSeemsToBeLeackingIPTFeature);
 
         cpuid14_0:=CPUID($14,0);
-        //if ((cpuid14_0.ecx shr 1) and 1)=0 then
-        //  raise exception.create(rsSorryButYourCPUsImplementationOfTheIPTFeatureIsTooOld);
+
 
         if (cpuid14_0.ebx and 1)=0 then
           raise exception.create(rsSorryButYourCPUDoesntSeemToBeAbleToSetATargetProcess);
-
 
 
         if processid=0 then
@@ -2711,7 +2657,7 @@ begin
         if processid=GetCurrentProcessId then
           raise exception.create(rsTargetADifferentProcess);
 
-        //initial checks are OK
+
         if cbWindowsBasedIPT.checked then
         begin
           if cbWinIPTBufferSize.ItemIndex=-1 then
@@ -2763,11 +2709,6 @@ begin
       end;
 
 
-
-
-      //still here so everything seems alright.
-      //turn off the config GUI
-
       OutputDebugString('Disabling config gui');
 
       disableConfigGUI;
@@ -2777,7 +2718,6 @@ begin
 
       OutputDebugString('Initializing libIptInit');
       if not libIptInit then raise exception.create(rsFailureLoadingLibipt);
-
 
 
       if cbWindowsBasedIPT.checked then
@@ -2807,7 +2747,7 @@ begin
       else
       begin
 
-        //launch worker threads
+
         OutputDebugString('Creating '+inttostr(initialWorkercount)+' workers');
 
         setlength(workers, initialWorkercount);
@@ -2844,10 +2784,10 @@ begin
         for i:=0 to length(ranges)-1 do
         begin
           getmem(p, sizeof(TRegionInfo));
-          p^.address:=ranges[i].startAddress and not qword($fff); //align on a page boundary
+          p^.address:=ranges[i].startAddress and not qword($fff);
           p^.size:=ranges[i].endaddress-p^.address;
 
-          if (p^.size mod 4096)>0 then    //align on a pagesize
+          if (p^.size mod 4096)>0 then
             inc(p^.size, 4096-p^.size);
 
           getmem(p^.memory, p^.size);
@@ -2867,7 +2807,7 @@ begin
       begin
         OutputDebugString('Reading the executable memory');
 
-        getexecutablememoryregionsfromregion(0, qword($7fffffffffffffff), regions); //only 7fffffffffffffff as this only records usermode (can be changed)
+        getexecutablememoryregionsfromregion(0, qword($7fffffffffffffff), regions);
         for i:=0 to length(regions)-1 do
         begin
           getmem(p, sizeof(TRegionInfo));
@@ -2887,9 +2827,6 @@ begin
           end;
         end;
       end;
-
-
-      //start the recording
 
 
       if cbWindowsBasedIPT.checked then
@@ -2921,7 +2858,6 @@ begin
           end;
 
 
-
           OutputDebugString('calling ultimap2()');
           if rbLogToFolder.Checked then
             ultimap2(ifthen(cbTraceAllProcesses.checked,0,processid), bsize, deTargetFolder.Directory, ranges, cbNoInterrupts.checked, cbUsermode.checked, cbKernelmode.checked)
@@ -2946,12 +2882,11 @@ begin
       end;
 
 
-
       state:=rsRecording;
     end
     else
     begin
-      //toggle between active/disabled
+
       if state=rsStopped then
       begin
         if cbWindowsBasedIPT.checked then
@@ -2998,20 +2933,20 @@ end;
 procedure TfrmUltimap2.tProcessorTimer(Sender: TObject);
 var d: qword;
 begin
-  //check the state
+
   {$ifdef windows}
   inc(ticks);
 
   if cbTraceInterval.checked then
   begin
-    //check if the interval has passed
+
     if (FlushInterval>0) and (ticks mod FlushInterval=0) then
       FlushResults;
   end;
 
   if cbWhenFilesizeAbove.checked then
   begin
-    //check if the filesize has reached the proper size
+
     if cbWindowsBasedIPT.checked then
     begin
       d:=iptdatadispatcher.getTotalDataCollected;
@@ -3027,9 +2962,8 @@ begin
         FlushResults;
     end;
   end;
- // FlushResults(foNone);
 
- // ultimap2_getTraceSize
+
  {$endif}
 end;
 
@@ -3074,7 +3008,6 @@ begin
     mi.free;
 
 
-    //sort based on the way windows returns the threadlist
     for i:=0 to tl.Count-1 do
     begin
       tid:=ptruint(tl.Objects[i]);
@@ -3090,7 +3023,7 @@ begin
       end;
     end;
 
-    //lvthreads.BeginUpdate;
+
     while lvthreads.items.count>results.count do
       lvthreads.items[lvthreads.items.count-1].Delete;
 
@@ -3103,7 +3036,7 @@ begin
       begin
         li:=lvthreads.items[i];
         lvti:=PUltimap2ThreadInfo(li.Data);
-        if lvti<>ti then //update caption
+        if lvti<>ti then
         begin
           li.Data:=ti;
           li.caption:=inttohex(ti^.threadid,4);
@@ -3113,9 +3046,9 @@ begin
       begin
         li:=lvthreads.items.Add;
         li.caption:=inttohex(ti^.threadid,4);
-        li.subitems.add(''); //data received
-        li.subitems.add(''); //buffers missed
-        li.subitems.add(''); //processing
+        li.subitems.add('');
+        li.subitems.add('');
+        li.subitems.add('');
         li.Data:=ti;
         li.Checked:=true;
       end;
@@ -3137,7 +3070,7 @@ begin
     end;
 
     lvthreads.OnItemChecked:=@lvThreadsItemChecked;
-    //lvthreads.EndUpdate;
+
 
     results.free;
   end;
@@ -3212,8 +3145,6 @@ begin
     edtFlushInterval.ClientWidth:=minwidth;
 
 
-
-
   if label1.Width+4>panel1.Height then
   begin
     panel1.Width:=label1.width+4;
@@ -3228,7 +3159,6 @@ begin
 end;
 
 
-
 procedure TfrmUltimap2.ListView1Data(Sender: TObject; Item: TListItem);
 var data: PValidEntry;
 begin
@@ -3241,16 +3171,7 @@ begin
       item.SubItems.Add('>=255')
     else
       item.SubItems.Add(inttostr(data^.byteInfo^.count));
-          {
-    if (data^.byteInfo^.flags and bifExecuted)<>0 then
-      item.SubItems.Add('X')
-    else
-      item.SubItems.Add('');
 
-    if (data^.byteInfo^.flags and bifIsCall)<>0 then
-      item.SubItems.Add('X')
-    else
-      item.SubItems.Add('');   }
 
     if (data^.byteInfo^.flags and bifInvalidated)<>0 then
       item.SubItems.Add('X')
@@ -3258,7 +3179,6 @@ begin
       item.SubItems.Add('');
   end;
 end;
-
 
 
 procedure TfrmUltimap2.FormCreate(Sender: TObject);
@@ -3380,7 +3300,6 @@ begin
 end;
 
 
-
 procedure TfrmUltimap2.btnAddRangeClick(Sender: TObject);
 var
   r: string;
@@ -3410,7 +3329,7 @@ begin
   ShowSelectionList(self, rsModuleList, rsSelectAModuleOrGiveYourOwnRange+#13#10+rsPutBetweenToMarsAsAnAutoStopRange, modulelist, output, true, @ModuleSelectEvent);
   if output<>'' then
   begin
-    //check that output can be parsed
+
     output:=trim(output);
     stoprange:=false;
 
@@ -3449,12 +3368,10 @@ begin
     exit;
   end;
 
-  //OutputDebugString('going to launch a filter thread');
 
-  //suspend gui
   FilterGUI(false);
 
-  //launch the filter thread
+
   filterThread:=TUltimap2FilterThread.Create(true);
   filterthread.ownerform:=self;
   filterthread.regiontree:=regiontree;
@@ -3466,12 +3383,12 @@ begin
   filterThread.ExcludeFuturePaths:=filterExcludeFuturePaths;
   filterthread.start;
 
-  //the filter thread will reenable the gui when done and update the windowstate  (it also sets filterthread to nil in the mainthread)
+
 end;
 
 procedure TfrmUltimap2.btnExecutedClick(Sender: TObject);
 begin
-  flushResults(foNotExecuted); //filters out not executed memory
+  flushResults(foNotExecuted);
   filterExcludeFuturePaths:=cbFilterFuturePaths.checked;
 end;
 
@@ -3494,7 +3411,7 @@ begin
   ShowSelectionList(self, rsModuleList, rsSelectAModuleOrGiveYourOwnRange, modulelist, output, true, @ModuleSelectEvent);
   if output<>'' then
   begin
-    //check that output can be parsed
+
     if not symhandler.parseRange(output, FilterRangeFrom, FilterRangeTo) then
     begin
       MessageDlg(output+rsIsAnInvalidRange, mtError, [mbok],0);
@@ -3514,7 +3431,7 @@ end;
 
 procedure TfrmUltimap2.btnNotExecutedClick(Sender: TObject);
 begin
-  flushResults(foExecuted); //filters out executed memory
+  flushResults(foExecuted);
 end;
 
 procedure TfrmUltimap2.btnResetCountClick(Sender: TObject);
@@ -3536,7 +3453,6 @@ begin
   flushResults(foResetAll);
   cbfilterOutNewEntries.Checked:=false;
 end;
-
 
 
 procedure TfrmUltimap2.Button1Click(Sender: TObject);
@@ -3744,10 +3660,9 @@ var
 begin
 
 
-  //build a indexable list of all the addresses in the list
   if regiontreemrew<>nil then
   begin
-    //check if a list exists, and if so, delete it
+
 
     FreeValidList;
     validlist:=TIndexedAVLTree.CreateObjectCompare(@ValidListCompare);
@@ -3859,7 +3774,6 @@ begin
   cbNoInterrupts.visible:=not c;
 
 
-
   cbWinIPTBufferSizeDropDown(nil);
   cbWinIPTBufferSize.ItemIndex:=cbWinIPTBufferSize.items.Count-1;
 
@@ -3968,8 +3882,6 @@ begin
 end;
 
 
-
-
 procedure TfrmUltimap2.miRangeDeleteSelectedClick(Sender: TObject);
 var i: integer;
 begin
@@ -4043,7 +3955,6 @@ begin
   begin
     i:=pmSetHotkey.PopupComponent.Tag;
 
-   // showmessage(pmSetHotkey.PopupComponent.Name);
 
     miSetHotkey.enabled:=FilterHotkey[i]=nil;
     miRemoveHotkey.enabled:=not miSetHotkey.enabled;
@@ -4157,7 +4068,6 @@ begin
     state:=rsStopped;
 end;
 
-//lua
 
 function frmUltimap2_isMatchingAddress(L: PLua_state): integer; cdecl;
 var

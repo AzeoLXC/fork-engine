@@ -119,13 +119,12 @@ procedure ce_stringlist_remove(c: pointer; s: pchar); stdcall;
 
 function ce_createProcess(path,params: pchar; debug, breakonentry: BOOL): BOOL; stdcall;
 
-//ce6.1
+
 function ce_getPropertylist(c: tobject): pointer; stdcall;
 function ce_setProperty(c: tobject; propertyname: pchar; value: pchar): BOOL; stdcall;
 function ce_getProperty(c: tobject; propertyname: pchar; value: pchar; maxsize: integer): integer; stdcall;
 
 
-//7.1
 function plugin_checksynchronize(timeout: integer):boolean; stdcall;
 procedure plugin_processmessages; stdcall;
 function plugin_getluastate: Plua_State; stdcall;
@@ -148,7 +147,7 @@ var
 type TNotifyCall2=procedure(sender: TObject); stdcall;
 
 type
-  TComponentFunctionHandlerClass=class //just a handler class for functions of type object
+  TComponentFunctionHandlerClass=class
   private
     lowestfreetag: integer;
     Components: array of record
@@ -200,7 +199,7 @@ end;
 function TComponentFunctionHandlerClass.inputComponent(c: TComponent): integer;
 var i,j: integer;
 begin
-  //check in the list if there is a free spot
+
   for i:=lowestfreetag to length(Components)-1 do
     if Components[i].Component=nil then
     begin
@@ -212,7 +211,7 @@ begin
       exit;
     end;
 
-  //still here so no free spot, allocate new room and place it there
+
   j:=length(components);
   setlength(components,length(components)*2);
   for i:=j to length(components)-1 do
@@ -230,7 +229,7 @@ begin
   if assigned(components[TControl(sender).tag].onclick) then
     components[TControl(sender).tag].onclick(sender)
   else
-    LUA_onNotify(components[TControl(sender).tag].LuaOnclick, sender);     //lua call
+    LUA_onNotify(components[TControl(sender).tag].LuaOnclick, sender);
 end;
 
 procedure TComponentFunctionHandlerClass.OnClose(Sender: TObject; var Action: TCloseAction);
@@ -238,7 +237,7 @@ begin
   if assigned(components[TControl(sender).tag].onClose) then
     components[TControl(sender).tag].onClose(sender)
   else
-    LUA_onNotify(components[TControl(sender).tag].LuaOnClose, sender);     //lua call
+    LUA_onNotify(components[TControl(sender).tag].LuaOnClose, sender);
 
   action:=caFree;
 end;
@@ -253,10 +252,8 @@ begin
   if assigned(components[TControl(sender).tag].onTimer) then
     components[TControl(sender).tag].onTimer(sender)
   else
-    LUA_onNotify(components[TControl(sender).tag].LuaOnTimer, sender);     //lua call
+    LUA_onNotify(components[TControl(sender).tag].LuaOnTimer, sender);
 end;
-
-
 
 
 procedure TComponentFunctionHandlerClass.setOnClick(control: TControl; functiontocall: pointer; luafunction: integer);
@@ -300,8 +297,6 @@ begin
 
 end;
 
-
-//---------------------------------
 
 type TFreezeMem_Entry=record
   id: integer;
@@ -361,59 +356,6 @@ begin
 end;
 
 
-{
-function ce_getControlName(controlpointer: pointer; objectname: pchar; maxsize: integer):integer; stdcall;
-//retrieves the name of a gui object
-var name: string;
-begin
-  result:=0;
-  if maxsize=0 then exit;
-
-  try
-    name:=tcontrol(controlpointer).Name;
-    if maxsize<=length(name) then
-      name:=copy(name,1,maxsize-1);
-
-    copymemory(objectname,@name[1],length(name));
-  except
-    result:=-1;
-  end;
-end;  }
-   {
-function addresslist_getcount: integer; stdcall;
-begin
-  result:=mainform.NumberOfRecords;
-end;
-
-function addresslist_additem(newitem: PPlugin0_SelectedRecord): BOOL; stdcall;
-begin
-//  mainform.addaddress();
-end;
-
-function addresslist_getitem(itemnr: integer; item:PPlugin0_SelectedRecord): BOOL; stdcall;
-var i: integer;
-begin
-  result:=false;
-  if itemnr>=mainform.NumberOfRecords then exit;
-
-  item.interpretedaddress:=pchar(mainform.memrec[itemnr].interpretableaddress);
-  item.address:=mainform.memrec[itemnr].Address;
-  item.ispointer:=mainform.memrec[itemnr].IsPointer;
-
-  item.countoffsets:=length(mainform.memrec[itemnr].pointers);
-  getmem(item.offsets,  item.countoffsets*4);
-  for i:=0 to item.countoffsets-1 do
-    item.countoffsets
-  item.description:=pchar(mainform.memrec[itemnr].description);
-
-  //mainform.memrec[i]
-end;
-
-function addresslist_setitem(itemnr: integer; item:PPlugin0_SelectedRecord): BOOL; stdcall;
-begin
-end; }
-
-
 function ce_generateAPIHookScript(address, addresstojumpto, addresstogetnewcalladdress, script: pchar; maxscriptsize: integer): BOOL; stdcall;
 var s: tstringlist;
 begin
@@ -424,7 +366,7 @@ begin
     try
       generateAPIHookScript(s,address,addresstojumpto,addresstogetnewcalladdress);
 
-      //now copy the script to the caller
+
       if (length(s.Text)+1) > maxscriptsize then
       begin
         CopyMemory(script, s.GetText, maxscriptsize)
@@ -456,7 +398,7 @@ begin
     copymemory(name,@s[1],l);
 
     name[l]:=#0;
-      
+
     result:=true;
   except
 
@@ -500,7 +442,7 @@ begin
 end;
 
 
-function ce_freezemem(address: ptrUint; size: integer):integer; stdcall; //should be obsolete as it has no interpretable address support
+function ce_freezemem(address: ptrUint; size: integer):integer; stdcall;
 var b: array of byte;
     x: ptruint;
     i,j: integer;
@@ -560,7 +502,7 @@ begin
       result:=true;
       break;
     end;
-    
+
   freezemem.cs.Leave;
 end;
 
@@ -644,10 +586,10 @@ function ce_ChangeRegistersAtAddress(address:ptrUint; changereg: pregistermodifi
 var frmModifyRegisters:tfrmModifyRegisters;
 begin
   result:=false;
- { if (formsettings.cbKdebug.checked) and (debuggerthread3<>nil) and (debuggerthread2.nrofbreakpoints=4) then raise exception.Create('You have reached the maximum of 4 debugregs. Disable at least one breakpoint first'); //all spots filled up}
+
 
   if (not startdebuggerifneeded) then exit;
-    
+
   frmModifyRegisters:=tfrmModifyRegisters.create(nil,address);
 
   with frmModifyRegisters do
@@ -728,10 +670,10 @@ begin
 
   changereg.address:=address;
 
-  //frmModifyRegisters.Showmodal;
+
   frmModifyRegisters.Button1.Click;
-  //frmModifyRegisters.Free;
-       
+
+
   result:=true;
 end;
 
@@ -878,10 +820,8 @@ begin
 end;
 
 function pluginsync(func: TPluginFunc; parameters: pointer): pointer; stdcall;
-{
-Pluginsync calls the required function from the mainthread and returns a pointer.
-This pointer can be an allocated block of data, or just a result, depending on the function (boolean might be stored as 0 or 1)
-}
+
+
 begin
   if GetCurrentThreadId=MainThreadID then
     result:=func(parameters)
@@ -979,7 +919,6 @@ begin
       end;
 
 
-
       result:=true;
     end;
   except
@@ -1061,7 +1000,7 @@ begin
       p.memrec.VarType:=Tvariabletype(p.vtype);
       p.memrec.refresh;
 
-      result:=pointer(1); //still here
+      result:=pointer(1);
     end;
   except
   end;
@@ -1285,7 +1224,6 @@ begin
 end;
 
 
-
 type
   TAppendParams=record
     memrec1: TMemoryRecord;
@@ -1324,8 +1262,6 @@ begin
   result:=pluginsync(ce_memrec_appendToEntry2, @p)<>nil;
 
 end;
-
-
 
 
 function ce_memrec_delete2(params: pointer): pointer;
@@ -1368,7 +1304,7 @@ begin
   try
     GetProcessList(plist);
 
-    for i:=plist.Count-1 downto 0 do  //reverse order because the newest process is at the bottom
+    for i:=plist.Count-1 downto 0 do
     begin
       pname:=plist[i];
       j:=Pos('-', pname);
@@ -1377,7 +1313,6 @@ begin
       pname:=uppercase(copy(pname, j+1,length(pname)));
 
 
-      //processname found
       if compareto=pname then
       begin
         {$IFDEF WINDOWS}
@@ -1390,7 +1325,6 @@ begin
       end;
     end;
 
-    //not found, try a half match
 
     bestpick.i:=-1;
     bestpick.pos:=65535;
@@ -1401,7 +1335,6 @@ begin
       pname:=uppercase(copy(pname, j+1,length(pname)));
 
 
-      //processname found
       j:=pos(compareto, pname);
       if j>0 then
       begin
@@ -1416,7 +1349,7 @@ begin
           exit;
         end;
 
-        //not 1, just add it to the best pick if a smaller pos
+
         if j<bestpick.pos then
         begin
           bestpick.i:=i;
@@ -1471,7 +1404,7 @@ begin
       mainform.openProcessEpilogue(oldprocessname, oldprocess, oldprocesshandle,true);
     end;
 
-    result:=pointer(1); //made it till here, so no exception
+    result:=pointer(1);
   except
   end;
 end;
@@ -1596,7 +1529,7 @@ begin
     if ContinueOption=co_stepover then
     begin
       MemoryBrowser.miDebugStepOver.OnClick(MemoryBrowser.miDebugStepOver);
-      //MemoryBrowser.miDebugStepOver.Click //use the memorybrowser step code for this case. Based on the debugstate and not gui state so should work
+
     end
     else
     {$endif}
@@ -1622,7 +1555,7 @@ end;
 
 procedure ce_closeCE; stdcall;
 begin
-  //try to do a "normal" close
+
   pluginsync(ce_closeCE2,nil);
 
 end;
@@ -1632,7 +1565,7 @@ var i: integer;
 begin
   for i:=0 to screen.FormCount-1 do
   begin
-    if (copy(screen.forms[i].name,1, 4)<>'UDF_') and ((screen.forms[i] is TCEForm)=false) then //if not a userdefined form
+    if (copy(screen.forms[i].name,1, 4)<>'UDF_') and ((screen.forms[i] is TCEForm)=false) then
       screen.Forms[i].Visible:=false;
   end;
 
@@ -1665,7 +1598,7 @@ var f: TCEForm;
 begin
   visible:=params;
 
-  f:=TCEForm.CreateNew(nil); //6.3: was (aplication)
+  f:=TCEForm.CreateNew(nil);
   f.borderstyle:=bsSingle;
 
   if visible^ then f.show;
@@ -2477,9 +2410,9 @@ begin
         false,
         0,
         nil,
-        pchar(extractfilepath(p.path)), //lpCurrentDirectory
-        @startupinfo, //lpStartupInfo
-        @processinfo //lpProcessInformation
+        pchar(extractfilepath(p.path)),
+        @startupinfo,
+        @processinfo
       )=false then exit;
 
       processhandler.processid:=processinfo.dwProcessId;
@@ -2590,17 +2523,15 @@ begin
   result:=nil;
 
   p:=params;
-  //try
+
     s:=GetPropValue(p.c, p.propertyname, true);
     CopyMemory(p.value, pchar(s), min(length(s)+1, p.maxsize));
 
     result:=pointer(length(s)+1);
     if p.maxsize>0 then
       p.value[p.maxsize-1]:=#0;
-  //except
-  //  if p.maxsize>0 then
- //     p.value[0]:=#0;
- // end;
+
+
 end;
 
 function ce_getProperty(c: tobject; propertyname: pchar; value: pchar; maxsize: integer): integer; stdcall;
@@ -2651,7 +2582,4 @@ finalization
   if ComponentFunctionHandlerClass<>nil then
     ComponentFunctionHandlerClass.free;
 end.
-
-
-
 

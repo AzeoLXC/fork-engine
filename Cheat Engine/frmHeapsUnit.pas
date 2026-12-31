@@ -6,7 +6,7 @@ interface
 
 uses
   LCLIntf, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls, ComCtrls,{tlhelp32,}CEFuncProc, frmMemoryAllocHandlerUnit, LResources, betterControls;
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls,CEFuncProc, frmMemoryAllocHandlerUnit, LResources, betterControls;
 
 type TFillHeapList=class(tthread)
   private
@@ -33,10 +33,10 @@ type
     procedure Button1Click(Sender: TObject);
     procedure ListView1DblClick(Sender: TObject);
   private
-    { Private declarations }
+
     fillthread: TFillHeapList;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -77,10 +77,10 @@ procedure TFillHeapList.enumerateHeapList(const memreclist: PMemRecTableArray; l
 var i: integer;
 begin
   if terminated then exit;
-  
+
   if level=7 then
   begin
-    //add all <>nil entries
+
     for i:=0 to 15 do
     begin
       if memreclist[i].memallocevent<>nil then
@@ -142,11 +142,11 @@ end;
 procedure TfrmHeaps.FormCreate(Sender: TObject);
 begin
   if frmMemoryAllocHandler=nil then
-    frmMemoryAllocHandler:=TfrmMemoryAllocHandler.Create(memorybrowser); //just not show
+    frmMemoryAllocHandler:=TfrmMemoryAllocHandler.Create(memorybrowser);
 
   if frmMemoryAllocHandler.WaitForInitializationToFinish then
   begin
-    //start the thread that enumerates the heaplist
+
     button1.Left:=(clientwidth div 2) - (button1.Width div 2);
 
     fillthread:=TFillHeapList.Create(false);

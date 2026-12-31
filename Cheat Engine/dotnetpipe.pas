@@ -5,7 +5,7 @@ unit DotNetPipe;
 interface
 
 {$ifdef jni}
-//mainly for some defines for easy compilation
+
 uses unixporthelper, Unix, Classes, SysUtils, syncobjs, NewKernelHandler, Globals;
 
 {$else}
@@ -18,11 +18,6 @@ uses
   {$endif}
   Classes, SysUtils, CEFuncProc, syncobjs, guisafecriticalsection, NewKernelHandler, Globals, maps;
 {$endif}
-
-
-
-
-
 
 
 type
@@ -91,8 +86,8 @@ type
 
   TTypeData=record
     objecttype: dword;
-    elementtype: dword; //the data type of elements if this is an array
-    countoffset, elementsize, firstelementoffset: ulong32; //misc data for objecttype = array or szarray
+    elementtype: dword;
+    countoffset, elementsize, firstelementoffset: ulong32;
 
     classname: widestring;
     fields: array of TFieldInfo;
@@ -128,7 +123,7 @@ type
     fSupportsDotNet4_5: boolean;
 
     pHandle: THandle;
-    pipecs: TGuiSafeCriticalSection;  //guisafecriticalsection?
+    pipecs: TGuiSafeCriticalSection;
     procedure Read(var o; size: integer);
     procedure Write(const o; size: integer);
     procedure ReadTypeData(var typedata: TTypeData);
@@ -233,7 +228,7 @@ begin
       read(o.classname^,stringlength);
       o.classname[stringlength div 2]:=#0;
 
-      if (o.startaddress=0) and (o.size=0) and (o.typeid.token1=0) and (o.typeid.token2=0) and (stringlength=0) then //end of list marker
+      if (o.startaddress=0) and (o.size=0) and (o.typeid.token1=0) and (o.typeid.token2=0) and (stringlength=0) then
       begin
         break;
       end;
@@ -307,7 +302,6 @@ begin
   if typedata.objecttype=$ffffffff then exit;
 
 
-  //array support patch by justa_dude
   if (typedata.objecttype=ELEMENT_TYPE_ARRAY) or (typedata.objecttype=ELEMENT_TYPE_SZARRAY) then
   begin
     typedata.classname := 'Array';
@@ -315,13 +309,13 @@ begin
     read(typedata.countoffset, sizeof(typedata.countoffset));
     read(typedata.elementsize, sizeof(typedata.elementsize));
     read(typedata.firstelementoffset, sizeof(typedata.firstelementoffset));
-    if typedata.elementtype=$FFFFFFFF then //we couldn't determine the array shape
+    if typedata.elementtype=$FFFFFFFF then
     begin
       typedata.elementtype := ELEMENT_TYPE_VOID;
       typedata.elementsize := 0;
     end
   end
-  else //then //if true then //addressdata.objecttype=ELEMENT_TYPE_CLASS then
+  else
   begin
     read(classnamesize, sizeof(classnamesize));
     if classnamesize>0 then
@@ -355,7 +349,6 @@ begin
       FreeMemAndNil(fieldname);
 
 
-      //FieldTypeClassName
       read(classnamesize, sizeof(classnamesize));
       getmem(cname, classnamesize+4);
       read(cname[0], classnamesize);
@@ -364,13 +357,12 @@ begin
       FreeMemAndNil(cname);
 
 
-      //sort while adding
       inserted:=false;
       for j:=0 to i-1 do
       begin
-        if fi.offset<typedata.fields[j].offset then //insert it before this one
+        if fi.offset<typedata.fields[j].offset then
         begin
-          //shift this one and all subsequent items
+
           for k:=i-1 downto j do
             typedata.fields[k+1]:=typedata.fields[k];
 
@@ -402,7 +394,7 @@ begin
     exit;
   end;
 
-  
+
   msg.command:=CMD_GETTYPEDEFPARENT;
   msg.hModule:=hModule;
   msg.typedef:=typedef;
@@ -439,9 +431,6 @@ begin
   msg.typedef:=typedef;
 
 
-
-
-
   pipecs.enter;
   try
     msgsize:=sizeof(msg);
@@ -471,7 +460,6 @@ begin
   end;
 
 
-
   msg.command:=CMD_GETADDRESSDATA;
   msg.address:=address;
 
@@ -482,7 +470,6 @@ begin
     read(addressdata.startaddress, sizeof(addressdata.startaddress));
     if addressdata.startaddress<>0 then
       readTypeData(addressdata.typedata);
-
 
 
   finally
@@ -521,7 +508,7 @@ begin
 
     for i:=0 to count-1 do
     begin
-      //read the parameters
+
       read(paramnamesize, sizeof(paramnamesize));
       getmem(paramname, paramnamesize+4);
       try
@@ -541,12 +528,12 @@ begin
       begin
         if temp.sequencenr<methodparameters[j].sequencenr then
         begin
-          //insert before here, first shift the bigger one right
+
           for k:=i downto j+1 do
             methodparameters[k]:=methodparameters[k-1];
 
           methodparameters[j]:=temp;
-          temp.ctype:=$FFFFFFFF; //mark as added
+          temp.ctype:=$FFFFFFFF;
           break;
         end;
       end;
@@ -616,7 +603,7 @@ begin
       read(SecondaryCodeBlocks, sizeof(SecondaryCodeBlocks));
       setlength(methods[i].SecondaryNativeCode, SecondaryCodeBlocks);
       for j:=0 to SecondaryCodeBlocks-1 do
-        read(methods[i].SecondaryNativeCode[j], sizeof(TNativeCode));   //7FFB82FA1D00
+        read(methods[i].SecondaryNativeCode[j], sizeof(TNativeCode));
     end;
 
 
@@ -730,10 +717,6 @@ begin
   end;
 
 
-  //sort the list so the most interesting ones will be on top
-
-  //find modules not in the windir path
-
   getmem(_windir,256);
   GetWindowsDirectory(_windir, 255);
   windir:=lowercase(_windir);
@@ -742,9 +725,9 @@ begin
 
   for i:=0 to length(modules)-1 do
   begin
-    if pos(windir, lowercase(modules[i].name))=0 then //not in the windows path
+    if pos(windir, lowercase(modules[i].name))=0 then
     begin
-      //move it to 0
+
       temp:=modules[i];
       for j:=i downto 1 do
         modules[j]:=modules[j-1];
@@ -754,12 +737,11 @@ begin
   end;
 
 
-  //make .exe's go on top
   for i:=0 to length(modules)-1 do
   begin
     if ExtractFileExt(lowercase(modules[i].name))='.exe' then
     begin
-      //move it to 0
+
       temp:=modules[i];
       for j:=i downto 1 do
         modules[j]:=modules[j-1];
@@ -861,9 +843,8 @@ end;
 
 
 function TDotNetPipe.Connect(processid: dword; is64bit: boolean; timeout:dword=10000):boolean;
-{
-Connects to a dotnet data collector and tells it to open a specific process
-}
+
+
 {$ifdef windows}
 var
   starttime: qword;
@@ -893,7 +874,7 @@ begin
 
   result:=false;
 
-  //first check if this process uses .net
+
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32, processid);
   if ths<>INVALID_HANDLE_VALUE then
   begin
@@ -918,7 +899,7 @@ begin
 
   result:=false;
 
-  pipename:='cedotnetpipe'+inttostr(ProcessID)+'_'+inttostr(GetTickCount64); //unique pipename
+  pipename:='cedotnetpipe'+inttostr(ProcessID)+'_'+inttostr(GetTickCount64);
 
 
   ZeroMemory(@si, sizeof(si));
@@ -934,14 +915,13 @@ begin
   pHandle:=pi.hProcess;
 
 
-  //try sending the attach message till write succeeds or timeout
   starttime:=gettickcount64;
   repeat
     pipe:=CreateFile(pchar('\\.\pipe\'+pipename), GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, nil, OPEN_EXISTING, 0, 0);
     if (pipe<>INVALID_HANDLE_VALUE) then
     begin
       fConnected:=true;
-      break; //open
+      break;
     end;
 
 
@@ -988,7 +968,7 @@ begin
   end
   else
   begin
-    //something bad happened
+
     if pHandle<>0 then
       TerminateProcess(pHandle, UINT(-1));
   end;
@@ -1025,5 +1005,4 @@ end;
 
 
 end.
-
 

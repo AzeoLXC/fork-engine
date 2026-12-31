@@ -1,11 +1,11 @@
 unit windows7taskbar;
 
 {$MODE Delphi}
-{$WARN 5044 off : Symbol "$1" is not portable}   //Windows 7 taskbar, says enough
+{$WARN 5044 off : Symbol "$1" is not portable}
 interface
 
 {$IFDEF windows}
-//credits to http://alex.ciobanu.org/?p=215
+
 
 uses Forms,win32int, win32proc;
 
@@ -32,7 +32,7 @@ const
   TBPF_PAUSED = 8;
 
 type
-  { Definition for Windows 7 ITaskBarList3 }
+
   ITaskBarList3 = interface(IUnknown)
   ['{EA1AFB91-9E28-4B86-90E9-9E9F8A5EEFAF}']
     procedure HrInit(); stdcall;
@@ -59,11 +59,9 @@ type
   end;
 
 var
-  { Global variable storing the COM interface }
+
   GlobalTaskBarInterface: ITaskBarList3;
 
-
-{ TFormHelper }
 
 procedure SetProgressState(const AState: TTaskBarProgressState);
 const
@@ -88,22 +86,21 @@ var
 begin
   if WindowsVersion<wv7 then exit;
 
-  { Make sure that COM is initialized }
-  //CoInitializeEx(nil, 0);
+
   if assigned(InitProc) then
     TProcedure(InitProc)();
 
   try
-    { Obtain an IUnknown }
+
     Unk := CreateComObject(TASKBAR_CID);
 
     if Unk = nil then
       Exit;
 
-    { Cast to the required interface }
+
     GlobalTaskBarInterface := Unk as ITaskBarList3;
 
-    { Initialize }
+
     GlobalTaskBarInterface.HrInit();
   except
     GlobalTaskBarInterface := nil;
@@ -111,11 +108,11 @@ begin
 end;
 
 initialization
-  { Initialize the Windows 7 taskbar API }
+
   InitializeAPI();
 
 finalization
-  { Force interface release }
+
   GlobalTaskBarInterface := nil;
 {$ENDIF}
 

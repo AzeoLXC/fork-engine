@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TAnchorEditor }
 
   TAnchorEditor = class(TForm)
     cbBottomAnchorEnabled: TCheckBox;
@@ -71,10 +70,8 @@ var
 
 implementation
 
-{ TAnchorEditor }
 
 uses math;
-
 
 
 procedure TAnchorEditor.setAnchorEditorState(state: boolean);
@@ -414,7 +411,6 @@ begin
   OnConstrainedResize:=@FormConstrainedResize;
 
 end;
-
 
 
 initialization

@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmExceptionRegionList }
 
   TfrmExceptionRegionList = class(TForm)
     btnAdd: TButton;
@@ -41,10 +40,10 @@ type
     procedure miOpenClick(Sender: TObject);
     procedure miSaveClick(Sender: TObject);
   private
-    { private declarations }
+
     function getRegionFromString(s: string): TMemoryRegionSmall;
   public
-    { public declarations }
+
     procedure updateList;
   end;
 
@@ -58,7 +57,6 @@ implementation
 uses UnexpectedExceptionsHelper, MemoryBrowserFormUnit, CEFuncProc,
   symbolhandler, globals;
 
-{ TfrmExceptionRegionList }
 
 resourcestring
   rsConfirmDeleteRegion = 'Are you sure you wish to remove the range %s?';

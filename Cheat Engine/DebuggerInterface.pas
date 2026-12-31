@@ -1,8 +1,5 @@
 unit DebuggerInterface;
-{
-This unit contains the base class description for the debugger interface.
-The other debugger interfaces are inherited from this
-}
+
 
 {$mode delphi}
 
@@ -72,11 +69,11 @@ type
     property maxSharedBreakpointCount: integer read fmaxSharedBreakpointCount;
     property watchpointsTriggerAfterExecution: boolean read fwatchpointsTriggerAfterExecution;
 
-    property debuggerAttachStatus: string read getCurrentDebugggerAttachStatus write setCurrentDebuggerAttachStatus; //threadsafe getter/setter for a string
+    property debuggerAttachStatus: string read getCurrentDebugggerAttachStatus write setCurrentDebuggerAttachStatus;
 end;
 
 const
-  DBG_CONTINUE_SINGLESTEP = $00010003; //continueDebugEvent continuestatus only for DBVM BP's (and gdbserver protocol)
+  DBG_CONTINUE_SINGLESTEP = $00010003;
   DBG_CONTINUE_SINGLESTEP_UNHANDLED = $00010004;
 
 
@@ -147,13 +144,13 @@ end;
 
 function TDebuggerInterface.DebugActiveProcessStop(dwProcessID: DWORD): BOOL;
 begin
-  //don't complain if not implemented
+
   result:=true;
 end;
 
 function TDebuggerInterface.GetLastBranchRecords(lbr: pointer): integer;
 begin
-  //if implemented fill in the lbr pointer with the lbr records (array of qwords) and return the count (max 16)
+
   result:=-1;
 end;
 
@@ -225,7 +222,7 @@ end;
 constructor TDebuggerInterface.create;
 begin
   fwatchpointsTriggerAfterExecution:=true;
-  fDebuggerCapabilities:=[dbcCanUseInt1BasedBreakpoints]; //all except DBVM (which will remove this flags)
+  fDebuggerCapabilities:=[dbcCanUseInt1BasedBreakpoints];
 
   status:='Before attach';
 

@@ -23,7 +23,6 @@ begin
 end;
 
 
-
 function treenode_deleteChildren(L: Plua_State): integer; cdecl;
 var
   treenode: Ttreenode;

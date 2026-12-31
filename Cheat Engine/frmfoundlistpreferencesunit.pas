@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmFoundlistPreferences }
 
   TfrmFoundlistPreferences = class(TForm)
     btnOK: TButton;
@@ -86,7 +85,6 @@ type
 
 implementation
 
-{ TfrmFoundlistPreferences }
 
 procedure TfrmFoundlistPreferences.updatescreen;
 begin
@@ -193,7 +191,7 @@ end;
 procedure TfrmFoundlistPreferences.FormShow(Sender: TObject);
 var nw: integer;
 begin
-  //these colorboxes don't autosize properly in laz 2.0.0
+
   cbNormal.ItemHeight:=max(cbNormal.canvas.TextHeight('QqJjWwSs')+3, canvas.TextHeight('QqJjWwSs')+3);
   nw:=max(cbNormal.canvas.TextWidth('       XXXXXXXXXXXXXXXXXX'), canvas.TextWidth('       XXXXXXXXXXXXXXXXXX'));
   if nw<label4.width then

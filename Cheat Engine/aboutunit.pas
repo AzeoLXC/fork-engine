@@ -15,7 +15,6 @@ uses
 
 type
 
-  { TAbout }
 
   TAbout = class(TForm)
     GroupBox1: TGroupBox;
@@ -63,9 +62,9 @@ type
     procedure lblDBVMClick(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     procedure UpdateDBVMStatus;
   end;
 
@@ -155,7 +154,6 @@ begin
   freeandnil(rs);
 
 
-
 end;
 
 procedure TAbout.Label4Click(Sender: TObject);
@@ -193,9 +191,9 @@ procedure TAbout.lblDBVMClick(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 begin
   {$ifdef windows}
-  //if not isRunningDBVM then
+
   begin
-    //if not isDBVMCapable then exit;
+
 
     if button=mbLeft then
     begin

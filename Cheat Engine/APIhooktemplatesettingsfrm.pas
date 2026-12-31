@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmAPIhookTemplateSettings }
 
   TfrmAPIhookTemplateSettings = class(TForm)
     Edit1: TEdit;
@@ -28,15 +27,13 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 implementation
 
-
-{ TfrmAPIhookTemplateSettings }
 
 procedure TfrmAPIhookTemplateSettings.FormCreate(Sender: TObject);
 begin

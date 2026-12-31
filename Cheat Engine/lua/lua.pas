@@ -1,12 +1,4 @@
-(******************************************************************************
- *                                                                            *
- *  File:        lua.pas                                                      *
- *  Authors:     TeCGraf           (C headers + actual Lua libraries)         *
- *               Lavergne Thomas   (original translation to Pascal)           *
- *               Bram Kuijvenhoven (update to Lua 5.1.1 for FreePascal)       *
- *  Description: Basic Lua library                                            *
- *                                                                            *
- ******************************************************************************)
+
 
 (*
 ** $Id: lua.h,v 1.175 2003/03/18 12:31:39 roberto Exp $
@@ -15,29 +7,7 @@
 ** http://www.lua.org   mailto:info@lua.org
 ** See Copyright Notice at the end of this file
 *)
-(*
-** Updated to Lua 5.1.1 by Bram Kuijvenhoven (bram at kuijvenhoven dot net),
-**   Hexis BV (http://www.hexis.nl), the Netherlands
-** Notes:
-**    - Only tested with FPC (FreePascal Compiler)
-**    - Using LuaBinaries styled DLL/SO names, which include version names
-**    - LUA_YIELD was suffixed by '_' for avoiding name collision
-*)
-(*
-** Translated to pascal by Lavergne Thomas
-** Notes :
-**    - Pointers type was prefixed with 'P'
-**    - lua_upvalueindex constant was transformed to function
-**    - Some compatibility function was isolated because with it you must have
-**      lualib.
-**    - LUA_VERSION was suffixed by '_' for avoiding name collision.
-** Bug reports :
-**    - thomas.lavergne@laposte.net
-**   In french or in english
-**
-** Updated to Lua 5.3 by Eric Heijnen (cheatengine.org)
 
-*)
 
 {$IFDEF FPC}{$MODE OBJFPC}{$H+}{$ENDIF}
 
@@ -79,24 +49,20 @@ const
   LUA_COPYRIGHT = 'Copyright (C) 1994-2015 Lua.org, PUC-Rio';
   LUA_AUTHORS = 'R. Ierusalimschy, L. H. de Figueiredo, W. Celes';
 
-(* option for multiple returns in `lua_pcall' and `lua_call' *)
+
   LUA_MULTRET = -1;
 
-(*
-** pseudo-indices
-*)
 
   LUAI_MAXSTACK=1000000;
   LUAI_FIRSTPSEUDOIDX=(-LUAI_MAXSTACK - 1000);
 
   LUA_REGISTRYINDEX = LUAI_FIRSTPSEUDOIDX;
-  //LUA_ENVIRONINDEX  = -10001;
-  //LUA_GLOBALSINDEX  = -10002;
+
 
 function lua_upvalueindex(I: Integer): Integer;
 
 const
-(* thread status; 0 is OK *)
+
   LUA_YIELD_    = 1;
   LUA_ERRRUN    = 2;
   LUA_ERRSYNTAX = 3;
@@ -114,21 +80,15 @@ type
 
   lua_CFunction = function(L: Plua_State): Integer; cdecl;
 
-(*
-** functions that read/write blocks when loading/dumping Lua chunks
-*)
+
 type
   lua_Reader = function(L: Plua_State; ud: Pointer; sz: Psize_t): PChar; cdecl;
   lua_Writer = function(L: Plua_State; const p: Pointer; sz: size_t; ud: Pointer): Integer; cdecl;
 
-(*
-** prototype for memory-allocation functions
-*)
+
   lua_Alloc = function(ud, ptr: Pointer; osize, nsize: size_t): Pointer; cdecl;
 
-(*
-** basic types
-*)
+
 const
   LUA_TNONE          = -1;
 
@@ -144,30 +104,25 @@ const
   LUA_NUMTAGS        = 9;
 
 
-(* minimum Lua stack available to a C function *)
   LUA_MINSTACK = 20;
 
 type
-(* Type of Numbers in Lua *)
-  lua_Number = Double;
-  lua_Integer = Qword; //with the lnum patch
 
-  //
+  lua_Number = Double;
+  lua_Integer = Qword;
+
+
   lua_KContext = IntPtr;
   lua_KFunction = function(L: plua_state; status: integer; ctx: lua_KContext): integer;
 
-(*
-** state manipulation
-*)
+
 function lua_newstate(f: lua_Alloc; ud: Pointer): Plua_state; cdecl;
 procedure lua_close(L: Plua_State); cdecl;
 function lua_newthread(L: Plua_State): Plua_State; cdecl;
 
 function lua_atpanic(L: Plua_State; panicf: lua_CFunction): lua_CFunction; cdecl;
 
-(*
-** basic stack manipulation
-*)
+
 procedure lua_rotate(L: Plua_State; idx: integer; n: integer); cdecl;
 procedure lua_copy(L: Plua_State; fromidx:integer; toidx: integer); cdecl;
 
@@ -183,9 +138,7 @@ function lua_checkstack(L: Plua_State; sz: Integer): LongBool; cdecl;
 
 procedure lua_xmove(from, to_: Plua_State; n: Integer); cdecl;
 
-(*
-** access functions (stack -> C)
-*)
+
 function lua_isnumber(L: Plua_State; idx: Integer): LongBool; cdecl;
 function lua_isinteger(L: Plua_State; idx: Integer): LongBool; cdecl;
 function lua_isstring(L: Plua_State; idx: Integer): LongBool; cdecl;
@@ -212,9 +165,7 @@ function lua_touserdata(L: Plua_State; idx: Integer): Pointer; cdecl;
 function lua_tothread(L: Plua_State; idx: Integer): Plua_State; cdecl;
 function lua_topointer(L: Plua_State; idx: Integer): Pointer; cdecl;
 
-(*
-** push functions (C -> stack)
-*)
+
 procedure lua_pushnil(L: Plua_State); cdecl;
 procedure lua_pushnumber(L: Plua_State; n: lua_Number); cdecl;
 procedure lua_pushinteger(L: Plua_State; n: lua_Integer); cdecl;
@@ -227,9 +178,7 @@ procedure lua_pushboolean(L: Plua_State; b: LongBool); cdecl;
 procedure lua_pushlightuserdata(L: Plua_State; p: Pointer); cdecl;
 procedure lua_pushthread(L: Plua_State); cdecl;
 
-(*
-** get functions (Lua -> stack)
-*)
+
 procedure lua_gettable(L: Plua_State; idx: Integer); cdecl;
 procedure lua_getfield(L: Plua_state; idx: Integer; k: PChar); cdecl;
 procedure lua_rawget(L: Plua_State; idx: Integer); cdecl;
@@ -240,9 +189,7 @@ procedure lua_newuserdata(L: Plua_State; p: pointer); cdecl; overload;
 function lua_getmetatable(L: Plua_State; objindex: Integer): Integer; cdecl;
 procedure lua_getfenv(L: Plua_State; idx: Integer); cdecl;
 
-(*
-** set functions (stack -> Lua)
-*)
+
 procedure lua_settable(L: Plua_State; idx: Integer); cdecl;
 procedure lua_setfield(L: Plua_State; idx: Integer; k: PChar); cdecl;
 procedure lua_rawset(L: Plua_State; idx: Integer); cdecl;
@@ -250,9 +197,7 @@ procedure lua_rawseti(L: Plua_State; idx: integer; n: lua_Integer); cdecl;
 function lua_setmetatable(L: Plua_State; objindex: Integer): Integer; cdecl;
 function lua_setfenv(L: Plua_State; idx: Integer): Integer; cdecl;
 
-(*
-** `load' and `call' functions (load and run Lua code)
-*)
+
 procedure lua_call(L: Plua_State; nargs, nresults: Integer); cdecl;
 function lua_pcall(L: Plua_State; nargs, nresults, errf: Integer): Integer; cdecl;
 
@@ -261,17 +206,13 @@ function lua_load(L: Plua_State; reader: lua_Reader; dt: Pointer; const chunknam
 
 function lua_dump(L: Plua_State; writer: lua_Writer; data: Pointer; strip: integer): Integer; cdecl;
 
-(*
-** coroutine functions
-*)
+
 function lua_yieldk(L: Plua_State; nresults: integer; ctx: lua_KContext; h: lua_KFunction): integer; cdecl;
 function lua_yield(L: Plua_State; nresults: Integer): Integer; cdecl;
 function lua_resume(L: Plua_State; narg: Integer): Integer; cdecl;
 function lua_status(L: Plua_State): Integer; cdecl;
 
-(*
-** Garbage-collection functions and options
-*)
+
 const
   LUA_GCSTOP       = 0;
   LUA_GCRESTART    = 1;
@@ -284,9 +225,7 @@ const
 
 function lua_gc(L: Plua_State; what, data: Integer): Integer; cdecl;
 
-(*
-** miscellaneous functions
-*)
+
 function lua_error(L: Plua_State): Integer; cdecl; noreturn;
 
 function lua_next(L: Plua_State; idx: Integer): Integer; cdecl;
@@ -296,11 +235,6 @@ procedure lua_concat(L: Plua_State; n: Integer); cdecl;
 function lua_getallocf(L: Plua_State; ud: PPointer): lua_Alloc; cdecl;
 procedure lua_setallocf(L: Plua_State; f: lua_Alloc; ud: Pointer); cdecl;
 
-(*
-** ===============================================================
-** some useful macros
-** ===============================================================
-*)
 
 procedure lua_pop(L: Plua_State; n: Integer);
 
@@ -328,9 +262,6 @@ function lua_getglobal(L: Plua_State; const s: PChar): integer; cdecl;
 
 function lua_tostring(L: Plua_State; i: Integer): PChar;
 
-(*
-** compatibility macros and functions
-*)
 
 procedure lua_getregistry(L: Plua_State);
 
@@ -340,11 +271,6 @@ type
   lua_Chunkreader = lua_Reader;
   lua_Chunkwriter = lua_Writer;
 
-(*
-** {======================================================================
-** Debug API
-** =======================================================================
-*)
 
 const
   LUA_HOOKCALL    = 0;
@@ -363,19 +289,19 @@ const
   LUA_IDSIZE = 60;
 
 type
-  lua_Debug = record           (* activation record *)
+  lua_Debug = record
     event: Integer;
-    name: PChar;               (* (n) *)
-    namewhat: PChar;           (* (n) `global', `local', `field', `method' *)
-    what: PChar;               (* (S) `Lua', `C', `main', `tail'*)
-    source: PChar;             (* (S) *)
-    currentline: Integer;      (* (l) *)
-    nups: Integer;             (* (u) number of upvalues *)
-    linedefined: Integer;      (* (S) *)
-    lastlinedefined: Integer;  (* (S) *)
-    short_src: array[0..LUA_IDSIZE - 1] of Char; (* (S) *)
-    (* private part *)
-    i_ci: Integer;              (* active function *)
+    name: PChar;
+    namewhat: PChar;
+    what: PChar;
+    source: PChar;
+    currentline: Integer;
+    nups: Integer;
+    linedefined: Integer;
+    lastlinedefined: Integer;
+    short_src: array[0..LUA_IDSIZE - 1] of Char;
+
+    i_ci: Integer;
   end;
   Plua_Debug = ^lua_Debug;
 
@@ -389,7 +315,7 @@ function lua_getupvalue(L: Plua_State; funcindex: Integer; n: Integer): PChar; c
 function lua_setupvalue(L: Plua_State; funcindex: Integer; n: Integer): PChar; cdecl;
 
 function lua_sethook(L: Plua_State; func: lua_Hook; mask: Integer; count: Integer): Integer; cdecl;
-//function lua_gethook(L: Plua_State): lua_Hook; cdecl;
+
 function lua_gethookmask(L: Plua_State): Integer; cdecl;
 function lua_gethookcount(L: Plua_State): Integer; cdecl;
 
@@ -525,7 +451,6 @@ procedure lua_rawset(L: Plua_State; idx: Integer); cdecl; external LUA_NAME;
 procedure lua_rawseti(L: Plua_State; idx: integer; n: lua_Integer); cdecl; external LUA_NAME;
 function lua_setmetatable(L: Plua_State; objindex: Integer): Integer; cdecl; external LUA_NAME;
 function lua_setfenv(L: Plua_State; idx: Integer): Integer; cdecl; external LUA_NAME;
-
 
 
 procedure lua_callk(L: Plua_State; nargs, nresults: Integer; ctx: lua_KContext; k: lua_KFunction); cdecl; external LUA_NAME;
@@ -667,11 +592,6 @@ begin
   Result := lua_gc(L, LUA_GCCOUNT, 0);
 end;
 
-(*
-** {======================================================================
-** Debug API
-** =======================================================================
-*)
 
 function lua_getstack(L: Plua_State; level: Integer; ar: Plua_Debug): Integer; cdecl; external LUA_NAME;
 function lua_getinfo(L: Plua_State; const what: PChar; ar: Plua_Debug): Integer; cdecl; external LUA_NAME;
@@ -680,7 +600,7 @@ function lua_setlocal(L: Plua_State; const ar: Plua_Debug; n: Integer): PChar; c
 function lua_getupvalue(L: Plua_State; funcindex: Integer; n: Integer): PChar; cdecl; external LUA_NAME;
 function lua_setupvalue(L: Plua_State; funcindex: Integer; n: Integer): PChar; cdecl; external LUA_NAME;
 function lua_sethook(L: Plua_State; func: lua_Hook; mask: Integer; count: Integer): Integer; cdecl; external LUA_NAME;
-//function lua_gethook(L: Plua_State): lua_Hook; cdecl; external LUA_NAME;
+
 function lua_gethookmask(L: Plua_State): Integer; cdecl; external LUA_NAME;
 function lua_gethookcount(L: Plua_State): Integer; cdecl; external LUA_NAME;
 

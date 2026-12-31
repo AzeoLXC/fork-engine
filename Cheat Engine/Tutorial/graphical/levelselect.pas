@@ -1,12 +1,6 @@
 unit LevelSelect;
 
 
-//tutorial step1: player and target
-//the player has an ammo capacity of  5 bullets, and the target heals itself each time the player reloads
-
-//the task: destroy the target.  (e.g add more bullets, make the bullets do more damage, change to code to instant kill, jump to the success code, ...)
-
-
 {$mode objfpc}{$H+}
 
 interface
@@ -24,7 +18,7 @@ type
     target1: Ttarget;
     target2: Ttarget;
     target3: Ttarget;
-    bullets: array[0..4] of Tbullet; //max 5 bullets on the screen at once
+    bullets: array[0..4] of Tbullet;
 
     lastshot: qword;
     rotatedirection: single;
@@ -33,7 +27,6 @@ type
     infobutton: TStaticGUIObject;
 
     l1text, l2text, l3text: TGUITextObject;
-
 
 
     function infoPopup(sender: tobject): boolean;
@@ -71,16 +64,15 @@ begin
     ct:=GetTickCount64;
 
 
-
     if key=vk_space then
     begin
-      if ct<lastshot+100 then exit; //rate limit the amount of bullets
+      if ct<lastshot+100 then exit;
 
       x:=false;
       for i:=0 to 4 do
         if bullets[i]=nil then
         begin
-          //create a bullet
+
           bullets[i]:=tbullet.create(player);
           bullets[i].x:=player.x;
           bullets[i].y:=player.y;
@@ -152,7 +144,7 @@ begin
       bullets[i].travel(diff);
 
 
-      if (target1<>nil) and (target1.isdead=false) and bullets[i].checkCollision(target1) then //perhaps use a vector based on old x,y and new x,y
+      if (target1<>nil) and (target1.isdead=false) and bullets[i].checkCollision(target1) then
       begin
         target1.health:=target1.health-24;
 
@@ -163,7 +155,7 @@ begin
         continue;
       end;
 
-      if (target2<>nil) and (target2.isdead=false) and bullets[i].checkCollision(target2) then //perhaps use a vector based on old x,y and new x,y
+      if (target2<>nil) and (target2.isdead=false) and bullets[i].checkCollision(target2) then
       begin
         target2.health:=target2.health-24;
 
@@ -174,7 +166,7 @@ begin
         continue;
       end;
 
-      if (target3<>nil) and (target3.isdead=false) and bullets[i].checkCollision(target3) then //perhaps use a vector based on old x,y and new x,y
+      if (target3<>nil) and (target3.isdead=false) and bullets[i].checkCollision(target3) then
       begin
         target3.health:=target3.health-24;
 
@@ -188,7 +180,7 @@ begin
       if (bullets[i]<>nil) and ((bullets[i].x>1) or (bullets[i].y>1) or (bullets[i].x<-1) or (bullets[i].y<-1)) then
       begin
         freeandnil(bullets[i]);
-        //exit;
+
       end;
     end;
 
@@ -369,14 +361,14 @@ begin
 
 
   infobutton:=TStaticGUIObject.create(p,'infobutton.png',0.1,0.1);
-  infobutton.rotationpoint.y:=1;  //so the bottom will be the y pos
+  infobutton.rotationpoint.y:=1;
   infobutton.x:=-1;
   infobutton.y:=1;
 
   infobutton.OnClick:=@infopopup;
   infopopup(infobutton);
 
-  ticking:=true; //start
+  ticking:=true;
 
 
   level:=1;

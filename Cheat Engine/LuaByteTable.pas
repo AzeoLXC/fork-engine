@@ -1,8 +1,5 @@
 unit LuaByteTable;
 
-//ByteTable related functions
-
-//A byte table is just a normal table with element ranging from 0 to 255
 
 {$mode delphi}
 
@@ -24,13 +21,13 @@ var t,i: integer;
 begin
   lua_createtable(L, size, 0);
 
-  //lua_newtable(L);
+
   t:=lua_gettop(L);
   for i:=1 to size do
   begin
-//    lua_pushinteger(L, i);
+
     lua_pushinteger(L, p[i-1]);
-    //lua_settable(L, t);
+
     lua_rawseti(L, t, i);
   end;
 end;
@@ -46,7 +43,7 @@ begin
     if lua_isnil(L,-1) then
     begin
       lua_pop(L,1);
-      for j:=i to maxsize-1 do //zero out the rest
+      for j:=i to maxsize-1 do
         p[j]:=0;
 
       exit;
@@ -268,7 +265,6 @@ begin
 end;
 
 
-
 function byteTableToDouble(L: PLua_state): integer; cdecl;
 var
   v: Double;
@@ -375,7 +371,6 @@ begin
     len:=lua_objlen(L, 1);
     len:=len-(tablestartindex-1);
     getmem(s, len+2);
-
 
 
     s2:=pointer(s);

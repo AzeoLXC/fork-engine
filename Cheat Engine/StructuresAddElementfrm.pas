@@ -14,7 +14,6 @@ resourcestring
 
 type
 
-  { TfrmStructuresAddElement }
 
   TfrmStructuresAddElement = class(TForm)
     cbType: TComboBox;
@@ -34,9 +33,9 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     bytesize: integer;
   end;
 

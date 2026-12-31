@@ -25,7 +25,7 @@ end;
 
 procedure commondialog_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
-  //only export "execute" the rest is already published
+
   component_addMetaData(L, metatable, userdata);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'execute', commondialog_execute);
 end;

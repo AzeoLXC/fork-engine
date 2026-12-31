@@ -20,7 +20,7 @@ procedure StartListening;
 implementation
 
 procedure HandleSetVolumeCommand;
-var volume: byte; //range from 0 to 25
+var volume: byte;
   x: dword;
 begin
   if readfile(pipe, volume, 4, x,nil) then
@@ -32,7 +32,7 @@ var size: integer;
   x: dword;
   extraparameter: byte;
 begin
-  if readfile(pipe, size, 4, x,nil) then //get the size of the xmfile in memory
+  if readfile(pipe, size, 4, x,nil) then
   begin
     uFMOD_StopSong;
 
@@ -40,10 +40,10 @@ begin
       freemem(currentsong);
 
     getmem(currentsong, size);
-    if readfile(pipe, currentsong^, size, x,nil) then    //load the file
+    if readfile(pipe, currentsong^, size, x,nil) then
     begin
-      //load the extra parameter
-      if readfile(pipe, extraparameter, 1,x, nil) then    //could be noloop and/or suspended (usually 0)
+
+      if readfile(pipe, extraparameter, 1,x, nil) then
       begin
         uFMOD_PlaySong(currentsong, size, XM_MEMORY or extraparameter);
       end;
@@ -73,13 +73,12 @@ begin
         SetEvent(loadedevent);
 
 
-      //writeln('weee');
       actualread:=0;
       try
         try
           while ReadFile(pipe, command, 1, actualread, nil) do
           begin
-            //writeln('command='+inttostr(command));
+
             case command of
               XMPLAYER_PLAYXM: HandleLoadFileCommand;
               XMPLAYER_PAUSE: uFMOD_Pause;
@@ -99,7 +98,6 @@ begin
       end;
 
     end;
-
 
 
   end else messagebox(0,'Please give an unique audio pipe id', 'Param error',MB_OK or MB_ICONERROR);

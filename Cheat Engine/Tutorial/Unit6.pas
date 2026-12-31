@@ -22,10 +22,10 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
     i: ^Integer;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -77,7 +77,7 @@ end;
 procedure TForm6.Button1Click(Sender: TObject);
 var j,k,l: integer;
 begin
-  //set new value
+
   j:=i^;
   k:=random(1000);
   l:=0;

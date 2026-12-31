@@ -2,9 +2,6 @@ library cecore;
 {$mode DELPHI}
 
 
-//This is only for support with the android version. 
-
-
 uses cthreads, classes, jni, networkInterfaceApi, NewKernelHandler,
   networkInterface, sysutils, unixporthelper, ProcessHandlerUnit, elfsymbols,
   resolve, Sockets, ProcessList, memscan, Parsers, Globals, commonTypeDefs,
@@ -28,10 +25,10 @@ var
 
 
 procedure TMainThread.execute;
-//this thread will be responsible for calling functions that wish to synchronize with 'something' that can access the gui
+
 begin
 
-  //curvm^.AttachCurrentThreadAsDaemon(curvm, @env, nil);
+
   curvm^.AttachCurrentThread(curvm, @MainThreadEnv, nil);
   MainThreadID:=GetCurrentThreadId;
 
@@ -41,7 +38,7 @@ begin
   curvm^.DetachCurrentThread(curvm);
 end;
 
-//-----
+
 type
   TTestThread=class(TThread)
   private
@@ -70,13 +67,12 @@ procedure Java_org_cheatengine_cecore_f1(PEnv: PJNIEnv; Obj: JObject); cdecl;
 var i: integer;
 
 begin
-//small test funtion
+
   log('Java_org_cheatengine_jnitest_cecore_f1 called');
 
   log('Creating test thread');
   TTestThread.Create(false);
   log('Thread created');
-
 
 
 end;
@@ -160,8 +156,8 @@ begin
   result:=arraylist;
 end;
 
-function ReadPointer(PEnv: PJNIEnv; Obj: JObject; Address: jlong): jlongArray; cdecl;  //(name: 'ReadPointer'; signature: '(J)[J'; fnPtr: @readPointer),
-//reads a pointer from the current process and returns an 2 length long array. field 0 means success/failure field 1 returns the value
+function ReadPointer(PEnv: PJNIEnv; Obj: JObject; Address: jlong): jlongArray; cdecl;
+
 var
   res: jlong;
   x: ptruint;
@@ -187,7 +183,7 @@ begin
   penv^.ReleaseLongArrayElements(penv, result, resarr, 0);
 end;
 
-function ReadMemoryIntoBuffer(PEnv: PJNIEnv; Obj: JObject; baseAddress: jlong; buffer: jbyteArray):jboolean; cdecl; //(name: 'ReadMemoryIntoBuffer'; signature: '(L[B)Z'; fnPtr: @ReadMemoryIntoBuffer)
+function ReadMemoryIntoBuffer(PEnv: PJNIEnv; Obj: JObject; baseAddress: jlong; buffer: jbyteArray):jboolean; cdecl;
 var
   buffersize: jint;
   iscopy: jboolean;
@@ -198,20 +194,16 @@ var
   i: integer;
 begin
   result:=0;
-  //log('ReadMemoryIntoBuffer');
-  //log('address:'+inttohex(qword(baseAddress),8));
 
 
   buffersize:=PEnv^.GetArrayLength(penv, buffer);
 
- //   log('buffersize='+inttostr(buffersize));
 
   iscopy:=0;
   pbuf:=penv^.GetByteArrayElements(penv, buffer, iscopy);
   if (pbuf<>nil) then
   begin
 
-   // log('acquired buffer at '+inttohex(ptruint(pbuf),8)+' iscopy='+inttostr(iscopy));
 
     for i:=0 to buffersize-1 do
       pbytearray(pbuf)[i]:=i;
@@ -220,14 +212,12 @@ begin
       result:=1;
 
 
-    //  log('releasing buffer');
-
     penv^.ReleaseByteArrayElements(penv, buffer, pbuf, 0);
   end
   else
   begin
 
-     // log('failure to aquire buffer');
+
   end;
 
 
@@ -287,9 +277,7 @@ begin
   result:=processhandler.processid;
 end;
 
-//creatememscan ?
 
-//test:
 procedure FirstScan(PEnv: PJNIEnv; Obj: JObject; value: jint); cdecl;
 begin
   log('FirstScan');
@@ -330,7 +318,6 @@ end;
 
 const methodcount=11;
 
-  //experiment: make a memscan class in java and give it references to things like memscan_firstscan where the java class contains the memscan long
 
 var jnimethods: array [0..methodcount-1] of JNINativeMethod =(
   (name: 'CEConnect'; signature: '(Ljava/lang/String;I)Z'; fnPtr: @CEConnect),
@@ -365,7 +352,7 @@ begin
     MainThread:=TMainThread.Create(false);
 
 
-    c:=env^.FindClass(env, 'org/cheatengine/cecore');  //'org/cheatengine/jnitest/cecore';
+    c:=env^.FindClass(env, 'org/cheatengine/cecore');
     env^.RegisterNatives(env, c, @jnimethods[0], methodcount);
     env^.DeleteLocalRef(env, c);
 
@@ -384,7 +371,7 @@ end;
 
 procedure JNI_OnUnload(vm:PJavaVM;reserved:pointer); cdecl;
 begin
-  //this doesn't seem to get called
+
   Log('Goodbye');
   if memscan<>nil then
     freeandnil(memscan);
@@ -395,8 +382,6 @@ begin
     MainThread.WaitFor;
     freeandnil(MainThread);
   end;
-
-
 
 
 end;

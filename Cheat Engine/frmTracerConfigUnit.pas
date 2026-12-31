@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmTracerConfig }
 
   TfrmTracerConfig = class(TForm)
     btnCancel: TButton;
@@ -44,22 +43,21 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
     fDataTrace: boolean;
     procedure setDataTrace(state: boolean);
     function getBreakpointmethod: TBreakpointmethod;
     procedure setBreakPointMethod(m: TBreakpointmethod);
   public
-    { public declarations }
+
     property DataTrace: boolean read fDataTrace write setDataTrace;
     property breakpointmethod: TBreakpointMethod read getBreakpointMethod write setBreakpointMethod;
-  end; 
+  end;
 
 var frmTracerConfig:TfrmTracerConfig;
 
 implementation
 
-{ TfrmTracerConfig }
 
 uses NewKernelHandler, DebugHelper, debuggerinterface, DebuggerInterfaceAPIWrapper,
   formsettingsunit, DBVMDebuggerInterface, GDBServerDebuggerInterface;
@@ -100,7 +98,6 @@ begin
 end;
 
 
-
 procedure TfrmTracerConfig.FormCreate(Sender: TObject);
 begin
   if hasEPTSupport=false then
@@ -114,7 +111,7 @@ begin
   cbDBVMBreakAndTrace.visible:=isDBVMCapable;
   cbDBVMBreakAndTrace.enabled:=isDBVMCapable;
 
-  if (CurrentDebuggerInterface=nil) and isRunningDBVM then //no debugger running, go for dbvm by default
+  if (CurrentDebuggerInterface=nil) and isRunningDBVM then
     cbDBVMBreakAndTrace.Checked:=true;
 
   if ((CurrentDebuggerInterface<>nil) and ((CurrentDebuggerInterface is TDBVMDebugInterface) or (CurrentDebuggerInterface is TGDBServerDebuggerInterface))) or (formSettings.cbUseDBVMDebugger.checked) then
@@ -124,7 +121,7 @@ end;
 procedure TfrmTracerConfig.FormShow(Sender: TObject);
 begin
 
- // autosize:=false;
+
 end;
 
 procedure TfrmTracerConfig.cbDBVMBreakAndTraceChange(Sender: TObject);
@@ -219,9 +216,7 @@ begin
   fDataTrace:=state;
 
 
-
 end;
-
 
 
 initialization

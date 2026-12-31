@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmSymbolEventTakingLong }
 
   TfrmSymbolEventTakingLong = class(TForm)
     Button1: TButton;
@@ -25,9 +24,9 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     formcanclose: boolean;
     done: Tevent;
     list: Tstringlist;
@@ -39,7 +38,6 @@ var waitingfrm: TfrmSymbolEventTakingLong;
 
 implementation
 
-{ TfrmSymbolEventTakingLong }
 
 procedure TfrmSymbolEventTakingLong.FormCloseQuery(Sender: TObject;
   var CanClose: boolean);
@@ -55,7 +53,7 @@ end;
 
 procedure TfrmSymbolEventTakingLong.Timer1Timer(Sender: TObject);
 begin
-  if list<>nil then //structure list fetch
+  if list<>nil then
     lblSymbol.caption:=inttostr(list.Count);
 
 

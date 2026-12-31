@@ -1,15 +1,6 @@
 unit LuaHandler;
 
 
-
-{todo: Split up into smaller units. 9255 lines is becomming too big}
-{todo2: dll injecting lua into a target process}
-
-
-{Note:
-Assume all strings passed between lua are in UTF8 format
-}
-
 {$mode delphi}
 
 interface
@@ -40,8 +31,8 @@ uses
 const MAXTABLERECURSIONLOOKUP=2;
 
 var
-  _LuaVM: Plua_State;  //Global lua state (generally not used by anything except creating threads)
-  _LuaCS: Tcriticalsection; //critical section for the _LuaVM state
+  _LuaVM: Plua_State;
+  _LuaCS: Tcriticalsection;
 
 threadvar
   Thread_LuaVM: PLua_State;
@@ -89,7 +80,6 @@ function LuaValueToDescription(L: PLua_state; i: integer; recursivetablecount: i
 
 function GetLuaState: PLUA_State; inline;
 function LuaVM: PLUA_State; inline;
-
 
 
 function lua_oldprintoutput:TStrings;
@@ -177,8 +167,6 @@ var
   autorunpath: string;
 
 
-
-
 function lua_oldprintoutput:TStrings;
 begin
   result:=printoutput;
@@ -218,9 +206,8 @@ begin
 end;
 
 
-
 procedure lua_register(L: Plua_State; const n: PChar; f: lua_CFunction);
-//overriding the original lua_register to add both a lower and uppercase start
+
 var s: string;
 begin
   if luasyntaxStringHashList<>nil then
@@ -228,7 +215,7 @@ begin
 
   lua.lua_register(L, n, f);
   s:=n;
-  s[1]:=chr(ord(s[1]) xor $20); //switch from uppercase to lowercase and lowercase to uppercase
+  s[1]:=chr(ord(s[1]) xor $20);
 
   lua.lua_register(L, pchar(s), f);
 
@@ -270,10 +257,10 @@ begin
       exit(1);
     end;
 
-    //still here so no onLuaError
+
     lua_pop(L,1);
 
-    //lual_traceback is also an option
+
     lua_getglobal(L,'debug');
     if not lua_istable(L,-1) then
     begin
@@ -307,8 +294,8 @@ end;
 
 procedure LuaEnterExecutionLock;
 begin
-  //one Lua VM is shared by every coroutine; serialize entry through
-  //lua_pcall so native threads cannot execute it concurrently
+
+
   if _LuaCS<>nil then
   begin
     _LuaCS.Enter;
@@ -357,14 +344,14 @@ begin
       lua_pop(L,nargs+1);
 
       outputdebugstring(pchar('lua_pcall with invalid parameter'));
-      //MessageBoxA(0, pchar('lua_pcall with invalid parameter'), pchar('Lua: Not a function'), MB_OK);
+
       exit(LUA_ERRRUN);
     end;
 
 
     if (errf=0) and (not insideErrorHandler) then
     begin
-      //add the default error handler
+
       errf:=lua_gettop(L)-nargs;
       lua_pushcfunction(L, @lua_defaulterrorhandler);
       lua_insert(L,errf);
@@ -385,7 +372,7 @@ begin
   except
     on e: exception do
     begin
-      //restore the caller's stack instead of clearing all of it
+
       if lua_gettop(L)>stackbase then
         lua_pop(L, lua_gettop(L)-stackbase);
       result:=LUA_ERRRUN;
@@ -402,11 +389,11 @@ begin
     end;
   end;
 
-  if (result=LUA_ERRRUN) and (errf=0) then //an error occured and no error handler was specified
+  if (result=LUA_ERRRUN) and (errf=0) then
   begin
     if GetCurrentThreadId=MainThreadID then
     begin
-      //lua_Debug
+
       error:=Lua_ToString(l, -1);
       if (error<>'') then
       begin
@@ -420,7 +407,7 @@ begin
           usesluaengineform:=true;
         end;
 
-        if printoutput=nil then  //e.g closing CE
+        if printoutput=nil then
         begin
           OutputDebugString('printoutput=nil');
           exit;
@@ -439,7 +426,7 @@ begin
     end
     else
     begin
-      //MessageBoxA(0, pchar(Lua_ToString(l, -1)), pchar(rsNonMainthreadLuaError), MB_OK);
+
     end;
   end;
   finally
@@ -475,7 +462,6 @@ begin
   end;
 
 
-//unclear should there be a result:=Utf8ToAnsi(s); ?
 end;
 
 function lua_toRect(L: PLua_State; index: integer): TRect;
@@ -608,12 +594,12 @@ begin
 end;
 
 function lua_ToCEUserData(L: PLua_state; i: integer): pointer;
-//Cheat Engine implements two types of userdata. the legacy LightUserData used in 6.2- and the Heavy UserData in 6.3+
-//Heavy UserData is a pointer with a pointer to the real object, while lightuserdata is just a pointer to the object
+
+
 begin
   result:=lua_touserdata(L,i);
 
-  if (result<>nil) and (lua_isheavyuserdata(L, i)) then   //once the conversion is done this if check if it's userdata can go as it will always be userdata
+  if (result<>nil) and (lua_isheavyuserdata(L, i)) then
     result:=ppointer(result)^;
 end;
 
@@ -690,7 +676,7 @@ begin
         count:=10;
         lua_pushvalue(L, i);
         index:=lua_gettop(L);
-        lua_pushnil(L);  //first key (nil)
+        lua_pushnil(L);
         while lua_next(L, index)<>0 do
         begin
           count:=count-1;
@@ -712,11 +698,8 @@ begin
           result:=result+tablepad+'   '+fieldname+' = '+valuedesc+#13#10;
 
 
-          lua_pop(L, 1); //pop the value, keep the key
+          lua_pop(L, 1);
         end;
-
-//        lua_pop(L,1); //pop the pushvalue from before
-
 
 
         lua_settop(l, stackstart);
@@ -752,7 +735,7 @@ begin
       if ((DirInfo.Attr and FaDirectory) <> FaDirectory) then
       begin
         i:=lua_dofile(luavm, pchar( UTF8ToWinCP(autorunpath+DirInfo.name)));
-        if i<>0 then //error
+        if i<>0 then
         begin
           i:=lua_gettop(luavm);
           if i>0 then
@@ -766,7 +749,7 @@ begin
           else showmessage(DirInfo.name+rsError3);
         end;
 
-        //reset stack
+
         lua_pop(LuaVM, lua_gettop(luavm));
 
         if mainformwasset then
@@ -827,12 +810,12 @@ begin
   {$ifdef darwin}
   f:=extractfiledir(extractfiledir(Application.ExeName))+'/Lua/main.lua';
   {$endif}
-  if not FileExists(f) then //perhaps in the cedir
+  if not FileExists(f) then
   begin
     f:=CheatEngineDir+'main.lua';
     if not FileExists(f) then
     begin
-      //try the defines only then
+
       f:='defines.lua';
       if not FileExists(f) then
       begin
@@ -842,8 +825,6 @@ begin
       end;
     end;
   end;
-
-  //file exists
 
 
   try
@@ -864,10 +845,10 @@ begin
 
 
   finally
-    lua_pop(LuaVM, lua_gettop(luavm)); //reset stack
+    lua_pop(LuaVM, lua_gettop(luavm));
   end;
 
-  //autorun folder
+
   if noautorun=false then
   begin
     loadLuaScriptsFromPath(autorunpath, mainformwasset, addresslistwasset);
@@ -981,26 +962,26 @@ begin
 
       if not functionAlreadyPushed then
       begin
-        lua_pop(LuaVM, lua_gettop(luavm)); //clear it just to be sure
+        lua_pop(LuaVM, lua_gettop(luavm));
 
         lua_getglobal(luavm, pchar('debugger_onBreakpoint'));
         p:=lua_gettop(luavm);
         if p=0 then exit;
       end;
 
-      if lua_isfunction(luavm, -1) then //extra check
+      if lua_isfunction(luavm, -1) then
       begin
         if lua_pcall(LuaVM, 0, 1, 0)=0 then
         begin
           p:=lua_gettop(luavm);
 
-          if (p=1) then //only 1 parameter returned
-            result:=lua_tointeger(luavm, -1)<>0;  //return the result is not 0
+          if (p=1) then
+            result:=lua_tointeger(luavm, -1)<>0;
 
 
-          lua_pop(LuaVM, lua_gettop(luavm)); //clear stack
+          lua_pop(LuaVM, lua_gettop(luavm));
 
-          //set new state if changes where made
+
           LUA_GetNewContextState(context);
         end;
       end;
@@ -1196,7 +1177,6 @@ begin
     lua_settable(L,t);
   end;
 
-  //xmm regs
 
   for i:=0 to 15 do
   begin
@@ -1238,7 +1218,7 @@ begin
     lua_setglobal(luavm, 'EFLAGS');
   end;
 
-  if extraregs then //default off as it's a bit slow
+  if extraregs then
   begin
     fpu2:=ch.getAlternateFloatingPointRegisters;
     if fpu2<>nil then
@@ -1249,7 +1229,7 @@ begin
         lua_setglobal(luavm, pchar(fpu2^[i].name));
       end;
     end;
-    //xmm regs
+
 
     fpu:=ch.getFloatingPointRegisters;
     for i:=0 to length(fpu^)-1 do
@@ -1320,7 +1300,7 @@ var i: integer;
 
   stack: integer;
 begin
-  //if GetCurrentThreadId<>MainThreadID then raise exception.create(rsLUA_DoScriptWasNotCalledRomTheMainThread);
+
 
   stack:=lua_gettop(luavm);
   try
@@ -1348,7 +1328,7 @@ begin
     lua_pushlightuserdata(Luavm, sender);
     lua_pcall(Luavm, 1, 0, 0);
   finally
-    lua_pop(luavm, lua_gettop(luavm)); //clear the stack
+    lua_pop(luavm, lua_gettop(luavm));
   end;
 end;
 
@@ -1414,7 +1394,7 @@ begin
     begin
       if lua_isfunction(l, -1) then
       begin
-        //routine exists, fill in the parameters
+
         for i:=0 to length(parameters)-1 do
         begin
           case parameters[i].VType of
@@ -1429,7 +1409,7 @@ begin
             system.vtString: lua_pushstring(L, pchar(parameters[i].VString));
             system.vtPointer: lua_pushlightuserdata(L, parameters[i].VPointer);
             system.vtPChar: lua_pushstring(L, parameters[i].VPChar);
-            system.vtObject: luaclass_newClass(L, parameters[i].VObject); //lua_pushlightuserdata(L, pointer(parameters[i].VObject));
+            system.vtObject: luaclass_newClass(L, parameters[i].VObject);
             system.vtClass: lua_pushlightuserdata(L, pointer(parameters[i].VClass));
             system.vtWideChar, vtPWideChar, vtVariant, vtInterface,
               vtWideString: lua_pushstring(L, rsCheatengineIsBeingAFag);
@@ -1455,7 +1435,7 @@ begin
         lua_pcall(L, length(parameters), 1, 0);
 
         i:=lua_gettop(L);
-        if i>0 then //it has a parameter
+        if i>0 then
           result:=lua_tointeger(L, -1);
       end;
     end;
@@ -1464,38 +1444,10 @@ begin
   end;
 end;
 
- {
-procedure LUA_callback(routine: string; parameters: tvararray);
-var m: TMemoryrecord;
-  p: integer;
-begin
-  LuaCS.Enter;
-  try
-    m:=memrec;
-
-    lua_getfield(luavm, LUA_GLOBALSINDEX, pchar(routine));
-
-    p:=lua_gettop(luavm);
-    if p<>0 then
-    begin
-      if lua_isfunction(luavm, -1) then
-      begin
-        lua_pushlightuserdata(luavm, memrec);
-        lua_pcall(luavm, 1, 0, 0);
-      end;
-
-
-    end;
-  finally
-    lua_pop(luavm,lua_gettop(luavm));
-    luacs.Leave;
-  end;
-end; }
 
 function CheckIfConditionIsMetContext(threadid: dword; context: pointer; script: string): boolean;
-{
-precondition: script returns a value (so already has the 'return ' part appended for single line scripts)
-}
+
+
 var
   i: integer;
   s: string;
@@ -1507,7 +1459,7 @@ begin
     if lua_dostring(luavm, pchar(script))=0 then
     begin
       i:=lua_gettop(LuaVM);
-      if i=1 then //valid return
+      if i=1 then
         result:=lua_toboolean(LuaVM, -1);
     end
     else
@@ -1587,7 +1539,7 @@ var
 begin
   if MainThreadID<>GetCurrentThreadId then
   begin
-    //print is threadsafe because it always syncs
+
     lua_pushcfunction(L,@print);
     lua_insert(L,1);
     exit(lua_synchronize(L));
@@ -1611,7 +1563,7 @@ begin
   if str<>'' then
   begin
     print2(@str[1]);
-    //pluginsync(print2, @str[1]);
+
   end;
 
   lua_pop(L, parameters);
@@ -1655,7 +1607,6 @@ begin
 
   ShowMessage(s);
 
-//  ce_showmessage(pchar(s));
 
   lua_pop(L, parameters);
   result:=0;
@@ -1675,7 +1626,7 @@ begin
     parameters:=lua_gettop(L);
     if parameters>=1 then
     begin
-      //ShowMessage(inttostr(lua_type(L, 1)));
+
 
       address:=lua_toaddress(L,1, processhandle=GetCurrentProcess);
 
@@ -1689,7 +1640,7 @@ begin
       v:=0;
       if ReadProcessMemory(processhandle, pointer(address), @v, sizeof(v), r) then
       begin
-        if signed then 
+        if signed then
           lua_pushinteger(L, v)
         else
           lua_pushinteger(L, word(v));
@@ -1779,7 +1730,7 @@ begin
     parameters:=lua_gettop(L);
     if parameters>=1 then
     begin
-      //ShowMessage(inttostr(lua_type(L, 1)));
+
       address:=lua_toaddress(L,1, processhandle=GetCurrentProcess);
 
 
@@ -1793,7 +1744,7 @@ begin
       v:=0;
       if ReadProcessMemory(processhandle, pointer(address), @v, sizeof(v), r) then
       begin
-        if signed then 
+        if signed then
           lua_pushinteger(L, v)
         else
           lua_pushinteger(L, dword(v));
@@ -1831,7 +1782,7 @@ begin
     parameters:=lua_gettop(L);
     if parameters=1 then
     begin
-      //ShowMessage(inttostr(lua_type(L, -1)));
+
 
       address:=lua_toaddress(L,-1,processhandle=GetCurrentProcess);
 
@@ -2318,7 +2269,7 @@ begin
 
       if usewidechar then
       begin
-        //convert the ansi sring to a widestring
+
         w:=v;
         lua_pushboolean(L, WriteProcessMemory(processhandle, pointer(address), @w[1], length(w)*2, r));
       end
@@ -2426,7 +2377,6 @@ begin
   if parameters=0 then exit(0);
 
 
-
   address:=lua_toaddress(L,1,processhandle=GetCurrentProcess);
 
   bytecount:=0;
@@ -2434,7 +2384,6 @@ begin
   begin
     parameters2:=lua_objlen(L, 2);
     setlength(bytes, parameters2);
-
 
 
     for i:=1 to parameters2 do
@@ -2484,9 +2433,9 @@ begin
 
 
   lua_pop(L, parameters);
-  lua_pushinteger(L, x);    //return the number of bytes written
+  lua_pushinteger(L, x);
 
-  result:=1;  //return 1 value
+  result:=1;
 end;
 
 function writeBytes(L: PLua_state): integer; cdecl;
@@ -2526,7 +2475,7 @@ begin
     s:=0;
     n:=ZwCreateSection(@s,SECTION_ALL_ACCESS,nil, @size, PAGE_EXECUTE_READWRITE,SEC_COMMIT,0);
 
-   // STATUS_MAPPED_FILE_SIZE_ZERO
+
     if Succeeded(n) then
     begin
       lua_pushinteger(L,s);
@@ -2575,7 +2524,6 @@ begin
     basep:=@base;
 
 
-
     offset.QuadPart:=0;
     viewsize.QuadPart:=0;
 
@@ -2593,8 +2541,6 @@ begin
     end;
   end;
   {$ENDIF}
-
-
 
 
 end;
@@ -2616,7 +2562,6 @@ begin
   result:=0;
   {$ENDIF}
 end;
-
 
 
 function deAllocEx(processhandle: THandle; L: PLua_State): integer; cdecl;
@@ -2741,7 +2686,6 @@ begin
       disableInfoIndex:=3;
 
 
-
     if disableInfoIndex>0 then
     begin
       try
@@ -2753,9 +2697,9 @@ begin
           if lua_isnil(L,-1)=false then
           begin
             if lua_istable(L,-1)=false then raise exception.create('Corrupt disableInfo section at the allocs side');
-            //enum all the entries
 
-            lua_pushnil(L);   //allocs table at -2
+
+            lua_pushnil(L);
             while lua_next(L, -2)<>0 do
             begin
               i:=length(disableinfo.allocs);
@@ -2831,7 +2775,7 @@ begin
               lua_pop(L,1);
             end;
           end;
-          lua_pop(L,1); //pop exceptionlist
+          lua_pop(L,1);
 
           lua_pushstring(L,'symbols');
           lua_gettable(l,disableInfoIndex);
@@ -2873,7 +2817,6 @@ begin
     end;
 
 
-
     lua_pop(L, parameters);
     lua_pushboolean(L, r);
 
@@ -2882,7 +2825,7 @@ begin
     begin
       result:=2;
       lua_newtable(L);
-      secondaryResultTable:=lua_gettop(L); //should be 2
+      secondaryResultTable:=lua_gettop(L);
 
       lua_pushstring(L,'allocs');
       lua_newtable(L);
@@ -2916,10 +2859,10 @@ begin
 
       lua_settable(L, secondaryResultTable);
 
-      //ccode symbollist
+
       if (disableinfo.ccodesymbols.count>0) then
       begin
-        disableinfo.donotfreeccodedata:=true; //will return later
+        disableinfo.donotfreeccodedata:=true;
         lua_pushstring(L,'ccodesymbols');
         luaclass_newClass(L,disableinfo.ccodesymbols);
         lua_settable(L, secondaryResultTable);
@@ -3026,12 +2969,12 @@ var t:TCanvas;
   r: dword;
   x,y: integer;
 begin
-  result:=0; //return 0 paramaters
+  result:=0;
   parameters:=lua_gettop(L);
   if parameters=2 then
   begin
-    x:=lua_tointeger(L, -2); //x
-    y:=lua_tointeger(L, -1); //y
+    x:=lua_tointeger(L, -2);
+    y:=lua_tointeger(L, -1);
     lua_pop(L, 2);
 
     try
@@ -3040,8 +2983,8 @@ begin
         t.Handle:=getdc(0);
         r:=t.Pixels[x,y];
 
-        lua_pushinteger(L,r); //push the color on the stack
-        result:=1; //tell lue I put 1 parameter on the stack
+        lua_pushinteger(L,r);
+        result:=1;
 
         ReleaseDC(0,t.handle);
       finally
@@ -3057,14 +3000,14 @@ var t:TCanvas;
   parameters: integer;
   cp: Tpoint;
 begin
-  result:=0; //return 0 parameters
+  result:=0;
   parameters:=lua_gettop(L);
   if parameters=0 then
   begin
     cp:=mouse.CursorPos;
     lua_pushinteger(L, cp.x);
     lua_pushinteger(L, cp.y);
-    result:=2;   //return 2 parameters
+    result:=2;
   end else lua_pop(L, parameters);
 end;
 
@@ -3073,12 +3016,12 @@ var t:TCanvas;
   parameters: integer;
   cp: Tpoint;
 begin
-  result:=0; //return 0 parameters
+  result:=0;
   parameters:=lua_gettop(L);
   if parameters=2 then
   begin
-    cp.x:=lua_tointeger(L, -2); //x
-    cp.y:=lua_tointeger(L, -1); //y
+    cp.x:=lua_tointeger(L, -2);
+    cp.y:=lua_tointeger(L, -1);
     lua_pop(L, 2);
 
     mouse.CursorPos:=cp;
@@ -3089,7 +3032,7 @@ function createTableEntry(L: PLua_State): integer; cdecl;
 var parameters: integer;
   r: pointer;
 begin
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 
   r:=ce_createTableEntry;
   luaclass_newClass(L, r);
@@ -3105,9 +3048,9 @@ begin
   parameters:=lua_gettop(L);
   if parameters=1 then
   begin
-    description:=lua.lua_tostring(L,-1); //description
+    description:=lua.lua_tostring(L,-1);
 
-    lua_pop(L, parameters);  //clear stack
+    lua_pop(L, parameters);
 
     r:=ce_getTableEntry(description);
     if r<>nil then
@@ -3117,7 +3060,6 @@ begin
     end;
   end else lua_pop(L, parameters);
 end;
-
 
 
 function isKeyPressed(L: PLua_State): integer; cdecl;
@@ -3133,7 +3075,7 @@ begin
   parameters:=lua_gettop(L);
   if parameters=1 then
   begin
-    if lua_isstring(L,-1) then  //char given instead of keycode
+    if lua_isstring(L,-1) then
     begin
       keyinput:=lua.lua_tostring(L,-1);
       if keyinput<>nil then
@@ -3141,10 +3083,10 @@ begin
     end
     else
 
-    if lua_isnumber(L,-1) then //keycode
+    if lua_isnumber(L,-1) then
       key:=lua_tointeger(L,-1);
 
-    lua_pop(L, parameters); //parameters have been fetched, clear stack
+    lua_pop(L, parameters);
 
     if key<>0 then
     begin
@@ -3182,7 +3124,7 @@ begin
 
   {$IFDEF windows}
   c:=lua_gettop(L);
-  if c=0 then exit(0); //flags is important, the rest can be ignored
+  if c=0 then exit(0);
 
   flags:=lua_tointeger(L, 1);
   x:=lua_tointeger(L, 2);
@@ -3209,14 +3151,14 @@ begin
   parameters:=lua_gettop(L);
   if parameters=1 then
   begin
-    if lua_isstring(L,-1) then  //char given isntead of keycode
+    if lua_isstring(L,-1) then
     begin
       keyinput:=lua.lua_tostring(L,-1);
       if keyinput<>nil then
         key:=ord(keyinput[0]);
     end
     else
-    if lua_isnumber(L,-1) then //keycode
+    if lua_isnumber(L,-1) then
       key:=lua_tointeger(L,-1);
 
 
@@ -3243,14 +3185,14 @@ begin
   parameters:=lua_gettop(L);
   if parameters=1 then
   begin
-    if lua_isstring(L,-1) then  //char given isntead of keycode
+    if lua_isstring(L,-1) then
     begin
       keyinput:=lua.lua_tostring(L,-1);
       if keyinput<>nil then
         key:=ord(keyinput[0]);
     end
     else
-    if lua_isnumber(L,-1) then //keycode
+    if lua_isnumber(L,-1) then
       key:=lua_tointeger(L,-1);
 
 
@@ -3276,14 +3218,14 @@ begin
   parameters:=lua_gettop(L);
   if parameters=1 then
   begin
-    if lua_isstring(L,1) then  //char given instead of keycode
+    if lua_isstring(L,1) then
     begin
       keyinput:=lua.lua_tostring(L,1);
       if keyinput<>nil then
         key:=ord(keyinput[0]);
     end
     else
-    if lua_isnumber(L,1) then //keycode
+    if lua_isnumber(L,1) then
       key:=lua_tointeger(L,1);
 
 
@@ -3355,21 +3297,21 @@ end;
 
 function beep(L: PLua_state): integer; cdecl;
 begin
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
   SysUtils.Beep;
   result:=0;
 end;
 
 function pause(L: PLua_state): integer; cdecl;
 begin
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
   ce_pause;
   result:=0;
 end;
 
 function unpause(L: PLua_state): integer; cdecl;
 begin
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
   ce_unpause;
   result:=0;
 end;
@@ -3386,7 +3328,7 @@ begin
   else
     debuggerinterface:=0;
 
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 
   ce_debugProcess(debuggerinterface);
 end;
@@ -3490,7 +3432,7 @@ begin
     else
       lc.synchronizeparam:=0;
 
-//    tthread.ForceQueue(TThread.CurrentThread, lc.queue);
+
     tthread.ForceQueue(TThread.CurrentThread, lc.queue);
 
     result:=0;
@@ -3538,7 +3480,7 @@ begin
     else
       lc.synchronizeparam:=0;
 
-    //the main thread needs the execution lock to run the callback
+
     i:=LuaReleaseExecutionLock;
     try
       tthread.Synchronize(nil, lc.synchronize);
@@ -3561,7 +3503,6 @@ begin
   lua_pushboolean(L, debuggerthread<>nil);
   result:=1;
 end;
-
 
 
 function debug_canBreak(L: Plua_State): integer; cdecl;
@@ -3622,7 +3563,7 @@ begin
 
   if parameters>=3 then
   begin
-    if lua_isfunction(L,3) then //address, function type
+    if lua_isfunction(L,3) then
     begin
       lua_pushvalue(L,3);
       lc:=TLuaCaller.create;
@@ -3633,7 +3574,7 @@ begin
       if lua_isnumber(L, 3) then
         size:=lua_tointeger(L, 3)
       else
-      begin //function name as string
+      begin
         lc:=TLuaCaller.create;
         lc.luaroutine:=Lua_ToString(L,3);
       end;
@@ -3642,7 +3583,7 @@ begin
 
   method:=preferedBreakpointMethod;
 
-  if lc=nil then  //address, size OPTIONAL, trigger OPTIONAL, method, functiontocall OPTIONAL
+  if lc=nil then
   begin
     if parameters>=4 then
       trigger:=TBreakpointTrigger(lua_tointeger(L,4))
@@ -3651,14 +3592,14 @@ begin
 
     if parameters>=5 then
     begin
-      if lua_isnumber(L, 5) then //address, size OPTIONAL, trigger OPTIONAL, method
+      if lua_isnumber(L, 5) then
       begin
         method:=TBreakpointMethod(lua_tointeger(L,5));
       end
       else
       begin
-        //addresss, size, trigger, function
-        if lua_isfunction(L,5) then //address, function type
+
+        if lua_isfunction(L,5) then
         begin
           lua_pushvalue(L,5);
           lc:=TLuaCaller.create;
@@ -3677,7 +3618,7 @@ begin
     begin
       if parameters>=6 then
       begin
-        if lua_isfunction(L,6) then //address, function type
+        if lua_isfunction(L,6) then
         begin
           lua_pushvalue(L,6);
           lc:=TLuaCaller.create;
@@ -3715,7 +3656,7 @@ begin
   end;
 
 
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 end;
 
 function debug_setBreakpoint(L: Plua_State): integer; cdecl;
@@ -3739,7 +3680,7 @@ begin
     result:=1;
   end;
 
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 end;
 
 function debug_breakThread(L: Plua_State): integer; cdecl;
@@ -3757,7 +3698,7 @@ begin
 
     if debuggerthread<>nil then
     begin
-      //find the thread
+
 
       threadlist:=debuggerthread.lockThreadlist;
       try
@@ -3791,7 +3732,7 @@ begin
     ce_debug_continuefrombreakpoint(method);
   end;
 
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 end;
 
 function debug_addThreadToNoBreakList(L: Plua_State): integer; cdecl;
@@ -3827,7 +3768,7 @@ begin
   begin
     isclosing:=true;
 
-    ce_closeCE; //cleanup
+    ce_closeCE;
 
     {$ifdef windows}
     ExitProcess(0);
@@ -3842,7 +3783,7 @@ end;
 function hideAllCEWindows(L: Plua_State): integer; cdecl;
 begin
   result:=0;
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 
   ce_hideAllCEWindows;
 end;
@@ -3850,12 +3791,10 @@ end;
 function unhideMainCEwindow(L: Plua_State): integer; cdecl;
 begin
   result:=0;
-  lua_pop(L, lua_gettop(L)); //clear the stack
+  lua_pop(L, lua_gettop(L));
 
   ce_unhideMainCEwindow;
 end;
-
-
 
 
 function createLabel(L: Plua_State): integer; cdecl;
@@ -4022,13 +3961,11 @@ begin
       end;
     end;
 
-    //still here
+
     result:=1;
     lua_pushboolean(L, true);
   end;
 end;
-
-
 
 
 function getAutoAttachList(L: Plua_State): integer; cdecl;
@@ -4043,7 +3980,6 @@ begin
   luaclass_newClass(L, f);
   result:=1;
 end;
-
 
 
 function generateAPIHookScript_lua(L: PLua_state): integer; cdecl;
@@ -4208,7 +4144,6 @@ begin
 end;
 
 
-
 function AOBScan(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -4230,7 +4165,7 @@ begin
 
   if (parameters>=1) and (lua_isstring(L,1)) then
   begin
-    //it's a scanstring, optional call
+
     scanstring:=Lua_ToString(L, 1);
     if parameters>=2 then
       protectionflags:=Lua_ToString(L, 2);
@@ -4245,7 +4180,7 @@ begin
   end
   else
   begin
-    //buildup the scanstring
+
     scanstring:='';
     for i:=-parameters to -1 do
     begin
@@ -4278,8 +4213,6 @@ begin
   end;
 
 end;
-
-
 
 
 function getOpenedProcessID(L: PLua_state): integer; cdecl;
@@ -4348,7 +4281,7 @@ begin
 
   result:=0;
   parameters:=lua_gettop(L);
-  //outputdebugstring('getAddressSafe. parameters='+parameters.ToString);
+
   if parameters>=1 then
   begin
     if lua_type(L,1)=LUA_TNUMBER then
@@ -4359,7 +4292,6 @@ begin
 
     s:=Lua_ToString(L, 1);
 
-    //outputdebugstring('getAddressSafe('+s+')');
 
     if parameters>=2 then
       local:=lua_toboolean(L, 2)
@@ -4369,8 +4301,8 @@ begin
     if parameters>=3 then
     begin
       shallow:=lua_toboolean(L, 3);
-      //if shallow then
-      //  outputdebugstring('getAddressSafe: shallow=true');
+
+
     end
     else
       shallow:=false;
@@ -4624,17 +4556,9 @@ var
   st: qword;
   tt: qword;
 
- { ar: lua_debug;
-  s: pchar;}
-begin
- { if MainThreadID=GetCurrentThreadId then
-  begin
-    ZeroMemory(@ar,sizeof(ar));
-    lua_getstack(L, 1,@ar);
-    lua_getinfo(L,'S',@ar);
 
-    showmessage(ar.source);
-  end;}
+begin
+
 
   result:=0;
 
@@ -4646,7 +4570,7 @@ begin
   tt:=GetTickCount64;
   st:=GetTickCount64;
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32, pid);
- // OutputDebugString('CreateToolhelp32Snapshot took '+inttostr(GetTickCount64-st)+' ms.');
+
   if ths<>0 then
   begin
     lua_newtable(L);
@@ -4655,12 +4579,11 @@ begin
     me32.dwSize:=sizeof(MODULEENTRY32);
 
 
-
     i:=1;
     st:=GetTickCount64;
     if module32first(ths,me32) then
     repeat
-     // OutputDebugString('module32first/next took '+inttostr(GetTickCount64-st)+' ms.');
+
       lua_newtable(L);
       entryindex:=lua_gettop(L);
 
@@ -4676,7 +4599,7 @@ begin
 
       {$ifdef windows}
       if (processhandler.isNetwork) or (peinfo_is64bitfile(me32.szExePath, is64bitmodule)=false) then
-        is64bitmodule:=processhandler.is64Bit; //fallback on an assumption
+        is64bitmodule:=processhandler.is64Bit;
       {$endif}
 
       lua_pushstring(L, 'Is64Bit');
@@ -4692,23 +4615,21 @@ begin
       lua_pushvalue(L, entryindex);
       lua_settable(L, tableindex);
 
-      lua_pop(L, 1); //remove the current entry table
+      lua_pop(L, 1);
 
       inc(i);
       st:=GetTickCount64;
     until Module32Next(ths, me32)=false;
 
-    lua_pushvalue(L, tableindex); //shouldn't be needed, but let's make sure
+    lua_pushvalue(L, tableindex);
     result:=1;
 
     closehandle(ths);
 
   end;
 
-  //OutputDebugString('enumModules took '+inttostr(GetTickCount64-tt)+' ms.');
+
 end;
-
-
 
 
 function getSettingsForm(L: PLua_state): integer; cdecl;
@@ -4732,8 +4653,6 @@ begin
   lua_pop(L, lua_gettop(l));
   luaclass_newClass(l, mainform);
 end;
-
-
 
 
 function getAddressList(L: PLua_state): integer; cdecl;
@@ -4772,7 +4691,6 @@ begin
 
   result:=0;
 end;
-
 
 
 function inheritsFromObject(L: PLua_state): integer; cdecl;
@@ -4876,7 +4794,7 @@ begin
 end;
 
 
-function opendialog_execute(L: Plua_State): integer; cdecl; //6.2- version only
+function opendialog_execute(L: Plua_State): integer; cdecl;
 var
   opendialog: TOpenDialog;
 begin
@@ -4951,7 +4869,7 @@ begin
       mode:=lua_tointeger(L, 2)
     else
     begin
-      //in case the user forgets or doesn't care
+
       if FileExists(filename) then
         mode:=fmOpenReadWrite or fmShareDenyNone
       else
@@ -4973,38 +4891,6 @@ begin
   end;
 end;
 
-{
-function createStringStream(L: Plua_State): integer; cdecl;
-var s: pchar;
-  //sl: size_t;
-  ss: TStringStream;
-  b: TBytes;
-
-  stringlength: psize_t;
-begin
-  getmem(stringlength,16);
-
-
-
-  if lua_gettop(L)>0 then
-    s:=lua_tolstring(L, 1, stringlength)
-  else
-    s:=nil;
-
-  setlength(b,0);
-  ss:=TStringStream.create('',TEncoding.Default,false); //(s);
-  if (s<>nil) and (stringlength^>0) then
-  begin
-    ss.WriteBuffer(s^, stringlength^);
-    ss.position:=0;
-  end;
-
-  freemem(stringlength);
-
-  luaclass_newClass(L, ss);
-  result:=1;
-end;
-}
 
 function createStringStream(L: Plua_State): integer; cdecl;
 var s: pchar;
@@ -5023,11 +4909,10 @@ begin
     ss.position:=0;
   end;
 
-  luaclass_newClass(L, ss);       //lua_pushinteger(L,ptruint(ss));
+  luaclass_newClass(L, ss);
 
   result:=1;
 end;
-
 
 
 function readRegionFromFile(L: Plua_State): integer; cdecl;
@@ -5166,7 +5051,7 @@ function resetLuaState(L: Plua_State): integer; cdecl;
 begin
   result:=0;
   lua_pop(L, lua_gettop(L));
-  InitializeLua; //this creates a NEW lua state (cut doesn't destroy the current one)
+  InitializeLua;
 end;
 
 function reloadSettingsFromRegistry(L: Plua_State): integer; cdecl;
@@ -5208,13 +5093,10 @@ begin
 end;
 
 
-
-
-
 function supportCheatEngine(L: Plua_State): integer; cdecl;
 begin
-  // Ads were removed in Fork Engine; keep the Lua name as a no-op so
-  // existing tables and trainers that call it keep working.
+
+
   lua_pop(L, lua_gettop(L));
   result:=0;
 end;
@@ -5748,7 +5630,7 @@ begin
   count:=dbvm_get_statistics(stats);
 
   lua_newtable(L);
-  //
+
   lua_pushstring(L,'Local');
   lua_newtable(L);
   for i:=0 to 55 do
@@ -5814,7 +5696,7 @@ begin
 
   if (options and EPTO_DBVMBP) = EPTO_DBVMBP then
   begin
-    //needs usermode field
+
     if top>=5 then
       usermodeloop:=lua_tointeger(L,5)
     else
@@ -5825,11 +5707,11 @@ begin
     end;
 
     if top>=6 then
-      kernelmodeLoop:=lua_tointeger(L,6); //NOT recommended.  If CE writes it, CE will freeze.
+      kernelmodeLoop:=lua_tointeger(L,6);
   end;
 
 
-  lua_pushinteger(L, dbvm_watch_writes(physicalAddress, Size, Options, MaxEntryCount,UserModeLoop, kernelmodeloop));   //there is no kernelmode loop, so those will be skipped
+  lua_pushinteger(L, dbvm_watch_writes(physicalAddress, Size, Options, MaxEntryCount,UserModeLoop, kernelmodeloop));
   result:=1;
 end;
 
@@ -5872,7 +5754,7 @@ begin
 
   if (options and EPTO_DBVMBP) = EPTO_DBVMBP then
   begin
-    //needs usermode field
+
     if top>=5 then
       usermodeloop:=lua_tointeger(L,5)
     else
@@ -5883,7 +5765,7 @@ begin
     end;
 
     if top>=6 then
-      kernelmodeLoop:=lua_tointeger(L,6); //NOT recommended.  If CE writes it, CE will freeze.
+      kernelmodeLoop:=lua_tointeger(L,6);
   end;
 
   lua_pushinteger(L, dbvm_watch_reads(physicalAddress, Size, Options, MaxEntryCount, usermodeLoop, kernelmodeloop));
@@ -5929,7 +5811,7 @@ begin
 
   if (options and EPTO_DBVMBP) = EPTO_DBVMBP then
   begin
-    //needs usermode field
+
     if top>=5 then
       usermodeloop:=lua_tointeger(L,5)
     else
@@ -5942,7 +5824,6 @@ begin
     if top>=6 then
       kernelmodeLoop:=lua_tointeger(L,6);
   end;
-
 
 
   lua_pushinteger(L, dbvm_watch_executes(physicalAddress, Size, Options, MaxEntryCount, usermodeloop, kernelmodeloop));
@@ -6105,7 +5986,7 @@ var index2: integer;
 begin
   lua_pushstring(L,'FXSAVE64');
   lua_createtable(L,0,32);
-  index2:=lua_gettop(L); //should be index+2
+  index2:=lua_gettop(L);
 
   lua_pushstring(L,'FCW');
   lua_pushinteger(L,fpudata^.FCW);
@@ -6274,7 +6155,7 @@ begin
   i:=dbvm_watch_retrievelog(ID, buf,size);
   while i=2 do
   begin
-    //must be 2
+
     OutputDebugString('reallocating buffer for watchlog');
 
     if (buf<>nil) then
@@ -6320,37 +6201,37 @@ begin
   outputdebugstring('  buf^.numberOfEntries='+inttostr(buf^.numberOfEntries));
   outputdebugstring('  buf^.entryType='+inttostr(buf^.entryType));
 
-  lua_createtable(L, buf^.numberOfEntries, 0); //index 1
+  lua_createtable(L, buf^.numberOfEntries, 0);
 
   for i:=0 to buf^.numberOfEntries-1 do
   begin
-    lua_pushinteger(L,i+1); //2
-    lua_createtable(L, 0, 32); //3
+    lua_pushinteger(L,i+1);
+    lua_createtable(L, 0, 32);
 
     case buf^.entryType of
       0:
       begin
-        //basic
+
         lua_push_watch_basic_fields(L, @basic[i], 3);
       end;
 
       1:
       begin
-        //extended
+
         lua_push_watch_basic_fields(L, @extended^[i].basic, 3);
         lua_push_watch_fxsave_fields(L, @extended^[i].fpudata, 3);
       end;
 
       2:
       begin
-        //basics
+
         lua_push_watch_basic_fields(L, @basics^[i].basic, 3);
         lua_push_watch_stack(L, @basics^[i].stack[0], 3);
       end;
 
       3:
       begin
-        //extendeds
+
         lua_push_watch_basic_fields(L, @extendeds^[i].basic, 3);
         lua_push_watch_fxsave_fields(L, @extendeds^[i].fpudata, 3);
         lua_push_watch_stack(L, @extendeds^[i].stack[0], 3);
@@ -6535,13 +6416,8 @@ begin
 end;
 
 function lua_dbvm_traceonbp(L: PLua_State): integer; cdecl;
-(*
-dbvm_traceonbp(pa, count, va, {secondaryoptions})
-secondaryoptions is a table:
-  logFPU: boolean
-  logStack: boolean
-  ...
-*)
+
+
 var
   pa,va: qword;
   count: integer;
@@ -6624,7 +6500,7 @@ begin
   i:=dbvm_cloak_traceonbp_readlog(buf,size);
   while i=2 do
   begin
-    //must be 2
+
     OutputDebugString(format('reallocating buffer for tracelog (should be at least %d bytes)',[size]));
 
     if (buf<>nil) then
@@ -6660,37 +6536,37 @@ begin
   outputdebugstring('  buf^.count='+inttostr(buf^.count));
 
 
-  lua_createtable(L, buf^.count, 0); //index 1
+  lua_createtable(L, buf^.count, 0);
 
   for i:=0 to buf^.count-1 do
   begin
-    lua_pushinteger(L,i+1); //2
-    lua_createtable(L, 0, 32); //3
+    lua_pushinteger(L,i+1);
+    lua_createtable(L, 0, 32);
 
     case buf^.datatype of
       0:
       begin
-        //basic
+
         lua_push_watch_basic_fields(L, @basic[i], 3);
       end;
 
       1:
       begin
-        //extended
+
         lua_push_watch_basic_fields(L, @extended^[i].basic, 3);
         lua_push_watch_fxsave_fields(L, @extended^[i].fpudata, 3);
       end;
 
       2:
       begin
-        //basics
+
         lua_push_watch_basic_fields(L, @basics^[i].basic, 3);
         lua_push_watch_stack(L, @basics^[i].stack[0], 3);
       end;
 
       3:
       begin
-        //extendeds
+
         lua_push_watch_basic_fields(L, @extendeds^[i].basic, 3);
         lua_push_watch_fxsave_fields(L, @extendeds^[i].fpudata, 3);
         lua_push_watch_stack(L, @extendeds^[i].stack[0], 3);
@@ -6701,8 +6577,6 @@ begin
 
   end;
 
-//  if (buf<>nil) then
-//    freemem(buf);
 
   result:=1;
 end;
@@ -6976,7 +6850,6 @@ begin
 end;
 
 
-
 function lua_dbvm_log_cr3_start(L: PLua_State): integer; cdecl;
 begin
   lua_pushboolean(L, dbvm_log_cr3values_start);
@@ -7175,7 +7048,7 @@ var
   cid: TClientID;
 begin
   result:=0;
-  if lua_gettop(L)>=1 then //given is a short or full state
+  if lua_gettop(L)>=1 then
   begin
     if lua_istable(L,1) then
     begin
@@ -7237,7 +7110,6 @@ begin
         lua_pushstring(L,'Failure to get the process and threadid');
         exit(2);
       end;
-
 
 
     end
@@ -7388,7 +7260,7 @@ begin
     id:=lua_tointeger(L,1);
     if lua_istable(L,2) then
     begin
-      //get the old state
+
       if dbvm_bp_getBrokenThreadEventFull(id,watchid, status, state)=0 then
       begin
         lua_pushstring(L,'FLAGS');
@@ -7515,7 +7387,7 @@ begin
         lua_gettable(L,2);
         if lua_istable(L,-1) then
         begin
-          //fxsave fields
+
           fi:=lua_gettop(L);
           lua_pushstring(L,'FCW');
           lua_gettable(L,fi);
@@ -7925,7 +7797,6 @@ begin
 end;
 
 
-
 function getInstructionSize(L: PLua_State): integer; cdecl;
 var parameters: integer;
   address, address2: ptruint;
@@ -8186,17 +8057,17 @@ begin
 end;
 
 
-function disassemblerview_getSelectedAddress(L: PLua_State): integer; cdecl;    //6.2-
+function disassemblerview_getSelectedAddress(L: PLua_State): integer; cdecl;
 var
   dv: TDisassemblerview;
 begin
   dv:=luaclass_getClassObject(L);
   result:=2;
   lua_pushinteger(L, dv.SelectedAddress);
-  lua_pushinteger(L, dv.SelectedAddress2); //6.2: Returns both addresses
+  lua_pushinteger(L, dv.SelectedAddress2);
 end;
 
-function disassemblerview_setSelectedAddress(L: PLua_State): integer; cdecl;  //6.2-
+function disassemblerview_setSelectedAddress(L: PLua_State): integer; cdecl;
 var
   dv: TDisassemblerview;
   address: ptruint;
@@ -8420,7 +8291,7 @@ begin
 
     if lua_isfunction(L,-1) then
     begin
-      f:=luaL_ref(L,LUA_REGISTRYINDEX); //pop the last item of the stack, which is what I need
+      f:=luaL_ref(L,LUA_REGISTRYINDEX);
 
       lc:=TLuaCaller.create;
       lc.luaroutineIndex:=f;
@@ -8457,7 +8328,7 @@ begin
 
     if lua_isfunction(L,-1) then
     begin
-      f:=luaL_ref(L,LUA_REGISTRYINDEX); //pop the last item of the stack, which is what I need
+      f:=luaL_ref(L,LUA_REGISTRYINDEX);
 
       lc:=TLuaCaller.create;
       lc.luaroutineIndex:=f;
@@ -8518,17 +8389,17 @@ begin
   result:=0;
 
   {$IFDEF windows}
-  //for now use the default
+
   if (dbvm_version>0) then
   begin
-    //already loaded and initialized
+
     lua_pop(L, lua_gettop(L));
     lua_pushboolean(L, true);
     result:=1;
     exit;
   end;
 
-  //not yet loaded/initialized
+
   if (vmx_password1=0) and (vmx_password2=0) and (vmx_password3=0) then
   begin
     vmx_password1:=$76543210;
@@ -8554,7 +8425,7 @@ begin
         else
           reason:='No reason given';
 
-        //not yet loaded.
+
         if isDBVMCapable then
           r:=loaddbvmifneeded(reason);
       end;
@@ -8613,7 +8484,7 @@ begin
     pagecount:=lua_tointeger(L,1);
     allocateMemoryForDBVM(pagecount);
 
-    dbvm_getMemory(pagecount);  //get the new count
+    dbvm_getMemory(pagecount);
     lua_pushinteger(L, pagecount);
     result:=1;
   end
@@ -8625,18 +8496,11 @@ end;
 type
   TNewProcess=class(TProcess)
 
-   // function ges: boolean;
 
     function RunCommandLoop(out outputstring: string; out stderrstring: string;
       out anexitstatus: integer): integer; override;
   end;
-   {
-function tnewprocess.ges: boolean;
-begin
-  Result:=GetExitCodeProcess(ProcessHandle,FExitCode) and (FExitCode<>Still_Active);
-  if not result then
-    WaitForSingleObject(FProcessHandle,10);
-end;  }
+
 
 function TNewProcess.RunCommandLoop(out outputstring:string;
                               out stderrstring:string; out anexitstatus:integer):integer;
@@ -8664,36 +8528,27 @@ function TNewProcess.RunCommandLoop(out outputstring:string;
       while running do
       {$endif}
       begin
-        // Only call ReadFromStream if Data from corresponding stream
-        // is already available, otherwise, on  linux, the read call
-        // is blocking, and thus it is not possible to be sure to handle
-        // big data amounts bboth on output and stderr pipes. PM.
+
+
         gotoutput:=ReadInputStream(output,BytesRead,OutputLength,OutputString,1);
-        // The check for assigned(P.stderr) is mainly here so that
-        // if we use poStderrToOutput in p.Options, we do not access invalid memory.
+
+
         gotoutputstderr:=false;
         if assigned(stderr) then
             gotoutputstderr:=ReadInputStream(StdErr,StdErrBytesRead,StdErrLength,StdErrString,1);
 
-       { if (porunidle in options) and not gotoutput and not gotoutputstderr and Assigned(FOnRunCommandEvent) Then
-          FOnRunCommandEvent(self,Nil,RunCommandIdle,'');  }
+
       end;
-      // Get left output after end of execution
 
 
-    //  WaitForSingleObject(FProcessHandle,INFINITE);
-     //  WaitForThreadTerminate(FThreadHandle, 0);
-
-      //ThreadSwitch;
       ReadInputStream(output,BytesRead,OutputLength,OutputString,2500);
       setlength(outputstring,BytesRead);
       if assigned(stderr) then
         ReadInputStream(StdErr,StdErrBytesRead,StdErrLength,StdErrString,250);
       setlength(stderrstring,StderrBytesRead);
       anexitstatus:=exitstatus;
-      result:=0; // we came to here, document that.
-  {    if Assigned(FOnRunCommandEvent) then          // allow external apps to react to that and finish GUI
-        FOnRunCommandEvent(self,Nil,RunCommandFinished,'');}
+      result:=0;
+
 
       except
         on e : Exception do
@@ -8701,8 +8556,8 @@ function TNewProcess.RunCommandLoop(out outputstring:string;
              result:=1;
              setlength(outputstring,BytesRead);
              setlength(stderrstring,StderrBytesRead);
-             {if Assigned(FOnRunCommandEvent) then
-               FOnRunCommandEvent(self,Nil,RunCommandException,e.Message);  }
+
+
            end;
        end;
   end;
@@ -8949,8 +8804,6 @@ begin
   lua_pushstring(L, Clipboard.AsText);
   result:=1;
 end;
-
-
 
 
 function createBitmap(L: Plua_State): integer; cdecl;
@@ -9284,7 +9137,7 @@ begin
       end;
     end
     else
-    if lua_isnumber(L,3) then //undocumented
+    if lua_isnumber(L,3) then
       prot:=lua_tointeger(L,3)
     else
     begin
@@ -9334,11 +9187,10 @@ begin
   end
   else
   begin
-    //table version
+
     s:=tstringlist.create;
     GetWindowList(s);
     sanitizeProcessList(s);
-
 
 
     lua_newtable(L);
@@ -9352,7 +9204,7 @@ begin
 
         if lua_isnil(L,-1) then
         begin
-          //not yet in the list
+
           j:=lua_gettop(L);
 
           lua_pop(L,1);
@@ -9369,13 +9221,13 @@ begin
         lua_pushstring(L, copy(s[i], 10, length(s[i])));
         lua_settable(L, -3);
 
-        lua_pop(L,1); //pop the current processid table
+        lua_pop(L,1);
       end;
     end;
 
     s.free;
 
-    result:=1; //table
+    result:=1;
   end;
 end;
 
@@ -9402,7 +9254,7 @@ begin
   end
   else
   begin
-    //table version
+
     s:=tstringlist.create;
     GetProcessList(s, false, true);
 
@@ -9419,7 +9271,7 @@ begin
     end;
     s.free;
 
-    result:=1; //table
+    result:=1;
   end;
 end;
 
@@ -9479,7 +9331,7 @@ begin
 
     try
 
-      if s<>nil then //read a stream
+      if s<>nil then
       begin
         ignoreluascriptdialog:=false;
         if parameters>=3 then
@@ -9886,7 +9738,7 @@ begin
     unregisterAddressLookupCallback(lua_tointeger(L, 1));
 end;
 
-//----
+
 function lua_registerStructureAndElementListCallback(L: PLua_State): integer; cdecl;
 var
   f: integer;
@@ -9943,7 +9795,6 @@ begin
   if lua_gettop(L)>0 then
     unregisterStructureAndElementListCallback(lua_tointeger(L, 1));
 end;
-//----
 
 
 function lua_registerSpeedhackCallbacks(L: PLua_State): integer; cdecl;
@@ -10126,7 +9977,7 @@ begin
     unregisterStructureNameLookup(lua_tointeger(L, 1));
 end;
 
-//
+
 function lua_registerGlobalStructureListUpdateNotification(L: PLua_State): integer; cdecl;
 var
   f: integer;
@@ -10166,7 +10017,6 @@ begin
     unregisterGlobalStructureListUpdateNotification(lua_tointeger(L, 1));
 end;
 
-//
 
 function lua_registerAssembler(L: PLua_State): integer; cdecl;
 var
@@ -10335,7 +10185,7 @@ end;
 
 function broadcastEnvironmentUpdate(L: PLua_State): integer; cdecl;
 {$if FPC_FULLVERSION<=30002}
-var rv: DWORD; //bug in laz 1.6.4 (not the end of the world, as rv is on a 8 byte boundary in the stack and not used)
+var rv: DWORD;
 {$else}
 var rv: DWORD_PTR;
 {$endif}
@@ -10497,7 +10347,7 @@ begin
     begin
       lua_pushinteger(L, i+1);
       lua_gettable(L, 1);
-      if lua_isnil(L, -1) then  //end of the list
+      if lua_isnil(L, -1) then
       begin
         lua_pop(L,1);
         break;
@@ -10540,7 +10390,7 @@ begin
       if lookupPrivilegeValue(nil, 'SeDebugPrivilege', tp.Privileges[0].Luid) then
       begin
         tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
-        tp.PrivilegeCount := 1; // One privilege to set
+        tp.PrivilegeCount := 1;
         if AdjustTokenPrivileges(tokenhandle, False, tp, sizeof(tp),  prev, returnlength) then
         begin
           lua_pushboolean(L, true);
@@ -10758,7 +10608,7 @@ begin
   result:=0;
   if (lua_gettop(L)>0) and (lua_istable(L, 1)) then
   begin
-    //get the data from the provided table
+
     lua_pushstring(L, 'Name');
     lua_gettable(L, 1);
 
@@ -10862,8 +10712,6 @@ begin
     lua_pop(L,1);
 
 
-
-
     bu:=TBinUtils.create;
 
     bu.Name:=name;
@@ -10893,7 +10741,7 @@ begin
 
     MemoryBrowser.miBinUtils.Add(miBu);
 
-    if binutilslist.count>0 then //make a menu visible so the user can choose at runtime
+    if binutilslist.count>0 then
     begin
       MemoryBrowser.miBinUtils.visible:=true;
       MemoryBrowser.miGNUAssembler.visible:=true;
@@ -10964,30 +10812,9 @@ begin
 end;
 
 
-
 function createExecuteMethodStub(L:PLua_state): integer; cdecl;
-(*
-assembles a function that takes a set parameter format and returns that address
-createExecuteCodeExStub(callmethod, address, {type=x} or param1,{type=x,value=param2} or param2,...)
-*)
-//callmethod:
-//0: stdcall
-//1: cdecl
-//other, not implemented yet
-//
-//timeout:
-//0: don't wait (no return value)
-//nil or -1: infinite
-//else time in milliseconds
-//
-//
-//paramtypes:
-//0: integer/pointer
-//1: float
-//2: double
-//3: asciistring (turns into 0:pointer after writing the string)
-//4: widestring
-//5: bytetable
+
+
 var
   callmethod: integer;
   address: ptruint;
@@ -11020,14 +10847,13 @@ var
   y,wr: dword;
 
   stubaddress, resultaddress: ptruint;
- // allocs: TCEAllocArray;
- // exceptionlist: TCEExceptionListArray;
+
+
   disableinfo: TDisableinfo;
 
   r: ptruint;
   dontfree: boolean;
    thread:thandle;
-
 
 
   instanceSelector: TStringlist=nil;
@@ -11062,7 +10888,7 @@ begin
 
   s:=tstringlist.create;
 
-  s.Add('allocXO(stub,4096)'); //+inttohex(address,8)+')');
+  s.Add('allocXO(stub,4096)');
 
   s.add('stub:');
 
@@ -11072,10 +10898,9 @@ begin
   begin
     s.add('push rbp');
     s.add('mov rbp,rsp');
-    //rbp=old rbp
-    //rbp+8=return address
-    //rbp+10=scratch space for param1
-    s.add('mov [rbp+10],rcx'); //store rcx(the parameters) in the scratch space for this function
+
+
+    s.add('mov [rbp+10],rcx');
     s.add('mov rax,rcx');
 
     stackalloc:=s.add('sub rsp,'+inttohex(align(max(4,paramcount)*8,$10),1))
@@ -11084,17 +10909,17 @@ begin
   begin
     s.add('push ebp');
     s.add('mov ebp,esp');
-    s.add('mov eax,[ebp+8]'); //ebp=old ebp, ebp+4=return address, ebp+8=parameter1
+    s.add('mov eax,[ebp+8]');
 
-    stackalloc:=s.add('sub esp,'+inttohex(paramcount*4,1));  //save this linenr in case doubles are used
+    stackalloc:=s.add('sub esp,'+inttohex(paramcount*4,1));
   end;
 
-  if lua_isnil(L,3)=false then  //check if instance is nil
+  if lua_isnil(L,3)=false then
   begin
-    //instance is provided
+
     if lua_istable(L,3) then
     begin
-      //table
+
       lua_pushstring(L,'regnr');
       lua_gettable(L,3);
       if lua_isnil(L,-1) then
@@ -11104,7 +10929,7 @@ begin
         if not lua_isnil(L,-1) then
           instancereg:=lua_tointeger(L,-1)
         else
-          instancereg:=1; //assume the user used a table and left out the instancereg cause he wants ecx/rcx
+          instancereg:=1;
 
         lua_pop(L,1);
       end
@@ -11114,7 +10939,7 @@ begin
       lua_pop(L,1);
     end
     else
-      instanceReg:=1; //ECX/RCX
+      instanceReg:=1;
 
     case instancereg of
       0: regstr:='rax';
@@ -11123,7 +10948,7 @@ begin
         regstr:='rcx';
         if processhandler.is64Bit then
         begin
-          stackpointer:=1; //unlike 32-bit, in 64-bit method calls it's the first param
+          stackpointer:=1;
         end;
       end;
       2: regstr:='rdx';
@@ -11151,24 +10976,24 @@ begin
     instanceSelector:=tstringlist.Create;
     if processhandler.is64bit then
     begin
-      //this gets added right in front of the call instruction
-      instanceSelector.add('mov eax,[rbp+10]'); //get the address of the parameters
-      instanceSelector.add('mov '+regstr+',[rax]'); //the first parameter is the instance
-      s.add('add rax,8')  //rax now points to the first real parameter
+
+      instanceSelector.add('mov eax,[rbp+10]');
+      instanceSelector.add('mov '+regstr+',[rax]');
+      s.add('add rax,8')
     end
     else
     begin
       instanceSelector.add('mov eax,[ebp+8]');
       instanceSelector.add('mov '+regstr+',[eax]');
-      s.add('add eax,4')  //eax now points to the first real parameter
+      s.add('add eax,4')
     end;
 
     setlength(parameterlist, length(parameterlist)+1);
-    parameterlist[length(parameterlist)-1]:=0; //pointer
+    parameterlist[length(parameterlist)-1]:=0;
   end;
 
   try
-    //setup the types
+
     for i:=4 to lua_gettop(L) do
     begin
       valuetype:=0;
@@ -11189,7 +11014,7 @@ begin
 
         if valuetype=5 then
         begin
-          //check for a 'size' field, and a 'IsOutputOnly' or 'IsInputOnly'
+
 
           lua_pushstring(L,'size');
           lua_gettable(L,i);
@@ -11211,7 +11036,7 @@ begin
         end;
       end
       else
-      if lua_isinteger(L,i) then  //just typenumbers
+      if lua_isinteger(L,i) then
         valuetype:=lua_tointeger(L,i)
       else
       begin
@@ -11222,7 +11047,7 @@ begin
 
 
       case valuetype of
-        0,3,4,5:  //vt5 is a bytetable
+        0,3,4,5:
         begin
           if processhandler.is64Bit then
           begin
@@ -11240,12 +11065,12 @@ begin
           end
           else
           begin
-            s.add('push [eax+'+inttohex(stackpointer*4,2)+']'); //could be faster with a rep movsd , or even use edi as a pointer, but meh
+            s.add('push [eax+'+inttohex(stackpointer*4,2)+']');
           end;
           inc(stackpointer);
         end;
 
-        1: //float(single)
+        1:
         begin
           if processhandler.is64Bit then
           begin
@@ -11268,7 +11093,7 @@ begin
           inc(stackpointer);
         end;
 
-        2: //double
+        2:
         begin
           if processhandler.is64Bit then
           begin
@@ -11293,7 +11118,6 @@ begin
         end;
 
 
-
         else
         begin
           lua_pushnil(L);
@@ -11303,10 +11127,8 @@ begin
       end;
 
 
-
-
       setlength(parameterlist, length(parameterlist)+1);
-      if valuetype=5 then //convert it to a native type
+      if valuetype=5 then
       begin
         valuetype:=(1 shl 31) or valuesize;
         if IsOutputOnly then valuetype:=valuetype or (1 shl 30);
@@ -11316,7 +11138,7 @@ begin
 
     end;
 
-    if processhandler.is64Bit=false then //fix the stack for the caller
+    if processhandler.is64Bit=false then
       s[stackalloc]:='sub esp,'+inttohex(stackpointer*4,1);
 
     if instanceSelector<>nil then
@@ -11324,7 +11146,7 @@ begin
       s.AddStrings(instanceSelector);
       freeandnil(instanceSelector);
     end;
-    s.add('call '+inttohex(address,8)); //ce will make it a 16 byte call if needed
+    s.add('call '+inttohex(address,8));
     if processhandler.is64Bit then
     begin
       s.add('add rsp,'+inttohex(align(max(4,paramcount)*8,$10),1));
@@ -11343,10 +11165,7 @@ begin
 
     if autoassemble(s,false,true,false,false,disableinfo) then
     begin
-      //return a table describing this stub so it can be executed
 
-      //addressToCall
-      //paramlist (types)
 
       lua_createtable(L,0,1);
 
@@ -11377,8 +11196,6 @@ begin
       exit(1);
 
 
-
-
     end
     else
       exit(0);
@@ -11402,7 +11219,7 @@ begin
   end;
 
   lua_pushnil(L);
-  lua_insert(L, 3); //instance=nil
+  lua_insert(L, 3);
   exit(createExecuteMethodStub(L));
 end;
 
@@ -11412,26 +11229,9 @@ begin
   result:=0;
 end;
 
-function executeMethod(L:PLua_state): integer; cdecl; //executecodeex(callmethod, timeout, address, {instance},{param1},{param2},{param3},{...})
-//executeCodeEx(callmethod, timeout, address, {type=x,value=param1} or param1,{type=x,value=param2} or param2,...)
+function executeMethod(L:PLua_state): integer; cdecl;
 
-//callmethod:
-//0: stdcall
-//1: cdecl
-//other, not implemented yet
-//
-//timeout:
-//0: don't wait (no return value)
-//nil or -1: infinite
-//else time in milliseconds
-//
-//
-//paramtypes:
-//0: integer/pointer
-//1: float
-//2: double
-//3: asciistring (turns into 0:pointer after writing the string)
-//4: widestring
+
 var
   callmethod: integer;
   address: ptruint;
@@ -11470,8 +11270,8 @@ var
   y,wr: dword;
 
   stubaddress, resultaddress: ptruint;
-  //allocs: TCEAllocArray;
-  //exceptionlist: TCEExceptionListArray;
+
+
   disableinfo: TDisableInfo;
 
   r: ptruint;
@@ -11534,15 +11334,15 @@ begin
   if processhandler.is64Bit then
     stackalloc:=s.add('sub rsp,'+inttohex(align(max(4,paramcount)*8,$10)+8,1))
   else
-    stackalloc:=s.add('sub esp,'+inttohex(paramcount*4,1));  //save this linenr in case doubles are used
+    stackalloc:=s.add('sub esp,'+inttohex(paramcount*4,1));
 
 
-  if lua_isnil(L,4)=false then  //check if instance is nil
+  if lua_isnil(L,4)=false then
   begin
-    //instance is provided
+
     if lua_istable(L,4) then
     begin
-      //table
+
       lua_pushstring(L,'regnr');
       lua_gettable(L,4);
       if lua_isnil(L,-1) then
@@ -11552,7 +11352,7 @@ begin
         if not lua_isnil(L,-1) then
           instancereg:=lua_tointeger(L,-1)
         else
-          instancereg:=1; //assume the user used a table and left out the instancereg cause he wants ecx/rcx
+          instancereg:=1;
 
         lua_pop(L,1);
       end
@@ -11565,7 +11365,7 @@ begin
       lua_gettable(L,4);
       if lua_isnil(L,-1) then
       begin
-        //fu
+
         lua_pushinteger(L,2);
         lua_gettable(L,4);
         if lua_isnil(L,-1) then
@@ -11587,7 +11387,7 @@ begin
     else
     begin
       instanceValue:=lua_tointeger(L,4);
-      instanceReg:=1; //ECX/RCX
+      instanceReg:=1;
     end;
 
     case instancereg of
@@ -11621,7 +11421,7 @@ begin
 
   try
 
-    //setup the parameters:
+
     stackpointer:=0;
     for i:=5 to lua_gettop(L) do
     begin
@@ -11662,7 +11462,7 @@ begin
       end
       else
       begin
-        //no specific type is given, guess it based on the parameters (damn those lazy ass users)
+
         if lua_type(L,i)=LUA_TSTRING then
           valuetype:=3
         else
@@ -11670,9 +11470,9 @@ begin
           if lua_isnumber(L,i) then
           begin
             if lua_isinteger(L,i) then
-              valuetype:=0 //integer/pointer
+              valuetype:=0
             else
-              valuetype:=1; //float (if you want double then give a proper typespecficiation and FU)
+              valuetype:=1;
           end
           else
           begin
@@ -11681,7 +11481,7 @@ begin
             exit(2);
           end;
         end;
-        lua_pushvalue(L,i);  //-1 now contains the value
+        lua_pushvalue(L,i);
       end;
 
       case valuetype of
@@ -11694,14 +11494,14 @@ begin
 
             if valuetype=3 then
             begin
-              //ascii
+
               str:=Lua_ToString(L,-1);
               stringallocs[sai]:=virtualallocex(processhandle,nil,length(str)+1,MEM_COMMIT or MEM_RESERVE,PAGE_READWRITE);
               WriteProcessMemory(processhandle, stringallocs[sai],@str[1],length(str)+1,x);
             end
             else
             begin
-              //widestring
+
               wstr:=Lua_ToString(L,-1);
               stringallocs[sai]:=virtualallocex(processhandle,nil,length(wstr)*2+2,MEM_COMMIT or MEM_RESERVE,PAGE_READWRITE);
               WriteProcessMemory(processhandle, stringallocs[sai],@wstr[1],length(wstr)*2+2,x);
@@ -11732,7 +11532,7 @@ begin
           inc(stackpointer);
         end;
 
-        1: //float(single)
+        1:
         begin
           f:=lua_tonumber(L,-1);
           if processhandler.is64Bit then
@@ -11756,7 +11556,7 @@ begin
           inc(stackpointer);
         end;
 
-        2: //double
+        2:
         begin
           d:=lua_tonumber(L,-1);
           if processhandler.is64Bit then
@@ -11793,7 +11593,7 @@ begin
       lua_pop(L,1);
     end;
 
-    if processhandler.is64Bit=false then //fix the stackfor the caller
+    if processhandler.is64Bit=false then
       s[stackalloc]:='sub esp,'+inttohex(stackpointer*4,1);
 
     s.add('call [addressToCall]');
@@ -11832,14 +11632,6 @@ begin
         if disableinfo.allocs[i].varname='result' then
           resultaddress:=disableinfo.allocs[i].address;
       end;
-
-      {
-      lua_pop(L,lua_gettop(L));
-      lua_pushstring(L,pchar('stub at '+inttohex(stubaddress,8)));
-      print(L);
-      dontfree:=true;
-      exit(0);
-                  }
 
 
       thread:=CreateRemoteThread(processhandle, nil, 0, pointer(stubaddress), nil, 0, y);
@@ -11911,19 +11703,16 @@ begin
     end;
 
 
-    //free allocated strings
-
   end;
 
 end;
 
-function executeCodeEx(L:PLua_state): integer; cdecl;  //executecodeex(callmethod, timeout, address, {param1},{param2},{param3},{...})
+function executeCodeEx(L:PLua_state): integer; cdecl;
 var
   paramcount: integer;
   i: integer;
 begin
-  //convert to
-  //executeMethod(callmethod, timeout, address, nil, param1, param2, param3, ...
+
 
   paramcount:=lua_gettop(L);
   if paramcount<3 then
@@ -11934,15 +11723,15 @@ begin
   end;
 
   lua_pushnil(L);
-  lua_insert(L, 4); //instance=nil
+  lua_insert(L, 4);
   exit(executeMethod(L));
 end;
 
-function executeCode(L:PLua_state): integer; cdecl; //executecode(address, parameter)
+function executeCode(L:PLua_state): integer; cdecl;
 var
   s: tstringlist;
-  //allocs: TCEAllocArray;
-  //exceptionlist: TCEExceptionListArray;
+
+
   Disableinfo: TDisableinfo;
   address: ptruint;
   i: integer;
@@ -11961,7 +11750,7 @@ var
   wr: DWORD;
   dontfree: boolean;
 begin
-  //creates a thread in the target process.  calls stdcall function(parameter):pointer and wait for it's return
+
   stubaddress:=0;
   result:=0;
   dontfree:=false;
@@ -12014,7 +11803,7 @@ begin
     end
     else
     begin
-      s.add('push [esp+4]');  //push the parameter again
+      s.add('push [esp+4]');
       s.add('call '+inttohex(address,8));
       s.add('mov [result],eax');
       s.add('ret 4');
@@ -12113,14 +11902,8 @@ begin
 end;
 
 
+function executeCodeLocalEx(L:PLua_state): integer; cdecl;
 
-function executeCodeLocalEx(L:PLua_state): integer; cdecl; //address,{param},{param},{param}
-//paramtypes:
-//0: integer/pointer
-//1: float
-//2: double
-//3: asciistring (turns into 0:pointer after writing the string)
-//4: widestring
 
 label
  p1typeisint, p1typeisfloat, afterp1,
@@ -12128,9 +11911,9 @@ label
  p3typeisint, p3typeisfloat, afterp3,
  p4typeisint, p4typeisfloat, afterp4;
 var
-  //callstack: pointer;
+
   oldstack: pointer;
-  callstack: array of byte; //stoprage to hold the parameters pushed on the stack (gets copied when needed)
+  callstack: array of byte;
   p1type: byte;
   p2type: byte;
   p3type: byte;
@@ -12154,14 +11937,10 @@ var
   tws: array of widestring;
 
 
-
-
 begin
   {$ifndef darwinarm64}
   {$ifdef cpu64}
-  //allocate a stack for this call and fill in the parameters
-  //setup the parameters at callstack $fff0-parametersize
-  //getmem(callstack, 65536);
+
 
   setlength(ts,0);
   setlength(tws,0);
@@ -12181,7 +11960,7 @@ begin
       setlength(ts,paramcount);
       setlength(tws,paramcount);
 
-      for i:=2 to 2+paramcount-1 do  //
+      for i:=2 to 2+paramcount-1 do
       begin
         if lua_istable(L,i) then
         begin
@@ -12219,7 +11998,7 @@ begin
         end
         else
         begin
-          //no typedefinition
+
           if lua_type(L,i)=LUA_TSTRING then
             valuetype:=3
           else
@@ -12227,9 +12006,9 @@ begin
             if lua_isnumber(L,i) then
             begin
               if lua_isinteger(L,i) then
-                valuetype:=0 //integer/pointer
+                valuetype:=0
               else
-                valuetype:=1; //float (if you want double then give a proper typespecficiation and FU)
+                valuetype:=1;
             end
             else
             begin
@@ -12238,7 +12017,7 @@ begin
               exit(2);
             end;
           end;
-          lua_pushvalue(L,i);  //-1 now contains the value
+          lua_pushvalue(L,i);
 
         end;
 
@@ -12274,11 +12053,11 @@ begin
 
 
       asm
-        //parameters are accessed by use of RBP which is unaffected by this code
+
         mov oldstack,rsp
 
         sub rsp,paramsize
-        and rsp,$fffffffffffffff0   //align just in case it was an unaligned paramcount
+        and rsp,$fffffffffffffff0
 
         mov paramstart2,rsp
 
@@ -12296,7 +12075,7 @@ begin
 
         cmp paramcount,1
         jb afterp4
-//p1:
+
         cmp p1type,0
         je p1typeisint
 
@@ -12314,7 +12093,7 @@ p1typeisfloat:
         movss xmm0,[rsp]
 
 afterp1:
-//p2:
+
         cmp paramcount,2
         jb afterp4
 
@@ -12336,7 +12115,7 @@ p2typeisfloat:
 
 afterp2:
 
-//p3
+
         cmp paramcount,3
         jb afterp4
 
@@ -12358,7 +12137,7 @@ p3typeisfloat:
 
 afterp3:
 
-//p4
+
         cmp paramcount,4
         jb afterp4
 
@@ -12394,8 +12173,6 @@ afterp4:
   else exit(0);
 
 
-
-
   {$else}
   lua_pushstring(L,'executeCodeLocalEx is currently not supported on the 32-bit build');
   lua_error(L);
@@ -12415,7 +12192,7 @@ var
   address, parameter: PtrUInt;
   f: TFunction;
 begin
-  //executes the given address
+
   result:=0;
   if lua_gettop(L)>=1 then
   begin
@@ -12515,7 +12292,7 @@ begin
     KernelFree(lua_tointeger(L,1));
   {$ENDIF}
 
-  result:=0; //you'll know it worked by not having a BSOD
+  result:=0;
 end;
 
 function lua_mapMemory(L:PLua_state): integer; cdecl;
@@ -12781,7 +12558,7 @@ begin
   result:=0;
 
   {$IFDEF windows}
-  XInputMessages(false); //you don't want to use gui support for hotkeys, but handle it yourself
+  XInputMessages(false);
 
 
   index:=-1;
@@ -12797,7 +12574,7 @@ begin
   begin
     for i:=0 to XUSER_MAX_COUNT-1 do
     begin
-      if (XInputGetState(i, state)=0) and (XInputGetKeystroke(i, 0, @ks)=0) then //found a controller  (usually 0)
+      if (XInputGetState(i, state)=0) and (XInputGetKeystroke(i, 0, @ks)=0) then
       begin
         index:=i;
         break;
@@ -12844,7 +12621,7 @@ begin
   begin
     for i:=0 to XUSER_MAX_COUNT-1 do
     begin
-      if XInputGetState(i, state)=0 then //found a controller  (usually 0)
+      if XInputGetState(i, state)=0 then
       begin
         index:=i;
         break;
@@ -12854,7 +12631,7 @@ begin
 
   if index<>-1 then
   begin
-    //state is now filled in, convert it to a readable table
+
     lua_newtable(L);
     i:=lua_gettop(L);
 
@@ -12888,7 +12665,6 @@ begin
     lua_setbasictableentry(L, i, 'ThumbLeftY', state.Gamepad.sThumbLY);
     lua_setbasictableentry(L, i, 'ThumbRightX', state.Gamepad.sThumbRX);
     lua_setbasictableentry(L, i, 'ThumbRightY', state.Gamepad.sThumbRY);
-
 
 
     result:=1;
@@ -12978,7 +12754,7 @@ begin
       codesize:=lua_tointeger(L,2)
     else
     begin
-      //no codesize given, calculate the number of bytes needed to put a 5 byte jmp in here. (make sure to use 3th alloc param, bitch please if you don't)
+
       codesize:=0;
       ca:=address;
 
@@ -13225,9 +13001,9 @@ begin
     s:=StringReplace(s,'&','&amp;',[rfReplaceAll]);
     s:=StringReplace(s,'<','&lt;',[rfReplaceAll]);
     s:=StringReplace(s,'>','&gt;',[rfReplaceAll]);
-    //s:='<speak version="1.0" xml:lang="en">'+s+'</speak>';
-    //s:='<lang langid="409">'+s+'</lang>';
-    s:='<voice required="Language=409">'+s+'</voice>';   //413=dutch (while running under a debugger, this is slow. But normal usage is fine)
+
+
+    s:='<voice required="Language=409">'+s+'</voice>';
   end;
 
   if pc>=2 then
@@ -13367,7 +13143,7 @@ begin
   else
     lua_pop(L, 1);
 
-  //setup the server if needed
+
   ts:='CEWINHOOK'+inttostr(processid);
   if luaserverExists(ts)=false then
   begin
@@ -13385,7 +13161,6 @@ begin
   end;
 
 
-  //get the windowhandle and function parameter
   if (lua_gettop(L)>=2) and lua_isnumber(L, 1) and lua_isfunction(L, 2) then
   begin
     if lua_gettop(L)>=3 then
@@ -13406,7 +13181,7 @@ begin
       lua_pushinteger(L, hWnd);
       lua_newtable(L);
 
-      //fill the hWnd table entry
+
       hwnd_table:=lua_gettop(L);
       lua_pushstring(L, 'f');
       lua_pushvalue(L, 2);
@@ -13419,11 +13194,11 @@ begin
       lua_settable(L, wndhooklist_table);
 
 
-      pc.writeByte(4); //set async state
+      pc.writeByte(4);
       pc.writeByte(ifthen(async,1,0));
       pc.readByte;
 
-      pc.writeByte(2); //hook
+      pc.writeByte(2);
       pc.writeQword(hWnd);
       if pc.readByte=1 then
       begin
@@ -13436,7 +13211,7 @@ begin
     end;
   end;
 
-  //get the old proc event of the window
+
   {$ENDIF}
 
 end;
@@ -13530,7 +13305,6 @@ begin
 end;
 
 
-
 function lua_encodeFunction(L: Plua_State): integer; cdecl;
 var
   s: TMemoryStream;
@@ -13562,7 +13336,7 @@ begin
 end;
 
 function lua_encodeFunctionEx(L: Plua_State): integer; cdecl;
-//takes a string and an optional lua dll and encode it with that dll instead
+
 var
   s: TMemoryStream;
   cs: Tcompressionstream;
@@ -13601,12 +13375,11 @@ begin
       _lua_close:=getprocaddress(hm,'lua_close');
 
 
-
       l2:=_luaL_newstate;
       _luaL_openlibs(l2);
       if _luaL_loadstring(l2, pchar(script))=0 then
       begin
-        //encode the function.
+
         s:=TMemoryStream.Create;
         cs:=Tcompressionstream.create(clmax, s);
 
@@ -13816,18 +13589,18 @@ begin
     destinationAddress:=lua_toaddress(L, 3)
   else
   begin
-    //allocate the memory
+
     case method of
       0,2:
       begin
-        //target process
+
         destinationAddress:=ptruint(VirtualAllocEx(processhandle, nil,size,MEM_COMMIT or MEM_RESERVE,PAGE_EXECUTE_READWRITE));
         if destinationAddress=0 then exit;
       end;
 
       1,3:
       begin
-        //ce memory
+
         destinationAddress:=ptruint(VirtualAlloc(nil,size,MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE));
         if destinationAddress=0 then exit;
       end;
@@ -13836,7 +13609,7 @@ begin
 
 
   case method of
-    0: //target to target
+    0:
     begin
       temp:=VirtualAlloc(nil,size,MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE);
       try
@@ -13860,7 +13633,7 @@ begin
       end;
     end;
 
-    1: //target to CE
+    1:
     begin
       if readprocessmemory(processhandle, pointer(sourceAddress), pointer(destinationAddress), size, ar) then
       begin
@@ -13872,7 +13645,7 @@ begin
       end;
     end;
 
-    2: //CE to target
+    2:
     begin
       if writeprocessmemory(processhandle, pointer(destinationAddress), pointer(sourceAddress), size, ar) then
       begin
@@ -13884,7 +13657,7 @@ begin
       end;
     end;
 
-    3: //CE to CE
+    3:
     begin
       try
         {$ifdef windows}
@@ -13963,7 +13736,7 @@ begin
     end;
   end;
 
-  //compare
+
   result:=1;
 
 
@@ -14005,7 +13778,7 @@ end;
 function lua_enableDRM(L: Plua_State): integer; cdecl;
 var
   PreferedAltitude: word;
-  ProtectedProcess: dword; //pid
+  ProtectedProcess: dword;
 begin
   result:=0;
 
@@ -14193,7 +13966,7 @@ begin
     a:=VirtualAllocEx(processhandle,base,size,MEM_COMMIT or MEM_RESERVE, prot);
     if a=nil then
     begin
-      //try to fix a mistake
+
       base:=FindFreeBlockForRegion(ptruint(base),size);
       a:=VirtualAllocEx(processhandle,base,size,MEM_COMMIT or MEM_RESERVE, prot);
       if a=nil then exit(0);
@@ -14205,7 +13978,7 @@ begin
 end;
 
 function lua_try(l: Plua_State): integer; cdecl;
-//nice idea, but the return value of this function seems broken after an raise exception in a function called by pcall (lua_error does function properly)
+
 begin
   result:=2;
   if lua_gettop(L)>=1 then
@@ -14342,10 +14115,7 @@ begin
   if lua_gettop(L)>=1 then
   begin
     filter:=lua_tointeger(L,1);
-    //0=everything
-    //1=all handles from the opened process
-    //2=all handles to the opened process
-    //3=all handles to cheat engine
+
 
     case filter of
       2:
@@ -14683,8 +14453,6 @@ begin
 end;
 
 
-
-
 function lua_enableWindowsSymbols(L: PLua_state): integer; cdecl;
 begin
   EnableWindowsSymbols(false);
@@ -14723,7 +14491,7 @@ begin
         try
           peinfo_getExportList(address,list);
         except
-          exit(0); //no export list
+          exit(0);
         end;
       except
         if lua_isstring(L,1) then
@@ -14756,10 +14524,8 @@ begin
 end;
 
 function lua_duplicateHandle(L: PLua_state): integer; cdecl;
-//three formats:
-//(handle): Duplicates a CE handle to the target process
-//(handle, mode) : where mode is 0: CE to Target, 1: Target to CE
-//(handle, frompid,topid)
+
+
 var
   fromprocess: THandle;
   toprocess: THandle;
@@ -14786,7 +14552,7 @@ begin
       begin
         if lua_gettop(L)>=3 then
         begin
-          //frompid,topid
+
           frompid:=lua_tointeger(L,2);
           topid:=lua_tointeger(L,3);
 
@@ -14804,7 +14570,7 @@ begin
             begin
               lua_pushnil(L);
               lua_pushstring(L,'Failure opening process '+inttostr(frompid)+' ('+SysErrorMessage(GetLastOSError)+')');
-              exit(2); //failed to open the process
+              exit(2);
             end;
           end;
 
@@ -14822,18 +14588,18 @@ begin
             begin
               lua_pushnil(L);
               lua_pushstring(L,'Failure opening process '+inttostr(topid)+' ('+SysErrorMessage(GetLastOSError)+')');
-              exit(2); //failed to open the process
+              exit(2);
             end;
           end;
         end
         else
         begin
-          //mode
-          if lua_tointeger(L,2)=1 then //target to CE, so switch processes
+
+          if lua_tointeger(L,2)=1 then
           begin
             toprocess:=GetCurrentProcess;
             fromprocess:=processhandle;
-          end; //else as it was
+          end;
         end;
       end;
 
@@ -15197,12 +14963,12 @@ begin
 
     try
 
-      if a=0 then //allocate myself
+      if a=0 then
       begin
         {$ifdef darwin}
         outputdebugstring('testcompiling()');
         {$endif}
-        //test compile to get the size
+
         if ((list=nil) and (tcc.compileScript(s,$00400000,bytes,nil,nil,nil,errorlog,nil,targetself)=false)) or
            ((list<>nil) and (
                              ((isfile=false) and (tcc.compileScripts(list,$00400000,bytes,nil,nil,nil,errorlog,targetself)=false) ) or
@@ -15270,8 +15036,6 @@ begin
 
       symbollist:=TStringlist.create;
 
-
-      //actual compile
 
       if nodebug=false then
         ln:=TSourceCodeInfo.create
@@ -15371,7 +15135,6 @@ begin
 end;
 
 
-
 function lua_compiletcclib(L: Plua_State): integer; cdecl;
 var
   libfile: string;
@@ -15383,9 +15146,9 @@ var
   highestAddress: ptruint=0;
 begin
 
-  libfile:=CheatEngineDir+'tcclib'+PathDelim+'lib'+PathDelim+'libtcc1.c';  //release
+  libfile:=CheatEngineDir+'tcclib'+PathDelim+'lib'+PathDelim+'libtcc1.c';
   if not fileexists(libfile) then
-    libfile:=CheatEngineDir+'..'+PathDelim+'tcclib'+PathDelim+'lib'+PathDelim+'libtcc1.c'; //development
+    libfile:=CheatEngineDir+'..'+PathDelim+'tcclib'+PathDelim+'lib'+PathDelim+'libtcc1.c';
 
 
   if fileexists(libfile) then
@@ -15402,12 +15165,12 @@ begin
 
       if lua_istable(L,-1) then
       begin
-        //succesful compilation, register the symbols
+
         slist:=TSymbolListHandler.create;
         slist.PID:=processhandler.processid;
         slist.name:='TCC Library';
 
-        lua_pushnil(L);  //first key (nil)
+        lua_pushnil(L);
         while lua_next(L, -2)<>0 do
         begin
           sname:=Lua_ToString(L,-2);
@@ -15457,7 +15220,7 @@ var
 
   r: integer;
 begin
-  //function DotNetExecuteClassMethod(assemblypath: string; namespace: string; classname: string; methodname: string; parameters: string): integer;
+
   if lua_gettop(L)<5 then
   begin
     lua_pushnil(L);
@@ -15492,12 +15255,12 @@ begin
     try
       if lua_gettop(L)>1 then
       begin
-        if lua_isstring(L,2) then //only one string
+        if lua_isstring(L,2) then
           references.add(lua_tostring(L,2))
         else
         begin
-          //go through the whole list
-          lua_pushnil(L);  //first key (nil)
+
+          lua_pushnil(L);
           while lua_next(L, 2)<>0 do
           begin
             references.add(Lua_ToString(L,-1));
@@ -15539,7 +15302,7 @@ begin
   begin
     value:=lua_tointeger(L,1);
     mostsignificantBit:=lua_tointeger(L,2);
-    if (value shr mostSignificantBit)=1 then //needs to be sign extended
+    if (value shr mostSignificantBit)=1 then
       value:=value or ((qword($ffffffffffffffff) shl mostSignificantBit));
 
     lua_pushinteger(L,value);
@@ -15657,7 +15420,7 @@ begin
 end;
 
 function lua_growMemoryRegion(L: Plua_State): integer; cdecl;
-//Not very useful at the moment.
+
 var
   address: qword;
   paddress: pointer;
@@ -15755,15 +15518,15 @@ begin
 
           if (paddress=nil) or (paddress<>mbi.BaseAddress) then
           begin
-            //fuuuuuuuuuuuuuu
+
             errorbeep;
 
-            //try to restore it...
+
             paddress:=VirtualAllocEx(processhandle,mbi.BaseAddress,mbi.RegionSize,MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE);
 
             if (paddress=nil) or (paddress<>mbi.BaseAddress) then
             begin
-              //double fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+
               errorbeep;
               errorbeep;
 
@@ -15772,7 +15535,7 @@ begin
               exit(2);
             end;
 
-            //managed to restore the original memory
+
             if WriteProcessMemory(processhandle, mbi.BaseAddress,mem,mbi.RegionSize,bc)=false then
             begin
               lua_pushnil(L);
@@ -15999,15 +15762,12 @@ begin
     begin
 
 
-      //createdThread is an unintialized thread, init it
-      //c.ContextFlags:=CONTEXT_ALL;
-      //GetThreadContext(createdThread, c);
       if processhandler.SystemArchitecture=archArm then
       begin
         ca64.ContextFlags:=MACAARCH64_CONTEXT_ALL;
         macport.GetThreadContextArm64(createdThread,ca64);
         ca64.SP:=ptruint(stack)+64*1024-1;
-        ca64.SP:=ca64.SP and $ffffffffffffff80;    //128 bit alignment
+        ca64.SP:=ca64.SP and $ffffffffffffff80;
         ca64.PC:=address;
 
         macport.SetThreadContextArm64(createdThread, ca64);
@@ -16020,7 +15780,7 @@ begin
       end
       else
       begin
-        //x86.
+
       end;
     end
     else
@@ -16062,7 +15822,7 @@ begin
 
     if lua_istable(L,1) then
     begin
-      //aob
+
       size:=lua_objlen(L, 2);
       getmem(b, size+1);
       readBytesFromTable(L,1,b,size);
@@ -16216,7 +15976,7 @@ end;
 
 procedure InitLimitedLuastate(L: Plua_State);
 begin
-  //don't put functioncallback events in here, as limited luastates can be destroyed
+
   luaL_openlibs(L);
 
   lua_register(L, 'print', print);
@@ -16233,8 +15993,6 @@ begin
   {$endif}
 
   lua_register(L, 'getABI', getABI);
-
-
 
 
   lua_register(L, 'readBytes', readbytes);
@@ -16340,7 +16098,6 @@ begin
   lua_register(L, 'ansiToUTF8', lua_AnsiToUtf8);
 
 
-
   lua_register(L, 'fullAccess', fullAccess);
   lua_register(L, 'setMemoryProtection', lua_setMemoryProtection);
 
@@ -16381,8 +16138,6 @@ begin
   lua_register(L, 'setThreadSafetyCheck', lua_setThreadSafetyCheck);
 
 
-
-
   initializeLuaNetworkInterface(L);
 
 {$ifdef darwin}
@@ -16412,8 +16167,7 @@ begin
   end;
   {$endif}
 
-  //the old VM is intentionally not closed here: resetLuaState runs
-  //inside it, so closing would free the executing state
+
   Thread_LuaVM:=nil;
   Thread_LuaRef:=0;
   _LuaVM:=nil;
@@ -16427,9 +16181,6 @@ begin
 
     lua_atpanic(L, LuaPanic);
     InitLimitedLuastate(L);
-
-
-
 
 
     initializeLuaMemoryRecord;
@@ -16466,7 +16217,6 @@ begin
     lua_register(L, 'setDebugContext', setDebugContext);
 
 
-
     lua_register(L, 'closeCE', closeCE);
     lua_register(L, 'hideAllCEWindows', hideAllCEWindows);
     lua_register(L, 'unhideMainCEwindow', unhideMainCEwindow);
@@ -16498,12 +16248,6 @@ begin
     lua_register(L, 'getModuleSize', getModuleSize);
 
 
-
-
-
-
-
-    //ce6.1
     lua_register(L, 'getNameFromAddress', getNameFromAddress);
     lua_register(L, 'inModule', inModule);
     lua_register(L, 'inSystemModule', inSystemModule);
@@ -16514,7 +16258,6 @@ begin
     initializeLuaRasterImage;
 
     initializeLuaGenericHotkey;
-
 
 
     initializeLuaObject;
@@ -16532,9 +16275,6 @@ begin
     initializeLuaPanel;
 
     initializeLuaEdit;
-
-
-
 
 
     initializeLuaMemo;
@@ -16570,9 +16310,6 @@ begin
     initializeLuaTimer;
 
 
-
-
-
     lua_register(L, 'openDialog_execute', openDialog_execute);
     lua_register(L, 'createOpenDialog', createOpenDialog);
     lua_register(L, 'createSaveDialog', createSaveDialog);
@@ -16582,7 +16319,6 @@ begin
     lua_register(L, 'createMemoryStream', createMemoryStream);
     lua_register(L, 'createFileStream', createFileStream);
     lua_register(L, 'createStringStream', createStringStream);
-
 
 
     Lua_register(L, 'getSettingsForm', getSettingsForm);
@@ -16620,7 +16356,6 @@ begin
     InitializeLuaAddresslist;
 
 
-
     Lua_register(L, 'createMemScan', createMemScan);
     Lua_register(L, 'getCurrentMemscan', getCurrentMemscan);
 
@@ -16630,7 +16365,6 @@ begin
 
     Lua_register(L, 'supportCheatEngine', supportCheatEngine);
     Lua_register(L, 'fuckCheatEngine', fuckCheatEngine);
-
 
 
     lua_register(L, 'inheritsFromObject', inheritsFromObject);
@@ -16704,15 +16438,13 @@ begin
     lua_register(L, 'dbvm_bp_getProcessAndThreadIDFromEvent', lua_dbvm_bp_getProcessAndThreadIDFromEvent);
 
 
-
-
     lua_register(L, 'dbvm_ept_reset', lua_dbvm_ept_reset);
     lua_register(L, 'dbvm_log_cr3_start', lua_dbvm_log_cr3_start);
     lua_register(L, 'dbvm_log_cr3_stop', lua_dbvm_log_cr3_stop);
     lua_register(L, 'dbvm_registerPlugin', lua_dbvm_registerPlugin);
-    lua_register(L, 'dbvm_raisePMI', lua_dbvm_raisePMI); //mostly just for debugging
-    lua_register(L, 'dbvm_ultimap2_hideRangeUsage', lua_dbvm_ultimap2_hideRangeUsage); //same
-    lua_register(L, 'dbvm_ultimap_getDebugInfo', lua_dbvm_ultimap_getDebugInfo); //more debugging
+    lua_register(L, 'dbvm_raisePMI', lua_dbvm_raisePMI);
+    lua_register(L, 'dbvm_ultimap2_hideRangeUsage', lua_dbvm_ultimap2_hideRangeUsage);
+    lua_register(L, 'dbvm_ultimap_getDebugInfo', lua_dbvm_ultimap_getDebugInfo);
 
     lua_register(L, 'dbvm_setTSCAdjust', lua_dbvm_setTSCAdjust);
     lua_register(L, 'dbvm_speedhack_setSpeed', lua_dbvm_speedhack_setSpeed);
@@ -16729,15 +16461,12 @@ begin
     lua_register(L, 'getNextReadablePageCR3', lua_getNextReadablePageCR3);
 
 
-
-
     lua_register(L, 'dbk_getPhysicalAddress', dbk_getPhysicalAddress);
     lua_register(L, 'dbk_writesIgnoreWriteProtection', dbk_writesIgnoreWriteProtection);
 
     lua_register(L, 'getPhysicalAddressCR3', lua_getPhysicalAddressCR3);
     lua_register(L, 'readProcessMemoryCR3', lua_readProcessMemoryCR3);
     lua_register(L, 'writeProcessMemoryCR3', lua_writeProcessMemoryCR3);
-
 
 
     lua_register(L, 'allocateSharedMemoryLocal', allocateSharedMemoryLocal);
@@ -16766,9 +16495,7 @@ begin
     lua_register(L, 'hexadecimalview_onByteSelect', hexadecimalview_onByteSelect);
 
 
-
     lua_register(L, 'getForegroundProcess', getForegroundProcess);
-
 
 
     lua_register(L, 'getFormCount', getFormCount);
@@ -16800,7 +16527,6 @@ begin
     lua_register(L, 'userDataToInteger', userDataToInteger);
 
 
-
     lua_register(L, 'writeToClipboard', writeToClipboard);
     lua_register(L, 'readFromClipboard', readFromClipboard);
 
@@ -16810,7 +16536,6 @@ begin
     lua_register(L, 'createIcon', createIcon);
     lua_register(L, 'errorOnLookupFailure', errorOnLookupFailure);
     lua_register(L, 'waitforsymbols', lua_waitforsymbols);
-
 
 
     lua_register(L, 'getWindowlist', getWindowList_lua);
@@ -16848,7 +16573,6 @@ begin
     lua_register(L, 'unregisterGlobalDisassembleOverride', lua_unregisterGlobalDisassembleOverride);
 
 
-
     lua_register(L, 'registerGlobalStructureListUpdateNotification', lua_registerGlobalStructureListUpdateNotification);
     lua_register(L, 'unregisterGlobalStructureListUpdateNotification', lua_unregisterGlobalStructureListUpdateNotification);
 
@@ -16873,11 +16597,8 @@ begin
     lua_register(L, 'unregisterSpeedhackCallbacks', lua_unregisterSpeedhackCallbacks);
 
 
-
-
     lua_register(L, 'shortCutToText', lua_shortCutToText);
     lua_register(L, 'textToShortCut', lua_textToShortCut);
-
 
 
     lua_register(L, 'checkSynchronize', lua_checkSynchronize);
@@ -16920,7 +16641,6 @@ begin
     lua_register(L, 'createExecuteCodeExStub', createExecuteCodeExStub);
 
 
-
     lua_register(L, 'executeCodeLocal', executeCodeLocal);
     lua_register(L, 'executeCodeLocalEx', executeCodeLocalEx);
 
@@ -16956,7 +16676,6 @@ begin
     lua_register(L, 'getUniqueAOB', lua_getUniqueAOB);
     lua_register(L, 'addSnapshotAsComment',lua_addSnapshotAsComment);
     lua_register(L, 'getNextAllocNumber',lua_getNextAllocNumber);
-
 
 
     lua_register(L, 'generateCodeInjectionScript', lua_GenerateCodeInjectionScript);
@@ -17004,7 +16723,6 @@ begin
     lua_register(L, 'allocateMemory', lua_allocateMemory);
 
     lua_register(L, 'try', lua_try);
-
 
 
     lua_register(L, 'showSelectionList', lua_showSelectionList);
@@ -17094,7 +16812,7 @@ begin
 
     initializeLuaMenu;
 
-    initializeLuaDebug; //eventually I should add a LuaLuaDebug...
+    initializeLuaDebug;
     initializeLuaThread;
     initializeLuaGraphic;
     initializeLuaOldD3DHook;
@@ -17140,12 +16858,9 @@ begin
     initializeLuaVirtualStringTree;
 
 
-
-
-
     s:=tstringlist.create;
     try
-      //ce 6.0 compatibility. 6.0 has these methods in the stringlist instead of the strings class
+
       s.add('package.path = package.path .. ";?.lua";');
       {$ifdef darwin}
       s.add('package.path = package.path .. [[;'+getcedir+'?.lua]]');
@@ -17165,7 +16880,7 @@ begin
       s.add('stringlist_add=strings_add');
       s.add('stringlist_remove=strings_remove');
 
-      //same for the rename of memrec to memoryrecord
+
       s.add('memrec_setDescription = memoryrecord_setDescription');
       s.add('memrec_getDescription = memoryrecord_getDescription');
       s.add('memrec_getAddress = memoryrecord_getAddress');
@@ -17183,7 +16898,7 @@ begin
       s.add('memrec_delete = memoryrecord_delete');
       s.add('getAddressFromName = getAddress');
 
-      //timer onInterval has been renamed to timer onTimer
+
       s.add('timer_onInterval = timer_onTimer');
 
 
@@ -17217,13 +16932,13 @@ begin
       s.add('clWindowText=0x'+inttohex(clWindowtext,8));
       {$endif}
 
-      //5.2 backward compatibility:
+
       s.add('math.log10=function(v) return math.log(v,10) end');
       s.add('loadstring=load');
       s.add('unpack=table.unpack');
       s.add('package.loaders=package.searchers');
 
-      //5.3 backward compatibility:
+
       s.add('math.pow=function(x,y) return x^y end');
       s.add('math.atan2=math.atan');
       s.add('math.ldexp=function(x,exp) return x * 2.0^exp end');
@@ -17346,11 +17061,9 @@ end;
 {$endif}
 
 
-
 initialization
   _LuaCS:=TCriticalSection.create;
   luarefcs:=TCriticalSection.create;
-
 
 
   GetThreadManager(tm);
@@ -17369,7 +17082,6 @@ initialization
   InitializeLua;
 
 
-
 finalization
   if _LuaVM<>nil then
   begin
@@ -17384,5 +17096,4 @@ finalization
   end;
 
 end.
-
 

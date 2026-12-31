@@ -14,7 +14,7 @@ function DisablePlugin:BOOL; stdcall;
 var versionname: pchar;
     ce_exported: TExportedFunctions;
     thispluginid: integer;
-    
+
 implementation
 
 uses frmEventLogUnit;
@@ -30,7 +30,6 @@ begin
   begin
     SetForegroundWindow(frmEventLog.Handle);
   end;
-
 
 
   result:=false;
@@ -53,7 +52,7 @@ begin
   getmem(versionname,length(s)+1);
   copymemory(versionname,@s[1],length(s));
   versionname[length(s)]:=#0;
-  
+
   PluginVersion.version:=PluginVersionSDK;
   PluginVersion.pluginname:=VersionName;
 
@@ -83,7 +82,7 @@ end;
 
 function DisablePlugin:BOOL; stdcall;
 begin
-  if frmEventLog<>nil then frmEventLog.Close;    
+  if frmEventLog<>nil then frmEventLog.Close;
   result:=true;
 end;
 

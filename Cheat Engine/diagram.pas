@@ -48,7 +48,7 @@ type
     fAllowUserToMoveBlocks: boolean;
     fAllowUserToChangeAttachPoints: boolean;
 
-    //ogl
+
     {$IFDEF windows}
     fUseOpenGL: boolean;
     hglrc: HGLRC;
@@ -134,7 +134,7 @@ type
 
     procedure SetParent(NewParent: TWinControl); override;
 
-    //procedure DblClick; override;
+
   public
     function createBlock: TDiagramBlock;
     function addConnection(origin, destination: TDiagramBlockSideDescriptor): TDiagramLink; overload;
@@ -379,7 +379,6 @@ begin
 end;
 
 
-
 procedure TDiagram.DoAutoSideUpdate;
 var
   i,j,k: integer;
@@ -452,7 +451,7 @@ begin
           s2:=l.getDestinationDescriptor;
           if b=s1.Block then
           begin
-            //origin->destination
+
             if l.getPointCount>0 then
               dp:=l.getPoint(0)
             else
@@ -460,7 +459,7 @@ begin
           end
           else
           begin
-            //destination->origin
+
             if l.getPointCount>0 then
               dp:=l.getpoint(l.getpointcount-1)
             else
@@ -475,14 +474,14 @@ begin
             dp:=destination.block.getConnectPosition(destination.side,destination.sideposition);
           end;
 
-          if b.AutoSideDistance<0 then //just directly
+          if b.AutoSideDistance<0 then
           begin
             bsd:=b.getClosestSideDescriptor(dp.x,dp.y);
             l.updateSide(bsd)
           end
           else
           begin
-            //center of sides only , pick the closest one
+
             closestside:=dbsTop;
             closestPoint:=b.getConnectPosition(dbstop);
             closestSideDistance:=closestPoint.Distance(dp);
@@ -516,21 +515,20 @@ begin
 
             bsd.block:=b;
             bsd.side:=closestSide;
-            bsd.sideposition:=0; //set the position after checking number of lines
+            bsd.sideposition:=0;
 
             l.updateSide(bsd);
 
-            //find the best location in this array
-            //based on the slope of the line
+
             dx:=dp.x-closestPoint.x;
             dy:=dp.y-closestpoint.y;
 
             inserted:=false;
 
-            case closestSide of  //pick an array index
+            case closestSide of
               dbsTop:
               begin
-                //top:
+
                 if dy=0 then
                   slope:=99999999
                 else
@@ -605,15 +603,14 @@ begin
                   insertAt(3,length(sides[3]));
               end;
             end;
-          end; //autodistance<>0
-        end; //haslinktoblock
-      end; //link enum
+          end;
+        end;
+      end;
 
-      //all links have been enumerated and sorted
 
       if b.AutoSideDistance>=0 then
       begin
-        //calculate which line comes in front of which one
+
         for j:=0 to 3 do
         begin
           for k:=0 to length(sides[j])-1 do
@@ -638,7 +635,7 @@ begin
   RepaintOrRender;
   ScrollbarchangeLock:=false;
 
-  //twincontrol(owner).Caption:=inttostr(vscrollbar.Position);
+
 end;
 
 procedure TDiagram.updaterTimerEvent(sender: TObject);
@@ -659,7 +656,7 @@ var
 begin
   if sender is TDiagramBlock then
   begin
-    //delete links that pointed to this block
+
     b:=TDiagramBlock(sender);
 
     i:=0;
@@ -696,7 +693,7 @@ begin
 
   if button=mbLeft then
   begin
-    //adjust for zoom
+
     x:=trunc(x / fzoom);
     y:=trunc(y / fzoom);
 
@@ -722,7 +719,7 @@ begin
       begin
         resizing.block:=b;
         resizing.side:=side;
-        startedresizing:=true; //just gotta check the lines first
+        startedresizing:=true;
 
         if allowUserToChangeAttachPoints then
           break
@@ -748,7 +745,7 @@ begin
 
       if allowUserToChangeAttachPoints and l.isAtAttachPoint(x,y, bsd) then
       begin
-        if startedresizing then resizing.block:=nil; //nope, attachpoint changing takes priority
+        if startedresizing then resizing.block:=nil;
         draggedSideAttachPoint.block:=bsd.block;
         draggedSideAttachPoint.link:=l;
         exit;
@@ -777,9 +774,9 @@ end;
 procedure TDiagram.updateAttachPointDragPosition(xpos,ypos: integer);
 var b: TDiagramBlockSideDescriptor;
 begin
-  //get the nearest attachpoint
+
   b:=draggedSideAttachPoint.block.getClosestSideDescriptor(xpos,ypos);
-  if b.block=nil then exit; //don't update
+  if b.block=nil then exit;
 
   draggedSideAttachPoint.link.updateSide(b);
 
@@ -851,14 +848,9 @@ begin
   hscrollbar.Max:=maxx;
 
 
-
- // exit;
-
-
-
   if vscrollbar.visible and scrollbarbottompanel.visible then
   begin
-    //both visible
+
     vscrollbar.AnchorSideBottom.control:=scrollbarbottompanel;
     vscrollbar.AnchorSideBottom.side:=asrTop;
 
@@ -868,7 +860,7 @@ begin
   end
   else
   begin
-    //only one or none visible
+
     if scrollbarbottompanel.visible then
     begin
       hscrollbar.BorderSpacing.right:=0;
@@ -927,7 +919,7 @@ procedure TDiagram.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integ
 begin
   inherited mouseup(Button, Shift, X,Y);
 
-  //adjust for zoom
+
   x:=trunc(x / fzoom);
   y:=trunc(y / fzoom);
 
@@ -982,11 +974,10 @@ begin
   if (links=nil) or (blocks=nil) then exit;
 
 
-  //adjust for zoom
   x:=trunc(x / fzoom);
   y:=trunc(y / fzoom);
 
-  //adjust for scroll
+
   inc(x,scrollx);
   inc(y,scrolly);
 
@@ -1005,7 +996,6 @@ begin
     updateAttachPointDragPosition(x,y);
 
 
-  //check if the mouse is over a block
   for i:=blocks.count-1 downto 0 do
   begin
     b:=TDiagramBlock(blocks[i]);
@@ -1031,7 +1021,7 @@ begin
     end;
   end;
 
-  //check if over a line
+
   for i:=links.count-1 downto 0 do
   begin
     l:=TDiagramLink(links[i]);
@@ -1099,8 +1089,8 @@ begin
   else
   if ssCtrl in shift then
   begin
-    //zoom change
-    //get current x,y pos (unzoomed/unscrolled)
+
+
     start.x:=trunc(mousepos.x/zoom+scrollx);
     start.y:=trunc(mousepos.y/zoom+scrolly);
 
@@ -1109,7 +1099,7 @@ begin
 
     if wheeldelta>0 then
     begin
-      //zoom in
+
       if zoom<1 then
         newzoom:=zoom*2
       else
@@ -1121,7 +1111,7 @@ begin
     else
     if wheeldelta<0 then
     begin
-      //zoom out
+
       if zoom<=1 then
       begin
         newzoom:=zoom/2;
@@ -1136,11 +1126,10 @@ begin
       zoom:=newzoom;
     end;
 
-    //scroll so the point at the current mousepos will be the start X,Y
 
     updateScrollbars(lastmaxx,lastmaxy);
 
-    //scroll so that the current cursorpos is at start
+
     newscrollx:=start.x;
     newscrolly:=start.y;
 
@@ -1162,7 +1151,7 @@ end;
 procedure TDiagram.setZoom(value: single);
 begin
   fzoom:=value;
-  RepaintOrRender; //perhaps (unlikely I add zoom to the non-opengl version)
+  RepaintOrRender;
 end;
 
 procedure TDiagram.setUseOpenGl(state: boolean);
@@ -1181,7 +1170,7 @@ begin
   diagramConfig.CanUsebuffers:=assigned(glBindBuffer) and assigned(glBufferData);
 
 
-  if state and (parent<>nil) then //already has a parent so canvas is usable
+  if state and (parent<>nil) then
     InitializeOpenGL;
   {$ENDIF}
 end;
@@ -1230,7 +1219,7 @@ begin
 
   rendercanvas:=canvas;
 
- // UseOpenGL:=true; //test
+
 end;
 
 procedure TDiagram.RepaintOrRender;
@@ -1366,7 +1355,7 @@ var
   f: tfilestream;
   i: integer;
 begin
-  //going for binary as that's faster to deal with multiple points. Perhaps in the future detect if the extension if XML and save as xml
+
   f:=tfilestream.Create(filename, fmCreate);
   try
     savetostream(f);
@@ -1400,7 +1389,7 @@ begin
   {$ENDIF}
 
   render;
-  //width and hight are known now
+
 
   img:=TPortableNetworkGraphic.Create;
   img.Width:=max(lastMaxX+8, width);
@@ -1410,7 +1399,6 @@ begin
   img.canvas.Brush.Assign(canvas.brush);
   img.canvas.pen.Assign(canvas.pen);
   img.canvas.Font.Assign(canvas.font);
-
 
 
   renderCanvas:=img.canvas;
@@ -1442,8 +1430,7 @@ var
   maxx,maxy: integer;
 begin
   if nopaint then exit;
- // BeginUpdateBounds;
-//  canvas.Lock;
+
 
   maxx:=4;
   maxy:=4;
@@ -1475,16 +1462,13 @@ if useopengl and (hglrc<>0) then
     glTexEnvf(GL_TEXTURE_2D,GL_TEXTURE_ENV_MODE,GL_MODULATE);
 
 
-   // glPixelTransferi(GL_MAP_COLOR, GL_FALSE);
-
     glDisable(GL_DITHER);
     glShadeModel(GL_FLAT);
     glClearColor(0.0, 0.0, 0.5, 0.5);
     glClearDepth(1.0);
-    //glEnable(GL_DEPTH_TEST);
+
     glDisable(GL_DITHER);
-    //glDepthFunc(GL_LEQUAL);
-    //glHint(GL_PERSPECTIVE_CORRECTION_HINT,GL_NICEST);
+
 
     glViewport(0, 0, Width, Height);
     glMatrixMode(GL_PROJECTION);
@@ -1506,9 +1490,6 @@ if useopengl and (hglrc<>0) then
     glRasterPos2f(0,0);
 
 
-    //self.BeginUpdateBounds;
-
-
   end
   else
 {$ENDIF}
@@ -1523,7 +1504,7 @@ if useopengl and (hglrc<>0) then
 
   diagramconfig.zoom:=zoom;
 
-  //draw the lines
+
   glDisable(GL_TEXTURE_2D);
   for i:=0 to links.count-1 do
   begin
@@ -1532,7 +1513,7 @@ if useopengl and (hglrc<>0) then
     maxy:=max(maxy, TDiagramLink(links[i]).maxy);
   end;
 
-  //draw the blocks
+
   glEnable(GL_TEXTURE_2D);
   for i:=0 to blocks.count-1 do
   begin
@@ -1570,7 +1551,6 @@ end;
 procedure TDiagram.resize;
 begin
   inherited resize;
-
 
 
 end;
@@ -1685,7 +1665,6 @@ begin
 
   hscrollbar.BorderSpacing.Right:=hscrollbar.Height;
 
-  //scrollx:=10;
 
   hscrollbar.OnChange:=@scrollbarchange;
   vscrollbar.OnChange:=@scrollbarchange;

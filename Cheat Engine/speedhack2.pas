@@ -82,14 +82,13 @@ begin
 end;
 
 
-
 constructor TSpeedhack.create;
 var i: integer;
     script: tstringlist;
 
     disableinfo: TDisableInfo;
     x: ptrUint;
-//      y: dword;
+
     a,b: ptrUint;
     c: TCEConnection;
     e: boolean;
@@ -122,7 +121,7 @@ begin
     begin
       if speedhackCallbacks[i].OnActivate(r,error) then
       begin
-        //it got handled
+
         if r=false then
           raise exception.create(error);
 
@@ -137,7 +136,7 @@ begin
   if processhandler.isNetwork then
   begin
     c:=getconnection;
-    c.loadExtension(processhandle); //just to be sure
+    c.loadExtension(processhandle);
 
     symhandler.reinitialize;
     symhandler.waitforsymbolsloaded(true);
@@ -171,7 +170,7 @@ begin
       else
         fname:='speedhack-i386.dll';
 
-      symhandler.waitforsymbolsloaded(true, 'kernel32.dll'); //speed it up (else it'll wait inside the symbol lookup of injectdll)
+      symhandler.waitforsymbolsloaded(true, 'kernel32.dll');
 
       OutputDebugString('Speedhack: calling waitForExports');
       symhandler.waitForExports;
@@ -191,7 +190,6 @@ begin
       {$endif}
 
 
-
     except
       on e: exception do
       begin
@@ -206,36 +204,33 @@ begin
     if processhandler.isNetwork then
     begin
       OutputDebugString('Speedhack: networked');
-      //linux
 
 
-      //gettimeofday
-
-      if symhandler.getAddressFromName('vdso.gettimeofday', true, err)>0 then //prefered
+      if symhandler.getAddressFromName('vdso.gettimeofday', true, err)>0 then
         fname:='vdso.gettimeofday'
       else
-      if symhandler.getAddressFromName('libc.gettimeofday', true, err)>0 then //secondary
+      if symhandler.getAddressFromName('libc.gettimeofday', true, err)>0 then
         fname:='libc.gettimeofday'
       else
-      if symhandler.getAddressFromName('gettimeofday', true, err)>0 then //really nothing else ?
+      if symhandler.getAddressFromName('gettimeofday', true, err)>0 then
         fname:='gettimeofday'
       else
-        fname:=''; //give up
+        fname:='';
 
 
-      if fname<>'' then //hook gettimeofday
+      if fname<>'' then
       begin
-        //check if it already has a a speedhack running
+
         a:=symhandler.getAddressFromName('real_gettimeofday');
         b:=0;
 
         readprocessmemory(processhandle,pointer(a),@b,processhandler.pointersize,x);
-        if b=0 then //not yet hooked
+        if b=0 then
         begin
           generateAPIHookScript(script, fname, 'new_gettimeofday', 'real_gettimeofday');
 
           try
-            //Clipboard.AsText:=script.text;
+
             autoassemble(script,false);
           except
           end;
@@ -243,35 +238,35 @@ begin
       end;
 
       script.clear;
-      //clock_gettime
-      if symhandler.getAddressFromName('vdso.clock_gettime', true,err)>0 then //prefered
+
+      if symhandler.getAddressFromName('vdso.clock_gettime', true,err)>0 then
         fname:='vdso.clock_gettime'
       else
-      if symhandler.getAddressFromName('libc.clock_gettime', true, err)>0 then //seen this on android
+      if symhandler.getAddressFromName('libc.clock_gettime', true, err)>0 then
         fname:='libc.clock_gettime'
       else
-      if symhandler.getAddressFromName('librt.clock_gettime', true, err)>0 then //secondary
+      if symhandler.getAddressFromName('librt.clock_gettime', true, err)>0 then
         fname:='librt.clock_gettime'
       else
-      if symhandler.getAddressFromName('clock_gettime', true, err)>0 then //really nothing else ?
+      if symhandler.getAddressFromName('clock_gettime', true, err)>0 then
         fname:='clock_gettime'
       else
-        fname:=''; //give up
+        fname:='';
 
 
-      if fname<>'' then //hook clock_gettime
+      if fname<>'' then
       begin
-        //check if it already has a a speedhack running
+
         a:=symhandler.getAddressFromName('real_clock_gettime');
         b:=0;
 
         readprocessmemory(processhandle,pointer(a),@b,processhandler.pointersize,x);
-        if b=0 then //not yet hooked
+        if b=0 then
         begin
           generateAPIHookScript(script, fname, 'new_clock_gettime', 'real_clock_gettime');
 
           try
-           // Clipboard.AsText:=script.text;
+
             autoassemble(script,false);
           except
           end;
@@ -281,7 +276,7 @@ begin
     end
     else
     begin
-      //local
+
       OutputDebugString('Speedhack: local');
 
       {$ifdef darwin}
@@ -316,7 +311,7 @@ begin
 
           HookMachAbsoluteTime:=true;
         end;
-        //  raise exception.create('mach_absolute_time not found');
+
 
       end;
 
@@ -324,7 +319,7 @@ begin
       a:=symhandler.getAddressFromName('realGetTimeOfDay') ;
       b:=0;
       readprocessmemory(processhandle,pointer(a),@b,processhandler.pointersize,x);
-      if b<>0 then //already configured
+      if b<>0 then
       begin
         generateAPIHookScript(script, 'gettimeofday', 'speedhackversion_GetTimeOfDay','','1');
         if HookMachAbsoluteTime then
@@ -341,10 +336,8 @@ begin
 
       {$ifdef windows}
       OutputDebugString('Speedhack: windows');
-      noKernelBase:=false; //assume it present
+      noKernelBase:=false;
 
-
-      //check if it already has a a speedhack script running
 
       fname:='kernelbase.GetTickCount';
       a:=symhandler.getAddressFromName(fname, true,e);
@@ -381,7 +374,7 @@ begin
         a:=symhandler.getAddressFromName('realgettickcount', true) ;
         b:=0;
         readprocessmemory(processhandle,pointer(a),@b,processhandler.pointersize,x);
-        if b<>0 then //already configured
+        if b<>0 then
           generateAPIHookScript(script, fname, 'speedhackversion_GetTickCount')
         else
           generateAPIHookScript(script, fname, 'speedhackversion_GetTickCount', 'realgettickcount');
@@ -394,9 +387,8 @@ begin
           OutputDebugString('Speedhack: init1');
           if autoassemble(script,false,true,false,false,disableinfo)=false then
             OutputDebugString('Speedhack: Error assembling speedhack init 1');
-          //clipboard.AsText:=script.text;
 
-          //fill in the address for the init region
+
           for i:=0 to length(disableinfo.allocs)-1 do
             if disableinfo.allocs[i].varname='init' then
             begin
@@ -417,7 +409,7 @@ begin
       end;
       {$ifdef windows}
 
-      if (NoGetTickCount=false) and (nokernelbase=false) then //hook kernel32.GetTickCount as well
+      if (NoGetTickCount=false) and (nokernelbase=false) then
       begin
         if symhandler.getAddressFromName('kernel32.GetTickCount',true,err)>0 then
         begin
@@ -427,7 +419,7 @@ begin
           script.Add('jmp speedhackversion_GetTickCount');
           try
             autoassemble(script,false);
-          except //don't mind
+          except
             on e: exception do
             begin
               OutputDebugString('Speedhack: Error hooking kernelbase.GetTickCount: '+e.message);
@@ -436,8 +428,8 @@ begin
         end;
       end;
 
-      //timegettime
-      if symhandler.getAddressFromName('timeGetTime',true,err)>0 then //might not be loaded
+
+      if symhandler.getAddressFromName('timeGetTime',true,err)>0 then
       begin
         OutputDebugString('Speedhack: hooking timeGetTime');
         script.Clear;
@@ -445,7 +437,7 @@ begin
         script.Add('jmp speedhackversion_GetTickCount');
         try
           autoassemble(script,false);
-        except //don't mind
+        except
           on e:exception do
           begin
             OutputDebugString('Speedhack: Error hooking timeGetTime: '+e.message);
@@ -454,7 +446,6 @@ begin
       end;
 
 
-      //qpc
       fname:='ntdll.RtlQueryPerformanceCounter';
       qpcaddress:=symhandler.getAddressFromName(fname,true, err);
       if err then
@@ -478,14 +469,14 @@ begin
         b:=0;
         readprocessmemory(processhandle,pointer(a),@b,processhandler.pointersize,x);
 
-        if b<>0 then //already configured
+        if b<>0 then
           generateAPIHookScript(script, inttohex(qpcaddress,8), 'speedhackversion_QueryPerformanceCounter')
         else
           generateAPIHookScript(script, inttohex(qpcaddress,8), 'speedhackversion_QueryPerformanceCounter', 'realQueryPerformanceCounter');
 
         try
           autoassemble(script,false);
-        except //do mind
+        except
           on e:exception do
           begin
             OutputDebugString('Speedhack: Error hooking '+fname+' : '+e.message);
@@ -494,7 +485,7 @@ begin
         end;
       end;
 
-      //gettickcount64
+
       fname:='kernelbase.GetTickCount64';
       a:=symhandler.getAddressFromName(fname,true,err);
       if err then
@@ -517,14 +508,14 @@ begin
         a:=symhandler.getAddressFromName('realGetTickCount64') ;
         b:=0;
         readprocessmemory(processhandle,pointer(a),@b,processhandler.pointersize,x);
-        if b<>0 then //already configured
+        if b<>0 then
           generateAPIHookScript(script, fname, 'speedhackversion_GetTickCount64')
         else
           generateAPIHookScript(script, fname, 'speedhackversion_GetTickCount64', 'realGetTickCount64');
 
         try
           autoassemble(script,false);
-        except //do mind
+        except
           on e:exception do
           begin
             OutputDebugString('Speedhack: Error hooking '+fname+' : '+e.message);
@@ -541,7 +532,7 @@ begin
             script.Add('jmp speedhackversion_GetTickCount64');
             try
               autoassemble(script,false);
-            except //don't mind
+            except
               on e:exception do
                 OutputDebugString('Speedhack: Error hooking kernel32.GetTickCount64 : '+e.message);
             end;
@@ -576,7 +567,6 @@ begin
     end;
   end;
 
-  //do not undo the speedhack script (not all games handle a counter that goes back)
 
   inherited destroy;
 end;

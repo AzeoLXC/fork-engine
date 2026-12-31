@@ -1,32 +1,5 @@
 unit winsapi;
 
-{
-partial sapi.h conversion for the syntesized voice functions
-
-https://www.w3.org/TR/speech-synthesis/
-
-works:
-<?xml version="1.0"?>
-<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://www.w3.org/2001/10/synthesis
-                 http://www.w3.org/TR/speech-synthesis/synthesis.xsd"
-       xml:lang="en-US">
-
-hello
-</speak>
-
-this wil freeze it(for a too long time)
-<?xml version="1.0"?>
-<!DOCTYPE speak PUBLIC "-//W3C//DTD SYNTHESIS 1.0//EN"
-                  "http://www.w3.org/TR/speech-synthesis/synthesis.dtd">
-<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis"
-         xml:lang="en-US">
-
-hello
-</speak>
-
-}
 
 {$mode objfpc}{$H+}
 
@@ -58,8 +31,6 @@ const
           SPF_PARSE_MASK	= ( SPF_PARSE_SAPI or SPF_PARSE_SSML );
           SPF_VOICE_MASK	= ( ( ( ( ( ( ( SPF_ASYNC or SPF_PURGEBEFORESPEAK )  or SPF_IS_FILENAME )  or SPF_IS_XML )  or SPF_IS_NOT_XML )  or SPF_NLP_MASK )  or SPF_PERSIST_XML )  or SPF_PARSE_MASK );
           SPF_UNUSED_FLAGS	= not SPF_VOICE_MASK;
-
-
 
 
 type
@@ -106,7 +77,6 @@ type
           SPEI_RESERVED3	= 63);
 
 
-
   SPEVENT=record
     eEventId: WORD;
     elParamType: WORD;
@@ -145,127 +115,14 @@ type
 
   ISpDataKey = interface (IUnknown)
     ['{14056581-E16C-11D2-BB90-00C04F8EE6C0}']
-    {
-    virtual HRESULT STDMETHODCALLTYPE SetData(
-        /* [in] */ LPCWSTR pszValueName,
-        /* [in] */ ULONG cbData,
-        /* [in] */ const BYTE *pData) = 0;
 
-    virtual HRESULT STDMETHODCALLTYPE GetData(
-        /* [in] */ LPCWSTR pszValueName,
-        /* [in] */ ULONG *pcbData,
-        /* [out] */ BYTE *pData) = 0;
 
-    virtual HRESULT STDMETHODCALLTYPE SetStringValue(
-        /* [in][annotation] */
-        _In_opt_  LPCWSTR pszValueName,
-        /* [in] */ LPCWSTR pszValue) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE GetStringValue(
-        /* [in][annotation] */
-        _In_opt_  LPCWSTR pszValueName,
-        /* [out][annotation] */
-        _Outptr_  LPWSTR *ppszValue) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE SetDWORD(
-        /* [in] */ LPCWSTR pszValueName,
-        /* [in] */ DWORD dwValue) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE GetDWORD(
-        /* [in] */ LPCWSTR pszValueName,
-        /* [out] */ DWORD *pdwValue) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE OpenKey(
-        /* [in] */ LPCWSTR pszSubKeyName,
-        /* [out][annotation] */
-        _Outptr_  ISpDataKey **ppSubKey) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE CreateKey(
-        /* [in] */ LPCWSTR pszSubKey,
-        /* [out][annotation] */
-        _Outptr_  ISpDataKey **ppSubKey) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE DeleteKey(
-        /* [in] */ LPCWSTR pszSubKey) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE DeleteValue(
-        /* [in] */ LPCWSTR pszValueName) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE EnumKeys(
-        /* [in] */ ULONG Index,
-        /* [out][annotation] */
-        _Outptr_  LPWSTR *ppszSubKeyName) = 0;
-
-    virtual HRESULT STDMETHODCALLTYPE EnumValues(
-        /* [in] */ ULONG Index,
-        /* [out][annotation] */
-        _Outptr_  LPWSTR *ppszValueName) = 0;
-    }
   end;
 
   ISpObjectToken = interface (ISpDataKey)
     ['{14056589-E16C-11D2-BB90-00C04F8EE6C0}']
-    {
-    virtual HRESULT STDMETHODCALLTYPE SetId(
-               /* [annotation] */
-               _In_opt_  LPCWSTR pszCategoryId,
-               /* [in] */ LPCWSTR pszTokenId,
-               /* [in] */ BOOL fCreateIfNotExist) = 0;
 
-           virtual HRESULT STDMETHODCALLTYPE GetId(
-               /* [out][annotation] */
-               _Outptr_  LPWSTR *ppszCoMemTokenId) = 0;
 
-           virtual HRESULT STDMETHODCALLTYPE GetCategory(
-               /* [out][annotation] */
-               _Outptr_  ISpObjectTokenCategory **ppTokenCategory) = 0;
-
-           virtual HRESULT STDMETHODCALLTYPE CreateInstance(
-               /* [in] */ IUnknown *pUnkOuter,
-               /* [in] */ DWORD dwClsContext,
-               /* [in] */ REFIID riid,
-               /* [iid_is][out] */ void **ppvObject) = 0;
-
-           virtual HRESULT STDMETHODCALLTYPE GetStorageFileName(
-               /* [in] */ REFCLSID clsidCaller,
-               /* [annotation][in] */
-               _In_  LPCWSTR pszValueName,
-               /* [string][in][annotation] */
-               _In_opt_  LPCWSTR pszFileNameSpecifier,
-               /* [in] */ ULONG nFolder,
-               /* [out][annotation] */
-               _Outptr_  LPWSTR *ppszFilePath) = 0;
-
-           virtual HRESULT STDMETHODCALLTYPE RemoveStorageFileName(
-               /* [in] */ REFCLSID clsidCaller,
-               /* [in][annotation] */
-               _In_  LPCWSTR pszKeyName,
-               /* [in] */ BOOL fDeleteFile) = 0;
-
-           virtual HRESULT STDMETHODCALLTYPE Remove(
-               /* [annotation] */
-               _In_opt_  const CLSID *pclsidCaller) = 0;
-
-           virtual /* [local] */ HRESULT STDMETHODCALLTYPE IsUISupported(
-               /* [in] */ LPCWSTR pszTypeOfUI,
-               /* [in] */ void *pvExtraData,
-               /* [in] */ ULONG cbExtraData,
-               /* [in] */ IUnknown *punkObject,
-               /* [out] */ BOOL *pfSupported) = 0;
-
-           virtual /* [local] */ HRESULT STDMETHODCALLTYPE DisplayUI(
-               /* [in] */ HWND hwndParent,
-               /* [in] */ LPCWSTR pszTitle,
-               /* [in] */ LPCWSTR pszTypeOfUI,
-               /* [in] */ void *pvExtraData,
-               /* [in] */ ULONG cbExtraData,
-               /* [in] */ IUnknown *punkObject) = 0;
-
-           virtual HRESULT STDMETHODCALLTYPE MatchesAttributes(
-               /* [in] */ LPCWSTR pszAttributes,
-               /* [out] */ BOOL *pfMatches) = 0;
-
-    }
   end;
 
   PISpObjectToken = ^ISpObjectToken;
@@ -348,10 +205,8 @@ function speak(s: widestring; flags: dword): HRESULT;
 var
   sn: ulong;
 begin
-  {
-  for c users reading this code, and wondering why I don't call _release.
-  FPC will call _Release automatically when the reference count is nil
-  }
+
+
   if not assigned(voice) then
   begin
     try

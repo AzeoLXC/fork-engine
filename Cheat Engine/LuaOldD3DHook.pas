@@ -298,7 +298,7 @@ begin
 
       if lua_isuserdata(L,1) then
       begin
-        //picture
+
         o:=lua_toceuserdata(L,1);
         lua_pop(L, parameters);
 
@@ -311,7 +311,7 @@ begin
       else
       if lua_isstring(L,1) then
       begin
-        //filename
+
         try
           s:=Lua_ToString(L,1);
           lua_pop(L, parameters);
@@ -407,7 +407,6 @@ begin
   else
     lua_pop(L, parameters);
 end;
-
 
 
 function d3dhook_fontmap_getTextWidth(L: PLua_State): integer; cdecl;

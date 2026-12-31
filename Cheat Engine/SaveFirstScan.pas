@@ -22,7 +22,7 @@ type TSaveFirstScanThread=class(tthread)
     newscanmethod: boolean;
     memRegion: PMemoryRegions;
     pmemRegionPos: pinteger;
-    buffer: pointer;  
+    buffer: pointer;
     procedure execute; override;
     constructor create(folder: string; suspended: boolean; memRegion: PMemoryRegions; pmemRegionPos: pinteger; buffer: pointer); overload;
 end;
@@ -30,7 +30,7 @@ end;
 implementation
 
 procedure TSaveFirstScanThread.execute;
-var //addressfile,memoryfile,newaddressfile,newmermoryfile: file;
+var
     datatype: string[6];
     i: integer;
 
@@ -47,7 +47,7 @@ begin
   if newscanmethod then
     dec(regioncount);
 
-  //open the files
+
   oldAddressFile:=nil;
   oldMemoryFile:=nil;
   newAddressFile:=nil;
@@ -64,15 +64,15 @@ begin
 
     if datatype='REGION' then
     begin
-      //the scan was a unknown initial value scan, so the memory is stored in memory and not on the disk
-      //save the memoryregions and memory to disk
+
+
       NewAddressFile:=TFileStream.Create(folder+'ADDRESSES.FIRST', fmCreate);
       NewMemoryFile:=TFileStream.Create(folder+'MEMORY.FIRST', fmCreate);
 
       newAddressfile.WriteBuffer(datatype,sizeof(datatype));
 
       p:=buffer;
-      for i:=0 to regioncount do  //no, not a bug
+      for i:=0 to regioncount do
       begin
         newaddressfile.WriteBuffer(memregion^[i], sizeof(memregion^[i]));
         newmemoryfile.WriteBuffer(p^, memregion^[i].MemorySize);
@@ -83,8 +83,7 @@ begin
     end
     else
     begin
-      //exact value scan or other scan that gives addresses
-      //copy the results to addressesfirst.tmp and memoryfirst.tmp
+
 
       copyfile(pchar(folder+'ADDRESSES.TMP'),pchar(folder+'ADDRESSES.FIRST'),false);
       if terminated then exit;

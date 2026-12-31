@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmAddToCodeList }
 
   TfrmAddToCodeList = class(TForm)
     Label1: TLabel;
@@ -24,9 +23,9 @@ type
     procedure FormShow(Sender: TObject);
     procedure Button1Click(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     fromaddress,toaddress: ptrUint;
     addtocodelist: boolean;
   end;
@@ -58,7 +57,7 @@ end;
 
 procedure TfrmAddToCodeList.FormShow(Sender: TObject);
 begin
-  //fill in the edit fields
+
   edit1.Text:=IntToHex(fromaddress,8);
   edit2.Text:=IntToHex(toaddress,8);
 

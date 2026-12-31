@@ -35,16 +35,15 @@ var dc: TDissectCodeThread;
   mi: TModuleInfo;
   modulename: string;
 begin
-  //2 versions, modulename and base,size
-  //base can be a string too, so check paramcount
+
 
   result:=0;
   dc:=luaclass_getClassObject(L);
-  dc.waitTillDone; //just in case...
+  dc.waitTillDone;
 
   if lua_gettop(L)=1 then
   begin
-    //modulename
+
     modulename:=Lua_ToString(L,1);
     if symhandler.getmodulebyname(modulename, mi) then
     begin
@@ -70,11 +69,9 @@ begin
     raise exception.create(rsInvalidParametersForDissect);
 
 
-  //all date is here, setup a scan config
   setlength(dissectcode.memoryregion,1);
   dissectcode.memoryregion[0].BaseAddress:=start;
   dissectcode.memoryregion[0].MemorySize:=size;
-
 
 
   dc.dowork;
@@ -134,7 +131,6 @@ begin
     toaddress:=symhandler.getAddressFromName(Lua_ToString(L,2))
   else
     toaddress:=lua_tointeger(L,2);
-
 
 
   dc.removeReference(fromaddress, toaddress);

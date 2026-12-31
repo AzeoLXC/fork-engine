@@ -2,8 +2,6 @@ unit forktablecore;
 
 {$MODE Delphi}
 
-// GUI-free cheat table document validation shared by OpenSave and the
-// FPCUnit test suite. Only depends on the FPC DOM units.
 
 interface
 

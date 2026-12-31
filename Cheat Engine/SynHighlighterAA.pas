@@ -83,7 +83,7 @@ unit SynHighlighterAA;
 {$ENDIF}
 
 {$IFDEF VER93}
-  {$DEFINE SYN_COMPILER_2}  { C++B v1 compiler is really v2 }
+  {$DEFINE SYN_COMPILER_2}
   {$DEFINE SYN_CPPB}
   {$DEFINE SYN_CPPB_1}
 {$ENDIF}
@@ -151,7 +151,7 @@ unit SynHighlighterAA;
 {$ENDIF}
 
 {$IFDEF SYN_CPPB_3_UP}
-  // C++Builder requires this if you use Delphi components in run-time packages.
+
   {$ObjExportAll On}
 {$ENDIF}
 
@@ -167,29 +167,16 @@ unit SynHighlighterAA;
   {$DEFINE SYN_LAZARUS}
 {$ENDIF}
 
-{------------------------------------------------------------------------------}
-{ Common compiler defines                                                      }
-{------------------------------------------------------------------------------}
 
-// defaults are short evaluation of boolean values and long strings
-
-// lazarus change   no $B-
 {$H+}
 
-{------------------------------------------------------------------------------}
-{ Please change this to suit your needs                                        }
-{------------------------------------------------------------------------------}
 
-// support for multibyte character sets
 {$IFDEF SYN_COMPILER_3_UP}
 {$IFNDEF SYN_LAZARUS}
 {$DEFINE SYN_MBCSSUPPORT}
 {$ENDIF}
 {$ENDIF}
 
-// additional tests for debugging
-
-{.$DEFINE SYN_DEVELOPMENT_CHECKS}
 
 {$IFDEF SYN_DEVELOPMENT_CHECKS}
 
@@ -288,60 +275,60 @@ type
     fPackageSource: Boolean;
     function KeyHash(ToHash: PChar): Integer;
     function KeyComp(const aKey: string): Boolean;
-    function Func6: TtkTokenKind; //db
-    function Func8: TtkTokenKind; //dd
-    function Func9: TtkTokenKind; //ah
-    function Func10: TtkTokenKind; //bh
-    function Func11: TtkTokenKind; //ch
-    function Func12: TtkTokenKind; //dh
-    function Func13: TtkTokenKind; //di / al
-    function Func14: TtkTokenKind; //bl
-    function Func15: TtkTokenKind; //cl
-    function Func16: TtkTokenKind; //dl
-    function Func18: TtkTokenKind; //edi  / bp /r8-r15
-    function Func21: TtkTokenKind; //dq
-    function Func23: TtkTokenKind; //ebp
-    function Func25: TtkTokenKind; //ax / 25  / dil
-    function Func26: TtkTokenKind; //bx //mm#
-    function Func27: TtkTokenKind; //cx  / dw
-    function Func28: TtkTokenKind; //dx / si
-    function Func30: TtkTokenKind; //eax / eip
-    function Func31: TtkTokenKind; //ebx / rdi
-    function Func32: TtkTokenKind; //ecx
-    function Func33: TtkTokenKind; //edx / esi
-    function Func35: TtkTokenKind; //sp
-    function Func36: TtkTokenKind; //rbp
-    function Func39: TtkTokenKind; //enable
-    function Func40: TtkTokenKind; //esp
-    function Func42: TtkTokenKind; //ends
-    function Func43: TtkTokenKind; //alloc /define //rax   /rip /align
-    function Func44: TtkTokenKind; //resb
+    function Func6: TtkTokenKind;
+    function Func8: TtkTokenKind;
+    function Func9: TtkTokenKind;
+    function Func10: TtkTokenKind;
+    function Func11: TtkTokenKind;
+    function Func12: TtkTokenKind;
+    function Func13: TtkTokenKind;
+    function Func14: TtkTokenKind;
+    function Func15: TtkTokenKind;
+    function Func16: TtkTokenKind;
+    function Func18: TtkTokenKind;
+    function Func21: TtkTokenKind;
+    function Func23: TtkTokenKind;
+    function Func25: TtkTokenKind;
+    function Func26: TtkTokenKind;
+    function Func27: TtkTokenKind;
+    function Func28: TtkTokenKind;
+    function Func30: TtkTokenKind;
+    function Func31: TtkTokenKind;
+    function Func32: TtkTokenKind;
+    function Func33: TtkTokenKind;
+    function Func35: TtkTokenKind;
+    function Func36: TtkTokenKind;
+    function Func39: TtkTokenKind;
+    function Func40: TtkTokenKind;
+    function Func42: TtkTokenKind;
+    function Func43: TtkTokenKind;
+    function Func44: TtkTokenKind;
     function Func45: TtkTokenKind;
-    function Func46: TtkTokenKind; //resd
-    function Func47: TtkTokenKind; //spl
-    function Func50: TtkTokenKind; //xmm0-15
-    function Func52: TtkTokenKind; //dealloc / disable
-    function Func53: TtkTokenKind; //rsp
-    function Func54: TtkTokenKind; //kalloc
-    function Func55: TtkTokenKind; //aobscan
-    function Func59: TtkTokenKind; //readmem/resq
-    function Func62: TtkTokenKind; //luacall
-    function Func65: TtkTokenKind; //resw
-    function Func68: TtkTokenKind; //include
-    function Func81: TtkTokenKind; //allocnx
-    function Func82: TtkTokenKind; //assert //allocxo
-    function Func84: TtkTokenKind; //aobscanex
-    function Func92: TtkTokenKind; //globalalloc
-    function Func99: TtkTokenKind; //reassemble
-    function Func101: TtkTokenKind; //fullaccess/loadbinary/struct
-    function Func108: TtkTokenKind; //CreateThread
-    function Func117: TtkTokenKind; //loadlibrary
-    function Func123: TtkTokenKind; //aobscanregion
-    function Func124: TtkTokenKind; //endstruct
-    function Func125: TtkTokenKind; //aobscanmodule
-    function Func180: TtkTokenKind; //createthreadandwait
-    function Func187: TtkTokenKind; //registersymbol
-    function Func222: TtkTokenKind; //unregistersymbol
+    function Func46: TtkTokenKind;
+    function Func47: TtkTokenKind;
+    function Func50: TtkTokenKind;
+    function Func52: TtkTokenKind;
+    function Func53: TtkTokenKind;
+    function Func54: TtkTokenKind;
+    function Func55: TtkTokenKind;
+    function Func59: TtkTokenKind;
+    function Func62: TtkTokenKind;
+    function Func65: TtkTokenKind;
+    function Func68: TtkTokenKind;
+    function Func81: TtkTokenKind;
+    function Func82: TtkTokenKind;
+    function Func84: TtkTokenKind;
+    function Func92: TtkTokenKind;
+    function Func99: TtkTokenKind;
+    function Func101: TtkTokenKind;
+    function Func108: TtkTokenKind;
+    function Func117: TtkTokenKind;
+    function Func123: TtkTokenKind;
+    function Func124: TtkTokenKind;
+    function Func125: TtkTokenKind;
+    function Func180: TtkTokenKind;
+    function Func187: TtkTokenKind;
+    function Func222: TtkTokenKind;
 
     function AltFunc: TtkTokenKind;
     procedure InitIdent;
@@ -444,7 +431,6 @@ uses
 {$ENDIF}
 
 
-
 var
   Identifiers: array[#0..#255] of ByteBool;
   mHashTable: array[#0..#255] of Integer;
@@ -452,7 +438,7 @@ var
   extraCommands: Tstringlist;
 
 function TSynCustomHighlighterHelper.loadFromRegistryDefault(RootKey: HKEY; Key: string): boolean;
-//for highlighters that do not implement loadFromRegistry , like the cpp highlighter
+
 var
   reg: TRegistry;
   i: integer;
@@ -472,7 +458,7 @@ begin
 
   if result=false then
   begin
-    if self is TSynCppSyn then //load default C colors
+    if self is TSynCppSyn then
     begin
       with TSynCppSyn(Self) do
       begin
@@ -648,7 +634,7 @@ begin
   end;
   if ToHash^ in ['_', '0'..'9'] then inc(ToHash);
   fStringLen := ToHash - fToIdent;
-end; { KeyHash }
+end;
 
 function TSynAASyn.KeyComp(const aKey: string): Boolean;
 var
@@ -669,7 +655,7 @@ begin
       inc(Temp);
     end;
   end else Result := False;
-end; { KeyComp }
+end;
 
 function TSynAASyn.Func6: TtkTokenKind;
 var s: string;
@@ -677,12 +663,10 @@ begin
   Result := tkIdentifier;
   if KeyComp('db') then
   begin
-    //db.  could be db xx xx xx
-    //or
-    //aobscan(xxx, 00 11 db aa)
+
 
     s:=trim(copy(fline, 1, ftokenpos));
-    if s='' then //first token
+    if s='' then
     begin
       s:=lowercase(copy(trim(fToIdent),1,2));
       if (s='db') then
@@ -699,12 +683,10 @@ begin
   Result := tkIdentifier;
   if KeyComp('dd') then
   begin
-    //dd.  could be dd dd
-    //or
-    //aobscan(xxx, 00 11 dd aa)
+
 
     s:=trim(copy(fline, 1, ftokenpos));
-    if s='' then //first token
+    if s='' then
     begin
       s:=lowercase(copy(trim(fToIdent),1,2));
       if (s='dd') then
@@ -890,14 +872,14 @@ begin
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func39: TtkTokenKind; //enable
+function TSynAASyn.Func39: TtkTokenKind;
 begin
   if KeyComp('enable') then Result := tkspace else
     if KeyComp('jmp1') then Result := tkopcode else
       Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func40: TtkTokenKind; //esp/sil
+function TSynAASyn.Func40: TtkTokenKind;
 begin
   if KeyComp('esp') then Result := tkRegister else
   {$ifdef cpu64}
@@ -906,13 +888,13 @@ begin
       Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func42: TtkTokenKind; //ends
+function TSynAASyn.Func42: TtkTokenKind;
 begin
   if KeyComp('ends') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func43: TtkTokenKind; //alloc /define
+function TSynAASyn.Func43: TtkTokenKind;
 begin
   {$ifdef cpu64}
   if KeyComp('rax') then Result := tkRegister else
@@ -924,7 +906,7 @@ begin
             Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func44: TtkTokenKind; //rbx
+function TSynAASyn.Func44: TtkTokenKind;
 begin
   {$ifdef cpu64}
   if KeyComp('rbx') then Result := tkRegister else
@@ -933,7 +915,7 @@ begin
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func45: TtkTokenKind; //rcx
+function TSynAASyn.Func45: TtkTokenKind;
 begin
   {$ifdef cpu64}
   if KeyComp('rcx') then Result := tkRegister else
@@ -941,7 +923,7 @@ begin
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func46: TtkTokenKind; //rdx
+function TSynAASyn.Func46: TtkTokenKind;
 begin
   {$ifdef cpu64}
   if KeyComp('rdx') then Result := tkRegister else
@@ -951,7 +933,7 @@ begin
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func47: TtkTokenKind; //spl
+function TSynAASyn.Func47: TtkTokenKind;
 begin
   {$ifdef cpu64}
   if KeyComp('spl') then Result := tkRegister else
@@ -959,7 +941,7 @@ begin
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func50: TtkTokenKind; //xmm0
+function TSynAASyn.Func50: TtkTokenKind;
 begin
   if KeyComp('xmm0') then Result := tkRegister else
   if KeyComp('xmm1') then Result := tkRegister else
@@ -983,14 +965,14 @@ begin
 end;
 
 
-function TSynAASyn.Func52: TtkTokenKind; //dealloc
+function TSynAASyn.Func52: TtkTokenKind;
 begin
   if KeyComp('dealloc') then Result := tkKey else
     if KeyComp('disable') then Result := tkspace else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func53: TtkTokenKind; //rsp
+function TSynAASyn.Func53: TtkTokenKind;
 begin
   {$ifdef cpu64}
   if KeyComp('rsp') then Result := tkRegister else
@@ -998,70 +980,70 @@ begin
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func54: TtkTokenKind; //kalloc
+function TSynAASyn.Func54: TtkTokenKind;
 begin
   if KeyComp('kalloc') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func55: TtkTokenKind; //aobscan
+function TSynAASyn.Func55: TtkTokenKind;
 begin
   if KeyComp('aobscan') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
 
-function TSynAASyn.Func59: TtkTokenKind; //readmem /resq
+function TSynAASyn.Func59: TtkTokenKind;
 begin
   if KeyComp('readmem') then Result := tkKey else
   if KeyComp('resq') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func62: TtkTokenKind; //include
+function TSynAASyn.Func62: TtkTokenKind;
 begin
   if KeyComp('luacall') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func65: TtkTokenKind; //resw
+function TSynAASyn.Func65: TtkTokenKind;
 begin
   if KeyComp('resw') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func68: TtkTokenKind; //include
+function TSynAASyn.Func68: TtkTokenKind;
 begin
   if KeyComp('include') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func81: TtkTokenKind; //allocnx
+function TSynAASyn.Func81: TtkTokenKind;
 begin
   if KeyComp('allocnx') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func82: TtkTokenKind; //include
+function TSynAASyn.Func82: TtkTokenKind;
 begin
   if KeyComp('assert') then Result := tkKey else
     if KeyComp('allocxo') then Result := tkKey else
       Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func84: TtkTokenKind; //aobscanex
+function TSynAASyn.Func84: TtkTokenKind;
 begin
   if KeyComp('aobscanex') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func92: TtkTokenKind; //globalalloc
+function TSynAASyn.Func92: TtkTokenKind;
 begin
   if KeyComp('globalalloc') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func99: TtkTokenKind; //reassemble
+function TSynAASyn.Func99: TtkTokenKind;
 begin
   if KeyComp('reassemble') then Result := tkKey else
     Result := tkIdentifier;
@@ -1075,49 +1057,49 @@ begin
         Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func108: TtkTokenKind; //CreateThread
+function TSynAASyn.Func108: TtkTokenKind;
 begin
   if KeyComp('createthread') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func117: TtkTokenKind; //loadlibrary
+function TSynAASyn.Func117: TtkTokenKind;
 begin
   if KeyComp('loadlibrary') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func123: TtkTokenKind; //aobscanregion
+function TSynAASyn.Func123: TtkTokenKind;
 begin
   if KeyComp('aobscanregion') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func124: TtkTokenKind; //endstruct
+function TSynAASyn.Func124: TtkTokenKind;
 begin
   if KeyComp('endstruct') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func125: TtkTokenKind; //aobscanmodule
+function TSynAASyn.Func125: TtkTokenKind;
 begin
   if KeyComp('aobscanmodule') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func180: TtkTokenKind; //createthreadandwait
+function TSynAASyn.Func180: TtkTokenKind;
 begin
   if KeyComp('createthreadandwait') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func187: TtkTokenKind; //registersymbol
+function TSynAASyn.Func187: TtkTokenKind;
 begin
   if KeyComp('registersymbol') then Result := tkKey else
     Result := tkIdentifier;
 end;
 
-function TSynAASyn.Func222: TtkTokenKind; //unregistersymbol
+function TSynAASyn.Func222: TtkTokenKind;
 begin
   if KeyComp('unregistersymbol') then Result := tkKey else
     Result := tkIdentifier;
@@ -1152,7 +1134,7 @@ begin
   if HashKey < 223 then Result := fIdentFuncTable[HashKey]{$IFDEF FPC}(){$ENDIF}  else
     Result := tkIdentifier;
 
-    
+
   if (result=tkIdentifier) then
   begin
     ft:=getfirsttoken(maybe);
@@ -1204,7 +1186,7 @@ end;
 
 constructor TSynAASyn.Create(AOwner: TComponent);
 begin
- // OutputDebugString('constructor TSynAASyn.Create(AOwner: TComponent);');
+
   inherited Create(AOwner);
   fAutoAssemblerVersion := LastAutoAssemblerVersion;
   fPackageSource := True;
@@ -1267,7 +1249,7 @@ begin
 
   AddAttribute(fStringAttri);
   fCharAttri := TSynHighlighterAttributes.Create(SYNS_AttrCharacter);
-//  fCharAttri.Foreground:=clRed;
+
   AddAttribute(fCharAttri);
 
   fSymbolAttri := TSynHighlighterAttributes.Create(SYNS_AttrSymbol);
@@ -1280,7 +1262,7 @@ begin
   fRange := rsUnknown;
   fAsmStart := False;
   fDefaultFilter := SYNS_FilterPascal;
-end; { Create }
+end;
 
 procedure TSynAASyn.SetLine(const NewValue: string; LineNumber:Integer);
 begin
@@ -1293,9 +1275,9 @@ begin
   Run := 0;
   fLineNumber := LineNumber;
 
-  if fRange<>rsSecondaryHighlighter then //prevent a double next
+  if fRange<>rsSecondaryHighlighter then
     Next;
-end; { SetLine }
+end;
 
 procedure TSynAASyn.AddressOpProc;
 begin
@@ -1355,20 +1337,6 @@ begin
     fCurrentSecondaryHighlighter.Next;
 
 
-   { case fLine[Run] of
-       #0: NullProc;
-      #10: LFProc;
-      #13: CRProc;
-
-      else
-      repeat
-        Inc(Run);
-
-
-      until fLine[Run] in [#0, #10, #13];
-    end;  }
-
-
   end;
 end;
 
@@ -1381,9 +1349,9 @@ begin
   braceend:=0;
 
   l:=StrLen(fLine);
-  //check for syntax highlighter changes
+
   if (Run=0) and
-     (l>=6) and (fLine[1] = '$') and   //{$LUA}
+     (l>=6) and (fLine[1] = '$') and
      (uppercase(fLine[2]) = 'L') and
      (uppercase(fLine[3]) = 'U') and
      (uppercase(fLine[4]) = 'A') then
@@ -1396,7 +1364,7 @@ begin
     end
     else
     begin
-      //could be {$LuaCode  xxxx=xxxx yyyy=yyyy() zzzz=[zzzzz]}   or  just {$luacode}
+
       if l>=9 then
       begin
         if (uppercase(fLine[5])='C') and
@@ -1418,7 +1386,7 @@ begin
   end;
 
   if (Run=0) and
-     (l>=8) and (fLine[1] = '$') and   //{$CCODE}
+     (l>=8) and (fLine[1] = '$') and
      (uppercase(fLine[2]) = 'C') and
      (uppercase(fLine[3]) = 'C') and
      (uppercase(fLine[4]) = 'O') and
@@ -1436,10 +1404,10 @@ begin
   end;
 
   if (Run=0) and
-     (l>=4) and (fLine[1] = '$') and   //{$C}
+     (l>=4) and (fLine[1] = '$') and
      (uppercase(fLine[2]) = 'C') then
   begin
-    //{$C} block
+
     if (fLine[3] in ['}',' ']) then
       for i:=3 to l do
         if fline[i]='}' then
@@ -1456,7 +1424,7 @@ begin
     inc(run,braceend);
     FTokenID:=tkAsm;
 
-    //just in case I add {$pascode} and {$cppcode}
+
     case changeHighlighter of
       chlLua:
       begin
@@ -1501,7 +1469,7 @@ begin
   end;
 
 
-  if (Run=0) and (l>=6) and (fLine[Run + 1] = '$') and   //{$ASM}
+  if (Run=0) and (l>=6) and (fLine[Run + 1] = '$') and
      (uppercase(fLine[Run + 2]) = 'A') and
      (uppercase(fLine[Run + 3]) = 'S') and
      (uppercase(fLine[Run + 4]) = 'M') and
@@ -1513,7 +1481,7 @@ begin
     exit;
   end
   else
-  if (Run=0) and (l>=9) and (fLine[Run + 1] = '$') and   //{$STRICT}
+  if (Run=0) and (l>=9) and (fLine[Run + 1] = '$') and
      (uppercase(fLine[Run + 2]) = 'S') and
      (uppercase(fLine[Run + 3]) = 'T') and
      (uppercase(fLine[Run + 4]) = 'R') and
@@ -1528,7 +1496,7 @@ begin
     exit;
   end
   else
-  if (Run=0) and (l>=6) and (fLine[Run + 1] = '$') and   //{$TRY}
+  if (Run=0) and (l>=6) and (fLine[Run + 1] = '$') and
     (uppercase(fLine[Run + 2]) = 'T') and
     (uppercase(fLine[Run + 3]) = 'R') and
     (uppercase(fLine[Run + 4]) = 'Y') and
@@ -1540,7 +1508,7 @@ begin
     exit;
   end
   else
-  if (Run=0) and (l>=9) and (fLine[Run + 1] = '$') and   //{$EXCEPT}
+  if (Run=0) and (l>=9) and (fLine[Run + 1] = '$') and
     (uppercase(fLine[Run + 2]) = 'E') and
     (uppercase(fLine[Run + 3]) = 'X') and
     (uppercase(fLine[Run + 4]) = 'C') and
@@ -1578,7 +1546,7 @@ begin
   inc(Run);
   if fLine[Run] = #10 then
     Inc(Run);
-end; { CRProc }
+end;
 
 
 procedure TSynAASyn.IdentProc;
@@ -1587,7 +1555,7 @@ begin
   inc(Run, fStringLen);
   while Identifiers[fLine[Run]] do
     Inc(Run);
-end; { IdentProc }
+end;
 
 
 procedure TSynAASyn.IntegerProc;
@@ -1596,14 +1564,14 @@ begin
   fTokenID := tkHex;
   while FLine[Run] in ['0'..'9', 'A'..'F', 'a'..'f'] do
     Inc(Run);
-end; { IntegerProc }
+end;
 
 
 procedure TSynAASyn.LFProc;
 begin
   fTokenID := tkSpace;
   inc(Run);
-end; { LFProc }
+end;
 
 
 procedure TSynAASyn.LowerProc;
@@ -1612,37 +1580,18 @@ begin
   inc(Run);
   if fLine[Run] in ['=', '>'] then
     Inc(Run);
-end; { LowerProc }
+end;
 
 
 procedure TSynAASyn.NullProc;
 begin
   fTokenID := tkNull;
-end; { NullProc }
+end;
 
 procedure TSynAASyn.NumberProc;
 begin
- { Inc(Run);
-  fTokenID := tkNumber;
-  while FLine[Run] in ['0'..'9', '.', 'e', 'E', '-', '+'] do
-  begin
-    case FLine[Run] of
-      '.':
-        if FLine[Run + 1] = '.' then
-          Break
-        else
-          fTokenID := tkFloat;
-      'e', 'E': fTokenID := tkFloat;
-      '-', '+':
-        begin
-          if fTokenID <> tkFloat then // arithmetic
-            Break;
-          if not (FLine[Run - 1] in ['e', 'E']) then
-            Break; //float, but it ends here
-        end;
-    end;
-    Inc(Run);
-  end;   }
+
+
     fTokenID := IdentKind((fLine + Run));
 
   if fTokenID=tkIdentifier then
@@ -1651,10 +1600,8 @@ begin
     fTokenID := tkNumber;
     while FLine[Run] in ['0'..'9', '.', 'a'..'f' , 'A'..'F'] do
     begin
-      {case FLine[Run] of
-        '.':
-          if FLine[Run + 1] = '.' then break;
-      end;   }
+
+
       inc(Run);
     end;
 
@@ -1666,7 +1613,7 @@ begin
     inc(Run, fStringLen);
     while Identifiers[fLine[Run]] do inc(Run);
   end;
-end; { NumberProc }
+end;
 
 procedure TSynAASyn.PointProc;
 begin
@@ -1674,28 +1621,12 @@ begin
   inc(Run);
   if fLine[Run] in ['.', ')'] then
     Inc(Run);
-end; { PointProc }
+end;
 
 procedure TSynAASyn.AnsiProc;
 begin
-{  case fLine[Run] of
-     #0: NullProc;
-    #10: LFProc;
-    #13: CRProc;
-  else
-    fTokenID := tkComment;
-    repeat
-      if (fLine[Run] = '*') and (fLine[Run + 1] = ')') then begin
-        Inc(Run, 2);
-        if fRange = rsAnsiAsm then
-          fRange := rsAsm
-        else
-          fRange := rsUnKnown;
-        break;
-      end;
-      Inc(Run);
-    until fLine[Run] in [#0, #10, #13];
-  end;   }
+
+
   case fLine[Run] of
      #0: NullProc;
     #10: LFProc;
@@ -1713,24 +1644,15 @@ begin
       end;
       Inc(Run);
     until fLine[Run] in [#0, #10, #13];
-  end;  
+  end;
 end;
 
 procedure TSynAASyn.RoundOpenProc;
 begin
   Inc(Run);
   case fLine[Run] of
-  {  '*':
-      begin
-        Inc(Run);
-        if fRange = rsAsm then
-          fRange := rsAnsiAsm
-        else
-          fRange := rsAnsi;
-        fTokenID := tkComment;
-        if not (fLine[Run] in [#0, #10, #13]) then
-          AnsiProc;
-      end; }
+
+
     '.':
       begin
         inc(Run);
@@ -1751,22 +1673,7 @@ end;
 
 procedure TSynAASyn.SlashProc;
 begin
- { Inc(Run);
-  if (fLine[Run] = '/') and (fAutoAssemblerVersion > dvAutoAssembler1) then
-  begin
-    fTokenID := tkComment;
-    repeat
-      Inc(Run);
-    until fLine[Run] in [#0, #10, #13];
-  end
-  else if (fLine[Run] = '*') then
-  begin
-    fTokenID := tkComment;
-    repeat
-      Inc(Run);
-      
-    until fLine[Run] in [#0];
-  end else fTokenID := tkSymbol;  }
+
 
   Inc(Run);
   if fLine[Run] = '/' then
@@ -1789,8 +1696,8 @@ begin
         if not (fLine[Run] in [#0, #10, #13]) then
           AnsiProc;
       end;
-  end 
-  else fTokenID := tkSymbol;  
+  end
+  else fTokenID := tkSymbol;
 
 end;
 
@@ -1831,11 +1738,11 @@ begin
 {$ENDIF}
 
   fTokenID := tkUnknown;
-  if ord(fline[run])>$80 then  //utf8
+  if ord(fline[run])>$80 then
   begin
     utf8len:=Utf8CodePointLen(@fline[run],length(fline)-run,false);
     if utf8len=0 then
-      utf8len:=2; //guess...
+      utf8len:=2;
 
     inc(Run,utf8len);
   end
@@ -1889,14 +1796,7 @@ begin
   else
     Result := fTokenID = tkNull;
 end;
-    {
-function TSynAASyn.GetToken: string;
-var
-  Len: LongInt;
-begin
-  Len := Run - fTokenPos;
-  SetString(Result, (FLine + fTokenPos), Len);
-end;   }
+
 
 function TSynAASyn.GetToken: String;
 var
@@ -1976,7 +1876,7 @@ begin
     tkTryExcept: result :=fTryExceptAttri;
     tkUnknown: Result := fSymbolAttri;
   else
-    Result := fCommentAttri; //nil;
+    Result := fCommentAttri;
   end;
 end;
 
@@ -2006,7 +1906,7 @@ end;
 
 procedure TSynAASyn.SetRange(Value: Pointer);
 begin
-  if ptruint(value) >= $1000 then //lua
+  if ptruint(value) >= $1000 then
   begin
     fCurrentSecondaryHighlighter.SetRange(pointer(ptruint(value)-$1000));
     frange:=rsSecondaryHighlighter;
@@ -2017,9 +1917,8 @@ end;
 
 procedure TSynAASyn.ResetRange;
 begin
-  //if frange=rsSecondaryHighlighter then
-  //  fCurrentSecondaryHighlighter.ResetRange
- // else
+
+
     fRange:= rsUnknown;
 
 end;
@@ -2032,7 +1931,7 @@ end;
 function TSynAASyn.GetSampleSource: string;
 begin
   Result :=  'NYI'#13#10;
-end; { GetSampleSource }
+end;
 
 
 class function TSynAASyn.GetLanguageName: string;
@@ -2091,10 +1990,10 @@ begin
   reg.free;
 
   if fLuaSyntaxHighlighter<>nil then
-    fLuaSyntaxHighlighter.LoadFromRegistry(HKEY_CURRENT_USER, '\Software\'+strCheatEngine+'\Lua Highlighter'+darkmodestring);  //perhaps make this a var
+    fLuaSyntaxHighlighter.LoadFromRegistry(HKEY_CURRENT_USER, '\Software\'+strCheatEngine+'\Lua Highlighter'+darkmodestring);
 
   if fCPPSyntaxHighlighter<>nil then
-    fCPPSyntaxHighlighter.loadFromRegistryDefault(HKEY_CURRENT_USER, '\Software\'+strCheatEngine+'\CPP Highlighter'+darkmodestring);  //perhaps make this a var
+    fCPPSyntaxHighlighter.loadFromRegistryDefault(HKEY_CURRENT_USER, '\Software\'+strCheatEngine+'\CPP Highlighter'+darkmodestring);
 
   DefHighlightChange(self);
 end;

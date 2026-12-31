@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TForm4 }
 
   TForm4 = class(TForm)
     Label1: TLabel;
@@ -24,9 +23,9 @@ type
     procedure FormShow(Sender: TObject);
     procedure Label4Click(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var

@@ -17,7 +17,6 @@ uses
 
 type
 
-  { TfrmMemviewPreferences }
 
   TfrmMemviewPreferences = class(TForm)
     btnFont: TButton;
@@ -121,7 +120,7 @@ type
     procedure miRestoreToDefaultsClick(Sender: TObject);
     procedure Shape1ChangeBounds(Sender: TObject);
   private
-    { private declarations }
+
     oldstate: TDisassemblerViewColorsState;
     fspaceAboveLines: integer;
     fspaceBelowLines: integer;
@@ -135,18 +134,17 @@ type
     procedure setjlSpacing(s: integer);
     procedure applyfont;
   public
-    { public declarations }
+
     colors: TDisassemblerViewColors;
     property hexSpaceBetweenLines: integer read fhexspaceBetweenLines write setHexSpaceBetweenLines;
     property spaceAboveLines: integer read fspaceAboveLines write setSpaceAboveLines;
     property spaceBelowLines: integer read fspaceBelowLines write setSpaceBelowLines;
     property jlThickness: integer read fjlThickness write setjlThickness;
     property jlSpacing: integer read fjlSpacing write setjlSpacing;
-  end; 
+  end;
 
 implementation
 
-{ TfrmMemviewPreferences }
 
 uses MemoryBrowserFormUnit;
 
@@ -206,7 +204,7 @@ end;
 procedure TfrmMemviewPreferences.applyfont;
 var oldcolor: TColor;
 begin
-  cbColorGroupChange(cbColorGroup); //save the current colors
+  cbColorGroupChange(cbColorGroup);
 
   lblNormal.font:=fontdialog1.Font;
   lblRegister.font:=fontdialog1.Font;
@@ -247,7 +245,7 @@ begin
   lblRegHighLightChange.font:=FontDialog3.font;
 
   oldstate:=csUndefined;
-  cbColorGroupChange(cbColorGroup); //restore the colors
+  cbColorGroupChange(cbColorGroup);
 
   DoAutoSize;
 end;
@@ -286,7 +284,7 @@ begin
   cbColorGroup.itemindex:=0;
   cbColorGroupChange(cbColorGroup);
 
-  //
+
   {$ifdef windows}
   cbi.cbSize:=sizeof(cbi);
   if GetComboBoxInfo(cbColorGroup.handle, @cbi) then
@@ -395,9 +393,9 @@ begin
   l:=tlabel(sender);
   colordialog1.Title:=rsHexedit+' '+l.caption;
 
-  if button=mbLeft then //font
+  if button=mbLeft then
     colordialog1.Color:=l.font.color
-  else //background
+  else
     colordialog1.Color:=l.color;
 
   if colordialog1.execute then
@@ -479,7 +477,7 @@ end;
 
 procedure TfrmMemviewPreferences.miRestoreToDefaultsClick(Sender: TObject);
 begin
-  //restore to defaults
+
   MemoryBrowser.disassemblerview.getDefaultColors(colors);
   groupbox1.Color:=colors[oldstate].backgroundcolor;
   lblnormal.font.color:=colors[oldstate].normalcolor;
@@ -487,7 +485,7 @@ begin
   lblSymbol.font.color:=colors[oldstate].symbolcolor;
   lblHex.Font.color:=colors[oldstate].hexcolor;
 
-  fontdialog1.Font.Name:=MemoryBrowser.Font.name; //parent fontname and size
+  fontdialog1.Font.Name:=MemoryBrowser.Font.name;
   fontdialog1.font.Size:=MemoryBrowser.Font.size;
   btnFont.Caption:=fontdialog1.Font.Name+' '+inttostr(fontdialog1.Font.Size);
 
@@ -504,8 +502,6 @@ begin
   fontdialog2.font.Size:=10;
   fontdialog2.font.Name:='Courier New';
   fontdialog2.font.Style:=[];
-
-
 
 
   applyfont;
@@ -565,13 +561,13 @@ begin
   fjlSpacing:=strtoint(edtJLSpacing.Text);
   fhexSpaceBetweenLines:=strtoint(edtHexSpaceBetweenLines.text);
 
-  cbColorGroupChange(cbColorGroup); //apply changes of the current page first
+  cbColorGroupChange(cbColorGroup);
   modalresult:=mrok;
 end;
 
 procedure TfrmMemviewPreferences.cbColorGroupChange(Sender: TObject);
 begin
-  //store the current state into oldstate
+
   if oldstate<>csUndefined then
   begin
     colors[oldstate].backgroundcolor:=groupbox1.Color;
@@ -581,7 +577,7 @@ begin
     colors[oldstate].hexcolor:=lblHex.font.color;
   end;
 
-  //load the new state
+
   oldstate:=TDisassemblerViewColorsState(cbColorGroup.ItemIndex);
   if oldstate<>csUndefined then
   begin

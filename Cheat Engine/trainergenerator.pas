@@ -22,9 +22,9 @@ type
   TTrainerForm=class(TCEForm)
     public
       defaultTrainer: boolean;
-  end; //so it's uniquely identifyable
+  end;
 
-  { TfrmTrainerGenerator }
+
   TfrmTrainerGenerator = class(TForm)
     btnAddSounds: TButton;
     btnDelete: TButton;
@@ -129,7 +129,7 @@ type
     procedure spbDownClick(Sender: TObject);
     procedure spbUpClick(Sender: TObject);
   private
-    { private declarations }
+
     popupkeys: TKeycombo;
 
     playbitmap: TBitmap;
@@ -148,14 +148,14 @@ type
   public
     trainerform: TTrainerForm;
     extrapanel: TCEPanel;
-    //cheatpanel: TCEPanel;
+
     aboutbutton: TCECustomButton;
     image: TCEImage;
     closebutton: TCECustomButton;
     seperator: TCESplitter;
 
     hotkeylabel, descriptionlabel: tcelabel;
-    { public declarations }
+
 
     canceled: boolean;
   end;
@@ -170,7 +170,7 @@ implementation
 uses mainunit, frmD3DTrainerGeneratorOptionsunit, xmplayer_server,
   ProcessHandlerUnit, ProcessList, DPIHelper;
 
-{ TfrmTrainerGenerator }
+
 resourcestring
   rsDeActive = '(De)active';
   rsUnFreeze = '(Un)Freeze';
@@ -226,7 +226,7 @@ begin
 
   if hk.description='' then
   begin
-    //try to guess that it does
+
     case hk.action of
       mrhToggleActivation: li.SubItems.Add(rsDeActive+' '+mr.description);
       mrhToggleActivationAllowIncrease: li.SubItems.Add(rsUnFreeze+' '+ mr.description+' '+rsButAllowIncrease);
@@ -261,7 +261,7 @@ begin
 
   if cheatpanel<>nil then
   begin
-    //clear the old list (only the TCheat objects)
+
     i:=0;
     while i<cheatpanel.ControlCount do
     begin
@@ -284,13 +284,13 @@ begin
 
       if lastcheat=nil then
       begin
-        //top
+
         currentcheat.left:=scalex(10,96);
         currentcheat.top:=scaley(40,96);
       end
       else
       begin
-        //next one
+
         currentcheat.top:=lastcheat.Top+lastcheat.height+scaley(10,96);
         currentcheat.left:=lastcheat.left;
       end;
@@ -305,9 +305,7 @@ begin
       currentcheat.Description:=lvCheats.Items[i].SubItems[0];
 
 
-
     end;
-
 
 
   end;
@@ -353,21 +351,21 @@ var i,j: integer;
   cheatpanel: TScrollBox;
 begin
 
-  //get the processlist
+
   GetProcessList(comboProcesslist.Items, true);
 
-  //find the current process in the processlist
+
   {$IFDEF WINDOWS}
   for i:=0 to comboProcesslist.Items.Count-1 do
     if PProcessListInfo(comboProcesslist.Items.Objects[i]).processID=processid then
     begin
-      //found it
+
       comboProcesslist.ItemIndex:=i;
       break;
     end;
   {$ENDIF}
 
-  //first check if there is already a trainerform
+
   reusedWindow:=false;
   for i:=0 to mainform.LuaForms.count-1 do
   begin
@@ -391,7 +389,7 @@ begin
         descriptionlabel:=TCELabel(trainerform.FindComponent('DESCRIPTIONLABEL'));
 
         if seperator<>nil then
-          seperator.Enabled:=true; //in case the script disabled it
+          seperator.Enabled:=true;
 
 
         if cheatpanel=nil then
@@ -417,7 +415,7 @@ begin
 
   if trainerform=nil then
   begin
-    //create it
+
     trainerform:=TTrainerForm.CreateNew(nil);
     trainerform.scaled:=false;
     trainerform.AutoSize:=false;
@@ -429,7 +427,7 @@ begin
 
     mainform.luaforms.add(trainerform);
 
-    //now initialize the form to it's default
+
     trainerform.name:='CETrainer';
     trainerform.Position:=poScreenCenter;
 
@@ -460,7 +458,6 @@ begin
     cheatpanel.AnchorSideRight.side:=asrRight;
 
 
-
     aboutbutton:=TCECustomButton.create(trainerform);
     aboutbutton.autosize:=true;
     aboutbutton.name:='ABOUTBUTTON';
@@ -484,7 +481,7 @@ begin
     image.stretch:=true;
     image.parent:=extrapanel;
 
-    //these are part of the cheatpanel which has ben destroyed or just created
+
     hotkeylabel:=Tcelabel.create(trainerform);
     hotkeylabel.name:='HOTKEYLABEL';
     hotkeylabel.caption:=rsHotkey;
@@ -495,7 +492,7 @@ begin
     descriptionlabel:=Tcelabel.create(trainerform);
     descriptionlabel.name:='DESCRIPTIONLABEL';
     descriptionlabel.caption:=rsEffect;
-    descriptionlabel.left:=100; //gets adjusted automatically
+    descriptionlabel.left:=100;
     descriptionlabel.top:=hotkeylabel.top;
     descriptionlabel.parent:=cheatpanel;
 
@@ -503,8 +500,7 @@ begin
     closebutton:=TCECustomButton.create(trainerform);
     closebutton.name:='CLOSEBUTTON';
     closebutton.caption:=rsClose;
-//    closebutton.top:=cheatpanel.clientheight - closebutton.height-8;
-//    closebutton.left:=cheatpanel.clientwidth div 2 - closebutton.width div 2;
+
 
     closebutton.AnchorSideLeft.Control:=cheatpanel;
     closebutton.AnchorSideLeft.Side:=asrCenter;
@@ -523,21 +519,16 @@ begin
     cheatpanel.anchors:=[akTop, akLeft, akRight, akBottom];
 
 
-
     with TLuaCaller.create do
     begin
       luaroutine:='CloseClick';
       closebutton.onclick:=NotifyEvent;
-      trainerform.OnClose:=CloseEvent; //same routine
+      trainerform.OnClose:=CloseEvent;
     end;
 
-//    LUA_DoScript('function CloseClick(s) showMessage('''+rsOnCloseWarning+''') return caHide end');
+
     LUA_DoScript('function CloseClick(s) showMessage('''+rsOnCloseWarning+''') return caHide end');
   end;
-
-
-
-
 
 
   fillHotkeyList;
@@ -656,7 +647,7 @@ end;
 
 procedure TfrmTrainerGenerator.sbPlayStopXMClick(Sender: TObject);
 begin
-  if sbPlayStopXM.tag=0 then //not yet playing
+  if sbPlayStopXM.tag=0 then
   begin
     xmplayer.playXM(fnXM.FileName);
     sbPlayStopXM.glyph:=stopbitmap;
@@ -736,9 +727,9 @@ procedure TfrmTrainerGenerator.FormClose(Sender: TObject;
   var CloseAction: TCloseAction);
 begin
   try
-    xmplayer.stop; //can raise an not initialized exception
+    xmplayer.stop;
   except
-    //deal with it by ignoring it
+
   end;
 
   cleanProcessList(comboProcesslist.items);
@@ -779,7 +770,7 @@ begin
     begin
       CopyMemory(riff, mainform.LuaFiles[i].stream.Memory,4);
       riff[4]:=#0;
-      if riff='RIFF' then //good enough (could still be wrong, but better than random)
+      if riff='RIFF' then
         list.add(mainform.LuaFiles[i].name);
     end;
   end;
@@ -788,7 +779,7 @@ begin
 
   for i:=0 to mainform.InternalLuaFiles.Count-1 do
   begin
-    if list.IndexOf(mainform.InternalLuaFiles[i].name)=-1 then //not overriden
+    if list.IndexOf(mainform.InternalLuaFiles[i].name)=-1 then
       list.add(mainform.InternalLuaFiles[i].name);
   end;
 end;
@@ -865,9 +856,6 @@ begin
 end;
 
 
-
-
-
 procedure TfrmTrainerGenerator.Button1Click(Sender: TObject);
 var
   i: integer;
@@ -877,7 +865,6 @@ var
   maxheight: integer;
   p: TImage;
 
-//  iconlist: array of Hicon;
 
   z: Ticon;
 
@@ -921,7 +908,7 @@ end;
 
 procedure TfrmTrainerGenerator.Button2Click(Sender: TObject);
 begin
-  image:=TCEImage(trainerform.FindComponent('IMAGE'));//in case the image object got replaced
+  image:=TCEImage(trainerform.FindComponent('IMAGE'));
   if openpicturedialog1.execute then
     image.Picture.LoadFromFile(openpicturedialog1.FileName);
 end;
@@ -962,13 +949,12 @@ begin
   trainerform.SaveCurrentStateasDesign;
 
 
-  //add to the script routine an auto attach registration
   if comboprocesslist.text<>'' then
     comboProcesslist.text
   else
     raise exception.create(rsPleaseSelectTypeInaProcessname);
 
-  //erase the --TRAINERGENERATOR part of the luascript
+
   l:=mainform.frmLuaTableScript.assemblescreen.Lines;
   start:=l.IndexOf('--TRAINERGENERATORSTART--');
   stop:=l.IndexOf('--TRAINERGENERATORSTOP--');
@@ -980,7 +966,7 @@ begin
     for i:=start to stop do
       l.Delete(start);
 
-  //now write
+
   l.add('--TRAINERGENERATORSTART--');
   l.add('--'+rsAutogenwarningPart1);
   l.add('--'+rsAutoGenWarningPart2);
@@ -1006,18 +992,16 @@ begin
     begin
 
 
-
-      //create the routines for these cheats
       l.add('addresslist=getAddressList()');
 
-      //fill the memrec list
+
       for i:=0 to mainform.addresslist.count-1 do
         if mainform.addresslist.MemRecItems[i].hasHotkeys then
           l.add('memrec'+inttostr( mainform.addresslist.MemRecItems[i].id)+'=addresslist.getMemoryRecordByID('+inttostr(mainform.addresslist.MemRecItems[i].id)+')');
 
       l.add('');
 
-      //fill the hotkey list
+
       for i:=0 to lvCheats.Items.Count-1 do
       begin
         currenthk:=TMemoryRecordHotkey(lvcheats.Items[i].Data);
@@ -1028,8 +1012,6 @@ begin
         l.add(hotkeyname+'='+memrecname+'.getHotkeyByID('+inttostr(currenthk.id)+')');
       end;
       l.add('');
-
-      //now go through the actual cheatlist on the form itself and give it it's functions
 
 
       for i:=0 to cheatpanel.ControlCount-1 do
@@ -1056,11 +1038,9 @@ begin
           end;
 
 
-          //get the memrecname
           memrecname:='memrec'+inttostr(currentmr.id);
 
 
-          //get the hotkey name
           hotkeyname:=memrecname+'_hotkey'+inttostr(currenthk.id);
 
 
@@ -1069,7 +1049,7 @@ begin
             mrhToggleActivationAllowIncrease,
             mrhToggleActivationAllowDecrease:
             begin
-              //constantly enabled
+
               fname:='onPostHotkey'+inttostr(currentcheat.cheatnr);
               l.Add('function '+fname+'(Hotkey)');
               l.add('  --Executed after the "toggle*" cheat got executed');
@@ -1104,7 +1084,7 @@ begin
 
             else
             begin
-              //one time only
+
               fname:='onHotkey'+inttostr(currentcheat.cheatnr);
 
               l.Add('function '+fname+'(Hotkey)');
@@ -1134,7 +1114,7 @@ begin
         end;
       end;
     end
-    else //the user deleted the cheat panel
+    else
       showmessage(rsTipYouDontHaveToUseTheTrainerGeneratorIfYouDontWantTo);
 
     seperator:=TCESplitter(trainerform.FindComponent('SEPERATOR'));
@@ -1215,14 +1195,11 @@ begin
     l.add('');
 
 
-
-
     if cbPlayXM.checked then
     begin
       f:=TMemoryStream.Create;
       f.LoadFromFile(fnXM.FileName);
-      //check if there is already a TRAINERXM file
-      //if so, delete
+
 
       for i:=0 to mainform.LuaFiles.count-1 do
         if mainform.LuaFiles[i].name='TRAINERXM' then
@@ -1281,7 +1258,7 @@ begin
 
     if cbUseD3DHook.checked then
     begin
-      //create a label with the specified font in the trainer form
+
 
       l.add('');
       l.add('--    Direct 3D Hook Function   --');
@@ -1309,7 +1286,7 @@ begin
         l.add('D3DHook.transparency='+inttostr(frmD3DTrainerGeneratorOptions.TrackBar1.Position));
         l.add('D3DHook.textFont='+trainerform.name+'.D3DFONTLABEL.font');
 
-        //l.add('D3DHook.allowDrag='+BoolToStr(frmD3DTrainerGeneratorOptions.cbAllowDrag.checked, 'true','false'));
+
         l.add('D3DHook.showHotkeys='+BoolToStr(frmD3DTrainerGeneratorOptions.cbShowHotkeys.checked, 'true', 'false'));
         l.add('D3DHook.hasCheckbox='+BoolToStr(frmD3DTrainerGeneratorOptions.cbHasCheckbox.checked, 'true', 'false'));
         l.add('D3DHook.stretch='+BoolToStr(frmD3DTrainerGeneratorOptions.cbStretch.checked, 'true',' false'));
@@ -1355,9 +1332,7 @@ begin
 
         if frmD3DTrainerGeneratorOptions.cbHasCheckbox.checked then
         begin
-          //create a checkbox luafile resource if it doesn't exist yet
 
-          //check if there is already a CHECKBOXIMAGE_CHECKED/UNCHECKED
 
           CHECKBOXIMAGE_UNCHECKED:=-1;
           CHECKBOXIMAGE_CHECKED:=-1;
@@ -1373,17 +1348,15 @@ begin
 
           if (CHECKBOXIMAGE_UNCHECKED=-1) or (CHECKBOXIMAGE_CHECKED=-1) then
           begin
-            //if none, or only one is defined create new checkbox images
 
-            //first cleanup. At max only one gets deleted so no need to worry about the index changing
 
-            if CHECKBOXIMAGE_UNCHECKED<>-1 then //destroy the old one
+            if CHECKBOXIMAGE_UNCHECKED<>-1 then
             begin
               MainForm.LuaFiles[CHECKBOXIMAGE_UNCHECKED].Free;
               MainForm.LuaFiles.Delete(CHECKBOXIMAGE_UNCHECKED);
             end;
 
-            if CHECKBOXIMAGE_CHECKED<>-1 then //destroy the old one
+            if CHECKBOXIMAGE_CHECKED<>-1 then
             begin
               MainForm.LuaFiles[CHECKBOXIMAGE_CHECKED].Free;
               MainForm.LuaFiles.Delete(CHECKBOXIMAGE_CHECKED);
@@ -1423,7 +1396,6 @@ begin
         end;
 
 
-        //save the background image as a luafile
         f:=TMemoryStream.create;
         frmD3DTrainerGeneratorOptions.imgPreview.Picture.SaveToStream(f);
         for i:=0 to mainform.LuaFiles.count-1 do
@@ -1435,7 +1407,6 @@ begin
           end;
         mainform.LuaFiles.Add(TLuafile.create('D3DTRAINERBACKGROUND', f));
         f.free;
-
 
 
         l.add('    --create the texture for the background');
@@ -1474,7 +1445,7 @@ begin
         l.add('      end');
         l.add('');
 
-        l.add('    end');  //end of for loop
+        l.add('    end');
         l.add('');
         l.add('    D3DHook.UpdatePosition()');
         l.add('    --create a timer to update the position');
@@ -1486,7 +1457,7 @@ begin
         l.add('    if D3DHook.hasCheckbox then');
         l.add('      h.OnClick=D3DHookSpriteClick');
         l.add('    end');
-        l.add('  end'); //end of h~=nil
+        l.add('  end');
         l.add('end');
         l.add('');
         l.add('function D3DHookSpriteClick(d3dhook_sprite, x, y)');
@@ -1557,7 +1528,7 @@ begin
           l.add('  end');
           l.add('end');
           s:='';
-          //build a key list
+
           for i:=0 to length(frmD3DTrainerGeneratorOptions.d3dkeys)-1 do
           begin
             if frmD3DTrainerGeneratorOptions.d3dkeys[i]=0 then break;
@@ -1571,7 +1542,6 @@ begin
       end
       else
         l.add('--WTF?--');
-
 
 
     end;
@@ -1588,8 +1558,6 @@ var f: string;
 begin
   protect:=false;
   generateScript;
-
-//  generateScript2;
 
 
   case cbOutput.ItemIndex of
@@ -1633,7 +1601,7 @@ begin
   end;
 
 
-  savetable(f, protect);  //always protect
+  savetable(f, protect);
 
 end;
 
@@ -1669,8 +1637,6 @@ begin
   end;
 
 
-
-
 end;
 
 procedure TfrmTrainerGenerator.editHotkey(m: Tmemoryrecord; hotkey: TMemoryrecordhotkey);
@@ -1696,11 +1662,11 @@ begin
       btnCreateHotkey.Click
     else
     begin
-      //select the editable hotkey
+
       for i:=0 to hkf.ListView1.Items.Count-1 do
         if hkf.ListView1.items[i].Data=hotkey then
         begin
-          //found it
+
           hkf.ListView1.Selected:=hkf.ListView1.items[i];
           hkf.ListView1.ItemIndex:=i;
           hkf.ListView1.Items[i].Selected:=true;
@@ -1712,9 +1678,7 @@ begin
     showmodal;
   end;
 
-  //recheck the hotkey list and check which ones have been added OR deleted
 
-  //remove the entries that got deleted
   for i:=0 to oldlist.count-1 do
   begin
     found:=false;
@@ -1727,11 +1691,11 @@ begin
 
     if not found then
     begin
-      //delete from lvcheats
+
       for j:=0 to lvCheats.items.count-1 do
         if lvcheats.items[j].Data=oldlist[i] then
         begin
-          //found it
+
           lvCheats.Items.Delete(j);
           break;
         end;
@@ -1739,21 +1703,21 @@ begin
     end;
   end;
 
-  //now add the entries that are not present in the oldlist
+
   for i:=0 to m.Hotkeycount-1 do
   begin
-    if oldlist.IndexOf(m.Hotkey[i])=-1 then //not in the list
+    if oldlist.IndexOf(m.Hotkey[i])=-1 then
       AddHotkey(m.Hotkey[i]);
   end;
 
 
   oldlist.free;
 
-  //now update the hotkey and description texts
+
   for i:=0 to lvCheats.items.count-1 do
     RefreshHotkeyItem(lvCheats.items[i]);
 
-  //and update the trainerform
+
   buildcheatlist;
 end;
 
@@ -1766,7 +1730,7 @@ var l: TfrmSelectionList;
   m: TMemoryRecord;
   found: boolean;
 begin
-  // add hotkey
+
   if mainform.addresslist.Count>0 then
   begin
     s:=tstringlist.create;

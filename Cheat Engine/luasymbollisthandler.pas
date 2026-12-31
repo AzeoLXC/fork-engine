@@ -53,7 +53,7 @@ begin
   luaclass_newClass(L, sl);
   if lua_gettop(L)>=1 then
   begin
-    //get the table info
+
     if lua_istable(L,1) then
     begin
       lua_pushnil(L);
@@ -293,7 +293,7 @@ begin
   sl:=luaclass_getClassObject(L);
   esd:=nil;
 
-  if lua_gettop(L)>=4 then //modulename, searchkey, address, symbolsize, skipAddressToSymbol
+  if lua_gettop(L)>=4 then
   begin
     modulename:=lua_tostring(L, 1);
     searchkey:=lua_tostring(L, 2);
@@ -347,7 +347,7 @@ begin
 
     if si=nil then
     begin
-      //outputdebugstring('sl.AddSymbol returned nil');
+
       exit(0);
     end;
 

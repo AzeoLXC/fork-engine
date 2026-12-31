@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmBreakpointCondition }
 
   TfrmBreakpointCondition = class(TForm)
     Button1: TButton;
@@ -30,10 +29,10 @@ type
     procedure rbEasyChange(Sender: TObject);
 
   private
-    { private declarations }
+
     loadedFormPosition: boolean;
   public
-    { public declarations }
+
   end;
 
 
@@ -41,7 +40,6 @@ implementation
 
 uses CEFuncProc, math;
 
-{ TfrmBreakpointCondition }
 
 procedure TfrmBreakpointCondition.FormCreate(Sender: TObject);
 var i: integer;
@@ -86,7 +84,6 @@ begin
     pagecontrol1.ActivePageIndex:=1;
 
 end;
-
 
 
 initialization

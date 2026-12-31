@@ -1,7 +1,5 @@
 unit jniSymbolHandler;
-{
-Not an TObject implementation. This is accessible without creating an object
-}
+
 
 {$mode delphi}
 

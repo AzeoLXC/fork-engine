@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TfrmBusy }
 
   TfrmBusy = class(TForm)
     Label1: TLabel;
@@ -25,12 +24,12 @@ type
     procedure FormShow(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
     oktoclose: boolean;
     fReason: TPostScanState;
     procedure setReason(r: TPostScanState);
   public
-    { public declarations }
+
 
     WaitForThread: TThread;
 
@@ -52,7 +51,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmBusy }
 
 procedure TfrmBusy.setReason(r: TPostScanState);
 var reasonstr: string;
@@ -73,7 +71,6 @@ begin
       else
         reasonstr:='';
     end;
-
 
 
     label1.caption:=rsBusy+reasonstr;

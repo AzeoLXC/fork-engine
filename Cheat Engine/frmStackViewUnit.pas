@@ -17,7 +17,6 @@ uses
 
 type
 
-  { TfrmStackView }
 
   TfrmStackView = class(TForm)
     ColorDialog1: TColorDialog;
@@ -59,7 +58,7 @@ type
     procedure miCopyAddressClick(Sender: TObject);
     procedure PopupMenu1Popup(Sender: TObject);
   private
-    { private declarations }
+
     c: pointer;
     contexthandler: TContextInfo;
     stack: pbyte;
@@ -70,9 +69,9 @@ type
     colors: TMap;
     StackReference: ptruint;
   public
-    { public declarations }
+
     procedure SetContextPointer(c: pointer; stack: pbyte; size: integer);
-  end; 
+  end;
 
 var
   frmStackView: TfrmStackView;
@@ -148,7 +147,7 @@ var p: tpoint;
 begin
   if lvstack.Selected<>nil then
   begin
-    //get tht column that is clicked
+
     p:=lvStack.ScreenToClient(mouse.CursorPos);
 
     a:=ptruint(lvstack.selected.data);
@@ -176,7 +175,7 @@ var
   new: boolean;
 
 begin
-  //find out which data dissect windows are open
+
   s:=tstringlist.create;
 
   if frmStructures2=nil then
@@ -196,7 +195,7 @@ begin
   begin
     if f.itemindex=-1 then f.itemindex:=0;
 
-    if f.itemindex>=frmStructures2.Count then       //new window
+    if f.itemindex>=frmStructures2.Count then
     begin
       structurefrm:=tfrmstructures2.create(application);
       structurefrm.show;
@@ -204,18 +203,17 @@ begin
     else
       structurefrm:=TfrmStructures2(frmStructures2[f.itemindex]);
 
-    //add this esp (c.rsp/esp) as locked address
+
     structurefrm.addLockedAddress(contexthandler.StackPointerRegister^.getValue(c), stack,size);
 
     structurefrm.show;
 
-    if structurefrm.mainStruct=nil then //if no structure is selected define it then
+    if structurefrm.mainStruct=nil then
       structurefrm.DefineNewStructure(size);
 
   end;
 
 end;
-
 
 
 procedure TfrmStackView.miAddRefClick(Sender: TObject);
@@ -284,7 +282,7 @@ begin
     if allocs=nil then
       allocs:=tlist.create;
 
-    //copy the original bytes to the copy
+
     WriteProcessMemory(processhandle, pointer(alloc), stack, size, x);
 
     allocs.Add(alloc);
@@ -381,7 +379,6 @@ begin
   lvStack.MultiSelect:=false;
 
 
-
   for i:=lvStack.ItemIndex+1 to lvStack.Items.Count-1 do
   begin
     if (pos(s, lowercase(lvStack.Items[i].Caption))>0) or
@@ -402,7 +399,6 @@ begin
   lvStack.MultiSelect:=true;
 
 
-
   beep;
 end;
 
@@ -418,14 +414,14 @@ begin
 
     if not (r in [mryes, mrno]) then
     begin
-      canclose:=false; //something else besides yes or no was clicked
+      canclose:=false;
       exit;
     end;
 
 
     if r=mryes then
     begin
-      //free the allocated memory in the target process
+
       for i:=0 to allocs.count-1 do
         VirtualFreeEx(processhandle, allocs[i], 0, MEM_RELEASE);
     end;
@@ -480,7 +476,7 @@ begin
     end;
 
     ce_stacktrace(contexthandler.StackPointerRegister^.getValue(c), contexthandler.FramePointerRegister^.getValue(c), contexthandler.InstructionPointerRegister^.getValue(c), pbytearray(stack), size, tempstringlist, true,false,false,0,refaddress, refname);
-    //now fill the listview with this information
+
 
     lvStack.Items.Clear;
 

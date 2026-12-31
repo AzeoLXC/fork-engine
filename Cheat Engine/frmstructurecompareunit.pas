@@ -19,18 +19,17 @@ const compareversion=1;
 
 type
 
-  { TfrmStructureCompare }
+
   TPointerpath=array of dword;
   TDiffkind=(dkDontCare, dkMustBeDifferent, dkMustBeSame);
-
 
 
 type
 
   PMappedRegion=^TMappedRegion;
   TMappedRegion=record
-    baseaddress: ptruint; //if a new section overlaps, append to this
-    size: ptruint; //if a new section ovrlaps increase this
+    baseaddress: ptruint;
+    size: ptruint;
     previous: PMappedRegion;
     next: PMappedRegion;
   end;
@@ -51,7 +50,6 @@ type
   PPointerRecord=^TPointerRecord;
 
 
-
   TPointerfileReader=class
   private
     files: array of record
@@ -65,7 +63,7 @@ type
 
     bufferindex: integer;
     buffersize: integer;
-    pointerrecords: PPointerRecord;    //actually an array...
+    pointerrecords: PPointerRecord;
 
     stringbuf: pchar;
     widestringbuf: pwidechar;
@@ -82,7 +80,7 @@ type
     function getDoubleFromAddress(address: ptruint; var error: boolean): double;
     function getPointerFromAddress(address: ptruint; var error: boolean): ptruint;
 
-    procedure writeRecord(filestream: TfileStream; precord: PPointerRecord); //for sorting
+    procedure writeRecord(filestream: TfileStream; precord: PPointerRecord);
   public
     vartype: TVariableType;
     procedure clearPointerCache;
@@ -149,7 +147,6 @@ type
     procedure flushresults;
 
 
-
   public
     progressbar: TProgressBar;
     errorstring:string;
@@ -161,7 +158,6 @@ type
     property currentPosition: qword read fCurrentPosition;
     property maxPosition: qword read fMaxPosition;
   end;
-
 
 
   TStructCompareController=class;
@@ -200,8 +196,8 @@ type
     procedure writeResult(path: TPointerpath; level: integer);
     function readMemory(address: ptruint; destination: pointer; size: integer): boolean;
 
-    function getWorkItem(var wi: TStructureCompareWorkItem): boolean; //gets a workitem from the queue, waits if empty
-    procedure addNewWorkItemToQueue; //add the new workitem to the queue (handles it itself if the que is full)
+    function getWorkItem(var wi: TStructureCompareWorkItem): boolean;
+    procedure addNewWorkItemToQueue;
     procedure HandleWorkItem(wi: TStructureCompareWorkItem);
   public
     foundcount: integer;
@@ -221,9 +217,7 @@ type
 
     foundcount: integer;
 
-    //levelblock: array of Puint64Array;  //I think this is obsolete
 
-   // block64: array of Pint64Array;
     sameonly: boolean;
 
     results: TMemorystream;
@@ -347,7 +341,7 @@ type
     procedure statusupdaterTimer(Sender: TObject);
     procedure tRefresherTimer(Sender: TObject);
   private
-    { private declarations }
+
     scanner: TStructCompareController;
     rescanner: TStructCompareRescan;
     pointerfilereader: TPointerfilereader;
@@ -369,7 +363,7 @@ type
     procedure AddressEditChange(Sender: TObject);
     procedure btnCancelClick(sender: TObject);
   public
-    { public declarations }
+
 
     edtLF: TList;
     edtNLF: TList;
@@ -381,15 +375,12 @@ type
   end;
 
 
-
 var
   frmStructureCompare: TfrmStructureCompare;
 
 
-
 implementation
 
-{ TfrmStructureCompare }
 
 uses frmStructPointerRescanUnit, MemoryBrowserFormUnit, ProcessHandlerUnit,
   Parsers, addressedit, PointerscanresultReader, DPIHelper, ceregistry;
@@ -426,7 +417,6 @@ resourcestring
   rsMaxAddressesShown = 'Max addresses shown :';
   rsMaxReached = '...<max reached>...';
   rsSameAddress = 'This will result in 0 results as address %s appears multiple times';
-//----------TPointerfileReader---------
 
 
 type
@@ -510,7 +500,7 @@ begin
 
   if (buffersize=0) or (not InRangeQ(index, bufferindex, bufferindex+buffersize-1)) then
   begin
-    //find the file this index belongs to
+
     found:=false;
     for i:=0 to length(files)-1 do
       if InRangeQ(index, files[i].startindex, files[i].lastindex) then
@@ -562,7 +552,7 @@ begin
     begin
       address:=dp^;
       if address=0 then
-        exit; //unreadable
+        exit;
     end
     else
     begin
@@ -578,7 +568,7 @@ begin
       address:=a;
 
       if a=0 then
-        exit; //unreadable
+        exit;
     end;
 
 
@@ -615,7 +605,7 @@ begin
     vtString:
     begin
 
-      //string
+
       i:=16;
       if readprocessmemory(processhandle, pointer(address), stringbuf, i, x) then
       begin
@@ -628,7 +618,7 @@ begin
 
     vtUnicodeString:
     begin
-      //string
+
       i:=16;
       if readprocessmemory(processhandle, pointer(address), stringbuf, i, x) then
       begin
@@ -665,7 +655,7 @@ begin
   filestream.WriteBuffer(precord^,entrysize);
 end;
 
-procedure TPointerfileReader.sort(offsetnr: integer);  //sorts more on level than on offsetvalues
+procedure TPointerfileReader.sort(offsetnr: integer);
 var
   configfile: TFilestream=nil;
 
@@ -687,7 +677,7 @@ begin
   tempfilename:=filename+'.sorting';
   configfile:=tfilestream.create(tempfilename, fmCreate);
 
-  configfile.WriteByte($ec); //HEADER
+  configfile.WriteByte($ec);
   configfile.WriteByte(compareversion);
   configfile.WriteDWord(pointerfileLevelwidth);
   configfile.free;
@@ -848,13 +838,10 @@ begin
   closefile;
 
 
-  //cleanup the maps
   inherited destroy;
 end;
 
 
-
-//--------------TStructCompareRescan----------------
 procedure TStructCompareRescan.flushResults;
 begin
   lastwrite:=GetTickCount;
@@ -941,16 +928,15 @@ begin
         end;
         if not passed then continue;
 
-        //still here so readable
-        //compare the groups
+
         g1same:=true;
         g2same:=true;
         for i:=0 to length(g2)-1 do
         begin
-          //check if these values are in g1. If so, not valid
+
           for j:=0 to length(g1)-1 do
           begin
-            //first iteration checks if g1 is the same or not
+
             if (i=0) and (j>0) and (CompareMem(g1[0], g1[j],comparesize)=false) then
             begin
               g1same:=false;
@@ -969,7 +955,7 @@ begin
           end;
           if passed=false then break;
 
-          //also check if g2 is the same during this loop
+
           if (i>0) and (CompareMem(g2[0], g2[i],comparesize)=false) then
           begin
             g2same:=false;
@@ -985,10 +971,10 @@ begin
           passed:=false;
 
 
-        if passed then //add it
+        if passed then
           addPointer(p);
 
-        //check for forced exit
+
         if terminated then exit;
       end;
 
@@ -1004,7 +990,6 @@ begin
         freeandnil(pointerfilereader);
 
 
-      //delete all old files
       r:=tstringlist.create;
       findAllResultFilesForThisPtr(outputfilename, r);
 
@@ -1080,9 +1065,9 @@ begin
   self.sameonly:=sameonly;
   pointerfilereader.clearPointercache;
 
-  //build the configfile
+
   configfile:=TFileStream.Create(outputfilename+'.temp', fmCreate);
-  configfile.WriteByte($ec); //header (not to be confused with pointerscan)
+  configfile.WriteByte($ec);
   configfile.WriteByte(compareversion);
   configfile.WriteDWord(pointerfilereader.levelWidth);
   configfile.free;
@@ -1113,7 +1098,6 @@ begin
   inherited destroy;
 end;
 
-//--------------TStructCompareScanner------------------
 
 procedure TStructCompareScanner.flushresults;
 begin
@@ -1161,7 +1145,7 @@ begin
 
       if (not readok) or (x<>4096) then
       begin
-        //unreadable memory or buggy rpm hook
+
         FreeMemAndNil(data);
 
         exit(false)
@@ -1194,13 +1178,13 @@ begin
 end;
 
 function TStructCompareScanner.getWorkItem(var wi: TStructureCompareWorkItem): boolean;
-{pre: wi has the proper array lengths setup}
+
 var i: integer;
 begin
   result:=false;
   if owner.workqueueSemaphore.tryAcquire=false then
   begin
-    //the list is empty, wait
+
     idle:=true;
     owner.workqueueSemaphore.Acquire;
   end;
@@ -1264,7 +1248,7 @@ begin
   end;
 
   if (not addedtoqueue) and (not terminated) then
-    handleWorkItem(newwi); //do it yourself
+    handleWorkItem(newwi);
 end;
 
 procedure TStructCompareScanner.handleWorkItem(wi: TStructureCompareWorkItem);
@@ -1284,16 +1268,7 @@ var
   allreadablepointers: boolean;
   p: ptruint;
 begin
-  //do stuff
 
-  //matching rules:    (looking for is table 1, not looking for is table 2)
-  //if any value of table 2 is in table 1, then not valid
-  //if above passes then
-  //if table 1 fields are all the same and table 2 fields are all the same: match
-  //if table 1 fields are all the same and table 2 fields are not all the same: match
-  //if table 1 fields are all different and table 2 fields are all the same: match
-
-  //if no match and ALL fields represent an address then add it as a new workitem (fields where the player is null and the enemy is filled in have no further use besides checking if it's valid or not)
 
   pos:=0;
   for i:=0 to wi.currentLevel-1 do
@@ -1307,7 +1282,7 @@ begin
       a:=wi.LookingForList[i]+pos;
       if (LookingForShadowList[i].shadow<>0) and inrangeq(a, LookingForShadowList[i].address, LookingForShadowList[i].address+LookingForShadowList[i].shadowsize) then
       begin
-        //make it a relative address in the shadow copy
+
         a:=a-LookingForShadowList[i].address+LookingForShadowList[i].shadow;
         if readMemory(a, memoryblockLF[i], blocksize)=false then
         begin
@@ -1317,7 +1292,7 @@ begin
       end
       else
       if readMemory(a, memoryblockLF[i], blocksize)=false then
-        exit; //unreadable
+        exit;
     end;
 
     for i:=0 to length(memoryblockNLF)-1 do
@@ -1325,7 +1300,7 @@ begin
       a:=wi.NotLookingForList[i]+pos;
       if (NotLookingForShadowList[i].shadow<>0) and inrangeq(a, NotLookingForShadowList[i].address, NotLookingForShadowList[i].address+NotLookingForShadowList[i].shadowsize) then
       begin
-        //make it a relative address in the shadow copy
+
         a:=(a-NotLookingForShadowList[i].address)+NotLookingForShadowList[i].shadow;
         if readMemory(a, memoryblockNLF[i], blocksize)=false then
         begin
@@ -1335,10 +1310,9 @@ begin
       end
       else
       if readMemory(a, memoryblockNLF[i], blocksize)=false then
-        exit; //unreadable
+        exit;
     end;
 
-    //do the check
 
     valid:=true;
     t1same:=true;
@@ -1346,10 +1320,10 @@ begin
     potentialpointer:=true;
     for i:=0 to length(memoryblockNLF)-1 do
     begin
-      //check if these values are in memoryblockLF. If so, not valid
+
       for j:=0 to length(memoryblockLF)-1 do
       begin
-        //use the first iteration to see of LF is all the same nor not
+
         if (i=0) and (j>0) and (CompareMem(memoryblockLF[0], memoryblockLF[j],alignment)=false) then
         begin
           t1same:=false;
@@ -1362,7 +1336,7 @@ begin
 
         if CompareMem(memoryblockNLF[i], memoryblockLF[j], alignment) then
         begin
-          //a value in table2 matches table1
+
           valid:=false;
           potentialpointer:=false;
           break;
@@ -1387,7 +1361,7 @@ begin
 
     if valid then
     begin
-      //found a possible identifier to use
+
       wi.path[wi.currentLevel]:=pos;
       writeResult(wi.path,wi.currentLevel);
     end;
@@ -1453,7 +1427,7 @@ begin
     inc(pos,alignment);
   end;
 
-  //profit
+
 end;
 
 procedure TStructCompareScanner.execute;
@@ -1461,7 +1435,7 @@ var
   wi: TStructureCompareWorkItem;
   i: integer;
 begin
-  //initialize the temp and new workitem object (saves on allocs)
+
   results:=tmemorystream.create;
 
   lastwrite:=gettickcount64;
@@ -1470,7 +1444,7 @@ begin
 
   setlength(newwi.LookingForList,length(LookingForShadowList));
   setlength(newwi.NotLookingForList,length(NotLookingForShadowList));
-  setlength(newwi.path,maxlevel+1); //for the final offset
+  setlength(newwi.path,maxlevel+1);
 
   setlength(memoryblockLF,length(LookingForShadowList));
   setlength(memoryblockNLF,length(NotLookingForShadowList));
@@ -1525,7 +1499,7 @@ begin
   inherited destroy;
 end;
 
-//--------------TStructCompareController---------------
+
 procedure TStructCompareController.execute;
 var
   count: integer;
@@ -1565,7 +1539,7 @@ begin
         workers[i].Start;
       end;
 
-      //allocate space for the workitems
+
       for i:=0 to 63 do
       begin
         setlength(workqueue[i].path, maxlevel+1);
@@ -1576,7 +1550,7 @@ begin
         setlength(workqueue[i].NotLookingForList, length(NLFList));
       end;
 
-      //input the first workitem
+
       for i:=0 to length(LFList)-1 do
         workqueue[0].LookingForList[i]:=LFList[i].address;
 
@@ -1586,13 +1560,12 @@ begin
       workqueue[0].currentLevel:=0;
 
       workqueuepos:=1;
-      workqueueSemaphore.Release; //the first worker will now add new items to the queue launching other workers
+      workqueueSemaphore.Release;
 
 
-      //create the results config file (pointerscan file, not compressed config)
-      configfile.WriteByte($ec); //header (not to be confused with pointerscan)
+      configfile.WriteByte($ec);
       configfile.WriteByte(compareversion);
-      configfile.WriteDword(maxlevel+1); //number of offsets in each row (with level 0 that is 1 offset)
+      configfile.WriteDword(maxlevel+1);
       freeandnil(configfile);
 
       allidle:=false;
@@ -1628,7 +1601,7 @@ begin
 
       setlength(workers,0);
 
-      //reached the end, tell the main thread that the scan is done
+
       if configfile<>nil then
         freeandnil(configfile);
 
@@ -1679,7 +1652,7 @@ begin
     DeleteFile(r[i]);
 
   r.free;
-  inherited create(false); //let's get started...
+  inherited create(false);
 end;
 
 destructor TStructCompareController.destroy;
@@ -1691,8 +1664,6 @@ begin
   inherited destroy;
 end;
 
-
-//----------------------------
 
 function TfrmStructureCompare.getStringFromPointer(address: ptruint; offsets: TDwordArray; level, bytesize: integer; unicode: boolean; var a: ptruint): string;
 var i: integer;
@@ -1778,7 +1749,7 @@ var
       s:=pointerfilereader.getStringFromPointerRecord(p, a, shadow, shadowsize);
       a:=pointerfilereader.getAddressFromPointerRecord(p, a, shadow, shadowsize);
 
-      //check if a is in the shadow, and if so, change it back (for visual purpose)
+
       if (shadow<>0) and inrangeq(a,shadow,shadow+shadowsize-1) then
         a:=(a-shadow)+edt.address;
 
@@ -1854,14 +1825,13 @@ begin
       exit;
 
 
-    //get the mousecursor
     p:=lvResults.ScreenToClient(mouse.CursorPos);
     x:=0;
     for i:=0 to lvResults.Columns.Count-1 do
     begin
       if (p.x>x) and (p.x<x+lvResults.Column[i].Width) then
       begin
-        //found the columns
+
         j:=i-pointerfilereader.pointerfileLevelwidth;
         if j>=0 then
         begin
@@ -1994,7 +1964,6 @@ begin
   cbHexadecimal.OnChange(cbHexadecimal);
 
   reloadlistviewcolumns;
-
 
 
   lvResults.items.count:=dword(min(dword(1000000), dword(pointerfilereader.count)));
@@ -2413,7 +2382,7 @@ end;
 procedure TfrmStructureCompare.FormShow(Sender: TObject);
 var w,b,mh: integer;
 begin
-  //panel1.Constraints.MinHeight:=btnNewScan.Top+btnNewScan.Height+lblInfo.Height+4;
+
 
   if edtLF.Count=0 then
     btnAddAddressLF.click;
@@ -2423,7 +2392,7 @@ begin
 
   AdjustComboboxSize(comboType, canvas);
 
- // gbLF.Constraints.MinWidth:=GetEditBoxMargins(tedit(edtLF[0]))+canvas.TextWidth(' XXXXXXXXXXXXXXXX ');
+
   w:=GetEditBoxMargins(edtMaxLevel)+canvas.TextWidth(' XXXXXXXXXXXXXXXX ');      ;
 
 
@@ -2443,13 +2412,10 @@ begin
 end;
 
 
-
-
 procedure TfrmStructureCompare.gbNLFClick(Sender: TObject);
 begin
 
 end;
-
 
 
 procedure TfrmStructureCompare.lvResultsCustomDrawSubItem(
@@ -2545,7 +2511,7 @@ begin
       break;
     end;
 
-  if e=nil then exit; //?
+  if e=nil then exit;
   if e.readonly then exit;
 
   if Clipboard.AsText<>'' then
@@ -2619,7 +2585,6 @@ begin
 end;
 
 
-
 procedure TfrmStructureCompare.statusupdaterTimer(Sender: TObject);
 var
   scannerprogress: double;
@@ -2627,26 +2592,13 @@ var
   i: integer;
   x: integer;
 begin
-{
-  if (rescanner<>nil) and (pointerfilereader<>nil) then
-    progressbar1.position:=trunc((rescanner.currentPosition / pointerfilereader.count) * 1000);
- }
+
+
   if scanner<>nil then
   begin
     lblInfo.caption:=Format(rsScanningFoun, [inttostr(scanner.foundcount)]);
- {
-    scannerTotal:=power(scanner.structsize, scanner.maxlevel+1);
 
-    scannerprogress:=0;
-    for i:=0 to scanner.maxlevel-1 do
-    begin
-      x:=scanner.progress[i];
-      scannerprogress:=scannerprogress+x*power(scanner.structsize, (scanner.maxlevel+1)-i-1);
-    end;
 
-    progressbar1.position:=trunc((scannerprogress / scannertotal) * 1000);
-
-      }
   end
   else
   if rescanner<>nil then

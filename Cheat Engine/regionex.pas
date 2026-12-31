@@ -1,7 +1,6 @@
 unit RegionEx;
-{
-Extends the TRegion class by adding the AddPolygon method
-}
+
+
 {$mode DELPHI}
 
 interface

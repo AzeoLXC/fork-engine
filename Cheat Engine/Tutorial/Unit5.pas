@@ -31,11 +31,11 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
     health: single;
     ammo: double;
   public
-    { Public declarations }
+
   end;
 
 var

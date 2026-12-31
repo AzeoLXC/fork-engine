@@ -9,7 +9,6 @@ uses
   memscan, foundlisthelper, betterControls;
 
 
-
 procedure initializeFoundlist;
 
 implementation

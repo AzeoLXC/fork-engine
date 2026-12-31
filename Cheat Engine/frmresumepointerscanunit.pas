@@ -18,7 +18,6 @@ resourcestring
 
 type
 
-  { TfrmResumePointerscan }
 
   TfrmResumePointerscan = class(TForm)
     btnNotifySpecificIPs: TButton;
@@ -50,10 +49,10 @@ type
     procedure MenuItem1Click(Sender: TObject);
     procedure Panel1Resize(Sender: TObject);
   private
-    { private declarations }
+
     procedure updateFileList;
   public
-    { public declarations }
+
     iplist: TStringlist;
     instantrescanfiles: tstringlist;
     threadcount: integer;
@@ -63,7 +62,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmResumePointerscan }
 
 uses DPIHelper, mainunit2;
 
@@ -168,7 +166,7 @@ begin
   edtThreadcount.text:=inttostr(cpucount);
 
   iplist:=TStringList.create;
-  //load the ip list (if there is one)
+
 
   reg:=tregistry.create;
   try
@@ -213,7 +211,7 @@ var
 begin
   reg:=TRegistry.create;
   try
-    if MultilineInputQuery(rsRPSIpList,rsRPSEnterTheIpAddressesToNotifyExplicitly, iplist) then  //save the new ip list
+    if MultilineInputQuery(rsRPSIpList,rsRPSEnterTheIpAddressesToNotifyExplicitly, iplist) then
     begin
       Reg.RootKey := HKEY_CURRENT_USER;
       if Reg.OpenKey('\Software\'+strCheatEngine,true) then

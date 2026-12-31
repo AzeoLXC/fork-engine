@@ -12,7 +12,6 @@ uses
 
 type
 
-  { TfrmCodeFilter }
 
   TfrmCodeFilter = class(TForm)
     btnCancel: TButton;
@@ -74,15 +73,15 @@ type
     procedure pmResultsPopup(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
     callMapMREW: TMultiReadExclusiveWriteSynchronizer;
-    callMap: TMap; //these breakpoints do NOT get added to the breakpoint list (not efficient enough)
+    callMap: TMap;
 
 
     addressList: TList;
     addressListCS: TCriticalSection;
 
-    count: integer; //number of bp's hit since last filter
+    count: integer;
 
     worker: TThread;
     addressListBuilder: TThread;
@@ -110,10 +109,10 @@ type
     procedure AssemblyScanDestroyed(sender: TObject);
 
   public
-    { public declarations }
+
     function isInList(address: ptruint): boolean;
     function isBreakpoint(address: ptruint; var originalbyte: byte): boolean;
-    function handleBreakpoint(address: ptruint): boolean; //called by TDebugThreadHandler's. If true it knows it should just continue from here
+    function handleBreakpoint(address: ptruint): boolean;
     property hasBreakpointsSet: boolean read breakpointsSet;
   end;
 
@@ -130,7 +129,6 @@ uses CEFuncProc, DissectCodeunit, DissectCodeThread, frmDisassemblyscanunit,
   frmSelectionlistunit, commonTypeDefs, symbolhandler, MemoryBrowserFormUnit,
   CEDebugger, frmBranchMapperUnit, symbolhandlerstructs, LuaHandler;
 
-{ TfrmCodeFilter }
 
 type
   TBPInfo=record
@@ -189,7 +187,7 @@ end;
 
 procedure TaddresslistBuilder.execute;
 var
-  mi: TMapIterator;//=nil;
+  mi: TMapIterator;
   cs: TCriticalSection;
   al: TList;
   bpinfo: PBPInfo;
@@ -230,10 +228,10 @@ begin
   inherited create(false);
 end;
 
-//-------------TWorker-----------
+
 procedure TWorker.done;
 begin
-  //make the gui accessible again
+
   frmCodeFilter.done;
 end;
 
@@ -260,14 +258,14 @@ begin
       begin
         frmCodeFilter.callMap.Delete(address);
 
-        if frmCodeFilter.breakpointsSet and (not bpinfo^.hasBeenExecuted) then //restore
+        if frmCodeFilter.breakpointsSet and (not bpinfo^.hasBeenExecuted) then
           WriteProcessMemory(processhandle,pointer(address), @bpinfo^.originalByte,1,x);
 
         freemem(bpinfo);
       end
       else
       begin
-        //set the breakpoint back if still active
+
         if frmCodeFilter.breakpointsSet and bpinfo^.hasBeenExecuted then
         begin
           WriteProcessMemory(processhandle,pointer(address), @cc,1,x);
@@ -303,7 +301,7 @@ begin
     ReadProcessMemory(processhandle, pointer(address), @bpinfo^.originalByte,1,x);
     bpinfo^.hasBeenExecuted:=false;
 
-    //set the bp
+
     WriteProcessMemory(processhandle, pointer(address), @cc,1,x);
     inc(position);
 
@@ -340,7 +338,7 @@ begin
   mi.free;
   frmCodeFilter.callMapMREW.Endread;
 
-  //wait a bit till count has stopped updating
+
   sleep(50);
   oldcount:=frmCodeFilter.count;
   while oldcount<>frmCodeFilter.count do
@@ -387,7 +385,6 @@ begin
   inherited create(false);
 end;
 
-//-------------------------------
 
 procedure TfrmCodeFilter.Panel2Click(Sender: TObject);
 begin
@@ -502,7 +499,7 @@ begin
 
   btnCancel.visible:=true;
   btnCancel.enabled:=true;
-  btnStop.enabled:=false; //should be the case anyhow
+  btnStop.enabled:=false;
 end;
 
 procedure TfrmCodeFilter.disableAllBreakpoints(wait: boolean=false);
@@ -653,7 +650,6 @@ begin
       tv:=TTreeView.Create(self);
       tv.LoadFromStream(m);
 
-      //parse the treeview
 
       callorall:=TCallOrAllDialog.Create(self);
       case callorall.showmodal of
@@ -700,7 +696,7 @@ end;
 procedure TfrmCodeFilter.btnShowListClick(Sender: TObject);
 var
   mi: TMapIterator;
-  starttime: qword; //so the gathering takes at most 2 seconds
+  starttime: qword;
 begin
   if (addresslistBuilder=nil) or (Addresslistbuilder.Finished) then
   begin
@@ -784,7 +780,7 @@ begin
   modulelist:=tstringlist.create;
   GetModuleList(modulelist,true);
 
-  //adjust the moduleinfo to code section only
+
   for i:=0 to modulelist.Count-1 do
   begin
     md:=tmoduledata(modulelist.Objects[i]);
@@ -991,15 +987,15 @@ begin
           begin
             rte:=el[i];
 
-            //check if unwind info is valid
+
             if (modulemem<>nil) then
             begin
               pui:=@modulemem[rte.unwind];
               if ((pui^.version<>1) or (pui^.flags=4)) then
-              // or alternatively:
-              //if ((pui^.countOfUnwindCodes=0) and (pui^.sizeOfProlog=0) and (pui^.frameregister=0) and (pui^.frameregisteroffset=0)) then
+
+
               begin
-                continue; //invalid
+                continue;
               end;
 
             end;
@@ -1209,7 +1205,7 @@ begin
   lvResults.items.count:=0;
 end;
 
-//lua
+
 function frmCodeFilter_isInList(L: PLua_state): integer; cdecl;
 var
   f: TfrmCodeFilter;

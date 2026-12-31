@@ -2,10 +2,6 @@ unit mikmod;
 
 {$mode objfpc}{$H+}
 
-{
-MikMod sound library
-half port of the MikMod header file to pascal
-}
 
 interface
 
@@ -52,14 +48,14 @@ type
 function LoadMikMod: boolean;
 
 const
-  {These ones take effect only after MikMod_Init or MikMod_Reset}
+
   DMODE_16BITS       =$0001;
   DMODE_STEREO       =$0002;
   DMODE_SOFT_SNDFX   =$0004;
   DMODE_SOFT_MUSIC   =$0008;
   DMODE_HQMIXER      =$0010;
 
-  {These take effect immediately}
+
   DMODE_SURROUND     =$0100;
   DMODE_INTERP       =$0200;
   DMODE_REVERSE      =$0400;
@@ -67,7 +63,7 @@ const
 
   SFX_CRITICAL= 1;
 
-  //Sample format [loading and in-memory] flags:
+
   SF_16BITS       =$0001;
   SF_STEREO       =$0002;
   SF_SIGNED       =$0004;
@@ -77,7 +73,6 @@ const
 
   SF_FORMATMASK   =$003F;
 
-  // General Playback flags
 
   SF_LOOP         =$0100;
   SF_BIDI         =$0200;
@@ -86,20 +81,19 @@ const
 
   SF_PLAYBACKMASK =$0C00;
 
-  // Module-only Playback Flags
 
   SF_OWNPAN       =$1000;
   SF_UST_LOOP     =$2000;
 
   SF_EXTRAPLAYBACKMASK    =$3000;
 
-  //Panning constants
+
   PAN_LEFT        =0;
   PAN_HALFLEFT    =64;
   PAN_CENTER      =128;
   PAN_HALFRIGHT   =192;
   PAN_RIGHT       =255;
-  PAN_SURROUND    =512; // panning value for Dolby Surround
+  PAN_SURROUND    =512;
 
 
 var
@@ -122,7 +116,6 @@ var
   MikMod_RegisterAllLoaders: procedure; cdecl;
 
 
-  //mod player
   Player_Load: function(filename: pchar; maxchan: integer; curious: BOOL): PMODULE; cdecl;
   Player_LoadFP: function(fp: pointer; maxchan: integer; curious: BOOL): PMODULE; cdecl;
   Player_LoadGeneric: function(reader: PREADER; maxchan: integer; curious: BOOL): PMODULE; cdecl;
@@ -158,20 +151,13 @@ var
   Voice_Stopped: function(v: SmallInt): BOOL; cdecl;
 
 
-
-  { These variables can be changed at ANY time and results will be immediate }
   md_volume: PBYTE;
   md_musicvolume: PBYTE;
   md_sndfxvolume: PBYTE;
   md_reverb: PBYTE;
   md_pansep: PBYTE;
 
-  {
-  The variables below can be changed at any time, but changes will not be
-   implemented until MikMod_Reset is called. A call to MikMod_Reset may result
-   in a skip or pop in audio (depending on the soundcard driver and the settings
-   changed).
-   }
+
   md_device: PWORD;
   md_mixfreq: PWORD;
   md_mode: PWORD;
@@ -186,14 +172,11 @@ var
   procedure MikMod_PlayStream(s: TStream; loop: boolean=false);
 
   function MikMod_CreateSFX(filename: string): TMikModSFX;
-//  function MikMod_CreateSFX(memory: pointer): TMikModSFX; overload;
-//  function MikMod_CreateSFX(s: TStream): TMikModSFX; overload;
 
 
   procedure MikMod_Pause;
   procedure MikMod_Unpause;
   procedure MikMod_Stop;
-
 
 
 implementation
@@ -336,7 +319,7 @@ begin
         begin
           commandcs.enter;
           case command of
-            -1: ; //
+            -1: ;
 
             MIKMODCMD_PLAYFILE, MIKMODCMD_PLAYMEMORY:
             begin
@@ -361,7 +344,7 @@ begin
               if m<>nil then
               begin
                 Player_SetWrap(m, doloop);
-               // Player_SetLoop(m, false);
+
                 Player_Start(m);
               end;
             end;
@@ -390,7 +373,7 @@ begin
           commandcs.leave;
         end;
 
-       // if Player_Active() then
+
           MikMod_Update();
       end;
     finally
@@ -520,7 +503,6 @@ begin
   mikmodthread.stop;
 end;
 
-//mreader setup
 
 function mr_seek(self:PREADER; offset:longint; whence:integer):longint;cdecl;
 const
@@ -654,13 +636,6 @@ begin
       farproc(Voice_Stopped):=GetProcAddress(libmikmod, 'Voice_Stopped');
 
 
-
-
-
-
-
-
-
       md_volume:=GetProcAddress(libmikmod, 'md_volume');
       md_musicvolume:=GetProcAddress(libmikmod, 'md_musicvolume');
       md_sndfxvolume:=GetProcAddress(libmikmod, 'md_sndfxvolume');
@@ -685,8 +660,6 @@ finalization
     mikmodthread.Terminate;
     mikmodthread.free;
   end;
-
-
 
 
 end.

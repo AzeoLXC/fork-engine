@@ -1,8 +1,5 @@
 unit disassemblerComments;
 
-{
-this unit will contain the interface for the disassembler comments
-}
 
 {$mode delphi}
 
@@ -46,7 +43,7 @@ type TDisassemblerComments=class
     property count: integer read getCount;
     property comments[address: ptruint]: string read getComment write setComment; default;
     property commentHeader[address: ptruint]: string read getHeader write setHeader;
-    property interpretableAddress[address: ptruint]: string read getInterpretableAddress write setInterpretableAddress; //for saving/loading
+    property interpretableAddress[address: ptruint]: string read getInterpretableAddress write setInterpretableAddress;
 end;
 
 var
@@ -79,7 +76,7 @@ var search: TCommentData;
   prev,next: TAvgLvlTreeNode;
 begin
 
-  //check if this comment exists, and if not, add it
+
   search.address:=address;
   n:=commentstree.Find(@search);
 
@@ -115,15 +112,14 @@ var search: TCommentData;
   mi: TModuleInfo;
 begin
 
-  //check if this comment exists, and if not, add it
 
   ZeroMemory(@search, sizeof(search));
   search.address:=address;
   n:=commentstree.Find(@search);
 
-  if n=nil then //create the node
+  if n=nil then
   begin
-    if comment='' then exit; //don't add it
+    if comment='' then exit;
 
     c:=getmem(sizeof(TCommentData));
     ZeroMemory(c, sizeof(TCommentData));
@@ -161,7 +157,7 @@ begin
   end
   else
   begin
-    //update
+
     c:=n.data;
 
     if (c.header=nil) and (comment='') then
@@ -202,12 +198,12 @@ var search: TCommentData;
   mi: TModuleInfo;
 begin
 
-  //check if this comment exists, and if not, add it
+
   ZeroMemory(@search, sizeof(search));
   search.address:=address;
   n:=commentstree.Find(@search);
 
-  if n=nil then //create the node
+  if n=nil then
   begin
     if header='' then exit;
 
@@ -248,7 +244,7 @@ begin
   end
   else
   begin
-    //update
+
     c:=n.data;
 
     if (c.comment=nil) and (header='') then
@@ -303,7 +299,7 @@ begin
     if (c<>nil) and (c.address<address) then
       c:=c.next;
 
-    //now check if c fits in the region, if not, not found
+
     if InRangeX(c.address, address , address+size-1) then
     begin
       actualaddress:=c.address;
@@ -334,7 +330,7 @@ begin
     if c.header<>nil then
       StrDispose(c.header);
 
-    //unlink
+
     if c.previous<>nil then
       c.previous.next:=c.next;
 
@@ -356,8 +352,6 @@ var i: integer;
   e: boolean;
 begin
   clear;
-
-
 
 
   for i:=0 to node.ChildNodes.Count-1 do
@@ -386,7 +380,7 @@ begin
 
         address:=symhandler.getAddressFromName(addressstring, false, e);
         if e then
-          address:=i+1; //as a temp holder
+          address:=i+1;
 
         if commentstring<>'' then
           comments[address]:=commentstring;
@@ -440,7 +434,7 @@ var
 begin
   if commentstree<>nil then
   begin
-    //free the comments and the comment data objects
+
     n:=commentstree.FindLowest;
     if n<>nil then
     begin
@@ -477,7 +471,6 @@ begin
 end;
 
 
-
 constructor TDisassemblerComments.create;
 begin
   commentstree:=TAvgLvlTree.Create(Compare);
@@ -510,9 +503,8 @@ begin
     begin
       address:=symhandler.getAddressFromName(c.interpretableAddress, false, e);
 
-      if e then //couldn't get resolved
+      if e then
         address:=c.address;
-
 
 
       if c.comment<>nil then
@@ -529,7 +521,7 @@ begin
       newcomments.comments[address]:=comment;
       newcomments.commentHeader[address]:=header;
 
-      newcomments.interpretableAddress[address]:=c.interpretableAddress;  //force the interpretable address in case it failed setting
+      newcomments.interpretableAddress[address]:=c.interpretableAddress;
 
       c:=c.next;
     end;

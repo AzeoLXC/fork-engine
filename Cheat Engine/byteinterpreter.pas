@@ -6,7 +6,6 @@ unit byteinterpreter;
 interface
 
 
-
 {$ifdef jni}
 uses unixporthelper, sysutils, symbolhandler, ProcessHandlerUnit, NewKernelHandler, math,
   CustomTypeHandler, commonTypeDefs;
@@ -36,7 +35,7 @@ type
   TFindTypeOption=(biNoString, biNoDouble);
   TFindTypeOptions=set of TFindTypeOption;
 
-function isHumanReadableInteger(v: integer): boolean; //returns false if it's not an easy readable integer
+function isHumanReadableInteger(v: integer): boolean;
 
 function FindTypeOfData(address: ptrUint; buf: pbytearray; size: integer; CustomType: PCustomType=nil; FindOption: TFindTypeOptions=[]):TVariableType;
 function DataToString(buf: PByteArray; size: integer; vartype: TVariableType; clean: boolean=false): string;
@@ -62,9 +61,8 @@ end;
 {$endif}
 
 procedure ParseStringAndWriteToAddress(value: string; address: ptruint; variabletype: TVariabletype; hexadecimal: boolean=false; customtype: TCustomType=nil);
-{
-Function to wrap all the occasional writing in
-}
+
+
 var v: qword;
     s: single;
     d: double;
@@ -82,17 +80,17 @@ var v: qword;
     offsetstring: string;
     offset: integer;
 begin
-  if variabletype=vtGrouped then //parse the groupscan result string and pass each entry to this function again
+  if variabletype=vtGrouped then
   begin
-    //value="type[offset]:value type[offset]:value type[offset]:value"
-    gs:=value.Split([' ']); //gs[0]="type[offset]:value" gs[1]="type[offset]:value"
+
+    gs:=value.Split([' ']);
 
     for i:=0 to length(gs)-1 do
     begin
       j:=pos(']',gs[i]);
       if j<=0 then exit;
       if j>=length(gs[i]) then exit;
-      if gs[i][j+1]<>':' then exit; //has to have a ]:
+      if gs[i][j+1]<>':' then exit;
 
       if (length(gs[i])>=6) and (gs[i][2]='[') then
       begin
@@ -106,10 +104,10 @@ begin
           else exit;
         end;
 
-        //get the offset
+
         offsetstring:=copy(gs[i],3, j-3);
         offset:=HexStrToInt64(offsetstring);
-        value:=copy(gs[i],j+2); //everything after the :
+        value:=copy(gs[i],j+2);
 
         ParseStringAndWriteToAddress(value,address+offset,variabletype);
       end
@@ -212,7 +210,6 @@ begin
   end;
 
 
-
 end;
 
 function readAndParsePointer(address: ptruint; buf: pbytearray; variableType: TVariableType; customtype: TCustomType=nil; showashexadecimal: Boolean=false; showAsSigned: boolean=false; bytesize:integer=1): string;
@@ -306,7 +303,7 @@ begin
       s[bytesize]:=#0;
 
       {$ifdef darwin}
-      //sanitize so it's nothing strange. Sorry for asian users, but mac's shrivel up and die when they look at wrongly formatted text
+
       for i:=0 to bytesize-1 do
       begin
         if not inrange(ord(s[i]),32,127) then
@@ -326,7 +323,7 @@ begin
       copymemory(ws, buf, bytesize);
 
       {$ifdef darwin}
-      //sanitize so it's nothing strange. Sorry for asian users, but mac's shrivel up and die when they look at wrongly formatted text
+
       for i:=0 to bytesize-1 do
       begin
         if i mod 2=0 then
@@ -472,7 +469,6 @@ begin
     end;
 
 
-
     vtByteArray:
     begin
       getmem(buf2, bytesize);
@@ -510,7 +506,7 @@ end;
 
 
 function DataToString(buf: PByteArray; size: integer; vartype: TVariableType; clean: boolean=false): string;
-{note: If type is of string unicode, the last 2 bytes will get set to 0, so watch what you're calling}
+
 var tr: Widestring;
     i: integer;
     a: ptruint;
@@ -566,7 +562,7 @@ begin
 
       result:=result+symhandler.getNameFromAddress(a,true,true, false);
 
-//      result:='(pointer)'+inttohex(pqword(buf)^,16) else result:='(pointer)'+inttohex(pdword(buf)^,8);
+
     end;
 
     else
@@ -581,21 +577,14 @@ end;
 
 function isHumanReadableInteger(v: integer): boolean;
 begin
-  //check if the value is a human usable value (between 0 and 10000 or dividable by at least 100)
 
-  //Human readable if:
-  //The value is in the range of -10000 and 10000
-  //The value is dividable by 100
 
   result:=inrange(v, -10000, 10000) or ((v mod 100)=0);
 end;
 
 function FindTypeOfData(address: ptrUint; buf: pbytearray; size: integer; CustomType: PCustomType=nil; FindOption: TFindTypeOptions=[]):TVariableType;
-{
-takes the given address and memoryblock and converts it to a variable type based on some guesses
 
-if CustomType is not nil it will also evaluate using the provided custom types (if the result is an unreadable dword)
-}
+
 var x: string;
     i: integer;
     isstring: boolean;
@@ -609,7 +598,6 @@ begin
   SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow, exUnderflow, exPrecision]);
 
 
-  //check if it matches a string
   result:=vtDword;
 
   try
@@ -623,7 +611,7 @@ begin
       i:=0;
       while i<4 do
       begin
-        //check if the first 4 characters match with a standard ascii values (32 to 127)
+
         if i<size then
         begin
           if (buf[i]<32) or (buf[i]>127) then
@@ -650,22 +638,21 @@ begin
         exit;
       end;
 
-      if couldbestringcounter and (size>4) and ((buf[4]>=32) or (buf[4]<=127)) then //check if the 4th byte of the 'string' is a char or not
+      if couldbestringcounter and (size>4) and ((buf[4]>=32) or (buf[4]<=127)) then
       begin
-        //this is a string counter
+
         result:=vtByte;
         exit;
       end;
 
 
-      //check if unicode
       isstring:=true;
       i:=0;
       if size>=8 then
       begin
         while i<8 do
         begin
-          //check if the first 4 characters match with a standard ascii values (32 to 127)
+
           if (buf[i]<32) or (buf[i]>127) then
           begin
             isstring:=false;
@@ -690,21 +677,19 @@ begin
     end;
 
 
-
-
     i:=address mod 4;
-    if size in [4,8] then i:=0; //skip this test, it's a known size datablock
+    if size in [4,8] then i:=0;
 
     case i of
-      1: //1 byte
+      1:
       begin
         result:=vtByte;
         exit;
       end;
 
-      2,3: //2 byte
+      2,3:
       begin
-        if (pword(@buf[0])^<255) or ((pword(@buf[0])^ mod 10)>0) then //less than 2 byte or not dividable by 10
+        if (pword(@buf[0])^<255) or ((pword(@buf[0])^ mod 10)>0) then
           result:=vtByte
         else
           result:=vtWord;
@@ -714,7 +699,6 @@ begin
 
     if size>=processhandler.pointersize then
     begin
-      //named addresses
 
 
       if processhandler.is64bit then
@@ -729,7 +713,7 @@ begin
         val('$'+symhandler.getNameFromAddress(pdword(@buf[0])^,true,true,false, nil,nil,8,false),v,e);
       end;
 
-      if e>0 then //named
+      if e>0 then
       begin
         result:=vtPointer;
         exit;
@@ -754,9 +738,9 @@ begin
     if psingle(@buf[0])^<>0 then
     begin
       x:=floattostr(psingle(@buf[0])^);
-      if (pos('E',x)=0) then  //no exponent
+      if (pos('E',x)=0) then
       begin
-        //check if the value isn't bigger or smaller than 100000 or smaller than -100000
+
         if InRange(psingle(@buf[0])^, -100000.0, 100000.0) then
         begin
 
@@ -765,27 +749,27 @@ begin
 
           result:=vtSingle;
 
-          if (length(x)<=4) or (not floathasseperator) then exit;  //it's a full floating point value or small enough to fit in 3 digits and a seperator (1.01, 1.1 ....)
+          if (length(x)<=4) or (not floathasseperator) then exit;
         end;
       end;
     end;
 
     if (biNoDouble in FindOption)=false then
     begin
-      if (size>=8) then  //check if a double can be used
+      if (size>=8) then
       begin
         if pdouble(@buf[0])^<>0 then
         begin
           x:=floattostr(pdouble(@buf[0])^);
-          if (pos('E',x)=0) then  //no exponent
+          if (pos('E',x)=0) then
           begin
-            //check if the value isn't bigger or smaller than 100000 or smaller than -100000
+
             if (pdouble(@buf[0])^<100000) and (pdouble(@buf[0])^>-100000) then
             begin
 
               if result=vtSingle then
               begin
-                if pdouble(@buf[0])^>psingle(@buf[0])^ then exit; //float has a smaller value
+                if pdouble(@buf[0])^>psingle(@buf[0])^ then exit;
               end;
 
               result:=vtDouble;
@@ -795,7 +779,7 @@ begin
                 x:=floattostr(PSingle(@buf[0])^);
                 if (pos('E',x)=0) then
                 begin
-                  //if 4 bytes after this address is a float then override thise double to a single type
+
                   if FindTypeOfData(address+4, @buf[4], size-4)=vtSingle then
                     result:=vtSingle;
                 end;
@@ -808,7 +792,6 @@ begin
       end;
     end;
 
-    //check if it's a pointer
 
     if processhandler.is64Bit then
     begin
@@ -825,22 +808,22 @@ begin
       begin
         result:=vtPointer;
 
-       // if inrange(pdword(@buf[0])^, $3d000000, $44800000)=false then //if it's not in this range, assume it's a pointer. Otherwise, could be a float
+
         exit;
       end;
     end;
 
-    //if customtype is not nil check if the dword is humanreadable or not
+
     if (customtype<>nil) and (result=vtDword) and (isHumanReadableInteger(pdword(@buf[0])^)=false) then
     begin
-      //not human readable, see if there is a custom type that IS human readable
+
       for i:=0 to customTypes.count-1 do
       begin
         if TCustomType(customtypes[i]).scriptUsesString then continue
         else
         if TCustomType(customtypes[i]).scriptUsesFloat then
         begin
-          //float check
+
           f:=TCustomType(customtypes[i]).ConvertDataToFloat(@buf[0], address);
           x:=floattostr(f);
 
@@ -850,13 +833,13 @@ begin
             CustomType^:=customtypes[i];
 
             if (pos(DefaultFormatSettings.DecimalSeparator,x)=0) then
-              break; //found one that has no decimal seperator
+              break;
 
           end;
         end
         else
         begin
-          //dword check
+
           if isHumanReadableInteger(TCustomType(customtypes[i]).ConvertDataToInteger(@buf[0], address)) then
           begin
             result:=vtCustom;

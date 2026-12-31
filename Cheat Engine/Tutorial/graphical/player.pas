@@ -28,12 +28,12 @@ implementation
 
 function TPlayer.getWidth:single;
 begin
-  result:=0.2; //fwidth;
+  result:=0.2;
 end;
 
 function TPlayer.getHeight:single;
 begin
-  result:=0.2*1.52; //height
+  result:=0.2*1.52;
 end;
 
 function TPlayer.getTexture: integer;
@@ -57,7 +57,6 @@ begin
     glBindTexture(GL_TEXTURE_2D, ftexture);
     glActiveTexture(GL_TEXTURE0);
 
-    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_FLOAT, @pixels[0]);
 
     pp:=img.BITMAP.RawImage.Data;
 
@@ -78,7 +77,7 @@ end;
 destructor TPlayer.destroy;
 begin
   dec(instances);
-  if instances=0 then //destroy the texture
+  if instances=0 then
     glDeleteTextures(1,@ftexture);
 
   inherited destroy;

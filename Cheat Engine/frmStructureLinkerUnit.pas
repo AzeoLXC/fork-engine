@@ -17,7 +17,6 @@ type
 
   pstructinfo=^Tstructinfo;
 
-  { TfrmStructureLinker }
 
   TfrmStructureLinker = class(TForm)
     btnCancel: TButton;
@@ -35,25 +34,23 @@ type
     procedure FormShow(Sender: TObject);
     procedure Panel1Resize(Sender: TObject);
   private
-    { private declarations }
+
     struct: array of Tstructinfo;
     function FindStructWithAddress(address: ptruint): pstructinfo;
     procedure fillInStruct(s: Tstructinfo);
   public
-    { public declarations }
-  end; 
+
+  end;
 
 implementation
 
 {$R *.lfm}
 
-{ TfrmStructureLinker }
 
 uses ProcessHandlerUnit{$ifdef darwin},macport{$endif};
 
 resourcestring
   strIsNotAValidAddress = '%s is not a valid address';
-
 
 
 procedure TfrmStructureLinker.Panel1Resize(Sender: TObject);
@@ -66,7 +63,7 @@ end;
 procedure TfrmStructureLinker.FormCreate(Sender: TObject);
 var i,j: integer;
 begin
-  //fill the list with structures
+
   setlength(struct, DissectedStructs.Count);
 
   sgStructureAddress.RowCount:=DissectedStructs.Count+1;
@@ -75,12 +72,12 @@ begin
     struct[i].s:=TDissectedStruct(DissectedStructs[i]);
     sgStructureAddress.Cells[0,i+1]:=TDissectedStruct(DissectedStructs[i]).name;
 
-    //go through the frmStructure list and see if it is already defined
+
     for j:=0 to frmStructures2.count-1 do
       if TfrmStructures2(frmStructures2[j]).mainStruct=TDissectedStruct(DissectedStructs[i]) then
       begin
-        //get the first address
-        if TfrmStructures2(frmStructures2[j]).columnCount>0 then //should always be true, but check anyhow
+
+        if TfrmStructures2(frmStructures2[j]).columnCount>0 then
         begin
           sgStructureAddress.Cells[1,i+1]:=IntToHex(TfrmStructures2(frmStructures2[j]).columns[0].Address,8);
           break;
@@ -93,7 +90,7 @@ end;
 
 procedure TfrmStructureLinker.FormShow(Sender: TObject);
 begin
-  sgStructureAddress.Update; //fix graphical bug
+  sgStructureAddress.Update;
 end;
 
 procedure TfrmStructureLinker.btnLinkClick(Sender: TObject);
@@ -113,7 +110,6 @@ begin
       struct[i].address:=0;
   end;
 
-  //addressparsing passed, fill in the links
 
   for i:=0 to length(struct)-1 do
     fillInStruct(struct[i]);
@@ -158,10 +154,9 @@ begin
         begin
           if s.s.element[i].ChildStruct<>nil then
           begin
-            //already filled in
-            if s.s.element[i].ChildStruct.isInGlobalStructList then continue; //it's already a pointer to a defined struct
 
-            //'Local' struct
+            if s.s.element[i].ChildStruct.isInGlobalStructList then continue;
+
 
             if cbOverrideLocal.checked then
             begin
@@ -175,7 +170,7 @@ begin
               end;
             end;
 
-            //still here so not redefined
+
             if cbFillLocal.checked then
             begin
               temps.s:=s.s.element[i].ChildStruct;
@@ -188,7 +183,7 @@ begin
           begin
             newStruct:=FindStructWithAddress(pvalue);
 
-            if newstruct<>nil then //found a match
+            if newstruct<>nil then
             begin
               s.s.element[i].ChildStruct:=newStruct.s;
               s.s.element[i].ChildStructStart:=pvalue-newStruct.address;
@@ -197,7 +192,7 @@ begin
 
         end;
 
-      end; //else not a pointer and not interesting enough to fill in
+      end;
     end;
 
   finally

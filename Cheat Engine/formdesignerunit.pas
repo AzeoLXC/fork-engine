@@ -15,11 +15,8 @@ uses
   frmAnchorEditor, betterControls;
 
 
-
-
 type
 
-  { TFormDesigner }
 
   TFormDesigner = Class(TForm)
     LazVirtualStringTree: TToolButton;
@@ -109,7 +106,7 @@ type
     procedure CELabelClick(Sender: TObject);
     procedure NoSelectionClick(Sender: TObject);
   private
-    { private declarations }
+
 
     componentToAdd: string;
 
@@ -144,7 +141,7 @@ type
     procedure setFormName;
     procedure mousedownhack(var TheMessage: TLMessage);
   public
-    { public declarations }
+
     oid:TObjectInspectorDlg;
     procedure DesignerGetAddClass(Sender: TObject; var ioClass: string);
     procedure DesignerSelectionChange(sender: tobject);
@@ -188,7 +185,7 @@ type
     procedure designForm(f: tceform);
     procedure CheckBoxForbooleanClick(sender: tobject);
     property OnClose2: TCloseEvent read fOnClose2 write fOnClose2;
-  end; 
+  end;
 
 var
   FormDesigner: TFormDesigner;
@@ -198,7 +195,6 @@ implementation
 
 {$R *.lfm}
 
-{ TFormDesigner }
 
 uses mainunit, DPIHelper,lazdialogs{$ifdef windows}, DwmApi, UxTheme{$endif}, mainunit2;
 
@@ -270,10 +266,9 @@ begin
 
 
   ts:=TTabSheet.Create(TCEForm(GlobalDesignHook.LookupRoot));
-  //ts:=TTabSheet.Create(pc);
+
   ts.PageControl:=pc;
   ts.name:=DesignUniqueName(pc, 'TTabSheet');
-
 
 
   TCEForm(GlobalDesignHook.LookupRoot).designsurface.Messenger.DesignComponent(ts,true);
@@ -306,8 +301,6 @@ begin
     AnchorEditor:=TAnchorEditor.Create(self);
 
 
-
-    //this this is the most dpi unaware window I've seen
     with AnchorEditor do
     begin
       show;
@@ -335,10 +328,8 @@ begin
   OpenDialog1.Filter := rsFormFilesFrmFRM;
   if (GlobalDesignHook.LookupRoot<>nil) and (GlobalDesignHook.LookupRoot is TCEForm) and (OpenDialog1.Execute) then
   begin
-    //TCEForm(GlobalDesignHook.LookupRoot).Close;
-   // GlobalDesignHook.LookupRoot:=nil;
 
-   // f:=tceform.Create(application);
+
     f:=TCEForm(GlobalDesignHook.LookupRoot);
     GlobalDesignHook.LookupRoot:=nil;
 
@@ -346,7 +337,7 @@ begin
     GlobalDesignHook.LookupRoot:=f;
 
     surfaceOnChange(self);
-    //designForm(f);
+
     setFormName;
   end;
 end;
@@ -385,7 +376,7 @@ begin
 
     if i+1<p.Count then
     begin
-      //swap
+
       p.Delete(i);
       p.Insert(i+1, mi);
 
@@ -416,7 +407,7 @@ begin
     i:=p.IndexOf(mi);
     if i>0 then
     begin
-      //swap
+
       p.Delete(i);
       p.Insert(i-1, mi);
 
@@ -510,10 +501,9 @@ begin
 end;
 
 
-
 procedure TFormDesigner.TBClick(Sender: TObject);
 begin
-  //give it the name of the clicked component
+
   componentToAdd:='T'+(sender as TToolbutton).name;
 end;
 
@@ -525,7 +515,6 @@ procedure TFormDesigner.NoSelectionClick(Sender: TObject);
 begin
   componentToAdd:='';
 end;
-
 
 
 function TFormDesigner.IDESelectDirectory(const Title, InitialDir: string): string;
@@ -565,14 +554,7 @@ procedure TFormDesigner.oidOnDelete(sender: TObject);
 var ol: array of tobject;
   i: integer;
 begin
- { if (GlobalDesignHook.LookupRoot<>nil) and
-     (TCEform(GlobalDesignHook.LookupRoot).designsurface<>nil) then
-     begin
 
-
-       TCEform(GlobalDesignHook.LookupRoot).designsurface.DeleteComponents;
-
-     end;   }
 
   setlength(ol, oid.Selection.Count);
   for i:=0 to length(ol)-1 do
@@ -612,9 +594,8 @@ end;
 
 function TFormDesigner.MethodExists(const Name: String; TypeData: PTypeData; var MethodIsCompatible,MethodIsPublished,IdentIsMethod: boolean):boolean;
 begin
-  {
-  Just say it exists. If it doesn't now, it might exist later on
-  }
+
+
   MethodIsCompatible:=true;
   MethodIsPublished:=true;
   IdentIsMethod:=true;
@@ -640,8 +621,8 @@ end;
 
 procedure TFormDesigner.onRefreshPropertyValues;
 begin
-  //refresh
- // showmessage('weee');
+
+
 end;
 
 function TFormDesigner.onMethodFromLookupRoot(const Method:TMethod):boolean;
@@ -661,13 +642,6 @@ begin
   idedialogs.InitIDEFileDialog:=self.InitIDEFileDialog;
   idedialogs.StoreIDEFileDialog:=self.InitIDEFileDialog;
 
- { LazMsgDialogs.LazMessageDialog:=self.IDEMessageDialog;
-  LazMsgDialogs.LazQuestionDialog:=self.IDEQuestionDialog;
-
-  //todo: changed to  a class
-
-  }
-
 
   SurfaceList:=tlist.create;
 
@@ -676,13 +650,12 @@ begin
   GlobalDesignHook.AddHandlerGetMethodName(ogm);
   GlobalDesignHook.AddHandlerGetMethods(onGetMethods);
 
-  //new lazarus version doesn't seem to use GetMethods...
+
   GlobalDesignHook.AddHandlerGetCompatibleMethods(OnGetCompatibleMethods);
 
 
-//  GlobalDesignHook.addhandler
   GlobalDesignHook.AddHandlerModified(Modified);
- // GlobalDesignHook.AddHandlerDeletePersistent(DeletePersistent);
+
 
   GlobalDesignHook.AddHandlerShowMethod(onShowMethod);
   GlobalDesignHook.AddHandlerRenameMethod(onRenameMethod);
@@ -725,7 +698,7 @@ var
   w: integer;
   i: integer;
 begin
-  //dpihelper.AdjustToolbar(Toolbar1);
+
   if loadedfromsave=false then
   begin
     w:=0;
@@ -756,7 +729,7 @@ begin
 end;
 
 procedure TFormDesigner.ObjectInspectorSelectionChange(sender: tobject);
-//update the selection in the design surface
+
 var s: TPersistentSelectionList;
   i: integer;
   surface: TJvDesignSurface;
@@ -791,7 +764,7 @@ begin
 
         if AnchorEditor<>nil then
           GlobalDesignHook.SetSelection(oid.Selection);
-          
+
         surface.onselectionchange:=designerSelectionChange;
       end;
 
@@ -805,7 +778,7 @@ end;
 
 procedure TFormDesigner.DesignerChange(sender: TObject);
 begin
-//  showmessage('changed');
+
 end;
 
 procedure TFormDesigner.DesignerSelectionChange(sender: tobject);
@@ -820,7 +793,7 @@ var s: TJvDesignObjectArray;
 
   sl: TPersistentSelectionList;
 begin
-  //oid.
+
   if DesignerSelectionChangeCount<>0 then exit;
   DesignerSelectionChangeCount:=1;
 
@@ -832,7 +805,7 @@ begin
 
     if GlobalDesignHook.LookupRoot<>nil then
     begin
-      if GlobalDesignHook.LookupRoot<>surface.Container then //deselect the components on the other surface
+      if GlobalDesignHook.LookupRoot<>surface.Container then
       begin
         if (TCEform(GlobalDesignHook.LookupRoot).designsurface<>nil) and (TCEform(GlobalDesignHook.LookupRoot).designsurface.Selector<>nil) then
           TCEform(GlobalDesignHook.LookupRoot).designsurface.Selector.ClearSelection;
@@ -846,8 +819,6 @@ begin
     surface.OnSelectionChange:=nil;
 
 
-   // sl:=TPersistentSelectionList.Create;
-
     s:=Surface.Selected;
     if oid<>nil then
     begin
@@ -858,7 +829,7 @@ begin
         for i:=0 to length(s)-1 do
         begin
           oid.Selection.Add(TPersistent(s[i]));
-         // sl.Add(TPersistent(s[i]));
+
         end;
       end
       else
@@ -870,17 +841,11 @@ begin
     GlobalDesignHook.SetSelection(oid.Selection);
 
 
-    //laz 2 not needed anymore. gets it from designhook
- //   oid.Selection.Clear;
-    //if oid.Selection.Count=1 then
-     // oid.RefreshComponentTreeSelection;
-
     oid.RefreshPropertyValues;
 
 
     surface.OnSelectionChange:=DesignerSelectionChange;
 
-  //  sl.free;
 
     setFormName;
 
@@ -907,7 +872,7 @@ begin
   if (GlobalDesignHook.LookupRoot<>nil) and (GlobalDesignHook.LookupRoot is TCEForm) then
     TCEForm(GlobalDesignHook.LookupRoot).ResyncWithLua;
 
-  oid.OnSelectPersistentsInOI:=ObjectInspectorSelectionChange; //called after the object has been created
+  oid.OnSelectPersistentsInOI:=ObjectInspectorSelectionChange;
 end;
 
 function TFormDesigner.onCreateMethod(const Name: ShortString; ATypeInfo: PTypeInfo; APersistent: TPersistent; const APropertyPath: string): TMethod;
@@ -946,7 +911,7 @@ begin
       TLuaCaller(old.data).free;
 
   except
-    //failed to get the propertyname
+
   end;
 
   header:=tstringlist.create;
@@ -969,11 +934,11 @@ var i: integer;
 begin
   UpdateMethodListIfNeeded;
 
-  //check if this method exists
+
   i:=methodlist.IndexOf(name);
   if i<>-1 then
   begin
-    //go there
+
     mainform.frmLuaTableScript.Show;
 
     mainform.frmLuaTableScript.assemblescreen.SelStart:=integer(methodlist.Objects[i])+1;
@@ -993,7 +958,7 @@ var i: integer;
 begin
   UpdateMethodListIfNeeded;
 
-  //check if this method exists
+
   i:=methodlist.IndexOf(name);
   if i<>-1 then
   begin
@@ -1008,12 +973,7 @@ begin
   end;
 
 end;
-{
-function TFormDesigner.ogm(const Method: TMethod; CheckOwner: TObject; OrigLookupRoot: TPersistent): String;
-begin
 
-end;
-}
 
 function TFormDesigner.ogm(const Method: TMethod; CheckOwner: TObject; OrigLookupRoot: TPersistent): String;
 begin
@@ -1042,7 +1002,7 @@ begin
   begin
     lastupdate:=MainForm.frmLuaTableScript.assemblescreen.ChangeStamp;
 
-    //get the list
+
     methodlist.clear;
 
     s:=MainForm.frmLuaTableScript.assemblescreen.Text;
@@ -1055,8 +1015,8 @@ begin
       if z<>nil then
       begin
         fn:=ExtractWord(2,z,sd);
-        methodlist.AddObject(fn, tobject(z-pchar(s))); //save the name and the character this function starts at
-        inc(z,9); //next
+        methodlist.AddObject(fn, tobject(z-pchar(s)));
+        inc(z,9);
       end;
 
     until z=nil;
@@ -1066,9 +1026,8 @@ end;
 procedure TFormDesigner.OnGetMethods(TypeData: PTypeData; Proc: TGetStrProc);
 var i: integer;
 begin
-  //TypeData.ParamCount
 
-  //get the function list (look for "function","functionname", "("   )
+
   UpdateMethodListIfNeeded;
 
   for i:=0 to methodlist.count-1 do
@@ -1078,7 +1037,7 @@ end;
 
 procedure TFormDesigner.OnGetCompatibleMethods(InstProp: PInstProp; const Proc: TGetStrProc);
 begin
- // InstProp.PropInfo.
+
   OnGetMethods(nil, proc);
 end;
 
@@ -1116,17 +1075,16 @@ begin
     writer.Driver.WriteMethodName(TLuaCaller(MethodValue.data).luaroutine);
     writer.Driver.EndProperty;
   end;
-  //Writer.DefineProperty('bla', nil, TWriterProc, true);
+
    handled:=true;
 end;
 
 procedure tformdesigner.ofm(Reader: TReader; const MethodName: string; var Address: Pointer; var Error: Boolean);
 begin
- // showmessage('OnFindMethod:'+MethodName);
+
   address:=nil;
   error:=false;
 end;
-
 
 
 procedure TFormDesigner.mousedownhack(var TheMessage: TLMessage);
@@ -1158,16 +1116,12 @@ begin
   AnchorEditor.show;
 end;
 
-//{$define OLDLAZARUS11}
+
 procedure TFormDesigner.CheckBoxForbooleanClick(sender: tobject);
 var reg: tregistry;
 begin
 
-  {
-  If you're wondering why this code is giving an error, then update to
-  lazarus 1.6 or remove the comments from the above $define line (or add
-  OLDLAZARUS11 to your defines)
-  }
+
   {$ifndef OLDLAZARUS11}
 
   oid.GridControl[oipgpProperties].CheckboxForBoolean:=tmenuitem(sender).Checked;
@@ -1235,15 +1189,13 @@ begin
 
   setFormName;
 
-//  f.designsurface.OnChange
 
-  if oid=nil then //no oid yet
+  if oid=nil then
   begin
     oid:=TObjectInspectorDlg.Create(self);
     {$ifdef windows}
     if ShouldAppsUseDarkMode then
     begin
-      //force it into darkmode
 
 
       with oid do
@@ -1260,8 +1212,6 @@ begin
           ldark:=1;
           DwmSetWindowAttribute(handle, 19, @Ldark, sizeof(Ldark));
         end;
-
-
 
 
         DarkenComponents(oid);
@@ -1294,12 +1244,11 @@ begin
     {$endif}
 
     oid.AutoSize:=false;
-    oid.PropertyEditorHook:=GlobalDesignHook; //needs to be created
+    oid.PropertyEditorHook:=GlobalDesignHook;
     oid.ShowFavorites:=false;
-    oid.ComponentTree.PopupMenu:=popupmenu1; //nil;
+    oid.ComponentTree.PopupMenu:=popupmenu1;
 
     oid.EnableHookGetSelection:=true;
-
 
 
     {$ifndef OLDLAZARUS11}
@@ -1318,7 +1267,7 @@ begin
     end;
 
     if ShouldAppsUseDarkMode then
-      oid.PropertyGrid.CheckboxForBoolean:=false; //checkboxes are rendered themed and I have no control over these
+      oid.PropertyGrid.CheckboxForBoolean:=false;
 
     miChangeCheckboxSetting:=tmenuitem.create(oid.MainPopupMenu);
     miChangeCheckboxSetting.caption:=rsShowCheckboxesForBoolean;
@@ -1332,15 +1281,13 @@ begin
     ComponentTreeWindowProc:=oid.ComponentTree.WindowProc;
 
 
-    //oid.ComponentTree.WindowProc:=mousedownhack;
-
     oid.OnSelectPersistentsInOI:=ObjectInspectorSelectionChange;
 
     dpmi:=tmenuitem(oid.FindComponent('DeletePopupmenuItem'));
     if dpmi<>nil then
       dpmi.OnClick:=oidOnDelete;
     oid.ComponentTree.OnKeyDown:=oidComponentTreeKeyDown;
-    //oid.ComponentTree.PropertyEditorHook;
+
 
     oid.Selection.Add(f);
 
@@ -1372,21 +1319,15 @@ begin
         oid.EventGrid.SplitterX:=x[0];
       end;
     end;
-    {
-    oipgpProperties,
-    oipgpEvents,
-    oipgpFavorite,
-    oipgpRestricted
-    }
 
 
-    oid.DefaultItemHeight:=max(oid.DefaultItemHeight, oid.Canvas.TextHeight('QFDZj')+2); //make sure the itemheight fits the current dpi
+    oid.DefaultItemHeight:=max(oid.DefaultItemHeight, oid.Canvas.TextHeight('QFDZj')+2);
     oid.OnDestroy:=OIDDestroy;
 
 
     if not loadedfromsave then
     begin
-      //first time show or the user isn't saving form positions
+
       LCLIntf.GetWindowRect(oid.handle, r);
       left:=r.Right+5;
       top:=0;
@@ -1400,11 +1341,9 @@ begin
   oid.Refresh;
 
 
-
   f.active:=true;
   f.designsurface.PopupMenu:=controlPopup;
   f.show;
-
 
 
   TCEForm(GlobalDesignHook.LookupRoot).designsurface.Change;
@@ -1424,7 +1363,6 @@ begin
   oid.UpdateComponentValues;
 
 end;
-
 
 
 initialization

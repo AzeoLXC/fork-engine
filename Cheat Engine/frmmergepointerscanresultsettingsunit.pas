@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmMergePointerscanResultSettings }
 
   TfrmMergePointerscanResultSettings = class(TForm)
     Button1: TButton;
@@ -23,9 +22,9 @@ type
     procedure FormCreate(Sender: TObject);
     procedure rgGroupMethodSelectionChanged(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
   end;
 
 var
@@ -40,7 +39,6 @@ resourcestring
   rsMovesTheSourcePtrFilesToTheWorkingFolder = 'Moves the source .ptr.# files to the working folder of the main PTR'#13#10'Note: This destroys the source';
   rsLinksDirectlyToThePathsOfTheSourcePtrFiles = 'Links directly to the paths of the source .ptr.# files.'#13#10'Note: The result will be unusable by other systems that do not have the same path layout, until you generate new results';
 
-{ TfrmMergePointerscanResultSettings }
 
 const GroupDescription: array [-1..2] of string=('WTF',rsCopiesTheSourcePtrFilesToTheWorkingFolder,rsMovesTheSourcePtrFilesToTheWorkingFolder, rsLinksDirectlyToThePathsOfTheSourcePtrFiles);
 

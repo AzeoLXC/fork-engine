@@ -19,7 +19,7 @@ type
     function getHeight:single; override;
     function getTexture: integer; override;
   public
-    speed: single; //distance / ms
+    speed: single;
     damage: integer;
     function checkCollision(other: TGameObject): boolean; override;
 
@@ -50,19 +50,18 @@ begin
   x:=x+distance*sin(degtorad(rotation));
   y:=y+distance*-cos(degtorad(rotation));
 
-  //todo, check for collision here instead
 
 end;
 
 function TBullet.getWidth:single;
 begin
-  result:=0.05; //fwidth;
+  result:=0.05;
   if megabomb then result:=result*3;
 end;
 
 function TBullet.getHeight:single;
 begin
-  result:=0.05*1.6; //height
+  result:=0.05*1.6;
   if megabomb then result:=result*3;
 end;
 
@@ -90,7 +89,6 @@ begin
     glBindTexture(GL_TEXTURE_2D, ftexture2);
     glActiveTexture(GL_TEXTURE0);
 
-    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_FLOAT, @pixels[0]);
 
     pp:=img.BITMAP.RawImage.Data;
 
@@ -111,7 +109,7 @@ end;
 destructor TBullet.destroy;
 begin
   dec(instances2);
-  if instances2=0 then //destroy the texture
+  if instances2=0 then
     glDeleteTextures(1,@ftexture2);
 
   inherited destroy;

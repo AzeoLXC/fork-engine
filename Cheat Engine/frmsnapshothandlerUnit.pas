@@ -21,9 +21,7 @@ resourcestring
 
 type
 
-  { TfrmSnapshotHandler }
 
-  //let's experiment with generics this time
   TSnapshot=class(tobject)
   private
   public
@@ -43,7 +41,7 @@ type
     functionnamesize: integer;
     functionname: pchar;
 
-    //graphical:
+
     selected: boolean;
 
     xpos: integer;
@@ -83,10 +81,10 @@ type
     procedure Panel1Click(Sender: TObject);
     procedure ScrollBar1Change(Sender: TObject);
   private
-    { private declarations }
+
     snapshots: TSnapshotList;
   public
-    { public declarations }
+
     procedure loadsnapshots(list: TStrings);
     procedure clearlist;
   end;
@@ -220,8 +218,6 @@ begin
         s.functionname:=nil;
 
 
-
-
     finally
       f.free;
     end;
@@ -269,7 +265,7 @@ begin
     begin
       if TSnapshot(snapshots[i]).functionname<>nil then
       begin
-        if functionnames.IndexOf(TSnapshot(snapshots[i]).functionname)=-1 then //for some reason dupIgnore isn't used
+        if functionnames.IndexOf(TSnapshot(snapshots[i]).functionname)=-1 then
           functionnames.Add(TSnapshot(snapshots[i]).functionname);
       end;
 
@@ -349,7 +345,7 @@ begin
 
     inc(xpos, currentw+1);
     if xpos>paintbox1.Width then
-      exit; //done
+      exit;
 
   end;
 end;
@@ -394,7 +390,6 @@ begin
   begin
 
 
-    //find out which data dissect windows are open
     s:=tstringlist.create;
 
     if frmStructures2=nil then
@@ -414,7 +409,7 @@ begin
     begin
       if f.itemindex=-1 then f.itemindex:=0;
 
-      if f.itemindex>=frmStructures2.Count then       //new window
+      if f.itemindex>=frmStructures2.Count then
       begin
         structurefrm:=tfrmstructures2.create(application);
         structurefrm.show;
@@ -422,7 +417,7 @@ begin
       else
         structurefrm:=TfrmStructures2(frmStructures2[f.itemindex]);
 
-      //add this as a locked address
+
       size:=0;
 
       for i:=0 to snapshots.count-1 do
@@ -444,14 +439,13 @@ begin
 
       structurefrm.show;
 
-      if structurefrm.mainStruct=nil then //if no structure is selected define it then
+      if structurefrm.mainStruct=nil then
         structurefrm.DefineNewStructure(size);
 
     end;
 
   end;
 end;
-
 
 
 procedure TfrmSnapshotHandler.miConfigClick(Sender: TObject);
@@ -484,11 +478,6 @@ begin
   {$ENDIF}
 end;
 
-{
-procedure TfrmSnapshotHandler.initialize(path: string; count: integer);
-begin
 
-end;
-}
 end.
 

@@ -31,8 +31,6 @@ procedure lock(var l: TSimpleLock);
 procedure unlock(var l: TSimpleLock);
 
 
-//function GetTime:dword; stdcall;
-//function NewQueryPerformanceCounter(var output: int64):BOOl; stdcall;
 var CETick: dword;
     CETick64: int64;
 
@@ -45,12 +43,9 @@ var CETick: dword;
     speedhackenabled: boolean;
 
 
-   { timeGetTimeInfo:TAPiInfo;
-    getTickcountInfo: TAPIInfo;
-    QueryPerformanceCounterInfo: TAPIInfo;  }
     winmmlib,kernel32lib: thandle;
 
-    //5.5:
+
     confighaschanged: integer;
     speedmultiplier: single;
     realgettime: pointer;
@@ -66,7 +61,6 @@ var CETick: dword;
     initialtime_tc64: QWord;
 
 
-
     GTCLock: TSimpleLock;
     QPCLock: TSimpleLock;
 
@@ -80,7 +74,7 @@ begin
   l.cs.enter;
   {$else}
   tid:=GetCurrentThreadId;
-  if l.owner<>tid then //check if it's already locked
+  if l.owner<>tid then
   begin
     while InterLockedExchange(l.count, 1)<>0 do sleep(0);
     l.owner:=tid;
@@ -97,7 +91,7 @@ begin
   {$ifdef USECS}
   l.cs.leave;
   {$else}
-  if l.count=1 then      //disable optimization when compiling if you wish to use this code
+  if l.count=1 then
     l.owner:=0;
 
   InterLockedDecrement(l.count);
@@ -108,12 +102,12 @@ end;
 function speedhackversion_GetTickCount: DWORD; stdcall;
 var currentTime: dword;
 begin
-  //also used for timeGetTime
+
 
   lock(GTCLock);
 
   currentTime:=TGetTickCount(realgettickcount);
-  //time past since activation, mulitplied by speed multiplier
+
   result:=trunc((currentTime-initialtime)*speedmultiplier)+initialoffset;
 
   unlock(GTCLock);
@@ -122,12 +116,12 @@ end;
 function speedhackversion_GetTickCount64: QWORD; stdcall;
 var currentTime: qword;
 begin
-  //also used for timeGetTime
+
 
   lock(GTCLock);
 
   currentTime:=TGetTickCount64(realgettickcount64);
-  //time past since activation, mulitplied by speed multiplier
+
   result:=trunc((currentTime-initialtime_tc64)*speedmultiplier)+initialoffset_tc64;
 
   unlock(GTCLock);
@@ -142,68 +136,54 @@ begin
   newx:=0;
   currentTime64:=0;
 
-//also used for timeGetTime
+
   result:=TQueryPerformanceCounter(realQueryPerformanceCounter)(currentTime64);
 
-  //time past since activation, multiplied by speed multiplier
+
   newx:=trunc((currentTime64-initialtime64)*speedmultiplier)+initialoffset64;
 
   unlock(QPCLock);
 
-  x:=newx; //access violation possible here
+  x:=newx;
 end;
 
 procedure InitializeSpeedhack(speed: single); stdcall;
-{
-Called by createremotethread
-}
+
+
 begin
   lock(QPCLock);
   lock(GTCLock);
 
- // outputdebugstring(pchar(format('locked: tid=%d, lockQPC=%d (%d), lockGTC=%d (%d)',[GetThreadID, QPCLock.owner, QPCLock.count, GTCLock.owner, GTCLock.count])));
 
-  //sleep(5000);
-
-  initialoffset:=gettickcount; //get the time the process currently sees (could be fake)
-  initialtime:=TGetTickCount(realgettickcount);   //get the real time
-
- // OutputDebugString('c1');
+  initialoffset:=gettickcount;
+  initialtime:=TGetTickCount(realgettickcount);
 
 
   QueryPerformanceCounter(initialoffset64);
   TQueryPerformanceCounter(realQueryPerformanceCounter)(initialtime64);
 
 
-  if realGetTickCount64<>nil then   //xp doesn't have this
+  if realGetTickCount64<>nil then
   begin
     initialoffset_tc64:=GetTickCount64;
     initialtime_tc64:=TGetTickCount64(realGetTickCount64);
   end;
 
 
- // OutputDebugString('c2');
   speedmultiplier:=speed;
 
- // OutputDebugString('d');
-  // sleep(100);
-
-   //OutputDebugString('Going to unlock');
-  // outputdebugstring(pchar(format('before unlock: tid=%d, lockQPC=%d (%d), lockGTC=%d (%d)',[GetThreadID, QPCLock.owner, QPCLock.count, GTCLock.owner, GTCLock.count])));
 
   unlock(GTCLock);
   unlock(QPCLock);
 
-//  outputdebugstring(pchar(format('unlocked: tid=%d, lockQPC=%d (%d), lockGTC=%d (%d)',[GetThreadID, QPCLock.owner, QPCLock.count, GTCLock.owner, GTCLock.count])));
 
- // OutputDebugString('f');
 end;
 
 
 procedure InitDLL;
 begin
   speedmultiplier:=1;
-  confighaschanged:=0; //not changed, speed is 1
+  confighaschanged:=0;
   initialoffset:=gettickcount;
   initialtime:=initialoffset;
   QueryPerformanceCounter(initialoffset64);

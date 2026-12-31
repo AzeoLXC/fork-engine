@@ -37,8 +37,6 @@ type
   PParsedValueInformation=^TParsedValueInformation;
 
 
-
-
 procedure restoreOriginalState(canvas: TCanvas; originalState: TTextState);
 begin
   canvas.font.Assign(originalState.font);
@@ -73,7 +71,7 @@ begin
     5: result:=RGBToColor(128,0,128);
     6: result:=RGBToColor(0,128,128);
     7: result:=RGBToColor(192,192,192);
-    //bright
+
     8: result:=RGBToColor(128,128,128);
     9: result:=RGBToColor(255,0,0);
     10: result:=RGBToColor(0,255,0);
@@ -118,25 +116,13 @@ begin
             case r of
               0: r:=$5f;
               $5f..$d7: r:=r+40;
-              $ff: r:=0; //and break
+              $ff: r:=0;
             end;
           end;
         end;
       end;
     end
 
-    {
-    if i<=52 then r:=0 else r:=$5f+((i-52) div 36)*$28;
-
-    b:=(i-16) mod 6;
-    if b>0 then b:=$5f+(b-1)*$28;
-
-    g:=(i-16) mod 36;
-    g:=g div 6;
-
-    if g>0 then g:=$5f+(g-1)*$28;
-
-    }
 
   end;
 
@@ -166,7 +152,7 @@ begin
       operation:=0;
 
     case operation of
-      0: //reset
+      0:
       begin
         canvas.Brush.color:=originalstate.bgcolor;
         canvas.font.Assign(originalstate.font);
@@ -176,41 +162,41 @@ begin
       2: canvas.font.Style:=canvas.font.style-[fsBold];
       3: canvas.font.style:=canvas.font.style+[fsItalic];
       4: canvas.font.style:=canvas.font.style+[fsUnderline];
-      5,6: ; //no blinking
-      7,27: //reverse
+      5,6: ;
+      7,27:
       begin
         t:=canvas.brush.color;
         canvas.brush.color:=canvas.font.color;
         canvas.font.color:=t;
       end;
 
-      8: canvas.font.color:=canvas.brush.color; //conceil
+      8: canvas.font.color:=canvas.brush.color;
       9: canvas.font.style:=canvas.font.style+[fsStrikeOut];
       10: canvas.font.Name:=originalstate.Font.Name;
       11..19: canvas.font.name:=altfonts[operation-11];
-      20: ; //fraktur
+      20: ;
       21,22: canvas.font.style:=canvas.font.style-[fsBold];
       23: canvas.font.style:=canvas.font.style-[fsItalic];
       24: canvas.font.style:=canvas.font.style-[fsUnderline];
-      25: ; //still no blinking
+      25: ;
       28: canvas.font.color:=originalstate.font.color;
       29: canvas.font.style:=canvas.font.style-[fsStrikeOut];
       30..37:
       begin
-        //Set foreground color
+
         canvas.font.color:=getAnsiColor(operation-30);
       end;
 
       38:
       begin
-        //set Foreground Color Ex
-        //canvas.font.color:=get
+
+
         inc(i);
 
         if (parsedvaluecount>i) and ParsedValueList[i].defined then
         begin
           case ParsedValueList[i].value of
-            5:  //8 bit
+            5:
             begin
               inc(i);
               if (parsedvaluecount>i) and parsedValueList[i].defined then
@@ -223,7 +209,7 @@ begin
               end;
             end;
 
-            2: //24 bit
+            2:
             begin
               inc(i);
               if (ParsedValueCount>i) and parsedValueList[i].defined then r:=ParsedValueList[i].Value else r:=0;
@@ -245,18 +231,18 @@ begin
 
       40..47:
       begin
-        //set background color
+
         canvas.brush.color:=getAnsiColor(operation-40);
       end;
 
       48:
       begin
-        //set background color ex
+
         inc(i);
         if (parsedvaluecount>=2) and ParsedValueList[1].defined then
         begin
           case ParsedValueList[1].value of
-            5:  //8 bit
+            5:
             begin
               inc(i);
               if (parsedvaluecount>i) and parsedValueList[i].defined then
@@ -269,7 +255,7 @@ begin
               end;
             end;
 
-            2: //24 bit
+            2:
             begin
               inc(i);
               if (ParsedValueCount>i) and parsedValueList[i].defined then r:=ParsedValueList[i].Value else r:=0;
@@ -326,7 +312,7 @@ begin
   while index<length(formattedtext) do
   begin
     case formattedtext[index] of
-      '0'..'9': //ESC[n
+      '0'..'9':
       begin
         setlength(valuelist, length(valuelist)+1);
 
@@ -403,7 +389,7 @@ begin
           _y:=rect.top+LineHeight*valuelist[1].value;
       end;
 
-      'm': //the actual use for this
+      'm':
       begin
         inc(index);
         handleSGR(canvas,originalState, @valuelist[0],length(valuelist));
@@ -414,7 +400,7 @@ begin
       begin
         inc(index);
 
-        if index<>lastvalue+1 then //missing a value
+        if index<>lastvalue+1 then
         begin
           setlength(valuelist,length(valuelist)+1);
           valuelist[length(valuelist)-1].defined:=false;
@@ -424,7 +410,7 @@ begin
       else
       begin
         inc(index);
-        exit; //undefined
+        exit;
       end;
     end;
   end;
@@ -568,7 +554,7 @@ var
 
   procedure renderChar;
   begin
-    //renderable character
+
     charlength:=UTF8CharacterLength(pchar(@formattedtext[i]));
     if charlength>1 then
     begin
@@ -604,7 +590,6 @@ var
       canvas.TextRect(rect,_x,_y,formattedtext[i]);
 
 
-
     inc(_x,w);
     maxx:=max(maxx, _x);
     inc(i,charlength);
@@ -629,12 +614,12 @@ begin
     case formattedtext[i] of
       '[':
       begin
-        //could be a secondary style thingy, check
+
         if handleStyleSequence(canvas,formattedtext, i)=false then
           renderchar;
       end;
 
-      #27:   //escape character
+      #27:
       begin
         inc(i);
         handleEscapeSequence(canvas, rect, formattedtext, original, i,_x,_y);
@@ -643,7 +628,7 @@ begin
         maxy:=max(maxy, _y);
       end;
 
-      #13: //return
+      #13:
       begin
         _x:=x;
         inc(_y, lineheight);
@@ -651,7 +636,7 @@ begin
         inc(i);
       end;
 
-      #10: inc(i); //ignore (linefeed)
+      #10: inc(i);
       else
         renderChar;
 
@@ -666,7 +651,6 @@ begin
   result.right:=maxx;
   result.bottom:=maxy+lineheight;
 end;
-
 
 
 end.

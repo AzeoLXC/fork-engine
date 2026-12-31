@@ -72,7 +72,7 @@ var
   c: tcontrol;
 begin
   c:=luaclass_getClassObject(L);
-  if lua_gettop(L)=1 then //6.3+, class only so no need for >= and negative indexes
+  if lua_gettop(L)=1 then
     c.left:=lua_tointeger(L, 1);
 
   result:=0;
@@ -412,7 +412,7 @@ var
 
   lc: TLuaCaller;
 
-//  clickroutine: integer;
+
 begin
   result:=0;
   c:=luaclass_getClassObject(L);
@@ -552,15 +552,6 @@ begin
 
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'refresh', control_refresh);
 
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Caption', control_getCaption, control_setCaption);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Top', control_getTop, control_setTop);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Left', control_getLeft, control_setLeft);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Width', control_getWidth, control_setWidth);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Height', control_getHeight, control_setHeight);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Align', control_getAlign, control_setAlign);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Enabled', control_getEnabled, control_setEnabled);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Visible', control_getVisible, control_setVisible);
-  //luaclass_addPropertyToTable(L, metatable, userdata, 'Color', control_getColor, control_setColor);
 
   luaclass_addPropertyToTable(L, metatable, userdata, 'RGBColor', control_getRGBColor, control_setColor);
 

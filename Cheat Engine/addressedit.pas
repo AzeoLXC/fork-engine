@@ -56,7 +56,7 @@ end;
 
 procedure TAddressEdit.change;
 begin
-  //get the string in the editbox and parse it. On error, indicate with red text
+
   getAddress;
 
   inherited change;

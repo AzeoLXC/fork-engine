@@ -17,26 +17,19 @@ uses StrUtils, ProcessHandlerUnit;
 procedure seperatestacktraceline(s: string; var address: string; var bytes: string; var details: string);
 var i,j: integer;
 begin
-  //has 2 ' - ' occurances
+
   i:=pos(' - ',s);
   address:=copy(s,1,i-1);
 
   j:=posex(' - ',s,i+3);
   bytes:=copy(s,i+3,j-(i+3));
 
-  details:=copy(s,j+3,length(s)); //leftover
+  details:=copy(s,j+3,length(s));
 end;
 
 procedure ce_stacktrace(esp: ptrUint; ebp: ptrUint; eip: ptrUint; stack: Pbytearray; sizeinbytes: integer; trace: tstrings; force4byteblocks: boolean=true; showmodulesonly: boolean=false; nosystemmodules:boolean=false; maxdepth:integer=0; referenceaddress: ptruint=0; referencename:string='');
-{
-ce_stacktrace will walk the provided stack trying to figure out functionnames ,passed strings and optional other data
-esp must be aligned on a 4 byte boundary the first entry alignment but other entries will try to be forced to 4 byte alignment unless otherwise needed (double, string,...)
 
-if eip is in a known function location this can help with the parameter naming (for the location of ebp)
-esp is the first 4 byte of stack
 
-nosystemmodules is only in effect when show moduleso only is enabled
-}
 var
   alignedstack: pbytearray;
   alignedstack32: PDwordArray absolute alignedstack;
@@ -70,7 +63,7 @@ begin
     i := esp mod processhandler.pointersize;
     if i > 0 then
     begin
-      //unalligned
+
       alignedstack := stack + (processhandler.pointersize - i);
       Dec(sizeinbytes, processhandler.pointersize - i);
       Inc(esp, i);
@@ -79,7 +72,7 @@ begin
       alignedstack := stack;
 
     Dec(sizeinbytes, sizeinbytes mod processhandler.pointersize);
-    //so it's a full boundary
+
 
     Entries := sizeinbytes div processhandler.pointersize;
 
@@ -116,11 +109,8 @@ begin
       end;
 
 
-
-
       v := vtdword;
 
-      //figure out what alignedstack[i] is.
 
       if showmodulesonly then
       begin
@@ -131,7 +121,7 @@ begin
         begin
           Inc(i);
           Inc(esp, (i - oldi) * processhandler.pointersize);
-          continue; //skip
+          continue;
         end;
       end
       else
@@ -140,7 +130,7 @@ begin
 
       if v in [vtbyte..vtQword] then
       begin
-        //override into pointersize type
+
         if processhandler.is64bit then
           v := vtQword
         else
@@ -148,7 +138,7 @@ begin
       end;
 
       secondary := DataToString(@currentStackValue, processhandler.pointersize, v);
-      //optional: find the lengts of a string and increase i with the number of stack elements used in the string
+
       Inc(i);
 
 

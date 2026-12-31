@@ -17,7 +17,6 @@ resourcestring
 
 type
 
-  { TfrmSaveSnapshots }
 
   TfrmSaveSnapshots = class(TForm)
     btnSave: TButton;
@@ -48,7 +47,7 @@ type
     procedure Panel2Resize(Sender: TObject);
     procedure ScrollBar1Change(Sender: TObject);
   private
-    { private declarations }
+
     snapshots: array of record
       filename: string;
       pic: TBitmap;
@@ -62,7 +61,7 @@ type
     procedure combinedselect(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: integer);
     procedure loadSnapshot(index: integer);
   public
-    { public declarations }
+
     procedure initialize(path: string; max: integer);
     property saved: TStringlist read fsaved;
   end;
@@ -74,7 +73,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmSaveSnapshots }
 
 procedure TfrmSaveSnapshots.loadSnapshot(index: integer);
 var
@@ -96,10 +94,9 @@ begin
   try
 
 
-
-    if loaded>64 then //time to cleanup
+    if loaded>64 then
     begin
-      for i:=index-16 downto 0 do  //allow a few in front
+      for i:=index-16 downto 0 do
         if snapshots[i].pic<>nil then
         begin
           freeandnil(snapshots[i].pic);
@@ -119,18 +116,18 @@ begin
     begin
       s:=tfilestream.Create(snapshots[index].filename, fmOpenRead);
       try
-        s.position:=4; //to the format type
+        s.position:=4;
         s.readbuffer(format, sizeof(format));
         s.ReadBuffer(picturesize, sizeof(picturesize));
 
         if format=0 then
         begin
-          //bmp
+
           snapshots[index].pic:=tbitmap.Create;
           snapshots[index].pic.LoadFromStream(s, picturesize);
         end
         else
-        if format=3 then //png
+        if format=3 then
         begin
 
           fpi:=TFPMemoryImage.Create(0,0);
@@ -158,12 +155,8 @@ begin
     end;
 
   except
-    //this is called from onpaint. Exceptions in onpaint crash apps
-{    on e: exception do
-    begin
-      error:=e.Message;
-      ShowMessage(error);
-    end;}
+
+
   end;
 end;
 
@@ -196,7 +189,6 @@ procedure TfrmSaveSnapshots.ScrollBar1Change(Sender: TObject);
 begin
   PaintBox1.Repaint;
 end;
-
 
 
 procedure TfrmSaveSnapshots.FormCreate(Sender: TObject);
@@ -252,14 +244,12 @@ var i: integer;
 begin
 
 
-
   if savedialog1.execute then
   begin
-    //copy all selected snapshots to this folder
+
 
     ext:=ExtractFileExt(savedialog1.filename);
     f:=ExtractFileNameWithoutExt(savedialog1.filename);
-
 
 
     j:=1;
@@ -291,7 +281,7 @@ begin
     if snapshots[i].selected then
       inc(j);
 
-  if j>0 then //something is selected
+  if j>0 then
     btnSave.click;
 
   close;
@@ -309,7 +299,6 @@ begin
   sx:=trunc((img.Picture.Width/img.Width)*x);
   sy:=trunc((img.Picture.Height/img.Height)*y);
 
-  //find snapshots that have a pixel not $ff00ff at sx,sy
 
   for i:=0 to length(snapshots)-1 do
   begin
@@ -335,7 +324,7 @@ var
 
   img: timage;
 begin
-  //create a "combined" view the user can use to select which pixels to pick
+
 
   loadSnapshot(0);
 
@@ -344,12 +333,10 @@ begin
   b.Height:=snapshots[0].pic.Height;
 
 
-
-
   for i:=0 to length(snapshots)-1 do
   begin
     loadSnapshot(i);
-    //for some reason I first need to convert it to a BMP before transparancy take an effect
+
 
     b2:=tbitmap.create;
     b2.width:=snapshots[i].pic.width;
@@ -430,7 +417,7 @@ var i,j: integer;
 
   h: integer;
 begin
-  //load and draw the pictures
+
   paintbox1.Canvas.Clear;
 
   startpos:=scrollbar1.Position;
@@ -440,16 +427,12 @@ begin
 
   xpos:=0;
 
-  //
+
   if snapshots[startpos].pic=nil then
     loadSnapshot(startpos);
 
 
-
-
   h:=paintbox1.Height;
-
-
 
 
   for i:=startpos to length(snapshots)-1 do
@@ -462,9 +445,7 @@ begin
     aspectratio:=snapshots[i].pic.Width/snapshots[i].pic.Height;
 
 
-
     currentw:=ceil(h*aspectratio);
-
 
 
     paintbox1.Canvas.CopyRect(rect(xpos, 0, xpos+currentw, h), snapshots[i].pic.Canvas, rect(0,0,snapshots[i].pic.width, snapshots[i].pic.height));
@@ -484,7 +465,7 @@ begin
 
     inc(xpos, currentw+1);
     if xpos>paintbox1.Width then
-      exit; //done
+      exit;
   end;
 
 end;

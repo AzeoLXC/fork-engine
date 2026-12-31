@@ -6,7 +6,6 @@ unit StructuresFrm2;
 interface
 
 
-
 uses
   {$ifdef darwin}
   macport,
@@ -23,7 +22,7 @@ uses
 
 const structureversion=2;
 
-  { TfrmStructures2 }
+
 type
   TdisplayMethod=(dtUnsignedInteger, dtSignedInteger, dtHexadecimal );
   TStructOperation=(soAdd, soDelete, soSort);
@@ -64,10 +63,10 @@ type
     fCustomType: TCustomtype;
     fdisplayMethod: TdisplayMethod;
     fchildstruct: TDissectedStruct;
-    fchildstructstart: integer; //offset into the childstruct where this pointer starts. Always 0 for local structs, can be higher than 0 for other defined structs
+    fchildstructstart: integer;
     fExpandChangesAddress: boolean;
     {$ifdef NESTEDSTRUCTURES}
-    fNestedStructure: boolean; //when set it's not a real pointer
+    fNestedStructure: boolean;
     {$endif}
 
     NodeReferences: tlist;
@@ -113,7 +112,7 @@ type
 
     procedure WriteToXMLNode(elementnodes: TDOMNode);
   published
-    property Name: string read getName write setName; //stored as utf8
+    property Name: string read getName write setName;
     property VarType: TVariableType read getVarType write setVarType;
     property CustomType: TCustomType read getCustomType write setCustomType;
     property Offset: integer read getOffset write setOffset;
@@ -129,7 +128,6 @@ type
     property NestedStructure: boolean read getNestedStructure write setNestedStructure;
     {$endif}
   end;
-
 
 
   TDissectedStruct=class
@@ -179,8 +177,6 @@ type
     destructor destroy; override;
 
 
-
-
     function getName: string;
     procedure setName(newname: string);
     function getElementCount: integer;
@@ -215,8 +211,6 @@ type
     property name: string read getName write setName;
 
 
-
-    //these properties are just for the gui
     property DoNotSaveLocal: boolean read fDoNotSaveLocal write setDoNotSaveLocal;
     property AutoCreateStructsize: integer read fAutoCreateStructsize write setAutoCreateStructsize;
     property AutoCreate: boolean read fAutoCreate write setAutoCreate;
@@ -231,12 +225,10 @@ type
 
   PDissectedStruct=^TDissectedStruct;
 
-  //TDissectedStructs=TFPGList<TDissectedStruct>;
-
 
   TStructColumn=class;
 
-  TStructGroup=class //Will handle the group compares for each group
+  TStructGroup=class
   private
     parent: TfrmStructures2;
     fcolumns: TList;
@@ -264,9 +256,9 @@ type
     constructor create(parent: TfrmStructures2; GroupName: string);
     destructor destroy; override;
 
-    procedure clear; //sets matches to true
+    procedure clear;
     property Matches: boolean read fMatches;
-    procedure addString(s:string); //sets matches to false if it doesn't match the previous string (also sets currentStrign to '' on false)
+    procedure addString(s:string);
 
   published
     property currentString: string read fCurrentString;
@@ -283,10 +275,10 @@ type
     parent: TStructGroup;
 
     faddress: ptruint;
-    fsavedstate: pointer; //points to a copy made in the target process
+    fsavedstate: pointer;
     fsavedstatesize: integer;
 
-    savedvalues: TStringlist; //list of the values of the view of the treeview
+    savedvalues: TStringlist;
 
     fFocused: boolean;
     edtAddress: TEdit;
@@ -347,7 +339,7 @@ type
     procedure setAnchorsForPos(i: integer);
 
   public
-    currentNodeAddress: string;    //temporary storage for rendering
+    currentNodeAddress: string;
     currentNodeValue: string;
     currentNodeColor: Tcolor;
 
@@ -364,7 +356,7 @@ type
     function getSavedState: ptruint;
     procedure setSavedState(p: ptruint);
     function getSavedStateSize: integer;
-    function LockAddress(shownaddress: ptruint; memoryblock: pointer; size: integer): boolean; //call this when you wish to set a specific lock state based on locally saved data
+    function LockAddress(shownaddress: ptruint; memoryblock: pointer; size: integer): boolean;
 
 
     function getEditWidth: integer;
@@ -385,7 +377,7 @@ type
     property GlobalIndex: integer read getGlobalIndex;
     property AddressText: string read getAddressText write setAddressText;
     property Name: string read getName;
-    property SavedState: ptruint read getSavedState write setSavedState; //hack to expose a raw pointer as property
+    property SavedState: ptruint read getSavedState write setSavedState;
     property SavedStateSize: integer read fsavedstatesize write fsavedstatesize;
   end;
 
@@ -578,23 +570,23 @@ type
     procedure tvStructureViewExpanding(Sender: TObject; Node: TTreeNode;
       var AllowExpansion: Boolean);
   private
-    { private declarations }
+
     loadedPosition: boolean;
     fmainStruct: TDissectedStruct;
     fgroups: Tlist;
 
 
     fDefaultColor: TColor;
-    fNoMatchColor: TColor; //The color to use when not all elements have the same color
-    fMatchColor: tcolor; //The color to use when all elements in the group match
-    fAllMatchColorSame: TColor; //The color to use when all groups have matching elements AND the same value
-    fAllMatchColorDiff: TColor; //The color to use when all groups have matching alements but different values between groups
+    fNoMatchColor: TColor;
+    fMatchColor: tcolor;
+    fAllMatchColorSame: TColor;
+    fAllMatchColorDiff: TColor;
 
     fDefaultColorHighlighted: TColor;
-    fNoMatchColorHighlighted: TColor; //The color to use when not all elements have the same color
-    fMatchColorHighlighted: tcolor; //The color to use when all elements in the group match
-    fAllMatchColorSameHighlighted: TColor; //The color to use when all groups have matching elements AND the same value
-    fAllMatchColorDiffHighlighted: TColor; //The color to use when all groups have matching alements but different values between groups
+    fNoMatchColorHighlighted: TColor;
+    fMatchColorHighlighted: tcolor;
+    fAllMatchColorSameHighlighted: TColor;
+    fAllMatchColorDiffHighlighted: TColor;
 
     frmStructuresNewStructure: TfrmStructuresNewStructure;
 
@@ -607,7 +599,7 @@ type
     procedure setupColors;
 
     procedure miSelectStructureClick(Sender: tobject);
-    function getHorizontalScrollbarString: String; //returns a string out of spaces that fills up the length of all the columns combined
+    function getHorizontalScrollbarString: String;
     procedure SetupFirstNodeLength;
     function InitializeFirstNode: TStructureTreeNode;
     procedure RefreshStructureList;
@@ -618,8 +610,8 @@ type
     procedure FillTreenodeWithStructData(currentnode: TStructureTreenode);
     function getDisplayedDescription(se: TStructelement): string;
     procedure setupNodeWithElement(node: TStructureTreenode; element: TStructElement);
-    procedure setCurrentNodeStringsInColumns(node: TStructureTreenode; element: TStructElement; highlighted: boolean=false);  //sets the value for the current node into the columns
-    
+    procedure setCurrentNodeStringsInColumns(node: TStructureTreenode; element: TStructElement; highlighted: boolean=false);
+
     procedure setMainStruct(struct: TDissectedStruct);
     function getColumn(i: integer): TStructColumn;
     function getColumnCount: integer;
@@ -627,20 +619,20 @@ type
     function getGroup(i: integer): TStructGroup;
     function getGroupCount: integer;
 
-    procedure getValues(f: Tstrings; column: TStructColumn=nil);//fills a strings object with all the values
+    procedure getValues(f: Tstrings; column: TStructColumn=nil);
     function searchString(search: string; findoptions: TFindOptions): integer;
 
     procedure EditValueOfSelectedNodes(c:TStructColumn);
     procedure EditAllValuesInRowOfSelectedNodes(focusColumn: TStructColumn);
     procedure expandtree(all: boolean);
   public
-    { public declarations }
+
     initialaddress: PtrUInt;
     lastresizecheck: dword;
 
     function DefineNewStructureDialog(recommendedSize: integer=4096): TDissectedStruct;
     function DefineNewStructure(recommendedSize: integer=4096): TDissectedStruct;
-    procedure addLockedAddress(shownaddress: ptruint; memoryblock: pointer; size: integer); //call this to add a locked address, and copy the memoryblock to the target process)
+    procedure addLockedAddress(shownaddress: ptruint; memoryblock: pointer; size: integer);
     procedure RefreshVisibleNodes;
 
     function addColumn: TStructColumn;
@@ -659,7 +651,7 @@ type
     procedure onStructListChange;
     procedure onAddedToStructList(sender: TDissectedStruct);
     procedure onRemovedFromStructList(sender: TDissectedStruct);
-//    procedure onFullStructChange(sender: TDissectedStruct);   //called when a structure is changed (sort/add/remove entry)
+
     procedure onStructOptionsChange(sender: TDissectedStruct);
     procedure onStructureDelete(sender: TDissectedStruct);
 
@@ -832,7 +824,6 @@ resourcestring
   rsStructureAccessOutsideMainThread = 'Structure access outside of main thread is not allowed. Synchronize first';
 
 
-
 var
   StructureDissectOverrides: array of TStructureDissectOverride;
   StructureNameLookups: array of TStructureNameLookup;
@@ -973,7 +964,7 @@ function DisplaymethodToString(d:TdisplayMethod): string;
 begin
   result:='';
   case d of
-    dtUnsignedInteger: result:='unsigned integer';   //do not translate/resourcestring this
+    dtUnsignedInteger: result:='unsigned integer';
     dtSignedInteger: result:='signed integer';
     dtHexadecimal: result:='hexadecimal';
   end;
@@ -989,7 +980,7 @@ begin
   if s='hexadecimal' then result:=dtHexadecimal;
 end;
 
-{TStructureTreeNode}
+
 procedure TStructureTreeNode.setElement(e: TStructelement);
 begin
   if felement<>nil then
@@ -1027,7 +1018,7 @@ var
   autodestroy: boolean;
   n: TStructureTreeNode;
 begin
-  //get the form of this treenode and check if miAutoDestroyLocal is checked
+
   if element<>nil then
   begin
     if childnodestruct<>nil then
@@ -1041,7 +1032,7 @@ begin
       end;
 
 
-      if autodestroy then //delete autocreated local structs when closed
+      if autodestroy then
       begin
         if (childnodestruct.isInGlobalStructList=false) then
           childnodestruct.free;
@@ -1060,7 +1051,6 @@ begin
   inherited destroy;
 end;
 
-{Struct}
 
 procedure TStructelement.WriteToXMLNode(elementnodes: TDOMNode);
 var
@@ -1085,7 +1075,6 @@ begin
     elementnode.SetAttribute('Customtype', self.CustomType.name);
 
 
-
   elementnode.SetAttribute('Bytesize', IntToStr(self.Bytesize));
   elementnode.SetAttribute('DisplayMethod', DisplaymethodToString(self.DisplayMethod));
 
@@ -1100,7 +1089,7 @@ begin
   begin
     if (self.ChildStruct.isInGlobalStructList) then
     begin
-      //set childstruct as an attribute
+
       elementnode.SetAttribute('ChildStruct', utf8toansi(self.ChildStruct.Name));
       if self.NestedStructure then
         elementnode.SetAttribute('Nested','1');
@@ -1108,8 +1097,8 @@ begin
     end
     else
     begin
-      //local struct, only save if allowed
-      if (parent<>nil) and (parent.doNotSaveLocal=false) then  //save this whole struct
+
+      if (parent<>nil) and (parent.doNotSaveLocal=false) then
       begin
        ChildStruct.fRLECompression:=parent.fRLECompression;
         ChildStruct.WriteToXMLNode(elementnode);
@@ -1207,9 +1196,8 @@ begin
 
   if newDisplayMethod<>fDisplayMethod then
   begin
-    //if fvartype in [vtSingle, vtDouble] then
-    //  fdisplayMethod:=dtUnsignedInteger
-    //else
+
+
       fDisplayMethod:=newDisplayMethod;
   end;
 
@@ -1243,7 +1231,7 @@ begin
 
   if newByteSize<>fbytesize then
   begin
-    fbytesize:=max(1,newByteSize); //at least 1 byte
+    fbytesize:=max(1,newByteSize);
     parent.DoElementChangeNotification(self);
   end;
 end;
@@ -1288,7 +1276,7 @@ begin
     ashex:=true;
 
   if hashexprefix and ashex then
-    result:='0x'; //also takes care of P->
+    result:='0x';
 
 
   result:=result+readAndParseAddress(address, vt,  fCustomType, ashex, displayMethod=dtSignedInteger, bytesize);
@@ -1309,7 +1297,7 @@ begin
       vt:=vtDword;
     hex:=true;
 
-    //strip optional P-> part
+
     if copy(value, 1,3)=rsP then
       value:=copy(value,4, length(value)-3);
   end
@@ -1456,7 +1444,7 @@ begin
           if UsedOverride then break;
         end;
       end;
-      
+
       if not UsedOverride then
         c.autoGuessStruct(address, 0, parent.autoCreateStructsize);
 
@@ -1538,10 +1526,9 @@ begin
     fChildStructStart:=0;
 
 
-
   if fvartype=vtPointer then
   begin
-    //check if it has a child struct
+
     childnode:=TDOMElement(element.FindNode('Structure'));
     if childnode<>nil then
       fchildstruct:=TDissectedStruct.createFromXMLNode(childnode)
@@ -1553,8 +1540,6 @@ begin
   end;
 
 end;
-
-{TDissectedStruct}
 
 
 function TDissectedStruct.getName: string;
@@ -1619,7 +1604,7 @@ begin
 end;
 
 procedure TDissectedStruct.DoOptionsChangedNotification;
-//update all windows with this as the current structure
+
 var i: integer;
 begin
   if MainThreadID<>GetCurrentThreadId then
@@ -1637,7 +1622,6 @@ var
   n: TStructureTreeNode;
   e: TStructelement;
 begin
-  //tell all nodes that have this structure as childstruct that it has been changed
 
 
   if MainThreadID<>GetCurrentThreadId then
@@ -1647,18 +1631,18 @@ begin
   begin
 
     i:=0;
-    while i<elementReferences.count do  //get all elements that reference this structure
+    while i<elementReferences.count do
     begin
       e:=TStructelement(elementReferences[i]);
 
       j:=0;
-      while j<e.NodeReferences.count do   //for each visual node that has a reference to this structure: (parent node)
+      while j<e.NodeReferences.count do
       begin
         n:=TStructureTreenode(e.NodeReferences[j]);
         n.structureForm.clearSavedValues;
 
         n.structureForm.tvStructureView.BeginUpdate;
-        if (n.Expanded or (n.level=0)) then  //node is of the updated type and currently has children , or it's the root node
+        if (n.Expanded or (n.level=0)) then
           n.structureForm.FillTreeNodeWithStructData(n)
         else
         begin
@@ -1672,14 +1656,11 @@ begin
       inc(i);
     end;
 
-    {for i:=0 to frmStructures2.Count-1 do
-      TfrmStructures2(frmStructures2[i]).onFullStructChange(self);
-      }
+
   end
   else
     fullstructupdate:=true;
 end;
-
 
 
 procedure TDissectedStruct.DoElementChangeNotification(element: TStructelement);
@@ -1698,7 +1679,7 @@ begin
   end
   else
   begin
-    if updatedelements.IndexOf(element)=-1 then  //add this element to the list of updated elements that endupdate should then update
+    if updatedelements.IndexOf(element)=-1 then
       updatedelements.Add(element);
 
     updateChangedInformation:=true;
@@ -1734,7 +1715,7 @@ begin
   begin
     if updatecalledsort then
     begin
-      sortElements; //sort them now
+      sortElements;
       updatecalledSort:=false;
     end
     else
@@ -1743,8 +1724,8 @@ begin
       DoFullStructChangeNotification;
       fullstructupdate:=false;
     end
-    else //no need to call the individual updates if sort was done.
-    if updateChangedInformation then //not set for changing the offset, only for other visual stuff
+    else
+    if updateChangedInformation then
     begin
       for i:=0 to updatedelements.count-1 do
         DoElementChangeNotification(TStructelement(updatedelements[i]));
@@ -1797,7 +1778,7 @@ begin
 end;
 
 procedure TDissectedStruct.fillGaps(structbase: ptruint; askiftoobig: boolean);
-//Will find gaps and fill them up. If a gap is bigger than 512, ask the user, or skip if not asked
+
 var i,j: integer;
   size: integer;
   smallestacceptedsize: integer;
@@ -1825,12 +1806,12 @@ begin
           continue;
         end;
       end;
-      smallestacceptedsize:=max(smallestacceptedsize, size); //update the smallestacceptedsize
+      smallestacceptedsize:=max(smallestacceptedsize, size);
 
-      //and fill this range
+
       v:=element[i-1].VarType;
       newoffset:=element[i-1].Offset+element[i-1].Bytesize;
-      if (v in [vtDword, vtSingle]) and (size in [4,8,12,16,20,24,32]) then //previous was a 4 byte type and nicely aligned, so fill with the same type
+      if (v in [vtDword, vtSingle]) and (size in [4,8,12,16,20,24,32]) then
       begin
         for j:=0 to (size div 4)-1 do
         begin
@@ -1844,7 +1825,7 @@ begin
       end
       else
       begin
-        //not really sure what to fill it with so use the autoguess method
+
         autoGuessStruct(structbase+newoffset, newoffset, size);
       end;
     end;
@@ -1880,13 +1861,13 @@ begin
 
   e:=addElement('Vtable',0, vtPointer);
 
-  if (data.typedata.objecttype = ELEMENT_TYPE_ARRAY) or  (data.typedata.objecttype = ELEMENT_TYPE_SZARRAY) then //elements are integral, rather than named fields
+  if (data.typedata.objecttype = ELEMENT_TYPE_ARRAY) or  (data.typedata.objecttype = ELEMENT_TYPE_SZARRAY) then
   begin
-    readprocessmemory(processhandle,pointer(data.startaddress+data.typedata.countoffset),@j,sizeof(j),x); //read array length (always flat addressing, regardless of rank)
+    readprocessmemory(processhandle,pointer(data.startaddress+data.typedata.countoffset),@j,sizeof(j),x);
     addElement('Number of Elements', data.typedata.countoffset, vtDword);
-    //arbitrarily decide that we only want to see the first 100 elements...
-    if j > 100 then //maybe prompt instead, but it's easy enough to add elements later and some
-      j := 100; //structures (Terraria's tiles, eg, are 2*10^9 elements) and it's either too slow or not possible to diagram
+
+    if j > 100 then
+      j := 100;
     for i:=0 to j-1 do
     begin
 
@@ -1946,7 +1927,7 @@ begin
           ELEMENT_TYPE_STRING         : e.VarType:=vtPointer;
           ELEMENT_TYPE_PTR            : e.VarType:=vtPointer;
           ELEMENT_TYPE_BYREF          : e.VarType:=vtPointer;
-         // ELEMENT_TYPE_VALUETYPE      : e.VarType:=vtPointer;
+
           ELEMENT_TYPE_CLASS          : e.VarType:=vtPointer;
           ELEMENT_TYPE_VAR            : e.VarType:=vtPointer;
           ELEMENT_TYPE_ARRAY          : e.VarType:=vtPointer;
@@ -1957,7 +1938,7 @@ begin
           ELEMENT_TYPE_SZARRAY        : e.VarType:=vtPointer;
           else
           begin
-            //unknown type. Guess
+
 
             offset:=data.typedata.fields[i].offset;
 
@@ -1984,7 +1965,6 @@ begin
 
 
             end;
-
 
 
           end;
@@ -2034,7 +2014,7 @@ begin
   end
   else
   begin
-    //no config form yet
+
     reg:=tregistry.create;
     try
      Reg.RootKey := HKEY_CURRENT_USER;
@@ -2054,13 +2034,11 @@ begin
   if useCustomTypes then
     ctp:=@customtype;
 
-  //figure out the structure for this base address
+
   getmem(buf, bytesize);
 
   try
     beginUpdate;
-
-
 
 
     x:=0;
@@ -2141,7 +2119,7 @@ begin
         else
         if vt in [vtString, vtUnicodeString] then
         begin
-          //find out the size of the string
+
           bs:=0;
           j:=i;
 
@@ -2156,7 +2134,7 @@ begin
             inc(bs);
           end;
 
-          if (j<bytesize-1) and (buf[j]=0) then //add the zero terminator if one exists
+          if (j<bytesize-1) and (buf[j]=0) then
             inc(bs);
 
           e.Bytesize:=bs;
@@ -2194,7 +2172,7 @@ begin
   begin
     DissectedStructs.Add(self);
 
-    //notify that this structure has been added
+
     for i:=0 to frmStructures2.Count-1 do
        TfrmStructures2(frmStructures2[i]).onAddedToStructList(self);
   end;
@@ -2210,7 +2188,7 @@ begin
   begin
     DissectedStructs.Remove(self);
 
-    //notify that this structure has been removed
+
     for i:=0 to frmStructures2.Count-1 do
        TfrmStructures2(frmStructures2[i]).onRemovedFromStructList(self);
   end;
@@ -2227,15 +2205,15 @@ begin
 end;
 
 function TDissectedStruct.getIndexOfOffset(offset: dword): integer;
-//Find the first index where the offset is equal or bigger than the searched for index
+
 begin
   result:=0;
   while result<count do
   begin
-    if element[result].Offset>=offset then break; //found it
+    if element[result].Offset>=offset then break;
     inc(result);
   end;
-  //if nothing is found result will contain the current count, resulting in nothing
+
 end;
 
 procedure TDissectedStruct.addElementReference(element: TStructElement);
@@ -2260,10 +2238,9 @@ begin
     raise EStructureException.create(rsStructureAccessOutsideMainThread);
 
 
-  //remove all mentioning of this struct
   if structtodelete=self then exit;
 
-  if structelementlist=nil then exit; //destroyed structure called (bug)
+  if structelementlist=nil then exit;
 
   beginUpdate;
 
@@ -2279,10 +2256,10 @@ begin
           element[i].ChildStruct:=nil
         else
         begin
-          //a struct but not the deleted one. Make sure it is a LOCAL one to prevent an infinite loop (a global struct can point to itself)
+
           if (not s.isInGlobalStructList) and (path.IndexOf(self)=-1) then
           begin
-            path.Add(self); //prevents infinite loops
+            path.Add(self);
             s.OnDeleteStructNotification(structtodelete, path);
             path.Remove(self);
           end;
@@ -2304,8 +2281,6 @@ begin
     raise EStructureException.create(rsStructureAccessOutsideMainThread);
 
 
-  //tell each structure that it should remove all the childstruct mentions of this structure
-
   for i:=0 to DissectedStructs.count-1 do
   begin
     if DissectedStructs[i]<>self then
@@ -2319,7 +2294,7 @@ begin
     end;
   end;
 
-  //tell each form that it should close this structure
+
   for i:=0 to frmStructures2.Count-1 do
     TfrmStructures2(frmStructures2[i]).OnStructureDelete(self);
 
@@ -2386,7 +2361,7 @@ begin
 end;
 
 procedure TDissectedStruct.fillDelayLoadedChildstructs;
-//call this when all structures have been loaded
+
 var
   i,j: integer;
   sn: string;
@@ -2401,12 +2376,12 @@ begin
     sn:=element[i].delayLoadedStructname;
     if sn<>'' then
     begin
-      //find and fill in the struct
+
       for j:=0 to DissectedStructs.count-1 do
       begin
         if TDissectedStruct(DissectedStructs[j]).name=sn then
         begin
-          //found it, set the struct
+
           element[i].ChildStruct:=TDissectedStruct(DissectedStructs[j]);
           break;
         end;
@@ -2414,7 +2389,7 @@ begin
     end
     else
     begin
-      if (element[i].isPointer) and (element[i].ChildStruct<>nil) and (element[i].ChildStruct.isInGlobalStructList=false) then //local structure, scan this one as well
+      if (element[i].isPointer) and (element[i].ChildStruct<>nil) and (element[i].ChildStruct.isInGlobalStructList=false) then
         element[i].ChildStruct.fillDelayLoadedChildstructs;
     end;
   end;
@@ -2464,14 +2439,14 @@ begin
 end;
 
 procedure TDissectedStruct.setupDefaultSettings;
-//loads the default settings for new structures
+
 var reg: Tregistry;
 begin
   if MainThreadID<>GetCurrentThreadId then
     raise EStructureException.create(rsStructureAccessOutsideMainThread);
 
 
-  fAutoCreate:=true; //default settings in case of no previous settings
+  fAutoCreate:=true;
   fAutoCreateStructsize:=4096;
   fRLECompression:=true;
 
@@ -2496,7 +2471,7 @@ begin
 end;
 
 constructor TDissectedStruct.createFromOutdatedXMLNode(structure: TDOMNode);
-//Constructor for loading old V1 structures
+
 var tempnode: TDOMNode;
   elements: TDOMNode;
   element, tempelement: TDOMNode;
@@ -2523,7 +2498,7 @@ begin
 
   self.name:='';
   structelementlist:=tlist.Create;
-  autoCreateStructsize:=4096; //default autocreate size
+  autoCreateStructsize:=4096;
   setupDefaultSettings;
 
   beginupdate;
@@ -2546,23 +2521,19 @@ begin
         begin
           try
             offset:=strtoint(tempnode.textcontent);
-            findoffset:=false; //the offset was fetched properly, no need to calculate it
+            findoffset:=false;
           except
 
           end;
         end;
 
-        if findoffset then //it couldn't be read out
-          offset:=currentoffset;  //calculated offset
+        if findoffset then
+          offset:=currentoffset;
 
 
         tempnode:=element.FindNode('Description');
         if tempnode<>nil then
           description:=tempnode.TextContent;
-
-        {
-        tempnode:=element.FindNode('PointerTo');
-        tempnode:=element.FindNode('PointerToSize');   }
 
 
         tempnode:=element.FindNode('Structurenr');
@@ -2571,7 +2542,7 @@ begin
           displaymethod:=dtUnsignedInteger;
           structurenr:=strtoint(tempnode.TextContent);
           case structurenr of
-            -1,-2,-3: //byte
+            -1,-2,-3:
             begin
               vartype:=vtByte;
               bytesize:=1;
@@ -2583,7 +2554,7 @@ begin
                 displaymethod:=dtHexadecimal;
             end;
 
-            -4,-5,-6: //word
+            -4,-5,-6:
             begin
               vartype:=vtWord;
               bytesize:=2;
@@ -2595,7 +2566,7 @@ begin
                 displaymethod:=dtHexadecimal;
             end;
 
-            -7,-8,-9: //dword
+            -7,-8,-9:
             begin
               vartype:=vtDWord;
               bytesize:=4;
@@ -2607,7 +2578,7 @@ begin
                 displaymethod:=dtHexadecimal;
             end;
 
-            -10,-11: //qword
+            -10,-11:
             begin
               vartype:=vtQWord;
               bytesize:=8;
@@ -2616,24 +2587,24 @@ begin
                 displaymethod:=dtHexadecimal;
             end;
 
-            -12: //single
+            -12:
             begin
               vartype:=vtSingle;
               bytesize:=4;
             end;
 
-            -13: //double
+            -13:
             begin
               vartype:=vtDouble;
               bytesize:=8;
             end;
 
-            -14: //string
+            -14:
             begin
               vartype:=vtString;
             end;
 
-            -15: //unicode string
+            -15:
             begin
               vartype:=vtUnicodeString;
             end;
@@ -2652,14 +2623,14 @@ begin
       end;
 
 
-    end; //structure.NodeName='Structure'
+    end;
   finally
     endupdate;
   end;
 end;
 
 constructor TDissectedStruct.createFromXMLNode(structure: TDOMNode);
-//Create the structure with the given data and possible local structs as well
+
 var
   elementnodes, elementnode: TDOMElement;
   childnode: TDOMElement;
@@ -2686,7 +2657,7 @@ begin
 
   self.name:='';
   structelementlist:=tlist.Create;
-  autoCreateStructsize:=4096; //default autocreate size
+  autoCreateStructsize:=4096;
   setupDefaultSettings;
 
   beginUpdate;
@@ -2744,7 +2715,7 @@ begin
   self.name:=name;
   structelementlist:=tlist.Create;
 
-  autoCreateStructsize:=4096; //default autocreate size
+  autoCreateStructsize:=4096;
   setupDefaultSettings;
 
 
@@ -2759,11 +2730,11 @@ begin
     raise EStructureException.create(rsStructureAccessOutsideMainThread);
 
 
-  beginUpdate; //never endupdate
+  beginUpdate;
 
   if elementReferences<>nil then
   begin
-    //notify these elements that this link is gone
+
     while elementReferences.count>0 do
     begin
       se:=TStructElement(elementReferences[0]);
@@ -2790,12 +2761,9 @@ begin
     freeandnil(updatedelements);
 
 
-
   inherited destroy;
 end;
 
-
-{ TStructColumn }
 
 procedure TStructColumn.pushAddress;
 begin
@@ -2827,9 +2795,8 @@ begin
   if i<parent.fcolumns.Count then
     TStructColumn(parent.fcolumns[i]).setAnchorsForPos(i);
 
-  if parent.fcolumns.Count=0 then //group has 0 entries , destroy the group
+  if parent.fcolumns.Count=0 then
     parent.Free;
-
 
 
   parent:=group;
@@ -2843,13 +2810,12 @@ begin
   setAnchorsForPos(i);
 
 
-
-  group.setPositions; //update the gui
+  group.setPositions;
 end;
 
 procedure TStructColumn.DeleteClick(sender: TObject);
 begin
-  if parent.parent.columnCount>1 then //leave one intact
+  if parent.parent.columnCount>1 then
     free;
 end;
 
@@ -2862,7 +2828,7 @@ var
   g: TStructGroup;
   newname: string;
 begin
-  //input a window to choose which group
+
   grouplist:=TStringList.create;
   for i:=0 to parent.parent.groupcount-1 do
     grouplist.AddObject(parent.parent.group[i].groupname, parent.parent.group[i]);
@@ -2876,14 +2842,14 @@ begin
 
   if (l.showmodal = mrOk) and (l.ItemIndex <> -1) then
   begin
-    //apply change
-    if grouplist.Objects[l.itemindex]=nil then //new group
+
+    if grouplist.Objects[l.itemindex]=nil then
     begin
       newname:=rsSF2Group2+inttostr(parent.parent.groupcount+1);
       if inputquery(rsSF2NewGroup2,rsSF2GiveTheNewName, newname) then
         g:=TStructGroup.create(parent.parent, newname)
       else
-        exit; //no new group, no change
+        exit;
     end
     else
       g:=TStructGroup(grouplist.Objects[l.itemindex]);
@@ -2894,15 +2860,12 @@ begin
   freeandnil(grouplist);
 
 
-
-
-
 end;
 
 function TStructColumn.getGlobalIndex: integer;
 var i: integer;
 begin
-  //can be optimized
+
   result:=-1;
   for i:=0 to parent.parent.columnCount-1 do
     if parent.parent.columns[i]=self then
@@ -2916,7 +2879,7 @@ function TStructColumn.isXInColumn(x: integer): boolean;
 var i: integer;
   hsection: Theadersection;
 begin
-  //check if this x position is in the current columns
+
   i:=getGlobalIndex;
   hsection:=parent.parent.HeaderControl1.Sections[i+1];
   result:=InRange(x, hsection.left, hsection.Right);
@@ -2947,11 +2910,8 @@ var i,x: integer;
 begin
   if fFocused=state then exit;
 
-  //sets this column as the focused column
-  //(there can be only one focused column)
 
-
-  if state then //set all others to false
+  if state then
   begin
     for i:=0 to parent.parent.columncount-1 do
       if parent.parent.columns[i]<>self then
@@ -2964,7 +2924,7 @@ begin
         begin
 
           x:=parent.parent.columns[i].EditLeft+parent.parent.columns[i].parent.GroupBox.left;
-          //if not visible, then make it visible
+
           if not InRange(x+parent.parent.columns[i].EditWidth div 2, parent.parent.pnlGroups.HorzScrollBar.Position,  parent.parent.pnlGroups.ClientWidth) then
           begin
             parent.parent.pnlGroups.HorzScrollBar.Position:=x-5;
@@ -2974,7 +2934,7 @@ begin
       end;
   end;
 
-  //make focus visible
+
   focusedShape.visible:=state;
   fFocused:=state;
 
@@ -3030,9 +2990,8 @@ begin
 end;
 
 procedure TStructColumn.TakeSnapshotClick(sender: TObject);
-{
-save the values
-}
+
+
 begin
   if savedvalues=nil then
     savedvalues:=tstringlist.create;
@@ -3100,14 +3059,14 @@ begin
         or ((tmenuitem(sender).tag <> 0) and (savedvalues[i] =  currentvalues[i]))
         or (oldse.ChildStruct<>nil) then
         begin
-          //Add to the new structure (empty childstructs are a thing, but also childstructs where only one of them is a match)
-          if OldStructToNewStructLookup.GetData(oldse.parent,currentStruct) then  //should be found...
+
+          if OldStructToNewStructLookup.GetData(oldse.parent,currentStruct) then
           begin
             if oldse.ChildStruct<>nil then
             begin
               if OldStructToNewStructLookup.GetData(oldse.ChildStruct,childstruct)=false then
               begin
-                //not yet created, create it now
+
                 childstruct:=TDissectedStruct.create(oldse.ChildStruct.name+' '+newnameextra);
                 OldStructToNewStructLookup.Add(oldse.ChildStruct, childstruct);
               end;
@@ -3139,7 +3098,6 @@ begin
 end;
 
 
-
 function TStructColumn.LockAddress(shownaddress: ptruint; memoryblock: pointer; size: integer): boolean;
 var
   x: ptruint;
@@ -3152,14 +3110,14 @@ begin
   fsavedstate:=VirtualAllocEx(processhandle, nil, fsavedstatesize+1, MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE);
   if fsavedstate<>nil then
   begin
-    //copy the original bytes to the copy
+
     x:=0;
     if WriteProcessMemory(processhandle, pointer(fsavedstate), memoryblock, fsavedstatesize, x) then
       result:=true
     else
     begin
       if x=0 then
-        VirtualFreeEx(processhandle, fsavedstate, 0, MEM_RELEASE)   //copy failed for some unknown reason, free the allocated buffer
+        VirtualFreeEx(processhandle, fsavedstate, 0, MEM_RELEASE)
       else
       begin
         result:=true;
@@ -3167,7 +3125,6 @@ begin
       end;
     end;
   end;
-
 
 
   miToggleLock.Checked:=result;
@@ -3225,12 +3182,12 @@ begin
     result:=0;
 end;
 
-procedure TStructColumn.edtAddressChange(sender: TObject);  //todo: use an addressedit box instead
+procedure TStructColumn.edtAddressChange(sender: TObject);
 var
   invalidaddress: boolean;
   a: ptruint;
 begin
-  //get the string in the editbox and parse it. On error, indicate with red text
+
   a:=symhandler.getAddressFromName(edtAddress.Text, false, invalidaddress);
 
   if invalidaddress then
@@ -3246,7 +3203,7 @@ end;
 
 procedure TStructColumn.ToggleLockClick(sender: TObject);
 begin
-  //togglelock is not set to autocheck, so if it's not checked, it needs to be checked
+
 
   if not miToggleLock.Checked then
     saveState
@@ -3255,7 +3212,6 @@ begin
 
   parent.parent.tvStructureView.Refresh;
 end;
-
 
 
 procedure TStructColumn.CutClick(sender: TObject);
@@ -3274,7 +3230,7 @@ begin
 end;
 
 procedure TStructColumn.SpiderClick(sender: TObject);
-//Opens the structure spider on the current address
+
 var f: Tfrmstringpointerscan;
   ss: ptruint;
 begin
@@ -3315,7 +3271,7 @@ begin
     focusedShape.Width:=edtAddress.width+2*(focusedshape.Pen.Width);
   end;
 
-  //update the header text as well
+
   for i:=0 to parent.parent.columnCount-1 do
     if parent.parent.columns[i]=self then
     begin
@@ -3369,7 +3325,6 @@ begin
     edtAddress.AnchorSideLeft.side:=asrRight;
     edtAddress.BorderSpacing.Left:=4;
   end;
-
 
 
   if focusedShape<>nil then
@@ -3434,7 +3389,6 @@ begin
   columneditpopupmenu.Items.Add(miStopDifferenceWatch);
 
 
-
   miChangeGroup:=TMenuItem.Create(columneditpopupmenu);
   miChangeGroup.Caption:=rsChangeGroup2;
   miChangeGroup.OnClick:=ChangeGroupClick;
@@ -3484,16 +3438,13 @@ begin
   columneditpopupmenu.Items.Add(miSetCaption);
 
 
-
   columneditpopupmenu.OnPopup:=MenuPopup;
-
-
 
 
   i:=parent.fcolumns.add(self);
 
   focusedShape:=TShape.Create(parent.parent);
-  focusedShape.Shape:=stRectangle;  //stRoundRect;
+  focusedShape.Shape:=stRectangle;
   focusedShape.visible:=false;
   focusedShape.parent:=parent.box;
 
@@ -3506,7 +3457,7 @@ begin
   edtAddress.Parent:=parent.box;
   edtAddress.OnMouseDown:=edtaddressMousedown;
 
- // setAnchorsForPos(i);
+
   edtAddress.BorderSpacing.Bottom:=3;
   edtAddress.BorderSpacing.Right:=4;
 
@@ -3526,7 +3477,6 @@ begin
 
   focusedShape.Width:=edtAddress.width+2*(focusedshape.Pen.Width);
   focusedShape.Height:=edtAddress.Height+2*(focusedshape.Pen.Width);
-
 
 
   hsection:=parent.parent.headercontrol1.Sections.Add;
@@ -3567,7 +3517,6 @@ begin
   clearSavedState;
 
 
-
   if edtAddress<>nil then
     freeandnil(edtAddress);
 
@@ -3577,13 +3526,12 @@ begin
   if lblname<>nil then
     freeandnil(lblname);
 
-  //parent.setPositions;
 
   if parent.fcolumns.Count=0 then
   begin
-    //free the parent group unless it's already deleting itself
-    //if it was, it already has removed itself from the form's grouplist
-    if parent.parent.fgroups.IndexOf(parent)<>-1 then  //damn!
+
+
+    if parent.parent.fgroups.IndexOf(parent)<>-1 then
       freeandnil(parent);
   end;
 
@@ -3595,7 +3543,7 @@ begin
     self.parent.parent.FixPositions;
 end;
 
-{ Tstructgroup }
+
 procedure TStructGroup.addString(s:string);
 begin
   if isempty then
@@ -3630,7 +3578,7 @@ end;
 
 procedure TStructGroup.DeleteClick(sender: tobject);
 begin
-  //delete he current group if it's not the last one
+
   if parent.groupcount>1 then
     free;
 end;
@@ -3681,7 +3629,7 @@ end;
 
 procedure TStructGroup.setPositions;
 begin
-  //now set the height
+
   parent.FixPositions;
 end;
 
@@ -3706,7 +3654,7 @@ begin
   miDelete.OnClick:=DeleteClick;
   grouppopup.items.Add(miDelete);
 
-  //create the groupbox
+
   GroupBox:=TGroupBox.Create(parent);
   GroupBox.Caption:=groupname;
   GroupBox.height:=parent.pnlGroups.ClientHeight;
@@ -3741,11 +3689,11 @@ destructor TStructGroup.destroy;
 var i: integer;
   g: tgroupbox;
 begin
-  //delete all the columns first
+
   i:=parent.fgroups.IndexOf(self);
   if i<parent.fgroups.count-1 then
   begin
-    //has stuff right of it
+
     g:=TStructGroup(parent.fgroups[i+1]).GroupBox;
 
     g.AnchorSideTop:=groupbox.AnchorSideTop;
@@ -3772,7 +3720,6 @@ begin
   inherited destroy;
 end;
 
-{ TfrmStructures2 }
 
 procedure TfrmStructures2.TreeViewVScroll(sender: TObject);
 begin
@@ -3781,7 +3728,7 @@ end;
 
 procedure TfrmStructures2.TreeViewHScroll(sender: TObject; scrolledleft, maxscrolledleft: integer);
 begin
-  //The problem with this solution is that there is a limit the value can be negative
+
   HeaderControl1.Left:=-scrolledleft;
   HeaderControl1.Width:=tvStructureView.clientwidth  +maxscrolledleft+100;
 
@@ -3802,7 +3749,7 @@ begin
   if frmStructures2<>nil then
     frmStructures2.Remove(self);
 
-  //save the settings
+
   if miShowAddresses.checked then showaddress:=1 else showaddress:=0;
   if miAutoCreate.checked then autoguess:=1 else autoguess:=0;
 
@@ -3832,8 +3779,6 @@ end;
 procedure TfrmStructures2.FormCreate(Sender: TObject);
 var x: array of integer;
 begin
-  //set default colors
-
 
 
   if frmStructuresConfig=nil then
@@ -3850,7 +3795,7 @@ begin
 
   frmStructures2.Add(self);
 
-  RefreshStructureList; //get the current structure list
+  RefreshStructureList;
 
   fgroups:=tlist.create;
 
@@ -3869,7 +3814,7 @@ begin
   goToOffsetHistory:=TStringList.create;
 
 
-  setupColors; //load colors and default struct options
+  setupColors;
 
 
 end;
@@ -3879,8 +3824,6 @@ procedure TfrmStructures2.FormClose(Sender: TObject;
 begin
   CloseAction:=cafree;
 end;
-
-
 
 
 procedure TfrmStructures2.FormShow(Sender: TObject);
@@ -3894,7 +3837,7 @@ begin
     position:=poScreenCenter;
   end;
 
-  if (initialaddress<>0) and (columnCount=0) then  //add the initial address, else it looks so sad...
+  if (initialaddress<>0) and (columnCount=0) then
   begin
     addColumn;
     columns[0].setAddress(initialaddress);
@@ -3910,7 +3853,6 @@ begin
     tvStructureView.font.Assign(frmStructuresConfig.GroupBox1.Font);
 
 
-
 end;
 
 
@@ -3921,7 +3863,7 @@ begin
   tvStructureView.ReAlign;
 
   HeaderControl.Left:=-tvStructureView.scrolledleft;
-//  self.FixPositions;
+
 end;
 
 procedure TfrmStructures2.HeaderControl1SectionSeparatorDblClick(HeaderControl: TCustomHeaderControl; Section: THeaderSection);
@@ -4021,7 +3963,7 @@ procedure TfrmStructures2.getPointerFromNode(node: TStructureTreenode;
 var
   i: integer;
   lastoffsetentry: integer;
-  offset0: integer; //the offset at the base of the structure
+  offset0: integer;
   prevnode: TStructureTreenode;
   displacement: integer;
 
@@ -4031,7 +3973,7 @@ begin
   baseaddress:=column.Address;
   setlength(offsetlist,0);
 
-  if (node=nil) or (node.level=0) then exit; //first entry in the mainstruct
+  if (node=nil) or (node.level=0) then exit;
 
   setlength(offsetlist, node.Level-1);
   lastoffsetentry:=node.level-2;
@@ -4061,7 +4003,6 @@ begin
     {$endif}
 
 
-
     n:=getStructElementFromNode(node);
     if n=nil then
     begin
@@ -4080,15 +4021,13 @@ begin
   setlength(offsetlist,i);
   {$endif}
 
-  //now at node.level=1
-  //add the starting offset
+
   inc(baseaddress, getStructElementFromNode(node).Offset);
 end;
 
 
-
 function getPointerAddressOverride(c: TStructColumn; address: ptruint; const offsets: array of integer; var hasError: boolean): ptruint;
-//special version of the normal getPointerAddress with support for locked addresses
+
 var realaddress, realaddress2: PtrUInt;
     count: ptruint;
     check: boolean;
@@ -4126,7 +4065,7 @@ begin
 end;
 
 function TfrmStructures2.getAddressFromNode(node: TStructureTreenode; column: TStructColumn; var hasError: boolean): ptruint;
-//Find out the address of this node
+
 var
   baseaddress: ptruint;
   offsets: array of integer;
@@ -4137,9 +4076,8 @@ end;
 
 
 procedure TfrmStructures2.setCurrentNodeStringsInColumns(node: TStructureTreenode; element: TStructElement; highlighted: boolean=false);
-{
-This method will get the address and value of the current node and store them temporarily in the column for the renderer to fetch
-}
+
+
 var
     i: integer;
     error: boolean;
@@ -4165,15 +4103,13 @@ begin
     begin
       c:=columns[i];
 
-      displayaddress:=getAddressFromNode(node, columns[i], error);  //get the address to show the user
+      displayaddress:=getAddressFromNode(node, columns[i], error);
 
       savedstate:=ptruint(c.getSavedState);
       address:=displayaddress;
 
       if (savedstate<>0) and (InRangeX(address, c.Address, c.address+ c.getSavedStateSize)) then
         address:=address+(savedstate-c.address);
-
-
 
 
       if not error then
@@ -4187,11 +4123,11 @@ begin
         c.currentNodeValue:='???';
       end;
 
-      //add this string for comparison
+
       c.parent.addString(c.currentNodeValue);
     end;
 
-    //now find out which groups have matching sets
+
     allmatch:=true;
     allsame:=true;
 
@@ -4222,14 +4158,14 @@ begin
       if c.parent.Matches then
       begin
         if not highlighted then
-          c.currentNodeColor:=fMatchColor //default match color
+          c.currentNodeColor:=fMatchColor
         else
           c.currentNodeColor:=fMatchColorHighlighted;
 
 
-        if (groupcount>1) and allmatch then //if all the groups have columns that match, and more than 1 group, then
+        if (groupcount>1) and allmatch then
         begin
-          if allsame then //if all the groups have the same value then
+          if allsame then
           begin
             if not highlighted then
               c.currentNodeColor:=fAllMatchColorSame
@@ -4257,7 +4193,7 @@ begin
   end
   else
   begin
-    //invalid struct
+
     for i:=0 to columnCount-1 do
     begin
       c:=columns[i];
@@ -4308,7 +4244,7 @@ begin
 
   if struct<>nil then
   begin
-    //get the start index of this structure
+
     startindex:=0;
     se:=getStructElementFromNode(currentnode);
     if (se<>nil) and (se.ChildStructStart<>0) then
@@ -4375,14 +4311,14 @@ begin
 
   if (n<>nil) and (n.ExpandChangesAddress) then
   begin
-    //change address and the structure if needed
+
     AllowExpansion:=false;
 
     c:=getFocusedColumn;
     address:=getAddressFromNode(_node, c, error);
     if not error then
     begin
-      //dereference the pointer and fill it in if possible
+
       address2:=0;
       if ReadProcessMemory(processhandle, pointer(address), @address2, processhandler.pointersize, x) then
       begin
@@ -4405,7 +4341,7 @@ begin
     if miAutoCreate.Checked then
     begin
 
-      //create a structure
+
       c:=getFocusedColumn;
       if c=nil then
         c:=columns[0];
@@ -4418,15 +4354,15 @@ begin
 
       if not error then
       begin
-        //dereference the pointer and fill it in if possible
+
 
         if ReadProcessMemory(processhandle, pointer(address), @address, processhandler.pointersize, x) then
         begin
-          //adjust the address again if it's inside the savedstate
+
           if (savedstate<>0) and (InRangeX(address, c.Address, c.address+ c.getSavedStateSize)) then
             address:=address+(savedstate-c.address);
 
-          //check if the address pointed to is readable
+
           if ReadProcessMemory(processhandle, pointer(address), @temp, 1, x) then
           begin
             structName:=lookupStructureName(address, rsSF2AutocreatedFrom+inttohex(address,8));
@@ -4452,7 +4388,7 @@ begin
   result:=mainStruct;
 end;
 
-function TfrmStructures2.getHorizontalScrollbarString: String; //returns a string out of spaces that fills up the length of all the columns combined
+function TfrmStructures2.getHorizontalScrollbarString: String;
 var
   i: integer;
   s: THeaderSection;
@@ -4480,7 +4416,7 @@ begin
 end;
 
 function TfrmStructures2.InitializeFirstNode: TStructureTreeNode;
-//Clear the screen and setup the first node
+
 var
   tn: TStructureTreenode;
   se: TStructelement;
@@ -4558,66 +4494,6 @@ begin
 end;
 
 
-   {
-procedure TfrmStructures2.onFullStructChange(sender: TDissectedStruct);
-var currentNode: TStructureTreenode;
-    nextnode: TStructureTreenode;
-    i: integer;
-    clearSavedValueList: boolean;
-begin
-  //update the childnode of the treenode with this struct to represent the new state
-  clearSavedValueList:=sender=nil;
-  if mainStruct<>nil then
-  begin
-
-    currentNode:=TStructureTreenode(tvStructureView.Items.GetFirstNode);
-    if currentnode=nil then
-    begin
-      InitializeFirstNode;
-      currentNode:=TStructureTreenode(tvStructureView.Items.GetFirstNode);
-    end;
-
-    while currentnode<>nil do
-    begin
-      //go through all entries
-
-      //check if currentnode.data is of the type that needs to be updated
-      if (currentnode.childnodestruct=sender) and (currentnode.Expanded or (currentNode.level=0)) then  //node is of the updated type and currently has children , or it's the root node
-      begin
-        clearSavedValueList:=true;
-        FillTreeNodeWithStructData(currentnode);
-      end;
-
-
-      //nothing else to be done, get the next one
-      nextnode:=TStructureTreenode(currentnode.GetFirstChild);
-      if nextnode=nil then
-        nextnode:=TStructureTreenode(currentnode.GetNextSibling);
-
-      if nextnode=nil then
-      begin
-        //up one level
-        nextnode:=TStructureTreenode(currentnode.Parent);
-        if nextnode<>nil then
-          nextnode:=TStructureTreenode(nextnode.GetNextSibling);
-      end;
-      currentnode:=nextnode;
-    end;
-
-    UpdateCurrentStructOptions;
-
-  end;
-
-  if clearSavedValueList then
-    for i:=0 to columnCount-1 do
-      freeandnil(columns[i].savedvalues);
-
-  //else nothing to update
-
-  //and also the structure list in case it's one I didn't know of
-  RefreshStructureList;
-end;  }
-
 function TfrmStructures2.DefineNewStructureDialog(recommendedSize: integer=4096): TDissectedStruct;
 var
   {$ifdef windows}
@@ -4641,7 +4517,7 @@ begin
   result:=nil;
   if columnCount > 0 then
   begin
-    // try to determine structure name using extensions
+
     {$ifdef windows}
 
     hasAddressData:=symhandler.GetLayoutFromAddress(TStructColumn(columns[0]).getAddress, addressdata);
@@ -4654,7 +4530,7 @@ begin
     else
     {$endif}
     begin
-      // try to determine structure name if there are LUA callbacks
+
       structName:=rsUnnamedStructure;
 
       for i:=0 to length(StructureNameLookups)-1 do
@@ -4671,43 +4547,7 @@ begin
       end;
     end;
 
-    // check for existing structure with the same name
-    {
-    repeat
-    begin
-      found := false;
-      for i:=0 to DissectedStructs.Count-1 do
-      begin
-        if TDissectedStruct(dissectedstructs[i]).name=structName then
-        begin
-          found := true;
-          break;
-        end;
-      end;
 
-      // if we found it, find numbers at the end and increment, then try again
-      if found then
-      begin
-        pos := Length(structName);
-        repeat
-          if not (structName[pos] in ['0'..'9']) then break;
-          pos := pos - 1;
-        until pos < 1;
-
-        if (pos < 1) or (pos = Length(structName)) then
-        begin
-          // if pos < 1 or pos = length, then all digits or no digits so we will add " 2"
-          // i.e. "Player" becomes "Player 2", "23456" becomes "23456 2"
-          structName := Concat(structName, ' 2');
-        end else begin
-          // it ends in digits, so we take that number and add 1 to it
-          structName := Concat(Copy(structName, 1, pos), IntToStr(StrToInt(Copy(structName, pos + 1, Length(structName) - pos)) + 1));
-        end;
-      end;
-    end until not found; }
-
-    // if the name is the same as an existing structure, then make sure
-    // the user wants to create a duplicate
     if structName<>rsUnnamedStructure then
     begin
       for i:=0 to DissectedStructs.Count-1 do
@@ -4725,7 +4565,6 @@ begin
     end;
 
 
-    // show form to allow name to be entered and options selected
     if frmStructuresNewStructure=nil then
       frmStructuresNewStructure:=TfrmStructuresNewStructure.Create(self);
 
@@ -4736,8 +4575,6 @@ begin
     useAutoTypes := frmStructuresNewStructure.useAutoTypes;
     guessSize := frmStructuresNewStructure.getGuessSize;
 
-    // if the name is the same as an existing structure, then make sure
-    // the user wants to create a duplicate
 
     mainStruct:=nil;
     tvStructureView.items.clear;
@@ -4746,19 +4583,19 @@ begin
     if guessFieldTypes then
     begin
       {$ifdef windows}
-      if hasAddressData then // Add "and useAutoTypes" if changing dialog to show it
+      if hasAddressData then
       begin
-        // use DotNetDataCollector to fill in addresses
+
         TStructColumn(columns[0]).setAddress(addressdata.startaddress);
         mainStruct.FillFromDotNetAddressData(addressdata);
       end
       else
       {$endif}
       begin
-        // use LUA callbacks to try and define structure elements
+
         UsedOverride:=false;
 
-        // wrap in if to only try if useAutoTypes is specified in the future possibly
+
         for i:=0 to length(StructureDissectOverrides)-1 do
         begin
           if assigned(StructureDissectOverrides[i]) then
@@ -4769,14 +4606,13 @@ begin
           end;
         end;
 
-        // we didn't find using the an extension (DotNet, Mono, Java), and
-        // none of the LUA callbacks handled it, so guess the elements
+
         if not UsedOverride then
         begin
           if TStructColumn(columns[0]).getSavedState=0 then
             mainStruct.autoGuessStruct(TStructColumn(columns[0]).getAddress, 0, guessSize)
           else
-            mainStruct.autoGuessStruct(ptruint(TStructColumn(columns[0]).getSavedState), 0, min(guessSize, TStructColumn(columns[0]).getSavedStateSize)); //fill base don the saved state
+            mainStruct.autoGuessStruct(ptruint(TStructColumn(columns[0]).getSavedState), 0, min(guessSize, TStructColumn(columns[0]).getSavedStateSize));
         end;
       end;
     end;
@@ -4788,7 +4624,7 @@ begin
   end;
 end;
 
-// deprecated, menu now calls DefineNewStructureDialog()
+
 function TfrmStructures2.DefineNewStructure(recommendedSize: integer=4096): TDissectedStruct;
 var
   structName: string;
@@ -4834,7 +4670,7 @@ begin
       end;
     end;
 
-    //get the name
+
     if not inputquery(rsStructureDefine, rsGiveTheNameForThisStructure, structName) then exit;
 
     if structname<>rsUnnamedStructure then
@@ -4847,7 +4683,6 @@ begin
     end;
 
 
-    //ask if it should be filled in automatically
     autoFillIn:=messagedlg(rsDoYouWantCheatEngineToTryAndFillInTheMostBasicType, mtconfirmation, [mbyes, mbno, mbcancel], 0);
     if autoFillIn=mrcancel then exit;
 
@@ -4888,7 +4723,7 @@ begin
           if TStructColumn(columns[0]).getSavedState=0 then
             mainStruct.autoGuessStruct(TStructColumn(columns[0]).getAddress, 0, structsize )
           else
-            mainStruct.autoGuessStruct(ptruint(TStructColumn(columns[0]).getSavedState), 0, min(structsize, TStructColumn(columns[0]).getSavedStateSize)); //fill base don the saved state
+            mainStruct.autoGuessStruct(ptruint(TStructColumn(columns[0]).getSavedState), 0, min(structsize, TStructColumn(columns[0]).getSavedStateSize));
         end;
       end;
     end;
@@ -4970,7 +4805,6 @@ begin
 
     childstructstart:=structelement.ChildStructStart;
 
-    //fill in basic info
 
     ChangedDescription:=false;
     ChangedOffset:=false;
@@ -4983,12 +4817,11 @@ begin
     ChangedchildStructStart:=false;
 
 
-
     if showmodal=mrok then
     begin
       for i:=0 to tvStructureView.SelectionCount-1 do
       begin
-        tvStructureView.Selections[i].Collapse(true); //close the selections (destroys autocreated structure nodes if destroy is enabled)
+        tvStructureView.Selections[i].Collapse(true);
 
         structElement:=getStructElementFromNode(TStructureTreenode(tvStructureView.Selections[i]));
         if structelement=nil then continue;
@@ -5001,7 +4834,7 @@ begin
           if changedDescription then
             structElement.name:=description;
 
-          if tvStructureView.SelectionCount=1 then //only update the offset if only one entry is selected (e.g the user might be so stupid to select a level 1 and a level 3 of a completely different structure....)
+          if tvStructureView.SelectionCount=1 then
             structElement.offset:=offset;
 
           if changedVartype then
@@ -5040,14 +4873,13 @@ begin
           begin
             if (structelement.ChildStruct<>nil) and (not structelement.ChildStruct.isInGlobalStructList) then
             begin
-             // if structelement.ChildStruct.parents.count=1 then
+
                 structelement.ChildStruct.free;
             end;
 
             structelement.ChildStruct:=nil;
             structelement.ChildStructStart:=0;
           end;
-
 
 
         finally
@@ -5073,28 +4905,27 @@ begin
   if asChild then
     struct:=getChildStructFromNode(n)
   else
-    struct:=getStructFromNode(n);  //find out what node this belongs to. (n can be nil, as that will return the mainstruct)
+    struct:=getStructFromNode(n);
 
   if struct<>nil then
   begin
     ei:=tfrmstructures2ElementInfo.create(self);
     with ei do
     begin
-      //fill in some basic info
-      structElement:=getStructElementFromNode(n);
 
+      structElement:=getStructElementFromNode(n);
 
 
       if structElement<>nil then
       begin
-        //set the default variabes to the type of the currently selected item
+
         vartype:=structElement.VarType;
         customtype:=structElement.CustomType;
         bytesize:=structElement.Bytesize;
         signed:=structElement.DisplayMethod=dtSignedInteger;
 
 
-        if struct.DefaultHex and (vartype in [vtByte..vtQword, vtByteArray]) then   //if defaulthex is set and the previous item was an integer type then use the defaulthex's state
+        if struct.DefaultHex and (vartype in [vtByte..vtQword, vtByteArray]) then
           hexadecimal:=struct.DefaultHex
         else
           hexadecimal:=structElement.DisplayMethod=dtHexadecimal
@@ -5107,16 +4938,16 @@ begin
       end;
 
       if asChild then
-        structElement:=nil //adding as child from a rootnode
+        structElement:=nil
       else
-        structElement:=getStructElementFromNode(n); //can return nil if no node was selected, or the mainnode was selected
+        structElement:=getStructElementFromNode(n);
 
       if structelement=nil then
         offset:=struct.getStructureSize
-      else         //clicked on a node, find the offset and add it after that
+      else
         offset:=structElement.Offset+structElement.Bytesize;
 
-      //show the form to make modification
+
       if showmodal=mrok then
       begin
         structElement:=struct.addElement(description, offset, vartype, customtype, bytesize, childstruct);
@@ -5126,13 +4957,13 @@ begin
         if signed then
           structElement.DisplayMethod:=dtSignedInteger
         else
-          structElement.DisplayMethod:=dtUnsignedInteger; //default, but set anyhow
+          structElement.DisplayMethod:=dtUnsignedInteger;
 
         {$ifdef NESTEDSTRUCTURES}
         structElement.NestedStructure:=nested;
         {$endif}
 
-        //set the selection to this entry
+
         if not asChild then
         begin
           if (n=nil) or (n.level=0) then
@@ -5174,7 +5005,6 @@ begin
 end;
 
 
-
 procedure TfrmStructures2.miShowAddressesClick(Sender: TObject);
 begin
   RefreshVisibleNodes;
@@ -5187,7 +5017,7 @@ var offsetstring: string;
   i: integer;
   offset: integer;
 begin
-  //get the structure and the element to start from
+
   struct:=getStructFromNode(TStructureTreenode(tvStructureView.GetLastMultiSelected));
   if struct<>nil then
   begin
@@ -5203,11 +5033,11 @@ begin
 
         offset:=StrToInt(offsetstring);
 
-        struct.beginUpdate; //prevents sorting
+        struct.beginUpdate;
         for i:=element.index to struct.count-1 do
           struct[i].Offset:=struct[i].offset+offset;
 
-        struct.endUpdate;//resort and update
+        struct.endUpdate;
       end;
     end;
 
@@ -5243,7 +5073,7 @@ begin
           begin
             mainstruct:=s;
 
-            //onFullStructChange(mainstruct);
+
             RefreshStructureList;
             UpdateCurrentStructOptions;
           end;
@@ -5280,7 +5110,7 @@ end;
 
 procedure TfrmStructures2.Structures1Click(Sender: TObject);
 begin
-  //check if miDefineNewStructureFromDebugData should be visible
+
   miDefineNewStructureFromDebugData.visible:={$ifdef windows}true{$else}false{$endif};
   miDefineNewStructureFromDebugData.enabled:=symhandler.hasDefinedStructures;
   miSeperatorStructCommandsAndList.visible:=DissectedStructs.count>0;
@@ -5332,7 +5162,7 @@ begin
     miBrowsePointer.visible:=(structelement<>nil) and (structelement.isPointer);
 
     miChangeValue.Visible:=structelement<>nil;
-   // if miChangeAllValuesInRow=nil then showmessage('nope');
+
 
     miChangeAllValuesInRow.Visible:=structelement<>nil;
     miUpdateOffsets.visible:=structelement<>nil;
@@ -5348,24 +5178,24 @@ begin
     micopy.Visible:=structelement<>nil;
     s:=copy(trim(clipboard.astext),1,9);
 
-    mipaste.Visible:=(ownerstruct<>nil) and (s='<Elements'); //  structelement<>nil;
+    mipaste.Visible:=(ownerstruct<>nil) and (s='<Elements');
     n4.visible:=n3.visible and (miCopy.visible or mipaste.visible);
 
     c:=getFocusedColumn;
     n5.Visible:=(c<>nil) and c.canPopAddress;
     miBack.visible:=n5.Visible;
 
-    // change type menu and display types
+
     miChangeType.visible:=structElement<>nil;
     if (miChangeType.visible) then
     begin
-      hasError := true; // default to not show
+      hasError := true;
       if (selected<>nil) and (c<>nil)then address := getAddressFromNode(selected, c, hasError);
 
       if hasError then
       begin
-        // just display types if we don't have a valid address
-        //using the dotnet types for translation, it's ok
+
+
         miChangeTypeByte.Caption:=rsDNTByte;
         miChangeType2Byte.Caption:=rsDNT2Byte;
         miChangeType4Byte.Caption:=rsDNT4Byte;
@@ -5385,7 +5215,7 @@ begin
         miChangeTypeArrayOfByte.Caption:=rsArrayOfByte;
         miChangeTypePointer.Caption:=rsPointer;
       end else begin
-        // booleans are hex override, signed
+
         miChangeTypeByte.Caption:=Format(rsDNTByte+': %s', [readAndParseAddress(address, vtByte, nil, false, true, 1)]);
         miChangeType2Byte.Caption:=Format(rsDNT2Byte+': %s', [readAndParseAddress(address, vtWord, nil, false, true, 2)]);
         miChangeType4Byte.Caption:=Format(rsDNT4Byte+': %s', [readAndParseAddress(address, vtDword, nil, false, true, 4)]);
@@ -5428,8 +5258,6 @@ var
 begin
   if tvStructureView.SelectionCount=0 then exit;
 
- // element := getStructElementFromNode(tvStructureView.Selected);
- // if (element = nil) then exit;
 
   if (Sender = miChangeTypeByte) or (Sender = miChangeTypeByteHex) then vt := vtByte
   else if (Sender = miChangeType2Byte) or (Sender = miChangeType2ByteHex) then vt := vtWord
@@ -5462,13 +5290,13 @@ begin
 
   displayMethod := dtHexadecimal;
 
-  // only decimal and float types are signed, and are not hex
+
   if (Sender = miChangeTypeByte) or (Sender = miChangeType2Byte) or
      (Sender = miChangeType4Byte) or (Sender = miChangeType8Byte) or
      (Sender = miChangeTypeFloat) or (Sender = miChangeTypeDouble) then
      displayMethod := dtSignedInteger;
 
-  // Pointer, String, Unicode String cannot be Hexadeciaml or Signed
+
   if (Sender = miChangeTypePointer) or (Sender = miChangeTypeString) or
     (Sender = miChangeTypeUnicode) then
     displayMethod := dtUnsignedInteger;
@@ -5541,12 +5369,11 @@ begin
 end;
 
 
-
 procedure TfrmStructures2.miNewWindowClick(Sender: TObject);
 begin
   with tfrmstructures2.create(application) do
   begin
-    initialaddress:=MemoryBrowser.hexview.address; //self.getFocusedColumn.Address;
+    initialaddress:=MemoryBrowser.hexview.address;
     show;
   end;
 end;
@@ -5585,8 +5412,6 @@ begin
 end;
 
 
-
-
 procedure TfrmStructures2.tvStructureViewMouseDown(Sender: TObject;
   Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var i: integer;
@@ -5601,17 +5426,16 @@ begin
   if c<>nil then
     c.focus;
 
-  if (button=mbRight) or (button=mbMiddle) then //lazarus 32774: If rightclickselect is on it does not deselect other lines
+  if (button=mbRight) or (button=mbMiddle) then
   begin
     n:=TStructureTreenode(tvStructureView.GetNodeAt(x,y));
     if n<>nil then
     begin
 
 
-
       if (not n.Selected) and (not n.MultiSelected) then
       begin
-        //not yet selected
+
         if not ((ssShift in Shift) or (ssCtrl in Shift)) then
           tvStructureView.Items.SelectOnlyThis(n)
         else
@@ -5655,7 +5479,7 @@ var
 
   s: string;
 begin
-  //update the statusbar
+
   node:=TStructureTreenode(tvStructureView.GetLastMultiSelected);
   if node=nil then node:=TStructureTreenode(tvStructureView.Selected);
 
@@ -5693,7 +5517,7 @@ end;
 function TfrmStructures2.getFocusedColumn: TStructColumn;
 var i: integer;
 begin
-  if columncount=0 then exit(nil); //rare/impossible
+  if columncount=0 then exit(nil);
 
   for i:=0 to columnCount-1 do
     if columns[i].Focused then
@@ -5702,14 +5526,14 @@ begin
       exit;
     end;
 
-  result:=columns[0]; //nothing found, so give the first column
+  result:=columns[0];
 end;
 
 
 function TfrmStructures2.getColumnAtXPos(x: integer): TStructColumn;
 var i: integer;
 begin
-  //find which header is clicked. This coincides with the form's structure list
+
   result:=nil;
   for i:=1 to HeaderControl1.Sections.count-1 do
     if inrange(x, HeaderControl1.Sections[i].Left, HeaderControl1.Sections[i].Right) then
@@ -5720,10 +5544,9 @@ begin
 end;
 
 
-
 procedure TfrmStructures2.updatetimerTimer(Sender: TObject);
 begin
-  //refresh the visible nodes
+
   try
     RefreshVisibleNodes;
   except
@@ -5741,7 +5564,7 @@ var s: string;
   offset: ptruint;
 begin
   n:=TStructureTreenode(tvStructureView.GetLastMultiSelected);
-  if (n<>nil) and (n.level=1) then //recalculate can only be done on the main structure
+  if (n<>nil) and (n.level=1) then
   begin
     oldaddress:=getAddressFromNode(n, getFocusedColumn, e);
     if not e then
@@ -5775,14 +5598,11 @@ var elementlist: Tlist;
 
   originalindex: integer;
 begin
-  //save the old selection pos
- { if tvStructureView.Selected<>nil then
-    originalindex:=tvStructureView.Selected.AbsoluteIndex
-  else    }
+
+
     originalindex:=-1;
 
 
-  //fill the nodelist with all the selected entries that match the requirement: Same siblings only
   struct:=nil;
   elementlist:=tlist.create;
   try
@@ -5797,7 +5617,7 @@ begin
 
 
       e:=n.element;
-      if (e<>nil) and ((struct=nil) or (e.parent=struct))  then //the element can be null if it's the origin
+      if (e<>nil) and ((struct=nil) or (e.parent=struct))  then
       begin
         if struct=nil then
           struct:=e.parent;
@@ -5807,8 +5627,6 @@ begin
     end;
 
 
-
-    //now delete the entries in the list (if there are any)
     if struct<>nil then
     begin
       struct.beginUpdate;
@@ -5829,7 +5647,7 @@ begin
     elementlist.free;
   end;
 
-  //restore the selection pos
+
   if originalindex>=0 then
   begin
     tvStructureView.Items.SelectOnlyThis(tvStructureView.Items[min(tvStructureView.items.count-1, originalindex)]);
@@ -5880,11 +5698,9 @@ begin
 end;
 
 
-
 function TfrmStructures2.searchString(search: string; findoptions: TFindOptions): integer;
-{
-Searches the current list for the specified value
-}
+
+
 var i,j: integer;
   se: TStructelement;
   c: TStructColumn;
@@ -5923,10 +5739,9 @@ begin
       s:=se.Name;
 
 
-
       setCurrentNodeStringsInColumns(node,se);
 
-      //column now contains the strings
+
       cc:=columnCount;
       for j:=0 to columnCount-1 do
       begin
@@ -5937,7 +5752,7 @@ begin
       if not casesensitive then
         s:=uppercase(s);
 
-      if pos(search,s)>0 then //fouind a match
+      if pos(search,s)>0 then
       begin
         result:=i;
         exit;
@@ -5953,7 +5768,6 @@ begin
   end;
 
   beep;
-
 
 
 end;
@@ -5986,7 +5800,7 @@ begin
     f.add(s);
   end
   else
-    f.add(''); //dummy filler
+    f.add('');
 
 
   for i:=1 to tvStructureView.Items.Count-1 do
@@ -5999,7 +5813,7 @@ begin
 
       setCurrentNodeStringsInColumns(node,se);
 
-      //column now contains the strings
+
       if column=nil then
       begin
         s:=getDisplayedDescription(se);
@@ -6017,8 +5831,8 @@ begin
           begin
             s2:=PadRight(c.currentNodeAddress+c.currentNodeValue,30);
 
-            if j<cc-1 then //not the last column
-              setlength(s2,30); //cut of excess
+            if j<cc-1 then
+              setlength(s2,30);
           end
           else
           begin
@@ -6026,7 +5840,6 @@ begin
             if j<cc-1 then
               setlength(s2,20);
           end;
-
 
 
           s:=s+s2;
@@ -6064,7 +5877,7 @@ begin
   begin
     g:=TStructGroup.create(self, s);
 
-    //add the first address as well
+
     TStructColumn.create(g);
   end;
 end;
@@ -6087,7 +5900,7 @@ end;
 
 procedure TfrmStructures2.miFindPreviousClick(Sender: TObject);
 begin
-  // Reverse Search Direction
+
   if (frDown in finddialog1.Options) then
   begin
     finddialog1.Options:=finddialog1.Options-[frDown];
@@ -6100,7 +5913,7 @@ begin
   finddialog1.Options:=finddialog1.Options+[frFindNext];
   finddialog1.OnFind(finddialog1);
 
-  // Change Search Direction back to original
+
   if (frDown in finddialog1.Options) then
   begin
     finddialog1.Options:=finddialog1.Options-[frDown];
@@ -6182,7 +5995,7 @@ var structlist, elementlist: Tstringlist;
   listformat: integer=0;
 begin
   {$ifdef windows}
-  //get the list of structures
+
   structlistform:=nil;
   structlist:=tstringlist.create;
   elementlist:=tstringlist.create;
@@ -6211,7 +6024,6 @@ begin
       struct:=TDissectedStruct.create(selected);
 
 
-      //convert the elements to structure types
       for i:=0 to elementlist.count-1 do
       begin
         e:=TDBElementInfo(elementlist.Objects[i]);
@@ -6226,7 +6038,6 @@ begin
       InitializeFirstNode;
       UpdateCurrentStructOptions;
     end;
-
 
 
   finally
@@ -6253,7 +6064,6 @@ begin
   end;
   {$endif}
 end;
-
 
 
 procedure TfrmStructures2.expandtree(all: boolean);
@@ -6295,7 +6105,7 @@ procedure TfrmStructures2.miClearClick(Sender: TObject);
 begin
   if MessageDlg(rsSF2AreYouSureYouWantToDeleteAllTheDefinedStructures, mtWarning, [mbyes, mbno],0)=mryes then
   begin
-    if mainstruct<>nil then //this one first
+    if mainstruct<>nil then
     begin
       mainstruct.free;
       mainstruct:=nil;
@@ -6308,7 +6118,7 @@ end;
 
 procedure TfrmStructures2.miPasteClick(Sender: TObject);
 var
-  baseoffset: dword; //startoffset to start appending from  (currently selected+size)
+  baseoffset: dword;
   doc: TXMLDocument;
   elementnodes: TDOMElement;
   i,j,k: integer;
@@ -6318,7 +6128,7 @@ var
 
   struct: TDissectedStruct;
 
-  pathtobase: array of integer; //since the parent treenode might collapse if it's a pointer to itself...
+  pathtobase: array of integer;
   n: TTreenode;
   isroot: boolean;
 begin
@@ -6341,10 +6151,9 @@ begin
     end
     else
     begin
-      //root
+
       isroot:=true;
     end;
-
 
 
     if isroot or ((e<>nil) and (struct<>nil)) then
@@ -6382,11 +6191,11 @@ begin
             doc.free;
           end;
 
-          //select the last added element
+
           i:=struct.getIndexOfOffset(e.offset);
           n:=tvStructureView.Items.GetFirstNode;
 
-          //open the path if it was closed
+
           for j:=length(pathtobase)-1 downto 0 do
           begin
             k:=pathtobase[j];
@@ -6398,7 +6207,7 @@ begin
                 n:=n.items[k];
               end
               else
-                exit; //give up
+                exit;
             end;
           end;
 
@@ -6436,7 +6245,6 @@ begin
       if se<>nil then
         se.WriteToXMLNode(elementnodes);
     end;
-
 
 
     ms:=TStringStream.create(''{$if FPC_FULLVERSION >= 030200},TEncoding.Default, false{$endif});
@@ -6482,13 +6290,12 @@ begin
   begin
     gcf:=TfrmGroupScanAlgoritmGenerator.create(self);
 
-    //fill the algoritm with what is currently selected
 
-    for i:=0 to tvStructureView.items.Count-1 do //find the first selected element
+    for i:=0 to tvStructureView.items.Count-1 do
     begin
       if tvStructureView.items[i].MultiSelected or tvStructureView.items[i].Selected then
       begin
-        //found the first element, from here, add all selected siblings and fill in wildcards
+
         n:=TStructureTreenode(tvStructureView.items[i]);
         previous:=nil;
         while n<>nil do
@@ -6499,18 +6306,18 @@ begin
             e:=getStructElementFromNode(n);
             if (e<>nil) then
             begin
-              //add this element (if it's a valid type)
+
               if e.vartype in [vtByte..vtDouble, vtstring, vtunicodestring, vtCustom, vtPointer] then
               begin
-                //get the address
+
                 address:=getAddressFromNode(n, getFocusedColumn, err);
                 if not err then
                 begin
-                  //everything ok, add it
-                  if previous<>nil then //Fill gaps with the previous element
+
+                  if previous<>nil then
                   begin
 
-                    j:=e.Offset-(previous.Offset+previous.Bytesize);   //get the number of bytes to fill
+                    j:=e.Offset-(previous.Offset+previous.Bytesize);
                     if j>0 then
                       gcf.addwildcard(j);
                   end;
@@ -6525,7 +6332,6 @@ begin
           n:=TStructureTreenode(n.GetNextSibling);
         end;
 
-        //    gcf.addByte(value)
 
         break;
       end;
@@ -6620,10 +6426,9 @@ begin
        a:=a+(savedstate-c.address);
 
 
-
     if not error then
     begin
-      //get the address this address points to
+
       if ReadProcessMemory(processhandle, pointer(a), @a, processhandler.pointersize, x) and (x=processhandler.pointersize) then
         MemoryBrowser.hexview.address:=a;
     end;
@@ -6644,7 +6449,7 @@ var baseaddress: ptruint;
   o: integer;
   bas: string;
 begin
-//  n:=tvStructureView.GetLastMultiSelected;
+
 
   for i:=0 to tvStructureView.SelectionCount-1 do
   begin
@@ -6659,7 +6464,7 @@ begin
         getPointerFromNode(n, getFocusedColumn, baseaddress, offsetlist);
         if baseaddress<>0 then
         begin
-          //add this baseaddress with it's offsetlist to the addresslist
+
 
           sname:=element.Name;
           while (n<>nil) and (n.level>=1) do
@@ -6689,7 +6494,7 @@ begin
           try
             symhandler.getAddressFromName(bas);
           except
-            //error interpreting this
+
             bas:=inttohex(baseaddress,1);
           end;
 
@@ -6700,7 +6505,6 @@ begin
       end;
 
 
-      //mainform.a
     end;
 
   end;
@@ -6786,7 +6590,6 @@ begin
 end;
 
 
-
 procedure TfrmStructures2.Deletecurrentstructure1Click(Sender: TObject);
 begin
   if mainstruct<>nil then
@@ -6794,7 +6597,7 @@ begin
     if messagedlg(rsSF2AreYouSureYouWantToDeleteTheStructureNamed+mainstruct.structname+' ?', mtConfirmation, [mbyes,mbno],0) = mryes then
     begin
       mainstruct.free;
-      mainstruct:=nil; //should happen automatically thanks to the destroy procedure of the struct
+      mainstruct:=nil;
     end;
   end;
 end;
@@ -6803,7 +6606,7 @@ procedure TfrmStructures2.miAutoGuessClick(Sender: TObject);
 var
   sStartOffset: string;
   sStructSize: string;
-  //base: TbaseStructure;
+
   startOffset: integer;
   structSize: integer;
 begin
@@ -6870,21 +6673,20 @@ end;
 
 procedure TfrmStructures2.miChangeColorsClick(Sender: TObject);
 begin
-  //show and wait for the user
+
   frmStructuresConfig.groupbox1.Font.assign(tvStructureView.Font);
 
   if frmStructuresConfig.showmodal=mrok then
   begin
-    //just apply new colors
-    setupColors; //gets the colors from the structures config
+
+    setupColors;
 
 
-    //and show the new colors
     RefreshVisibleNodes;
 
     tvStructureView.Font.Assign(frmStructuresConfig.groupbox1.Font);
 
-    // position addresses
+
     self.FixPositions;
   end;
 end;
@@ -6900,7 +6702,6 @@ begin
   if mainstruct<>nil then
     mainstruct.RLECompression:=not mainstruct.RLECompression;
 end;
-
 
 
 procedure TfrmStructures2.miDoNotSaveLocalClick(Sender: TObject);
@@ -6936,12 +6737,11 @@ var
   i,j: integer;
 
 
-
   structlistentry: PStructListEntry;
 
   slist: TList;
 
-  sli: integer;  //structlist[*]->nodelist[*]->node
+  sli: integer;
 
   nodelist: TList;
 
@@ -6983,7 +6783,6 @@ begin
     end;
   end;
 
-  //all nodes are sorted and added
 
   for i:=0 to slist.Count-1 do
   begin
@@ -6994,7 +6793,7 @@ begin
     begin
       node:=nodelist[j];
 
-      a:=getAddressFromNode(node, getFocusedColumn, e); //or only getFocusedColumn?
+      a:=getAddressFromNode(node, getFocusedColumn, e);
       if not e then
       begin
         p:=0;
@@ -7060,7 +6859,7 @@ begin
     struct.addToGlobalStructList
   else
   begin
-    //create a new structure from this entry
+
     node:=TStructureTreenode(tvStructureView.GetLastMultiSelected);
     if node=nil then exit;
 
@@ -7090,7 +6889,7 @@ begin
 end;
 
 procedure TfrmStructures2.miSelectStructureClick(Sender: tobject);
-//a structure has been selected from the menu. Handle it
+
 begin
   mainStruct:=TdissectedStruct(TmenuItem(sender).Tag);
 
@@ -7137,7 +6936,7 @@ begin
 end;
 
 function TfrmStructures2.getColumn(i: integer): TStructColumn;
-//look through the groups to find this column
+
 var j,c: integer;
 begin
   result:=nil;
@@ -7195,7 +6994,7 @@ begin
 
     description:=inttohex(se.Offset,4)+' - '+varname;
 
-    //show nondefault displaymethods
+
     case se.DisplayMethod of
       dtHexadecimal: description:=description+rsSF2Hex;
       dtSignedInteger: description:=description+rsSF2Signed;
@@ -7233,18 +7032,17 @@ var
   i: integer;
   selected: boolean;
 
-  nodescription: boolean; //if set render the description using a lighter color
+  nodescription: boolean;
   r,g,b: byte;
 
   displacement: integer;
-  //varname: string;
 
 
   wasChanged: boolean;
   _node: TStructureTreenode;
 
 begin
-  if mainstruct=nil then exit; //no rendering
+  if mainstruct=nil then exit;
 
   _node:=TStructureTreenode(node);
 
@@ -7254,8 +7052,6 @@ begin
     if se<>nil then
       sender.BackgroundColor:=se.backgroundColor;
   end;
-
-
 
 
   if stage=cdPostPaint then
@@ -7269,7 +7065,7 @@ begin
     fulltextline.Left:=textrect.Left;
     fulltextline.Right:=tvStructureView.ClientWidth;
 
-    //get the next text
+
     se:=getStructElementFromNode(_node);
 
     nodescription:=(se<>nil) and (se.name='');
@@ -7282,7 +7078,6 @@ begin
     setCurrentNodeStringsInColumns(_node,se,selected);
 
 
-    //draw an empty line.
     textlinerect.left:=textrect.left;
     textlinerect.Top:=linerect.Top;
     textlinerect.Right:=max(tvStructureView.clientwidth, headercontrol1.left+headercontrol1.Sections.Items[headercontrol1.Sections.Count-1].Left+headercontrol1.Sections.Items[headercontrol1.Sections.Count-1].Width);
@@ -7291,7 +7086,6 @@ begin
       textlinerect.right:=textlinerect.left;
 
 
-    //draw the description
     clip:=textrect;
     clip.Right:=headercontrol1.left+headercontrol1.Sections[0].Left+headercontrol1.Sections[0].Width;
 
@@ -7302,7 +7096,7 @@ begin
       sender.Canvas.Font.Color:=fDefaultColor;
 
     if nodescription then
-    begin        //blatantly stolen from DecColor   (why the fuck is there no incColor ?)
+    begin
       RedGreenBlue(ColorToRGB(sender.Canvas.Font.Color), R, G, B);
       R := Max(0, min(255, Integer(R) + 75));
       G := Max(0, min(255, Integer(G) + 75));
@@ -7314,7 +7108,7 @@ begin
     sender.Canvas.Refresh;
     sender.Canvas.TextRect(clip,textrect.Left,textrect.Top,description);
 
-    //draw the columns
+
     for i:=0 to columnCount-1 do
     begin
       c:=columns[i];
@@ -7371,7 +7165,6 @@ begin
 end;
 
 
-
 procedure TfrmStructures2.EditValueOfSelectedNodes(c:TStructColumn);
 var a: PtrUInt;
   error: boolean;
@@ -7391,27 +7184,15 @@ begin
 
     if not error then
     begin
-      //show the change value dialog
+
       s:=se.getValue(a);
       if InputQuery(rsSF2ChangeValue,rsSF2NewValueForThisAddress, s) then
       begin
-        //try setting the value
+
         for i:=0 to tvStructureView.SelectionCount-1 do
         begin
           se:=getStructElementFromNode(TStructureTreenode(tvStructureView.Selections[i]));
           a:=getAddressFromNode(TStructureTreenode(tvStructureView.Selections[i]), c, error);
-
-
-{
-displayaddress:=getAddressFromNode(node, columns[i], error);  //get the address to show the user
-
-savedstate:=ptruint(c.getSavedState);
-address:=displayaddress;
-
-if (savedstate<>0) and (InRangeX(address, c.Address, c.address+ c.getSavedStateSize)) then
-  address:=address+(savedstate-c.address);
-
-}
 
 
           if not error then
@@ -7420,7 +7201,7 @@ if (savedstate<>0) and (InRangeX(address, c.Address, c.address+ c.getSavedStateS
             if (savedstate<>0) and (InRangeX(a, c.Address, c.address+ c.getSavedStateSize)) then
               a:=a+(savedstate-c.address);
 
-            se.setvalue(a, s); //I knew there was a reason I implemented this
+            se.setvalue(a, s);
           end;
         end;
       end;
@@ -7452,12 +7233,12 @@ begin
   if error then
     exit;
 
-  //show the change value dialog
+
   stringValue := structElement.getValue(addressNode);
   if InputQuery(rsSF2ChangeValue, rsSF2NewValueForThisAddress, stringValue) then
   begin
 
-    //try setting the value
+
     for i := 0 to tvStructureView.SelectionCount - 1 do
     begin
       structElement := getStructElementFromNode(TStructureTreenode(tvStructureView.Selections[i]));
@@ -7493,7 +7274,7 @@ var
   m: TPoint;
   c: TStructColumn;
 begin
-  //if first column is doubleclicked edit the type, else edit the value
+
   m:=mouse.CursorPos;
   m:=tvStructureView.ScreenToClient(m);
   c:=getColumnAtXPos(m.x+tvStructureView.ScrolledLeft);
@@ -7508,8 +7289,7 @@ end;
 procedure TfrmStructures2.miFindRelationsClick(Sender: TObject);
 var sl: TfrmStructureLinker;
 begin
-  //show the "find Relations" form where the user can fill in known addresses for structures
-  //the structures will then check each pointer and fill them in
+
 
   sl:=TfrmStructureLinker.Create(self);
   sl.ShowModal;
@@ -7519,12 +7299,9 @@ end;
 
 procedure TfrmStructures2.addLockedAddress(shownaddress: ptruint; memoryblock: pointer; size: integer);
 begin
-  //add a column and lock it with the given state
 
 
   addColumn.LockAddress(shownaddress, memoryblock, size);
-
-
 
 
 end;
@@ -7542,80 +7319,13 @@ var
   col : TStructColumn;
   section : THeaderSection;
   gi, ci, globalIndex: Integer;
-  scrunch: Integer; // how much to scrunch a whole group's ClientWidth
-  each, extra: Integer; // how much to scrunch each column, and how many extra columns need another
+  scrunch: Integer;
+  each, extra: Integer;
   colWidth: Integer;
   marginSize, defaultSize: Integer;
 begin
-  //commented out, appearing of scrollbars will mess with this
-  {
-  if (frmStructuresConfig<>nil) and frmStructuresConfig.cbPositionAddressesOverColumns.checked then
-  begin
-    // here we try and position address edit boxes over the column of data they are for...
-    // plan is to have group box contained within the columns it is for, and
-    // each column's edit box contained withing the column it is for.  This
-    // means that the first and last columns in a group will be shorter due
-    // to the group box border.
 
-    for gi := 0 to self.groupcount - 1 do
-    begin
-      group := self.group[gi];
-      group.box.BorderSpacing.Right := 1;
 
-      if gi = 0 then
-        group.box.BorderSpacing.Left := self.HeaderControl1.Sections[0].Right - 2
-      else
-        group.box.BorderSpacing.Left := 1;
-
-      for ci := 0 to group.columncount - 1 do
-      begin
-        col := group.columns[ci];
-        col.edtAddress.Constraints.MinWidth := 20;
-        col.edtAddress.BorderSpacing.Left := 1;
-        col.edtAddress.BorderSpacing.Right := 1;
-
-        globalIndex := col.GlobalIndex;
-        if (globalIndex < 0) then globalIndex := 0;
-        section := self.HeaderControl1.Sections[globalIndex + 1];
-        colWidth := section.Right - section.Left - 5; // for editbox border, padding
-        if ci = 0 then colWidth := colWidth - 3; // for groupbox left border
-        if ci = group.columnCount - 1 then colWidth := colWidth - 3; // for groupbox right border
-
-        col.edtAddress.ClientWidth := colWidth;
-        col.focusedShape.Width := col.edtAddress.width + 2 * (col.focusedshape.Pen.Width)
-      end;
-    end;
-  end else begin
-    // get "ClientWidth" based on font size and windows margin settings
-    if (WindowsVersion>=wvVista) and (self.columnCount > 0) then
-    begin
-      marginSize := sendmessage(self.columns[0].edtAddress.Handle, EM_GETMARGINS, 0,0);
-      marginSize := (marginSize shr 16)+(marginSize and $ffff);
-    end
-    else
-      marginSize := 8;
-
-    defaultSize := self.Canvas.TextWidth('DDDDDDDDFFFF');
-    defaultSize += marginSize;
-
-    for gi := 0 to self.groupcount - 1 do
-    begin
-      group := self.group[gi];
-      group.box.BorderSpacing.Left := 4;
-    end;
-
-    for ci := 0 to self.columnCount do
-    begin
-      col := self.columns[ci];
-      if (col <> nil) then begin // might happen when adding a column
-        col.edtAddress.ClientWidth := defaultSize;
-        col.edtAddress.Constraints.MinWidth := col.edtAddress.Width;
-        col.edtAddress.BorderSpacing.Left := 4;
-        col.edtAddress.BorderSpacing.Right := 4;
-        col.focusedShape.Width := col.edtAddress.width + 2 * (col.focusedshape.Pen.Width)
-      end;
-    end;
-  end; }
 end;
 
 
@@ -7640,4 +7350,4 @@ initialization
   frmStructures2:=tlist.Create;
 
 end.
-//add expandallnodes(maxlevel)
+

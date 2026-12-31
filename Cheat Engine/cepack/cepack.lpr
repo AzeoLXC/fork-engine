@@ -1,12 +1,5 @@
 program cepack;
 
-//command line tool to compress not often used files in CE (32-bit tutorial, trainermaker files, driver files, dbvm, etc...)
-//compress:   -c infile outfile
-//decompress: -x infile outfile
-
-
-//use the packfiles.bat file to autocompress the files before building the setup
-
 
 {$mode objfpc}{$H+}
 
@@ -17,7 +10,6 @@ uses
   Classes,
   sysutils,
   libcepack;
-
 
 
 begin

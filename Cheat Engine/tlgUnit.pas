@@ -19,9 +19,9 @@ type
     procedure Image1MouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     score: integer;
   end;
 

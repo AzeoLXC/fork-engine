@@ -1,10 +1,5 @@
 unit VirtualQueryExCache;
-{
-Caching system that could be useful in some slow lookup/emulation situations
-For windows there's no good way to 'cache' the VQE call, but on linux where
-normally the full /proc/pid/map file is parsed for every call this can speed
-things up considerably
-}
+
 
 {$mode objfpc}{$H+}
 
@@ -27,7 +22,7 @@ type
   private
     lastAccessed: integer;
     fhandle: THandle;
-    regions: TList; //list of sorted TMEMORYBASICINFORMATION entries
+    regions: TList;
   public
     function getRegion(BaseAddress: ptruint; out mbi: TMEMORYBASICINFORMATION): boolean;
     procedure AddRegion(mbi: TMemoryBasicInformation);
@@ -58,7 +53,7 @@ function TVirtualQueryExCache.getRegion(BaseAddress: ptruint; out mbi: TMEMORYBA
 var
   i: integer;
 
-//usually vqe accesses are sequential so check the next one fist (if there is one)
+
 begin
   result:=false;
   if regions.count>0 then
@@ -86,7 +81,7 @@ begin
     begin
       for i:=lastAccessed downto 0 do
       begin
-        if BaseAddress>ptruint(PMEMORYBASICINFORMATION(regions[i])^.BaseAddress)+PMEMORYBASICINFORMATION(regions[i])^.RegionSize then break;  //won't be found
+        if BaseAddress>ptruint(PMEMORYBASICINFORMATION(regions[i])^.BaseAddress)+PMEMORYBASICINFORMATION(regions[i])^.RegionSize then break;
 
         if BaseAddress>=ptruint(PMEMORYBASICINFORMATION(regions[i])^.BaseAddress) then
         begin
@@ -103,7 +98,7 @@ begin
 
     end;
 
-    //fallback... find the closest region (should not happen when properly implemented)
+
     for i:=regions.count-1 downto 0 do
     begin
       if baseaddress>ptruint(PMEMORYBASICINFORMATION(regions[i])^.BaseAddress) then
@@ -112,8 +107,8 @@ begin
 
         if baseaddress>ptruint(mbi.BaseAddress)+mbi.RegionSize then
         begin
-          //overshot it. That means it's not in the list
-          if i=regions.count-1 then //the last item in the list was too small. Mark it as the end
+
+          if i=regions.count-1 then
             exit;
 
           mbi.BaseAddress:=pointer(ptruint(baseaddress) and qword($fffffffffffff000));
@@ -154,9 +149,7 @@ begin
   if (regions.Count>0) and (ptruint(PMEMORYBASICINFORMATION(regions[regions.count-1])^.BaseAddress)>ptruint(mbi.BaseAddress)) then
   begin
 
-    //this should never happen
-  //    freemem(p);  raise exception.create('AddRegion called with an region bigger than the previously added region');
-    //but just in case add some support
+
     for i:=0 to regions.count-1 do
       if ptruint(PMEMORYBASICINFORMATION(regions[regions.count-1])^.BaseAddress)>ptruint(mbi.BaseAddress) then
       begin

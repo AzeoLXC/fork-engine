@@ -11,7 +11,7 @@ uses
   {$ifdef windows}
   windows, win32proc,
   {$endif}LCLProc, LCLIntf, LCLType, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls,registry, Menus,ComCtrls,CEFuncProc,ExtCtrls,{tlhelp32,}CheckLst,
+  StdCtrls,registry, Menus,ComCtrls,CEFuncProc,ExtCtrls,CheckLst,
   Buttons, LResources, frameHotkeyConfigUnit, math,
 
   KernelDebugger,plugin,NewKernelHandler,CEDebugger,hotkeyhandler, debugHelper,
@@ -25,7 +25,6 @@ end;
 
 type
 
-  { TformSettings }
 
   TformSettings = class(TForm)
     askforreplacewithnops: TCheckBox;
@@ -326,7 +325,7 @@ type
     procedure edtToolsNameChange(Sender: TObject);
     procedure OpenButtonClick(Sender: TObject);
   private
-    { Private declarations }
+
     hasBeenShown: boolean;
 
     tempstatePopupHide:word;
@@ -358,8 +357,7 @@ type
     procedure FixUpsideDownTreeviewTimer(sender: TObject);
     {$endif}
   public
-    { Public declarations }
-    
+
 
     tempdonthidelist: array of string;
     temphideall: boolean;
@@ -381,14 +379,13 @@ type
     procedure ScanForLanguages;
 
   published
-    property SettingsTreeView: TTreeView read tvMenuSelection;   //just some stuff to make things look nicer. You're not required to use them
+    property SettingsTreeView: TTreeView read tvMenuSelection;
     property SettingsPageControl: TPageControl read pcSetting;
 
   end;
 
 var
   formSettings: TformSettings;
-
 
 
   {$ifdef net}
@@ -411,7 +408,6 @@ type TLanguageEntry=class
 end;
 
 
-
 procedure decimal(var key: char);
 begin
   case key of
@@ -432,7 +428,7 @@ begin
   end;
 end;
 
-procedure TFormSettings.SetAssociations; //obsolete, done from installer
+procedure TFormSettings.SetAssociations;
 begin
 
 end;
@@ -544,7 +540,7 @@ begin
     if cbProcessWatcher.checked and (frmprocesswatcher=nil) then
     begin
       loaddbk32;
-      frmprocesswatcher:=tfrmprocesswatcher.Create(mainform); //start the process watcher
+      frmprocesswatcher:=tfrmprocesswatcher.Create(mainform);
     end;
     {$endif}
 
@@ -564,7 +560,6 @@ begin
 
     val(edtLuaMinCollectSize.text, collectgarbageminimumsize, error);
     if (error<>0) or (collectgarbageminimumsize<=0) then raise exception.Create(Format(rsIsNotAValidInterval, [edtLuaMinCollectSize.text]));
-
 
 
     val(editUpdatefoundInterval.Text,foundinterval,error);
@@ -597,14 +592,12 @@ begin
     mainform.UndoScan.visible:={$ifdef net}false{$else}cbshowundo.checked{$endif};
 
 
-
-    //save to the registry
     reg:=Tregistry.Create;
     try
       Reg.RootKey := HKEY_CURRENT_USER;
       if Reg.OpenKey('\Software\'+strCheatEngine,true) then
       begin
-        //write the settings
+
         reg.Writebool('RunAsAdmin',cbAlwaysAttemptToLaunchAsAdmin.checked);
 
         reg.WriteInteger('Saved Stacksize', stacksize);
@@ -625,10 +618,6 @@ begin
           6: scanpriority:=tpHighest;
           7: scanpriority:=tpTimeCritical;
         end;
-
-
-
-
 
 
         reg.WriteBool('Show all windows on taskbar',cbShowallWindows.checked);
@@ -726,8 +715,6 @@ begin
         reg.writebool('Save memoryregion scansettings', cbSaveMemoryregionScanSettings.checked);
 
 
-
-
         reg.WriteInteger('Repeat Delay',repeatDelay);
         Globals.repeatDelay:=repeatDelay;
 
@@ -736,7 +723,6 @@ begin
         reg.WriteBool('Really hide all windows',temphideall);
 
 
-        //save donthidelist
         {$ifndef net}
         setlength(donthidelist,length(tempdonthidelist));
         for i:=0 to length(tempdonthidelist)-1 do
@@ -745,7 +731,7 @@ begin
           reg.writestring('Do not hide '+IntToStr(i),tempdonthidelist[i]);
         end;
 
-        //end
+
         reg.writestring('Do not hide '+IntToStr(length(tempdonthidelist)),'');
         reg.WriteBool('MEM_PRIVATE',cbMemPrivate.checked);
         reg.WriteBool('MEM_IMAGE',cbMemImage.Checked);
@@ -775,9 +761,8 @@ begin
         else
           DisableSymbolSyncThread;
 
-        //check the module list
 
-        if frmModuleSafety<>nil then //modified
+        if frmModuleSafety<>nil then
         begin
           if modulelist<>nil then
             freememandnil(modulelist);
@@ -811,11 +796,6 @@ begin
         end;
 
 
-
-
-
-
-          //save the hotkeylist
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Attach to foregroundprocess Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[0][0],10){$ifndef windows}){$endif};
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Show '+strCheatEngine+' Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[1][0],10){$ifndef windows}){$endif};
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Pause process Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[2][0],10){$ifndef windows}){$endif};
@@ -843,7 +823,6 @@ begin
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Set Speedhack speed 3 Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[6][0],10){$ifndef windows}){$endif};
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Set Speedhack speed 4 Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[7][0],10){$ifndef windows}){$endif};
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Set Speedhack speed 5 Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[8][0],10){$ifndef windows}){$endif};
-
 
 
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Increase Speedhack speed',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[9][0],10){$ifndef windows}){$endif};
@@ -879,7 +858,6 @@ begin
           reg.{$ifdef windows}WriteBinaryData{$else}WriteString{$endif}('Debug->Run Hotkey',{$ifndef windows}bintohexs({$endif}frameHotkeyConfig.newhotkeys[31][0],10){$ifndef windows}){$endif};
 
 
-          //apply these hotkey changes
           for i:=0 to cehotkeycount-1 do
           begin
             found:=false;
@@ -888,14 +866,14 @@ begin
             begin
               if (hotkeythread.hotkeylist[j].id=i) and (hotkeythread.hotkeylist[j].handler2) then
               begin
-                //found it
+
                 hotkeythread.hotkeylist[j].keys:=frameHotkeyConfig.newhotkeys[i];
                 found:=true;
                 break;
               end;
             end;
 
-            if not found then //add it
+            if not found then
             begin
               j:=length(hotkeythread.hotkeylist);
               setlength(hotkeythread.hotkeylist,j+1);
@@ -907,9 +885,6 @@ begin
 
             checkkeycombo(frameHotkeyConfig.newhotkeys[i]);
           end;
-
-
-
 
 
         {$endif}
@@ -964,7 +939,6 @@ begin
         dbvmbp_options.KernelmodeBreaks:=cbDBVMDebugKernelmodeBreaks.checked;
 
 
-
         waitafterguiupdate:=cbWaitAfterGuiUpdate.checked;
         reg.WriteBool('Wait After Gui Update', waitafterguiupdate);
 
@@ -982,7 +956,7 @@ begin
 
         reg.WriteInteger('Unexpected Breakpoint Behaviour', i);
 
-        if unexpectedExceptionHandlerChanged then //apply it
+        if unexpectedExceptionHandlerChanged then
         begin
           case i of
             0: UnexpectedExceptionAction:=ueaIgnore;
@@ -992,12 +966,10 @@ begin
         end;
 
 
-
         if (reg.ValueExists('Add Allocated Memory As Watched')=false) or (reg.ReadBool('Add Allocated Memory As Watched')<>cbAllocsAddToWatchedRegions.checked) then
           allocsAddToUnexpectedExceptionList:=cbAllocsAddToWatchedRegions.Checked;
 
         reg.WriteBool('Add Allocated Memory As Watched', cbAllocsAddToWatchedRegions.checked);
-
 
 
         unrandomizersettings.defaultreturn:=strtoint(edtdefault.Text);
@@ -1083,7 +1055,7 @@ begin
 
   {$ifndef net}
 
-      //save the tools hotkeys
+
       reg.DeleteKey('\Software\'+strCheatEngine+'\Tools');
       if Reg.OpenKey('\Software\'+strCheatEngine+'\Tools',true) then
       begin
@@ -1103,7 +1075,7 @@ begin
           pluginhandler.DisablePlugin(j);
       end;
 
-      //save the plugins
+
       reg.DeleteKey('\Software\'+strCheatEngine+'\Plugins'+cpu);
       if Reg.OpenKey('\Software\'+strCheatEngine+'\Plugins'+cpu,true) then
       begin
@@ -1117,7 +1089,6 @@ begin
       end;
 
 
-
       for i:=0 to clbplugins.Count-1 do
       begin
         dllpath:=Tpathspecifier(clbplugins.Items.Objects[i]);
@@ -1126,12 +1097,12 @@ begin
 
           j:=pluginhandler.GetPluginID(dllpath.path);
 
-          if j=-1 then //not loaded yet
+          if j=-1 then
             j:=pluginhandler.LoadPlugin(dllpath.path);
 
           if clbplugins.Checked[i] then
           begin
-            //at least load it if it is loadable
+
 
             pluginhandler.EnablePlugin(j);
           end
@@ -1142,12 +1113,10 @@ begin
   {$endif}
 
 
-
     finally
       reg.CloseKey;
       reg.free;
     end;
-
 
 
     SetAssociations;
@@ -1365,7 +1334,7 @@ begin
     pcDebugConfig.TabIndex:=5;
   end;
 
-  rbPageExceptions.enabled:=not cbKDebug.checked; //currently the kerneldebugger doesn't handle pageexceptions yet (can be added, but not right now)
+  rbPageExceptions.enabled:=not cbKDebug.checked;
   if rbPageExceptions.checked and not rbPageExceptions.enabled then
     rbDebugAsBreakpoint.checked:=true;
 end;
@@ -1461,7 +1430,6 @@ begin
 end;
 
 
-
 procedure TformSettings.EditBufSizeKeyPress(Sender: TObject;
   var Key: Char);
 begin
@@ -1489,7 +1457,6 @@ begin
 end;
 
 
-
 procedure TformSettings.FormDestroy(Sender: TObject);
 begin
   formSettings:=nil;
@@ -1500,7 +1467,7 @@ end;
 {$ifdef darwin}
 procedure TformSettings.FixUpsideDownTreeviewTimer(sender: TObject);
 begin
-  //trigger a gui update so it stops being upside down
+
   tvMenuSelection.Showroot:=true;
   tvMenuSelection.Showroot:=false;
 
@@ -1575,10 +1542,7 @@ begin
   label1.Enabled:=not mainform.btnNextScan.enabled;
   editbufsize.enabled:=not mainform.btnNextScan.enabled;
 
-  //load the settings from the register and apply them to this window
 
-
-  //fill hotkey list
   ZeroMemory(@framehotkeyconfig.newhotkeys, cehotkeycount*sizeof(tkeycombo));
 
   for i:=0 to length(hotkeythread.hotkeylist)-1 do
@@ -1633,7 +1597,7 @@ begin
 
   if FontDialog1.Font.Height=0 then
   begin
-    //first time init
+
     fd:=GetFontData(font.handle);
 
     FontDialog1.Font.Height:=fd.Height;
@@ -1647,7 +1611,6 @@ begin
 
   end;
 
- // GroupBox2.top:=gbDebuggerInterface.top+gbDebuggerInterface.height+4;
 
   unexpectedExceptionHandlerChanged:=false;
 
@@ -1680,7 +1643,6 @@ procedure TformSettings.miUnexpectedBreakpointsOptionChange(Sender: TObject);
 begin
   unexpectedExceptionHandlerChanged:=true;
 end;
-
 
 
 procedure TformSettings.Panel3Click(Sender: TObject);
@@ -1841,7 +1803,7 @@ begin
     mi.RadioItem:=true;
     if uppercase(e.foldername)=uppercase(curr) then
     begin
-      if (self<>nil) and (lblCurrentLanguage<>nil) then //should always be the case
+      if (self<>nil) and (lblCurrentLanguage<>nil) then
         lblCurrentLanguage.Caption:=n;
 
       n:='>>'+n;
@@ -1853,7 +1815,6 @@ begin
     mainform.miLanguages.Add(mi);
 
   end;
-
 
 
   if tvMenuSelection.Items[6].Visible=false then
@@ -1902,7 +1863,7 @@ begin
   tvMenuSelection.Items[11].Visible:={$ifdef windows}cansigntables{$else}false{$endif};
 
   {$ifdef altname}
-  tvMenuSelection.Items[10].Visible:=false; //the pussy version does not have kernelmode tools
+  tvMenuSelection.Items[10].Visible:=false;
   {$endif}
 
   pcSetting.ShowTabs:=false;
@@ -1978,11 +1939,10 @@ begin
   tvMenuSelection.Items[11].Text:=rsSigning;
 
 
-
   aboutlabel.left:=aboutlabel.parent.ClientWidth-aboutlabel.width;
   aboutlabel.top:=aboutlabel.parent.clientheight-aboutlabel.height;
 
-  //set the default popup
+
   laststatePopupHide:=vk_next;
   lastpopupmodifier:=MOD_CONTROL or MOD_ALT;
 
@@ -1995,13 +1955,8 @@ begin
   deletedmodules:=TStringlist.Create;
 
 
-  //64-bit check
   if is64bitos then
   begin
-
-    {TauntOldOsUser.Visible:=true;
-    TauntOldOsUser.Caption:=rsPleaseBootWithUnsignedDriversAllowedF8DuringBootOr;   }
-
 
 
     cbKdebug.Enabled:={$ifdef windows}isRunningDBVM or isDBVMCapable{$else}false{$endif};
@@ -2015,14 +1970,13 @@ begin
   {$ifdef windows}
   if NtQuerySystemInformation(196, @KVAShadowInfo,4,@rl)=0 then
   begin
-    //it knows this classID..
+
     if (KVAShadowInfo and 1)=1 then
     begin
       cbKDebug.enabled:=false;
       btnMakeKernelDebugPossible.visible:=true;
     end;
   end;
-
 
 
   cbUseIntelPT.enabled:=systemSupportsIntelPT;
@@ -2033,7 +1987,6 @@ begin
   {$endif}
 
 
-  //check if it should be disabled
   reg:=tregistry.create;
   try
     Reg.RootKey := HKEY_LOCAL_MACHINE;
@@ -2041,16 +1994,16 @@ begin
     begin
       if reg.ValueExists('FeatureSettingsOverride') and reg.ValueExists('FeatureSettingsOverrideMask') then
       begin
-        //good indication KVAShadow is disabled, but let's check the values
+
         v:=reg.ReadInteger('FeatureSettingsOverride');
         m:=reg.ReadInteger('FeatureSettingsOverrideMask');
 
-        if (v=3) and (m=3) then //it's set
+        if (v=3) and (m=3) then
         begin
           if btnMakeKernelDebugPossible.visible then
             btnMakeKernelDebugPossible.enabled:=false;
 
-          //show button to remove this registry key
+
           btnRestoreKernelProtection.visible:=true;
         end;
       end;
@@ -2062,11 +2015,11 @@ begin
 
   if cbKDebug.enabled=false then
   begin
-    //still disabled
+
     btnMakeKernelDebugPossible.Visible:=true;
   end;
 
-  //make the tabs invisible
+
   {$ifdef windows}
   for i:=0 to pcSetting.PageCount-1 do
     pcSetting.Pages[i].TabVisible:=false;
@@ -2078,8 +2031,6 @@ begin
   {$else}
   pcDebugConfig.ShowTabs:=false;
   {$endif}
-
-
 
 
   tvMenuSelection.FullExpand;
@@ -2095,7 +2046,6 @@ begin
     autosize:=false;
 
 
-
   {$ifdef darwin}
   cbUseVEHDebugger.enabled:=false;
   cbUseVEHDebugger.visible:=false;
@@ -2108,7 +2058,6 @@ begin
   panel11.visible:=false;
 
   cbUseMacDebugger.checked:=true;
-
 
 
   {$else}
@@ -2134,8 +2083,6 @@ procedure TformSettings.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   deletedmodules.Clear;
 end;
-
-
 
 
 procedure TformSettings.Button4Click(Sender: TObject);
@@ -2176,8 +2123,6 @@ begin
     clbPlugins.Items.Delete(clbplugins.ItemIndex);
 
 
-
-
     pluginid:=pluginhandler.GetPluginID(dllpath.path);
     pluginhandler.UnloadPlugin(pluginid);
 
@@ -2197,7 +2142,7 @@ var
   i: integer;
   li: TListItem;
 begin
-  //move up
+
   if lvtools.ItemIndex>=1 then
     lvtools.items.Move(lvtools.ItemIndex, lvtools.ItemIndex-1);
 end;
@@ -2369,7 +2314,7 @@ begin
   if lvTools.Selected<>nil then
     lvTools.Selected.Delete;
 
-  lvTools.OnClick(lvTools); //refresh
+  lvTools.OnClick(lvTools);
 end;
 
 procedure TformSettings.edtToolsNameChange(Sender: TObject);
@@ -2389,5 +2334,4 @@ initialization
   {$i formsettingsunit.lrs}
 
 end.
-
 

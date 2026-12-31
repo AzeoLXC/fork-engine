@@ -42,7 +42,7 @@ type
 
 
 const
-  DisplayTypeByteSizeConstArray: array [dtByte..dtDouble] of integer =(1,1, 2,2, 4, 4, 8,8, 4, 8); //update both if adding something new, excluding dtCustom
+  DisplayTypeByteSizeConstArray: array [dtByte..dtDouble] of integer =(1,1, 2,2, 4, 4, 8,8, 4, 8);
 
 
 type
@@ -59,7 +59,6 @@ type
   end;
 
   PPageinfo=^TPageInfo;
-
 
 
   THexView=class(TCustomPanel)
@@ -85,8 +84,8 @@ type
     addresswidth: integer;
     usablewidth: integer;
     bytesPerLine: integer;
-    fbytesPerSeperator: integer; //only 8, 4 or 2
-    flockedRowSize: integer; //if 0 then bytesPerLine is calculated by the size of the object, else it's lockedRowSize
+    fbytesPerSeperator: integer;
+    flockedRowSize: integer;
 
     totallines: integer;
     charstart: integer;
@@ -102,7 +101,7 @@ type
     editingCursorPos: integer;
     editingType: THexRegion;
     selectionType: THexRegion;
-    fDisplayType: TDisplayType; //determines what to display. If anything other than byte the editing/selecting mode will be disabled
+    fDisplayType: TDisplayType;
     fCustomType: TCustomType;
     fCharEncoding: TCharEncoding;
 
@@ -110,7 +109,7 @@ type
     lastupdate: dword;
     changelist: TChangelist;
 
-    //lock on vars:
+
     fLockedTo: THexview;
     fLockedToBaseAddress: ptruint;
 
@@ -235,7 +234,7 @@ type
     procedure PasteFromClipboard;
 
     {$warn 3057 off}
-    procedure update; //hidden on purpose, really, no override here
+    procedure update;
     procedure changeSelected;
     procedure AddSelectedAddressToCheatTable;
     function getAddressFromCurrentMousePosition(var region: THexRegion): ptrUint;
@@ -257,7 +256,6 @@ type
 
     constructor create(AOwner: TComponent); override;
     destructor destroy; override;
-
 
 
     property history: TStack read backlist;
@@ -412,9 +410,9 @@ end;
 
 procedure THexView.Lock(hv: THexview);
 begin
-  unlock; //first unlock with other entries it might have
+  unlock;
   fLockedTo:=hv;
-  hv.fLockedTo:=self; //same unit class accessing private vars is allowed in pascal, quick whining
+  hv.fLockedTo:=self;
 
   fLockedToBaseAddress:=fAddress;
   hv.fLockedToBaseAddress:=hv.fAddress;
@@ -447,7 +445,7 @@ begin
   EndDifferenceView;
 
   if hv=self then raise exception.create(rsBigFuckingError);
-  //set an addresslock between this and that hexview
+
 
   lock(hv);
 
@@ -457,7 +455,6 @@ begin
   update;
   hv.update;
 end;
-
 
 
 procedure THexView.setBytesPerSeperator(b: integer);
@@ -493,9 +490,8 @@ begin
 end;
 
 function THexView.CalculateGradientColor(Percentage: single; MaxColor, MinColor: TColor): TColor;
-{
-Calculates the color between MaxColor and MinColor
-}
+
+
 var newred, newgreen, newblue: dword;
 c1,c2: TColor;
 begin
@@ -539,7 +535,7 @@ begin
     else
     {$endif}
     begin
-      byteSize:=offscreenbitmap.Canvas.TextWidth('XXX X'); //byte space and the character it represents
+      byteSize:=offscreenbitmap.Canvas.TextWidth('XXX X');
       byteSizeWithoutChar:=offscreenbitmap.Canvas.TextWidth('XXX ');
     end;
   end
@@ -554,7 +550,7 @@ begin
     else
     {$endif}
     begin
-      byteSize:=offscreenbitmap.Canvas.TextWidth('XX X'); //byte space and the character it represents
+      byteSize:=offscreenbitmap.Canvas.TextWidth('XX X');
       byteSizeWithoutChar:=offscreenbitmap.Canvas.TextWidth('XX ');
     end;
   end;
@@ -624,7 +620,7 @@ begin
       if unreadable then exit;
     end
     else
-      exit; //unreadable
+      exit;
   end;
 
   key:=wkey[1];
@@ -632,7 +628,7 @@ begin
 
   if (editingtype=hrByte) then
   begin
-    if (not (key in ['a'..'f','A'..'F','0'..'9', #7, #8,'.',','])) then exit; //hex edit and not a hexadecimal value
+    if (not (key in ['a'..'f','A'..'F','0'..'9', #7, #8,'.',','])) then exit;
 
     case fDisplayType of
       dtByte: s:=getByte(selected);
@@ -648,44 +644,44 @@ begin
       dtCustom: s:=getCustomTypeValue(selected, true);
     end;
 
-    if (key in [#7, #8]) then  //delete, backspace
+    if (key in [#7, #8]) then
     begin
       if (fDisplayType in [dtByteDec, dtWordDec, dtDwordDec, dtQwordDec, dtSingle, dtDouble, dtCustom])  then
       begin
-        if key=#7 then //delete
+        if key=#7 then
         begin
-          if (length(s)>=editingcursorpos+1) and (s[editingcursorpos+1]=',') or (s[editingcursorpos+1]='.') then //delete from the entry after the decimal seperator
+          if (length(s)>=editingcursorpos+1) and (s[editingcursorpos+1]=',') or (s[editingcursorpos+1]='.') then
             s:=copy(s, 1, editingCursorPos+1)+copy(s, editingcursorpos+3, length(s))
           else
-            s:=copy(s, 1, editingCursorPos)+copy(s, editingcursorpos+2, length(s)); //just delete
+            s:=copy(s, 1, editingCursorPos)+copy(s, editingcursorpos+2, length(s));
 
         end
-        else //backspace
+        else
         begin
           if (length(s)>=editingcursorpos) and (s[editingcursorpos]=',') or (s[editingcursorpos]='.') then
             s:=copy(s, 1, editingCursorPos)+copy(s, editingcursorpos+2, length(s))
           else
-            s:=copy(s, 1, editingCursorPos-1)+copy(s, editingcursorpos+1, length(s)); //just backspace
+            s:=copy(s, 1, editingCursorPos-1)+copy(s, editingcursorpos+1, length(s));
         end;
       end
       else
-        exit; //the other types do not support these keys
+        exit;
     end
     else
     begin
-      //replace the key with the provided one
+
       if (key in [',','.']) then
       begin
-        if not (fDisplayType in [dtSingle, dtDouble, dtCustom]) then exit; //do , or . support for non float types
+        if not (fDisplayType in [dtSingle, dtDouble, dtCustom]) then exit;
         s:=copy(s, 1, editingcursorpos);
       end
       else
       begin
         s1:=copy(s, 1, editingcursorpos);
-        if (length(s)>=editingcursorpos+1) and (s[editingcursorpos+1]=',') or (s[editingcursorpos+1]='.') then //shift
+        if (length(s)>=editingcursorpos+1) and (s[editingcursorpos+1]=',') or (s[editingcursorpos+1]='.') then
           s2:=copy(s, editingcursorpos+1, length(s))
         else
-          s2:=copy(s, editingcursorpos+2, length(s)); //replace
+          s2:=copy(s, editingcursorpos+2, length(s));
         s:=s1+ key+s2;
       end;
 
@@ -744,8 +740,8 @@ begin
     try
       ParseStringAndWriteToAddress(s, selected, vtype, hex, fcustomtype);
       case key of
-        #8: if editingCursorPos>0 then dec(editingCursorPos); //backspace
-        #7: ; //do nothing with the cursor
+        #8: if editingCursorPos>0 then dec(editingCursorPos);
+        #7: ;
         else
           inc(editingCursorPos);
       end;
@@ -755,8 +751,8 @@ begin
 
     if editingCursorPos>=length(s) then
     begin
-      //at the end of the line
-      if not (fDisplayType in [dtByteDec, dtWordDec, dtDwordDec, dtQwordDec, dtSingle, dtDouble, dtCustom]) then //if not a decimal type then go to the next address
+
+      if not (fDisplayType in [dtByteDec, dtWordDec, dtDwordDec, dtQwordDec, dtSingle, dtDouble, dtCustom]) then
       begin
         selected:=selected+DisplayTypeByteSize(fDisplayType);
         editingCursorPos:=0;
@@ -780,7 +776,7 @@ begin
     else
     if CharEncoding=ceutf8 then
     begin
-     // testcode: wkey:='한글';
+
       b:=Length(wkey);
       WriteProcessMemory(processhandle, pointer(selected), @wkey[1],b, bw);
       selected:=selected+b;
@@ -807,22 +803,21 @@ afterOffset: ptrint;
 column: integer;
 rows: integer;
 begin
-  //check if the address in in the visible section, if not, adjust
+
   lastaddress:=fAddress+bytesperline*(totallines-2);
   if not inrangex(visibleAddress, faddress, lastaddress) then
   begin
-    //outside, find out if it's above or below
 
-    //column:=(selected - fAddress) mod bytesperline;
+
     if visibleAddress<faddress then
     begin
-      //go up
+
       rows:=1+((faddress-visibleAddress) div bytesperline);
       address:=(address-bytesperline*rows);
     end
     else
     begin
-      //go down
+
       rows:=1+((visibleAddress-lastaddress) div bytesperline);
       address:=(address+bytesperline*rows);
     end;
@@ -834,7 +829,7 @@ procedure THexView.RefocusIfNeeded;
 begin
   if isEditing then
   begin
-    //check if the selected address in in the visible section, if not, adjust
+
     makeVisible(selected);
     update;
   end;
@@ -857,22 +852,22 @@ begin
   region:=hrInvalid;
   result:=0;
 
-  //find what part is selected
+
   if y>2+textheight*2 then
   begin
     row:=(y-(2+textheight*2)) div (textheight+fspaceBetweenLines);
 
     if InRange(x,bytestart,bytestart+bytesperline*byteSizeWithoutChar-charsize) then
     begin
-      //byteclick
-      //which byte ?
+
+
       column:=(x-bytestart) div byteSizeWithoutChar;
 
-      //check if it's a click on the space
+
       byteclickpos:=x-(bytestart+column*byteSizeWithoutChar);
       if byteclickpos>(2.5*charsize) then
       begin
-        result:=getAddressFromPosition(x+charsize,y,region); //let it get handled by the next one if there is one
+        result:=getAddressFromPosition(x+charsize,y,region);
         exit;
       end;
 
@@ -883,7 +878,7 @@ begin
     else
     if InRange(x,charstart,charstart+bytesperline*charsize) then
     begin
-      //charclick
+
       column:=(x-charstart) div charsize;
 
       region:=hrChar;
@@ -893,16 +888,10 @@ begin
         result:=result-(result mod 2);
 
     end;
-  end; //else it's a headerclick
+  end;
 
 end;
-  {
-procedure THexView.KeyPress(var Key: char);
-begin
-  inherited KeyPress(Key);
 
-  HandleEditKeyPress(key);
-end;  }
 
 procedure THexView.UTF8KeyPress(var UTF8Key: TUTF8Char);
 begin
@@ -928,7 +917,7 @@ begin
         if shift=[] then
         begin
           if isediting and (fDisplayType in [dtByteDec, dtWordDec, dtDwordDec, dtQwordDec, dtSingle, dtDouble, dtCustom]) then
-            HandleEditKeyPress(chr(7)); //there's no delete char and I can't be assed to change the whole function to tak a virtual key
+            HandleEditKeyPress(chr(7));
 
           key:=0;
 
@@ -942,7 +931,7 @@ begin
         begin
           if fDisplayType in [dtByteDec, dtWordDec, dtDwordDec, dtQwordDec, dtSingle, dtDouble, dtCustom] then
           begin
-            //try to delete the selected character (note that single and double do not always co-operate)
+
             HandleEditKeyPress(chr(8));
             key:=0;
             exit;
@@ -1092,11 +1081,11 @@ begin
           begin
             inc(editingCursorPos);
 
-            //get the length
+
             case fDisplayType of
               dtByteDec: x:=length(getByteDec(selected))+1;
               dtWordDec: x:=length(getWordDec(selected))+1;
-              dtDwordDec: x:=length(getDWordDec(selected))+1; //+1 because we might allow backspace/adding
+              dtDwordDec: x:=length(getDWordDec(selected))+1;
               dtQwordDec: x:=length(getQWordDec(selected))+1;
               dtSingle: x:=length(getSingle(selected))+1;
               dtDouble: x:=length(getDouble(selected))+1;
@@ -1176,7 +1165,7 @@ begin
     end;
 
   end;
- // else
+
   begin
     if (ssCtrl in shift) and (not (ssAlt in shift)) then
     begin
@@ -1225,7 +1214,7 @@ ctname: string;
 begin
   {$IFNDEF STANDALONEHV}
   ctname:='';
-  if fhasSelection or isediting then //selected
+  if fhasSelection or isediting then
   begin
     case fdisplaytype of
       dtByte, dtByteDec: VarType:=vtByte;
@@ -1307,7 +1296,7 @@ begin
         b:=getByte(fromAddress,unreadable);
         if (unreadable) or (b<32) then
         begin
-          //invalid characters used, use hex instead
+
           selectiontype:=hrByte;
           CopySelectionToClipboard;
           exit;
@@ -1341,14 +1330,6 @@ begin
           dtCustom: s:=s+getCustomTypeValue(fromaddress, true);
         end;
 
-         //byte array
-        //b:=getByte(fromAddress,unreadable);
-        //if not unreadable then
-        //begin
-        //  s:=s+inttohex(b,2)+' ';
-        //end
-        //else
-        //  s:=s+'?? ';
 
         inc(fromAddress, DisplayTypeByteSize(fDisplayType));
         if fromaddress<=toAddress then
@@ -1400,7 +1381,7 @@ begin
 
       if validbytes>trunc(length(b) / 2) then
       begin
-        //valid enough AOB string
+
         if selectionType=hrChar then
           if MessageDlg(rsThisLooksLikeAnArrayOfByteDoYouWantToInputItAsAHex,
             mtConfirmation, [mbyes, mbno], 0)=mryes then
@@ -1408,7 +1389,7 @@ begin
       end
       else
       begin
-        //invalid AOB string
+
         if selectionType=hrByte then
           if MessageDlg(rsThisLooksLikeANormalStringDoYouWantToInputItAsAStr,
             mtConfirmation, [mbyes, mbno], 0)=mryes then
@@ -1418,8 +1399,6 @@ begin
     except
       selectionType:=hrChar;
     end;
-
-
 
 
     if selectionType=hrChar then
@@ -1441,7 +1420,7 @@ begin
       values:=pastestring.Split(' ');
       if (length(values)=1) and (length(b)>1) and (displaytype=dtByte) then
       begin
-        //it's likely an AOB string without spaces, use the old bytearray method instead
+
         if (isEditing) or ((toAddress-FromAddress)>length(b)) then
           ToAddress:=FromAddress+length(b)-1;
 
@@ -1460,7 +1439,7 @@ begin
       end
       else
       begin
-        //parse the values 1 by 1
+
 
         for i:=0 to length(values)-1 do
         begin
@@ -1551,7 +1530,7 @@ begin
       dtQword, dtQwordDec: vcf.vartype:=vtQword;
       dtSingle: vcf.vartype:=vtSingle;
       dtDouble: vcf.vartype:=vtDouble;
-      //todo: Add customtype support to the valuechangeform
+
     end;
 
     if fdisplaytype in [dtWord, dtDword, dtQword] then
@@ -1579,7 +1558,7 @@ begin
   p:=mouse.CursorPos;
   p:=ScreenToClient(p);
 
-  //doubleclick doesn't happen often, so can be slow
+
   if p.y<mbCanvas.Canvas.GetTextHeight(memoryInfo) then
   begin
     allocrangestart:=mbCanvas.Canvas.GetTextWidth(copy(memoryinfo,1,memoryInfo_allocationbasepos));
@@ -1622,10 +1601,10 @@ begin
   begin
     if isSelecting then
     begin
-      //let's emulate one more mosemove just to be sure
+
       mbCanvasMouseMove(sender, [ssLeft], x,y);
 
-      //selected2 is now properly updated
+
       isSelecting:=false;
 
       a:=getAddressFromPosition(x,y,hr);
@@ -1635,20 +1614,17 @@ begin
 
       if selected=selected2 then
       begin
-        if (a<>selected) or (hr=hrInvalid) then exit; //out of bounds exit
+        if (a<>selected) or (hr=hrInvalid) then exit;
 
         isEditing:=true;
         fhasSelection:=false;
 
-        {$ifdef EDITWHEREYOUCLICK}   //add this define if you wish to start the editor at the spot you click insetad of the start
+        {$ifdef EDITWHEREYOUCLICK}
         byteclickpos:=(x-bytestart)-(((x-bytestart) div (byteSizeWithoutChar*DisplayTypeByteSize(fDisplayType))) * bytesizeWithoutChar*DisplayTypeByteSize(fDisplayType));
         editingCursorPos:=(byteclickpos div charsize);
         if editingCursorPos>DisplayTypeByteSize(fDisplayType)*2 then
           editingCursorPos:=DisplayTypeByteSize(fDisplayType)*2-1;
         {$endif}
-
-
-
 
 
         editingType:=hr;
@@ -1689,7 +1665,7 @@ begin
 
   if (button=mbRight) and (fhasSelection=false) then
   begin
-    button:=mbLeft; //handle the rightclick as a selection if nothing is selected
+    button:=mbLeft;
     wasrightclick:=true;
   end else wasrightclick:=false;
 
@@ -1704,8 +1680,8 @@ begin
     if hr<>hrInvalid then
     begin
 
-      fhasSelection:=true; //fDisplayType=dtByte;
-      isSelecting:=true; //fDisplayType=dtByte; //only start selecting if the type is byte
+      fhasSelection:=true;
+      isSelecting:=true;
       selectionType:=hr;
 
       if isEditing then
@@ -1719,7 +1695,7 @@ begin
         begin
           if hr=hrByte then
           begin
-            //update the cursor position
+
             byteclickpos:=(x-bytestart)-(((x-bytestart) div (byteSizeWithoutChar*DisplayTypeByteSize(fDisplayType))) * bytesizeWithoutChar*DisplayTypeByteSize(fDisplayType));
             editingCursorPos:=(byteclickpos div charsize);
             if editingCursorPos>DisplayTypeByteSize(fDisplayType)*2 then
@@ -1730,7 +1706,7 @@ begin
       end;
 
 
-      if wasrightclick then  //imeadiatly follow by an emulated mouseup
+      if wasrightclick then
         mbCanvasMouseUp(sender, button,shift,x,y);
 
     end else isEditing:=false;
@@ -1750,7 +1726,6 @@ begin
 end;
 
 
-
 procedure THexview.updateScroller(speed: integer);
 begin
   if (speed<>0) then
@@ -1758,7 +1733,7 @@ begin
     if scrolltimer=nil then
       scrolltimer:=ttimer.create(self);
 
-    //max speed is 50 (50 and -50)
+
     scrolltimer.Interval:=10+100-(abs(speed)*(100 div 50));
 
     if speed<0 then
@@ -1769,7 +1744,6 @@ begin
     scrolltimer.enabled:=true;
 
 
-  //showmessage(inttostr(speed))
   end
   else
   begin
@@ -1786,9 +1760,9 @@ var
   shiftispressed: boolean;
 begin
 
-  shiftispressed:=(GetKeyState(VK_SHIFT) and (1 shl 15))>0;  //GetBit(15, GetKeyState(VK_SHIFT))=1;
+  shiftispressed:=(GetKeyState(VK_SHIFT) and (1 shl 15))>0;
 
-  SetFocus; //get the focus back
+  SetFocus;
 
   case scrollcode of
     scLineUp:
@@ -1814,7 +1788,7 @@ begin
       delta:=scrollpos-50;
       updatescroller(delta);
       exit;
-//      address:=address+bytesPerLine*delta;
+
     end;
 
     scEndScroll:
@@ -1823,8 +1797,6 @@ begin
       updatescroller(0);
     end;
   end;
-
-
 
 
   update;
@@ -1836,7 +1808,7 @@ var
   i: integer;
   shiftispressed: boolean;
 begin
-  shiftispressed:=(GetKeyState(VK_SHIFT) and (1 shl 15))>0; //GetBit(15, GetKeyState(VK_SHIFT))=1;
+  shiftispressed:=(GetKeyState(VK_SHIFT) and (1 shl 15))>0;
   if shiftispressed then
   begin
     if WheelDelta>0 then
@@ -1908,7 +1880,6 @@ begin
     {$endif}
 
 
-
     if (fcr3=0) and symhandler.getmodulebyaddress(fAddress,mi) then
       memoryInfo:=memoryInfo+' '+rsModule+'='+mi.modulename;
 
@@ -1919,7 +1890,7 @@ end;
 
 procedure THexView.LoadMemoryRegion;
 begin
-  MemoryMap.clear; //erase the old data, memory access will fill it when needed
+  MemoryMap.clear;
 end;
 
 
@@ -1932,7 +1903,7 @@ begin
   result:=memorymap.GetDataPtr(a);
   if result=nil then
   begin
-    //get memory page info
+
     p.baseaddress:=a;
     x:=0;
     p.readable:=readprocessmemory(processhandle, pointer(a), @p.data[0], 4096,x);
@@ -2299,17 +2270,8 @@ begin
     copymemory(@ws[1], @dw,l*sizeof(widechar));
 
     result:=ws;
-    {
-    b2:=getByte(a+1,err);
-    if err then
-      result:='?'
-    else
-    begin
-      w:=(b2 shl 8)+b;
-      wc:=widechar(w);
 
-      result:=wc;
-    end; }
+
   end;
 end;
 
@@ -2362,8 +2324,8 @@ var
 
   i,j: integer;
   x: word;
-  cheader: string; //header for the char part
-  bheader: string; //header for the byte part
+  cheader: string;
+  bheader: string;
   bytepos: integer;
   initialoffset: byte;
   seperators: array of integer;
@@ -2444,14 +2406,11 @@ begin
   {$endif}
 
 
-
   setlength(seperators, bytesperline shr seperatorshift);
   seperatorindex:=0;
 
   currentaddress:=fAddress;
   nextCharAddress:=currentaddress;
-
-
 
 
   if not useRelativeBase then
@@ -2481,16 +2440,14 @@ begin
     offscreenbitmap.Canvas.TextOut(0, textheight, rsAddress);
 
 
-
   bheader:='';
   cheader:='';
 
-  //(re)initialize the changelist (only has affect if the size is different)
+
   changelist.Initialize(currentAddress, totallines*bytesperline);
   different:=false;
 
 
-  //create header
   initialoffset:=currentaddress and $f;
 
 
@@ -2503,7 +2460,7 @@ begin
       else
         addresswidth:=offscreenbitmap.Canvas.TextWidth(inttohex(fAddress,8));
 
-      usedRelativeBase:=false; //only need to do this once (saves a small amount of cpu, actually neglible, but still...)
+      usedRelativeBase:=false;
     end;
   end
   else
@@ -2514,7 +2471,7 @@ begin
       usedRelativeBase:=true;
     end;
 
-    //displayOffset:=faddress-(fAddress+RelativeBase);
+
     displayOffset:=RelativeBase;
   end;
 
@@ -2522,7 +2479,7 @@ begin
 
   charstart:=bytestart+bytesperline*byteSizeWithoutChar;
 
-  case displayType of //check if unaligned, and if so, add some extra space
+  case displayType of
     dtWord, dtWordDec: if (bytesperline mod 2)>0 then inc(charstart, byteSizeWithoutChar*(bytesperline mod 2));
     dtDWord, dtDwordDec, dtSingle: if (bytesperline mod 4)>0 then inc(charstart, byteSizeWithoutChar*(bytesperline mod 4));
     dtQword, dtQwordDec, dtDouble: if (bytesperline mod 8)>0 then inc(charstart, byteSizeWithoutChar*(bytesperline mod 8));
@@ -2549,7 +2506,7 @@ begin
     end;
   end;
 
-//  bheader:='bpl='+inttostr(bytesperline)+' bytesize='+inttostr(bytesize)+' width='+inttostr(mbcanvas.width);
+
 {$ifdef USELAZFREETYPE}
   if (not UseOriginalRenderingSystem) and (drawer<>nil) then
   begin
@@ -2562,7 +2519,6 @@ begin
     offscreenbitmap.Canvas.TextOut(bytestart,textheight, bheader);
     offscreenbitmap.Canvas.TextOut(charstart,textheight, cheader);
   end;
-
 
 
   itemnr:=0;
@@ -2623,35 +2579,32 @@ begin
       if inModule(currentaddress) then
       begin
         offscreenbitmap.canvas.brush.color:=colors[hcsStatic].backgroundcolor;
-        offscreenbitmap.canvas.Font.Color:=colors[hcsStatic].fontcolor; //  clGreen
+        offscreenbitmap.canvas.Font.Color:=colors[hcsStatic].fontcolor;
       end
       else
       begin
         offscreenbitmap.canvas.brush.color:=colors[hcsNormal].backgroundcolor;
-        offscreenbitmap.canvas.Font.Color:=colors[hcsNormal].fontcolor; //clWindowText;
+        offscreenbitmap.canvas.Font.Color:=colors[hcsNormal].fontcolor;
       end;
 
       if fhasSelection and inrangex(currentaddress,minx(selected,selected2),maxx(selected,selected2)) then
       begin
         offscreenbitmap.canvas.brush.color:=colors[hcsHighlighted].backgroundcolor;
-        offscreenbitmap.canvas.Font.Color:=colors[hcsHighlighted].fontcolor;  //clred
+        offscreenbitmap.canvas.Font.Color:=colors[hcsHighlighted].fontcolor;
       end;
 
 
-
-
-      //if isEditing and ((currentAddress=selected) or ((editingtype=hrchar) and ((CharEncoding=ceUtf16) and (currentaddress=selected+1)))) then
       if isEditing and inrangex(currentAddress, selected, selected+selectedcharsize-1) then
       begin
         if (editingtype=hrByte) and (currentaddress=selected) then
         begin
-          offscreenbitmap.canvas.Brush.Color:=colors[hcsEditing].backgroundcolor;    //clHighlight;
-          offscreenbitmap.canvas.Font.Color:=colors[hcsEditing].fontcolor; //clHighlightText;
+          offscreenbitmap.canvas.Brush.Color:=colors[hcsEditing].backgroundcolor;
+          offscreenbitmap.canvas.Font.Color:=colors[hcsEditing].fontcolor;
         end
         else
         begin
-          offscreenbitmap.canvas.Brush.Color:=colors[hcsSecondaryEditing].backgroundcolor; //clYellow;
-          offscreenbitmap.canvas.Font.Color:=colors[hcsSecondaryEditing].fontcolor; //clWindowText;
+          offscreenbitmap.canvas.Brush.Color:=colors[hcsSecondaryEditing].backgroundcolor;
+          offscreenbitmap.canvas.Font.Color:=colors[hcsSecondaryEditing].fontcolor;
         end;
       end;
 
@@ -2659,18 +2612,16 @@ begin
       {$IFNDEF STANDALONEHV}
       if debuggerthread<>nil then
       begin
-        //check if the current address has a breakpoint
+
         bp:=debuggerthread.isBreakpoint(currentaddress);
         if bp<>nil then
         begin
-          offscreenbitmap.canvas.Brush.Color:=colors[hcsBreakpoint].backgroundcolor; //clgreen
-          offscreenbitmap.canvas.Font.Color:=colors[hcsBreakpoint].fontcolor; //clblack
+          offscreenbitmap.canvas.Brush.Color:=colors[hcsBreakpoint].backgroundcolor;
+          offscreenbitmap.canvas.Font.Color:=colors[hcsBreakpoint].fontcolor;
         end;
       end;
       {$ENDIF}
 
-
-      //todo: refactor this
 
       displaythis:=false;
       case displayType of
@@ -2689,7 +2640,7 @@ begin
 
       if fShowDiffHV<>nil then
       begin
-        //slows it down a lot, especially fucks up the getByte function
+
         compareToAddress:=fShowDiffHv.fAddress+currentAddress-fAddress;
 
         case displayType of
@@ -2708,8 +2659,8 @@ begin
 
         if different then
         begin
-          offscreenbitmap.canvas.Font.Color:=colors[hcsDifferent].fontcolor; //  clYellow;
-          offscreenbitmap.canvas.Brush.Color:=colors[hcsDifferent].backgroundcolor; //clBlue;
+          offscreenbitmap.canvas.Font.Color:=colors[hcsDifferent].fontcolor;
+          offscreenbitmap.canvas.Brush.Color:=colors[hcsDifferent].backgroundcolor;
         end;
       end;
 
@@ -2736,22 +2687,21 @@ begin
       end;
 
 
-      //if isEditing and ((currentAddress=selected) or ((editingtype=hrByte) and ((CharEncoding=ceUtf16) and (currentaddress=selected+1)))) then
       if isEditing and inrangex(currentAddress, selected, selected+selectedcharsize-1) then
       begin
         if (editingtype=hrChar) and (currentaddress=selected) then
         begin
-          offscreenbitmap.canvas.Brush.Color:=colors[hcsEditing].backgroundcolor;  //clHighlight;
-          offscreenbitmap.canvas.Font.Color:=colors[hcsEditing].fontcolor; //clHighlightText;
+          offscreenbitmap.canvas.Brush.Color:=colors[hcsEditing].backgroundcolor;
+          offscreenbitmap.canvas.Font.Color:=colors[hcsEditing].fontcolor;
         end
         else
         begin
-          offscreenbitmap.canvas.Brush.Color:=colors[hcsSecondaryEditing].backgroundcolor; //clYellow;
-          offscreenbitmap.canvas.Font.Color:=colors[hcsSecondaryEditing].fontcolor; //clWindowText;
+          offscreenbitmap.canvas.Brush.Color:=colors[hcsSecondaryEditing].backgroundcolor;
+          offscreenbitmap.canvas.Font.Color:=colors[hcsSecondaryEditing].fontcolor;
         end;
       end;
 
-      if currentAddress=nextCharAddress then //(fCharEncoding in [ceAscii, ceUtf8]) or (j mod 2=0) then
+      if currentAddress=nextCharAddress then
       begin
         char:=getChar(currentAddress, lastcharsize);
 
@@ -2763,23 +2713,23 @@ begin
           drawer.DrawText(char, FTFont,charstart+j*charsize, 2+2*textheight+(i*(textheight+fspaceBetweenLines)), TColorToFPColor(ColorToRGB(offscreenbitmap.canvas.Font.Color)), [ftaLeft, ftaTop])
         else
         {$endif}
-          offscreenbitmap.canvas.TextOut(charstart+j*charsize, 2+2*textheight+(i*(textheight+fspaceBetweenLines)), char); //char
+          offscreenbitmap.canvas.TextOut(charstart+j*charsize, 2+2*textheight+(i*(textheight+fspaceBetweenLines)), char);
 
 
         inc(nextCharAddress, lastcharsize);
       end;
 
 
-      offscreenbitmap.canvas.Font.Color:=colors[hcsNormal].fontcolor; //  clWindowText;
-      offscreenbitmap.canvas.Brush.Color:=colors[hcsNormal].backgroundcolor; //clBtnFace;
+      offscreenbitmap.canvas.Font.Color:=colors[hcsNormal].fontcolor;
+      offscreenbitmap.canvas.Brush.Color:=colors[hcsNormal].backgroundcolor;
 
       if isEditing and (currentAddress=selected) then
       begin
-        //render the carret
+
         offscreenbitmap.canvas.Pen.Width:=2;
         offscreenbitmap.canvas.Pen.Color:=cursorcolor;
 
-        if editingtype=hrByte then //draw the carret for the byte
+        if editingtype=hrByte then
         begin
           {$ifdef USELAZFREETYPE}
           if (not UseOriginalRenderingSystem) and (drawer<>nil) then
@@ -2792,7 +2742,7 @@ begin
             offscreenbitmap.Canvas.Line(1+bytestart+bytepos*charsize+editingCursorPos*charsize,2+2*textheight+(i*(textheight+fspaceBetweenLines))+1,1+bytestart+bytepos*charsize+editingCursorPos*charsize,2+2*textheight+(i*(textheight+fspaceBetweenLines))+textheight-2)
 
         end
-        else //draw the carret for the char
+        else
         begin
           {$ifdef USELAZFREETYPE}
           if (not UseOriginalRenderingSystem) and (drawer<>nil) then
@@ -2812,7 +2762,7 @@ begin
       end;
 
       bytepos:=bytepos+3;
-      if DisplayType=dtByteDec then   //byte decimal is special as it has a big chance it's going to be bigegr than 99
+      if DisplayType=dtByteDec then
         inc(bytepos);
 
       inc(currentaddress);
@@ -2831,7 +2781,7 @@ begin
     else
     {$endif}
     begin
-      offscreenbitmap.Canvas.Pen.Color:=seperatorColor; // clYellow;
+      offscreenbitmap.Canvas.Pen.Color:=seperatorColor;
       offscreenbitmap.Canvas.PenPos:=point(bytestart+(seperators[i]+1)*byteSizeWithoutChar-(charsize shr 1),(textheight+fspaceBetweenLines));
       offscreenbitmap.Canvas.LineTo(bytestart+(seperators[i]+1)*byteSizeWithoutChar-(charsize shr 1),mbcanvas.height);
 
@@ -2848,7 +2798,7 @@ begin
   else
 {$endif}
   begin
-    offscreenbitmap.Canvas.Pen.Color:=toplinecolor; //clWindowtext;// clBlack;
+    offscreenbitmap.Canvas.Pen.Color:=toplinecolor;
     offscreenbitmap.Canvas.PenPos:=point(0,textheight*2);
     offscreenbitmap.Canvas.LineTo(charstart+bytesperline*charsize,textheight*2);
   end;
@@ -2899,17 +2849,17 @@ begin
 
   if fLockedTo<>nil then
   begin
-    //first update the other
+
     fLockedTo.fAddress:=fLockedTo.fLockedToBaseAddress+(a-fLockedToBaseAddress);
 
     if fLockedTo.changelist<>nil then
       fLockedTo.changelist.clear;
 
     flockedTo.update;
-    //and now for myself
+
   end;
 
-  //update;
+
 end;
 
 procedure THexView.hexviewResize(sender: TObject);
@@ -2954,7 +2904,7 @@ begin
   charstart:=bytestart+bytesperline*byteSizeWithoutChar;
 
 
-  totallines:=1+(mbCanvas.clientHeight-(2+textheight*2)) div (textheight+fspaceBetweenLines);  //-(textheight*2) for the header
+  totallines:=1+(mbCanvas.clientHeight-(2+textheight*2)) div (textheight+fspaceBetweenLines);
   if totallines<=0 then
     totallines:=1;
 
@@ -2969,7 +2919,7 @@ var oldAddressWidth: integer;
 defaultrange: ptrUint;
 {$endif}
 begin
-  //inherited update;
+
 
   if offscreenbitmap<>nil then
   begin
@@ -3037,7 +2987,7 @@ end;
 
 procedure THexView.Back;
 begin
-  if (backlist.Count>0) then //not editing and something in the backlist
+  if (backlist.Count>0) then
     address:=qword(backlist.Pop);
 end;
 
@@ -3063,7 +3013,7 @@ var
 begin
   if canfollow then
   begin
-    //go to this selected address
+
     gotoaddress:=0;
 
     psize:=1+getSelectionStart-getSelectionStop;
@@ -3076,11 +3026,11 @@ begin
 
     if ReadProcessMemory(processhandle, pointer(getSelectionStart), @gotoaddress, psize,x) then
     begin
-      //save the current address in the history
+
       {$IFNDEF STANDALONEHV}
       if ssshift in GetKeyShiftState then
       begin
-        //spawn a new memoryview window and set the address to there
+
         memorybrowser.Newwindow1.Click;
         mb:=TMemoryBrowser(MemoryBrowsers[memorybrowsers.count-1]);
         mb.hexview.Address:=gotoaddress;
@@ -3091,7 +3041,7 @@ begin
       begin
         backlist.push(pointer(address));
 
-        //and go to this new address
+
         address:=gotoaddress;
         fhasSelection:=false;
         isEditing:=false;
@@ -3129,7 +3079,7 @@ begin
   {$endif}
   begin
     charsize:=offscreenbitmap.Canvas.TextWidth('X');
-    byteSize:=offscreenbitmap.Canvas.TextWidth('XX X'); //byte space and the character it represents
+    byteSize:=offscreenbitmap.Canvas.TextWidth('XX X');
     byteSizeWithoutChar:=offscreenbitmap.Canvas.TextWidth('XX ');
   end;
 
@@ -3192,7 +3142,7 @@ begin
 
     while VirtualQueryEx(processhandle, pointer(mbi.BaseAddress+mbi.RegionSize), mbi, sizeof(mbi))=sizeof(mbi) do
     begin
-      if ptruint(mbi.BaseAddress)<currentstart then exit(0); //overflow...
+      if ptruint(mbi.BaseAddress)<currentstart then exit(0);
       if ptruint(mbi.BaseAddress)>address then
         exit(currentstart);
 
@@ -3205,7 +3155,7 @@ end;
 
 destructor THexview.destroy;
 begin
-  unlock; //always destroy links
+  unlock;
   EndDifferenceView;
 
   if changelist<>nil then
@@ -3228,7 +3178,6 @@ begin
 end;
 
 
-
 constructor THexView.create(AOwner: TComponent);
 var sp: TStatusPanel;
   p: TStatusPanel;
@@ -3240,9 +3189,7 @@ begin
   begin
     FTFont:=TFreeTypeFont.Create;
     FTFont.Name:='Courier New';
-    //FTFont.Hinted:=false; //only for bold
-    //FTFont.SizeInPoints:=12;
-    //FTFont.Style:=[ftsBold];
+
 
     IntfImage:=TLazIntfImage.Create(0,0, [riqfRGB]);
     drawer:=TIntfFreeTypeDrawer.Create(IntfImage);
@@ -3252,7 +3199,7 @@ begin
   fadetimer:=1000;
   backlist:=TStack.create;
 
-  DoubleBuffered:=true; // http://cheatengine.org/mantis/view.php?id=280 , no effect for me, but should help those with no theme
+  DoubleBuffered:=true;
 
   MemoryMap:=TMap.create(ituPtrSize, sizeof(TPageinfo));
 
@@ -3273,8 +3220,8 @@ begin
 
     parent:=self;
     OnEnter:=OnLostFocus;
-   // OnChange:=scrollbarChange;
-   // OnKeyDown:=scrollbarKeyDown;
+
+
     OnScroll:=scrollBarScroll;
   end;
 
@@ -3292,7 +3239,7 @@ begin
 
   statusbar:=TStatusBar.Create(self);
   statusbar.ParentFont:=true;
-  statusbar.AutoSize:=true; //false;
+  statusbar.AutoSize:=true;
   statusbar.Name:='statusbar';
   statusbar.SimplePanel:=false;
   statusbar.align:=alBottom;
@@ -3302,10 +3249,6 @@ begin
   p.Width:=clientwidth+9000;
 
   statusbar.font.color:=clWindowtext;
-  //statusbar.simpletext:='Selection: <none>';
-
-
-
 
 
   mbCanvas:=TPaintbox.Create(self);
@@ -3344,7 +3287,7 @@ begin
   {$endif}
   begin
     charsize:=offscreenbitmap.Canvas.TextWidth('X');
-    byteSize:=offscreenbitmap.Canvas.TextWidth('XX X'); //byte space and the character it represents
+    byteSize:=offscreenbitmap.Canvas.TextWidth('XX X');
     byteSizeWithoutChar:=offscreenbitmap.Canvas.TextWidth('XX ');
   end;
 

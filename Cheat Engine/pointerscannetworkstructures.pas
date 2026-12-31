@@ -1,8 +1,5 @@
 unit PointerscanNetworkStructures;
 
-{
-unit containing some structures used to pass information between functions and child/parents
-}
 
 {$mode delphi}
 
@@ -21,8 +18,8 @@ type
     waitingforreconnect: boolean;
   end;
 
-  TPublicConnectionEntry=record //information publicly available about children
-    parentconnectedto: boolean; //true if the parent connected to the child
+  TPublicConnectionEntry=record
+    parentconnectedto: boolean;
     ip: string;
     childid: integer;
     port: word;

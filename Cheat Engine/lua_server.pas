@@ -1,12 +1,5 @@
 unit lua_server;
-{
-This unit will setup a communication to the lua engine
-It will be responsible for receiving and dispatching messages
 
-lua server waits for pipe connections and when made spawns a new thread(TLuaServerHandler) which
-handles the communication while it itself is going back to listen to new connections.
-
-}
 
 {$mode delphi}
 
@@ -27,7 +20,7 @@ type
     returncount: byte;
     results: array of qword;
     L: Plua_State;
-    ExecuteLuaFunctionAsync: boolean; //set to true if async
+    ExecuteLuaFunctionAsync: boolean;
     procedure ExecuteLuaScript(async: boolean=false);
     procedure ExecuteLuaScriptVar;
     procedure ExecuteLuaFunction_Internal;
@@ -55,7 +48,6 @@ type
     property name: string read fname;
   end;
 
- // TLuaServers =  TFPGList<TLuaServer>;
 
 var luaservers: TList;
 
@@ -83,9 +75,6 @@ begin
   result:=false;
 end;
 
-
-
-//--------TLuaServerHandler--------
 
 constructor TLuaServerHandler.create(pipe: THandle);
 begin
@@ -134,7 +123,7 @@ var
   s: string;
 begin
   if l=nil then
-    l:=luavm; //this creates the new lua state
+    l:=luavm;
 end;
 
 procedure TLuaServerHandler.ExecuteScriptAsync;
@@ -166,34 +155,8 @@ end;
 
 procedure TLuaServerHandler.ExecuteLuaFunction_Internal;
 type TParamType=(ptNil=0, ptBoolean=1, ptInt64=2, ptInt32=3, ptNumber=4, ptString=5, ptTable=6, ptUnknown=255);
-{
-todo: ExecuteLuaFunction
-Variable paramcount
-setup:
-functionref: byte
-if functionref=0 then
-  functionnamelength: byte
-  functionname[functionnamelength]: char
-end
-
-paramcount: byte
-params[paramcount]: record
-    paramtype: byte  - 0=nil, 1=integer64, 2=double, 3=string,  4=table perhaps ?
-    value:
-      --if paramtype=2 then
-      stringlength: word
-      string[strinbglength]: char
-      --else
-      value: 8byte
-  end
-
-returncount: byte
 
 
---returns:
-actualreturncount: byte
-
-}
   procedure error;
   begin
     OutputDebugString('Read error');
@@ -254,7 +217,7 @@ begin
       FreeMemAndNil(functionname);
     end;
 
-    //the function is now pushed on the lua stack
+
     if readfile(pipe, paramcount, sizeof(paramcount), br, nil)=false then raise EPipeError.Create('');
 
     for i:=0 to paramcount-1 do
@@ -264,31 +227,31 @@ begin
       case TParamType(paramtype) of
         ptNil: lua_pushnil(lvm);
 
-        ptBoolean: //int
+        ptBoolean:
         begin
           if readfile(pipe, v8, sizeof(v8), br, nil)=false then raise EPipeError.Create('');
           lua_pushboolean(lvm, v8<>0);
         end;
 
-        ptInt32: //int32
+        ptInt32:
         begin
           if readfile(pipe, value32, sizeof(value32), br, nil)=false then raise EPipeError.Create('');
           lua_pushinteger(lvm, value32);
         end;
 
-        ptInt64: //int
+        ptInt64:
         begin
           if readfile(pipe, value, sizeof(value), br, nil)=false then raise EPipeError.Create('');
           lua_pushinteger(lvm, value);
         end;
 
-        ptNumber: //number
+        ptNumber:
         begin
           if readfile(pipe, value, sizeof(value), br, nil)=false then raise EPipeError.Create('');
           lua_pushnumber(lvm, doublevalue);
         end;
 
-        ptString: //string
+        ptString:
         begin
           if readfile(pipe, stringlength, sizeof(stringlength), br, nil)=false then raise EPipeError.Create('');
           getmem(tempstring, stringlength+1);
@@ -301,12 +264,7 @@ begin
           FreeMemAndNil(tempstring);
         end;
 
-       { 4: //table
-        begin
-          lua_newtable(lvm);
-          t:=lua_gettop(lvm);
-          LoadLuaTable(t);
-        end;   }
+
       end;
 
     end;
@@ -375,18 +333,8 @@ begin
             paramtype:=255;
             if writefile(pipe, paramtype, sizeof(paramtype), br, nil)=false then raise EPipeError.Create('');
           end;
-          {
-          LUA_TNIL           = 0;
-          LUA_TBOOLEAN       = 1;
-          LUA_TLIGHTUSERDATA = 2;
-          LUA_TNUMBER        = 3;
-          LUA_TSTRING        = 4;
-          LUA_TTABLE         = 5;
-          LUA_TFUNCTION      = 6;
-          LUA_TUSERDATA      = 7;
-          LUA_TTHREAD        = 8;
-          LUA_NUMTAGS        = 9;
-          }
+
+
         end;
 
       end;
@@ -433,9 +381,8 @@ end;
 
 
 procedure TLuaServerHandler.ExecuteLuaScriptVar;
-{
-Same as ExecuteLuaScript but can return more than one return value qword
-}
+
+
   procedure error;
   begin
     OutputDebugString('Read error');
@@ -587,8 +534,6 @@ begin
 end;
 
 
-//--------TLuaServer--------
-
 procedure TLuaServer.execute;
 var
   pipe: THandle;
@@ -600,7 +545,7 @@ begin
     a.nLength:=sizeof(a);
     a.bInheritHandle:=TRUE;
 
-    //got this string from https://www.osronline.com/showThread.CFM?link=204207
+
     ConvertStringSecurityDescriptorToSecurityDescriptor('D:(D;;FA;;;NU)(A;;0x12019f;;;WD)(A;;0x12019f;;;CO)', SDDL_REVISION_1, a.lpSecurityDescriptor, nil);
 
     pipe:=CreateNamedPipe(pchar('\\.\pipe\'+name), PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT, 255, 16, 8192, 0, @a );
@@ -609,14 +554,14 @@ begin
 
     if ConnectNamedPipe(pipe, nil) or (GetLastError = ERROR_PIPE_CONNECTED) then
     begin
-      //connected
-      //send this pipe of to the handler and create a new pipe
+
+
       TLuaServerHandler.create(pipe);
     end
     else
     begin
       OutputDebugString('Lua server connect error');
-      CloseHandle(pipe); //failure, try again
+      CloseHandle(pipe);
     end;
   end;
 end;

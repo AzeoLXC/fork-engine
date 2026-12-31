@@ -80,7 +80,6 @@ begin
 end;
 
 
-
 function customimagelist_add(L: PLua_State): integer; cdecl;
 var
   c: TCustomImageList;
@@ -113,15 +112,12 @@ begin
 end;
 
 
-
-
 procedure customimagelist_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
   component_addMetaData(L, metatable, userdata);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'add', customimagelist_add);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'draw', customimagelist_draw);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getBitmap', customimagelist_getBitmap);
-
 
 
   luaclass_addPropertyToTable(L, metatable, userdata,'Count',customimagelist_getCount,nil);

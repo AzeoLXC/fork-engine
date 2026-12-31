@@ -57,7 +57,7 @@ begin
     else
     begin
       lua_pop(l,1);
-      //try integer (perhaps it's just a block and no side)
+
       lua_pushinteger(L,1);
       lua_gettable(L,i);
 
@@ -74,7 +74,7 @@ begin
         r.side:=TDiagramBlockSide(lua_tointeger(L,-1))
       else
       begin
-        //string (not documented, but supported)
+
         r.side:=TDiagramBlockSide(GetEnumValue(typeinfo(TDiagramBlockSide),lua_ToString(L,-1)));
       end;
     end;
@@ -82,7 +82,7 @@ begin
 
     lua_pushstring(L,'Position');
     lua_gettable(L,i);
-    r.sideposition:=lua_tointeger(L,-1); //even if nil, result is ok
+    r.sideposition:=lua_tointeger(L,-1);
     lua_pop(l,1);
   end
   else
@@ -109,7 +109,7 @@ begin
   begin
     if lua_istable(L,1) and lua_istable(L,2) then
     begin
-      //desc,desc
+
       origin:=lua_toDiagramBlockSideDescriptor(L,1);
       destination:=lua_toDiagramBlockSideDescriptor(L,2);
       link:=diagram.addConnection(origin,destination);
@@ -268,7 +268,6 @@ begin
 end;
 
 
-
 function createDiagram(L: PLua_state): integer; cdecl;
 var
   d: TDiagram;
@@ -293,7 +292,6 @@ begin
   luaclass_newClass(L, d);
   result:=1;
 end;
-
 
 
 procedure diagram_addMetaData(L: PLua_state; metatable: integer; userdata: integer );

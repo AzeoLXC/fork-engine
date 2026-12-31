@@ -19,17 +19,12 @@ uses windows,classes, Controls;
   *   Copyright (c) Microsoft Corp. All rights reserved.                     *
   *                                                                          *
   ************************************************************************** }
-  { Current name of the DLL shipped in the same SDK as this header. }
-  { The name reflects the current version }
-  { }
-  { Device types available in XINPUT_CAPABILITIES }
-  { }
+
 
   const
     XINPUT_DEVTYPE_GAMEPAD = $01;
-  { }
-  { Device subtypes available in XINPUT_CAPABILITIES }
-  { }
+
+
     XINPUT_DEVSUBTYPE_GAMEPAD = $01;
     XINPUT_DEVSUBTYPE_UNKNOWN = $00;
     XINPUT_DEVSUBTYPE_WHEEL = $02;
@@ -41,17 +36,15 @@ uses windows,classes, Controls;
     XINPUT_DEVSUBTYPE_DRUM_KIT = $08;
     XINPUT_DEVSUBTYPE_GUITAR_BASS = $0B;
     XINPUT_DEVSUBTYPE_ARCADE_PAD = $13;
-  { }
-  { Flags for XINPUT_CAPABILITIES }
-  { }
+
+
     XINPUT_CAPS_VOICE_SUPPORTED = $0004;
     XINPUT_CAPS_FFB_SUPPORTED = $0001;
     XINPUT_CAPS_WIRELESS = $0002;
     XINPUT_CAPS_PMD_SUPPORTED = $0008;
     XINPUT_CAPS_NO_NAVIGATION = $0010;
-  { }
-  { Constants for gamepad buttons }
-  { }
+
+
     XINPUT_GAMEPAD_DPAD_UP = $0001;
     XINPUT_GAMEPAD_DPAD_DOWN = $0002;
     XINPUT_GAMEPAD_DPAD_LEFT = $0004;
@@ -66,41 +59,36 @@ uses windows,classes, Controls;
     XINPUT_GAMEPAD_B = $2000;
     XINPUT_GAMEPAD_X = $4000;
     XINPUT_GAMEPAD_Y = $8000;
-  { }
-  { Gamepad thresholds }
-  { }
+
+
     XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE = 7849;
     XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE = 8689;
     XINPUT_GAMEPAD_TRIGGER_THRESHOLD = 30;
-  { }
-  { Flags to pass to XInputGetCapabilities }
-  { }
+
+
     XINPUT_FLAG_GAMEPAD = $00000001;
-  { }
-  { Devices that support batteries }
-  { }
+
+
     BATTERY_DEVTYPE_GAMEPAD = $00;
     BATTERY_DEVTYPE_HEADSET = $01;
-  { }
-  { Flags for battery status level }
-  { }
-    BATTERY_TYPE_DISCONNECTED = $00;    { This device is not connected }
-    BATTERY_TYPE_WIRED = $01;    { Wired device, no battery }
-    BATTERY_TYPE_ALKALINE = $02;    { Alkaline battery source }
-    BATTERY_TYPE_NIMH = $03;    { Nickel Metal Hydride battery source }
-    BATTERY_TYPE_UNKNOWN = $FF;    { Cannot determine the battery type }
-  { These are only valid for wireless, connected devices, with known battery types }
-  { The amount of use time remaining depends on the type of device. }
+
+
+    BATTERY_TYPE_DISCONNECTED = $00;
+    BATTERY_TYPE_WIRED = $01;
+    BATTERY_TYPE_ALKALINE = $02;
+    BATTERY_TYPE_NIMH = $03;
+    BATTERY_TYPE_UNKNOWN = $FF;
+
+
     BATTERY_LEVEL_EMPTY = $00;
     BATTERY_LEVEL_LOW = $01;
     BATTERY_LEVEL_MEDIUM = $02;
     BATTERY_LEVEL_FULL = $03;
-  { User index definitions }
+
     XUSER_MAX_COUNT = 4;
     XUSER_INDEX_ANY = $000000FF;
-  { }
-  { Codes returned for the gamepad keystroke }
-  { }
+
+
     VK_PAD_A = $5800;
     VK_PAD_B = $5801;
     VK_PAD_X = $5802;
@@ -133,15 +121,12 @@ uses windows,classes, Controls;
     VK_PAD_RTHUMB_UPRIGHT = $5835;
     VK_PAD_RTHUMB_DOWNRIGHT = $5836;
     VK_PAD_RTHUMB_DOWNLEFT = $5837;
-  { }
-  { Flags used in XINPUT_KEYSTROKE }
-  { }
+
+
     XINPUT_KEYSTROKE_KEYDOWN = $0001;
     XINPUT_KEYSTROKE_KEYUP = $0002;
     XINPUT_KEYSTROKE_REPEAT = $0004;
-  { }
-  { Structures used by XInput APIs }
-  { }
+
 
   type
     _XINPUT_GAMEPAD = record

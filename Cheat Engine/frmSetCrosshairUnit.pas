@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmSetCrosshair }
 
   TfrmSetCrosshair = class(TForm)
     btnApply: TButton;
@@ -29,7 +28,7 @@ type
     procedure Panel1Resize(Sender: TObject);
     procedure TrackBar1Change(Sender: TObject);
   private
-    { private declarations }
+
     {$IFDEF windows}
     oldhook: td3dhook;
     oldpid: dword;
@@ -37,17 +36,14 @@ type
     crosshairSprite: TD3dhook_Sprite;
     {$ENDIF}
   public
-    { public declarations }
-  end; 
+
+  end;
 
 var
   frmSetCrosshair: TfrmSetCrosshair;
 
 implementation
 
-
-
-{ TfrmSetCrosshair }
 
 procedure TfrmSetCrosshair.MenuItem2Click(Sender: TObject);
 begin
@@ -93,7 +89,7 @@ begin
   begin
     if (oldhook<>d3dhook) or (d3dhook.processid<>oldpid) then
     begin
-      crosshairtexture:=nil; //don't free. Perhaps the game got terminated due to a freeze in the renderer (lock acquired)
+      crosshairtexture:=nil;
       crosshairSprite:=nil;
     end;
 

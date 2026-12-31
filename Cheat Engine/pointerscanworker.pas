@@ -1,6 +1,5 @@
 unit PointerscanWorker;
 
-//class responsible for receiving paths and working them out
 
 {$mode delphi}
 
@@ -61,11 +60,10 @@ type
     onlyOneStaticInPath: boolean;
 
 
-
     valuetofind: ptrUint;
     maxlevel: integer;
     structsize: integer;
-//    startaddress: dword;
+
     startlevel: integer;
     alligned: boolean;
     staticonly: boolean;
@@ -80,29 +78,20 @@ type
     currentwritestart: qword;
 
 
-
     isdone: boolean;
     hasTerminated: boolean;
-//    savestate: boolean;
+
     stop: boolean;
 
-    //staticscanner: TStaticscanner;
-    tempresults: array of dword; //offsetlist
-    valuelist: array of ptruint; //used by noLoop  .
-    {
-    I could have used a map, but inserting in a map takes longer than a array append
-    Also, the array is maxlevel big, and usually not that long
-    Really not sure what's the best solution in this case though
-    }
+
+    tempresults: array of dword;
+    valuelist: array of ptruint;
 
 
-    //info:
     currentaddress: pointer;
     currentlevel: integer;
     LookingForMin: ptrUint;
     LookingForMax: ptrUint;
-    //lastaddress: ptrUint;
-
 
 
     haserror: boolean;
@@ -185,12 +174,10 @@ implementation
 
 uses {$ifdef windows}frmMemoryAllocHandlerUnit,{$endif} pointerscancontroller;
 
-//---------------Reversescanworker
 
 procedure TPointerscanWorkerNetwork.initialize;
 begin
-  // nothing for now
-  //fflushsize:=15*1024*1024;
+
 
   resultsms:=tmemorystream.create;
   resultscs:=TCompressionstreamWithPositionSupport.create(cldefault, resultsms);
@@ -200,10 +187,9 @@ end;
 
 procedure TPointerscanWorkerNetwork.setFlushSize(size: integer);
 begin
-  fflushsize:=max(4096, min(size, 15*1024*1024)); //value between 1kb and 15mb
+  fflushsize:=max(4096, min(size, 15*1024*1024));
 
-  //debug:
-  //fflushsize:=0; //make it flush every time
+
 end;
 
 procedure TPointerscanWorkerNetwork.flushIfNeeded;
@@ -259,7 +245,6 @@ begin
   inherited destroy;
 end;
 
-//------------
 
 procedure TPointerscanWorkerLocal.initialize;
 begin
@@ -269,16 +254,15 @@ begin
   results:=resultsms;
 
 
-
   if fileexists(filename) then
   begin
-    //append to the end
+
     resultsfile:=tfilestream.Create(filename,fmOpenWrite or fmShareDenyNone);
     resultsfile.Seek(0, soEnd);
   end
   else
   begin
-    //new file
+
     resultsfile:= tfilestream.Create(filename,fmcreate);
     resultsfile.free;
     resultsfile:= tfilestream.Create(filename,fmOpenWrite or fmShareDenyNone);
@@ -347,7 +331,6 @@ begin
 end;
 
 
-
 procedure TPointerscanWorker.execute;
 var
   wr: dword;
@@ -366,7 +349,7 @@ begin
 
       compressedEntrySize:=(compressedEntrySize+7) div 8;
 
-      getmem(compressedEntry, compressedEntrySize+4); //+4 so there's some space for overhead (writing using a dword pointer to the last byte)
+      getmem(compressedEntry, compressedEntrySize+4);
 
       MaskModuleIndex:=0;
       for i:=1 to MaxBitCountModuleIndex do
@@ -381,11 +364,10 @@ begin
         MaskOffset:=(MaskOffset shl 1) or 1;
 
 
-
       while (not terminated) do
       begin
         {$ifdef windows}
-        wr:=WaitForSingleObject(pathqueueSemaphore, 500); //obtain semaphore
+        wr:=WaitForSingleObject(pathqueueSemaphore, 500);
         if wr=WAIT_OBJECT_0 then
         {$else}
         if pathqueueSemaphore.TryAcquire(500) then
@@ -402,11 +384,10 @@ begin
           end;
 
 
-          //fetch the data from the queue and staticscanner
           if outofdiskspace^ then
           begin
             {$ifdef windows}
-            ReleaseSemaphore(pathqueueSemaphore, 1, nil); //don't use it. give the semaphore back
+            ReleaseSemaphore(pathqueueSemaphore, 1, nil);
             {$else}
             pathqueueSemaphore.Release;
             {$endif}
@@ -416,9 +397,8 @@ begin
           end;
 
 
-
           pathqueueCS.Enter;
-          if pathqueuelength^>0 then //should always be true due to the semaphore
+          if pathqueuelength^>0 then
           begin
             dec(pathqueuelength^);
             i:=pathqueuelength^;
@@ -439,7 +419,7 @@ begin
           try
             rscan(valuetofind,startlevel);
           finally
-            isdone:=true;  //set isdone to true
+            isdone:=true;
           end;
         end;
 
@@ -453,7 +433,7 @@ begin
         haserror:=true;
         errorstring:='ReverseScanWorker:'+e.message;
 
-        //tell all siblings they should kill themself. There is no reason to live for them...
+
         if assigned(fOnException) then
           fOnException(self);
 
@@ -470,8 +450,6 @@ begin
   end;
 
 end;
-
-
 
 
 function TPointerscanWorker.DoRescan(level: valSint; moduleid: integer; offset: ptruint): boolean;
@@ -499,7 +477,7 @@ begin
 end;
 
 procedure TPointerscanWorker.StorePath(level: valSint; moduleid: integer; offset: ptruint);
-{Store the current path to memory and flush if needed}
+
 var
   i: integer;
 
@@ -510,53 +488,15 @@ var
 begin
   if instantrescan and (not DoRescan(level, moduleid, offset)) then exit;
 
-  //fill in the offset list
+
   inc(pointersfound);
 
 
-
-  {
-  if databaseptr? then
-  begin
-    //table with last offsets
-    //table with secondary offsets
-    //...
-    //table with first offsets
-
-    //table with results, containing columns for every offset and the base
-    //moduleindex base offset1  offset2  offset3  offset4
-    //------------------------------------------------------
-    //0           1    reftooff1 reftooff2       3        4        5
-  end
-  else
-  }
   if compressedptr then
   begin
-    //leave the offset alone
-    //compress the module index
-    //compress the level
-    //compress the tempresults (additionally, if alligned, shift by 2)
 
 
-    //e.g: structsize 2048, maxlevel 5 , alligned, 100 modules in target
-    //offset: 32 bits
-    //module index(100) : 7 bits
-    //level(5): 3 bits
-    //tempresults(2048 alligned=512 , 9 bits/offset): 5*9=45
-    // total/entry: 32+7+3+45=87 bits.  Align it to a byte boundary(88 bits)=11 bytes
-
-
-    //as opposed to:
-    //offset: 32 bits:
-    //module index: 32 bits
-    //level(5): 32
-    //tempresults: 5*32=160
-    //total/entry: 32+32+32+160=256 bits = 32 bytes
-
-    //so, the compressed version should be almost 3 times as small on a default scan (the shifting and alignment might cause a slightly slower scan)
-
-
-    if (mustEndWithSpecificOffsetMaxDeviation=0) and (level<(mustendwithoffsetlistlength-1)) then exit; //on a multi offset end scan, entries with a partial match resulting in a static are saved as well. Don't as they are not what the user wished, and would cause problems
+    if (mustEndWithSpecificOffsetMaxDeviation=0) and (level<(mustendwithoffsetlistlength-1)) then exit;
 
 
     bit:=0;
@@ -564,24 +504,22 @@ begin
     pqword(compressedEntry)^:=offset;
     bit:=bit+MaxBitCountModuleOffset;
 
-    bd8:=bit shr 3; //bit div 8;
+    bd8:=bit shr 3;
     pdword(@compressedEntry[bd8])^:=moduleid;
     bit:=bit+MaxBitCountModuleIndex;
 
 
-    bd8:=bit shr 3; //bit div 8;
-    bm8:=bit and $7; //bit mod 8;
+    bd8:=bit shr 3;
+    bm8:=bit and $7;
 
     if mustEndWithSpecificOffsetMaxDeviation=0 then
       pdword(@compressedEntry[bd8])^:=pdword(@compressedEntry[bd8])^ and (not (MaskLevel shl bm8)) or ((1+(level-mustendwithoffsetlistlength)) shl bm8)
     else
       pdword(@compressedEntry[bd8])^:=pdword(@compressedEntry[bd8])^ and (not (MaskLevel shl bm8)) or ((1+(level)) shl bm8);
 
-    bit:=bit+MaxBitCountLevel;    //next section
+    bit:=bit+MaxBitCountLevel;
 
 
-
-    //compress the offsets
     if mustEndWithSpecificOffsetMaxDeviation=0 then
       endlevel:=mustendwithoffsetlistlength
     else
@@ -589,8 +527,8 @@ begin
 
     for i:=endlevel to level do
     begin
-      bd8:=bit shr 3; //bit div 8;
-      bm8:=bit and $7; //bit mod 8;
+      bd8:=bit shr 3;
+      bm8:=bit and $7;
 
       if alligned then
         pdword(@compressedEntry[bd8])^:=pdword(@compressedEntry[bd8])^ and (not (MaskOffset shl bm8)) or ((tempresults[i] shr 2) shl bm8)
@@ -608,7 +546,7 @@ begin
     results.WriteDword(moduleid);
     results.WriteQword(offset);
 
-    i:=level+1; //store how many offsets are actually used (since all are saved)
+    i:=level+1;
     results.WriteDword(i);
     results.WriteBuffer(tempresults[0], maxlevel*sizeof(tempresults[0]) );
   end;
@@ -619,16 +557,15 @@ end;
 
 procedure TPointerscanWorker.flushifneeded;
 begin
-  //default behaviour. Override for smaller buffers
+
   if results.position>15*1024*1024 then
     flushresults;
 end;
 
 
 procedure TPointerscanWorker.rscan(valuetofind:ptrUint; level: valSint);
-{
-scan through the memory for a address that points in the region of address, if found, recursive call till level maxlevel
-}
+
+
 var p: ^byte;
     pd: ^dword absolute p;
     pq: ^qword absolute p;
@@ -691,7 +628,7 @@ begin
         startvalue:=mae.BaseAddress;
         stopvalue:=startvalue;
       end
-      else //not static and not in heap
+      else
        if useOnlyHeapData then
          exit;
     end;
@@ -701,18 +638,17 @@ begin
 
   if noLoop then
   begin
-    //check if this valuetofind is already in the list
+
     for i:=0 to level-1 do
       if valuelist[i]=valuetofind then
       begin
         exit;
       end;
 
-    //add this valuetofind to the list
+
     valuelist[level]:=valuetofind;
   end;
 
-  //lastaddress:=maxaddress;
 
   LookingForMin:=startvalue;
   LookingForMax:=stopvalue;
@@ -726,16 +662,11 @@ begin
 
     if plist<>nil then
     begin
-     { if stopvalue>valuetofind then
-      asm
-      nop
-      end;  }
-      tempresults[level]:=valuetofind-stopvalue; //store the offset
 
 
+      tempresults[level]:=valuetofind-stopvalue;
 
 
-      //go through the list of addresses that have this address(stopvalue) as their value
       for j:=0 to plist.pos-1 do
       begin
         {$ifdef benchmarkps}
@@ -743,18 +674,17 @@ begin
         {$endif}
 
 
-        if (plist.list[j].staticdata=nil) then //this removes a lot of other possible paths. Perhaps a feature to remove this check ?
+        if (plist.list[j].staticdata=nil) then
         begin
           if (not dontGoDeeper) then
           begin
-            //check if we should go deeper into these results (not if max level has been reached)
 
 
             if (level+1) < maxlevel then
             begin
               addedToQueue:=false;
 
-              if (not terminated) and (not outofdiskspace^) then //if there is not enough diskspace left wait till it's terminated, or diskspace is freed
+              if (not terminated) and (not outofdiskspace^) then
               begin
 
                 if (
@@ -767,22 +697,22 @@ begin
                     )
                    )
                 or
-                   (pathqueuelength^=0) //completely empty
-                then //there's room and not a crappy work item. Add it
+                   (pathqueuelength^=0)
+                then
                 begin
                   if (not Terminated) or savestate then
                   begin
-                    //try to lock multiple times if high level pointers
+
                     locked:=pathqueueCS.tryEnter;
                     if not locked and (level<=2) then locked:=pathqueueCS.tryEnter;
                     if not locked and (level<=1) then
                     begin
-                      //Two previous locks failed. Yield and try a lock again
+
                       sleep(0);
                       locked:=pathqueueCS.tryEnter;
                       if not locked then
                       begin
-                        //one more time
+
                         sleep(0);
                         locked:=pathqueueCS.tryEnter;
                       end;
@@ -790,7 +720,7 @@ begin
 
                     if not locked and (level=0) then
                     begin
-                      //I must have this lock
+
                       pathqueueCS.Enter;
                       locked:=true;
                     end;
@@ -800,7 +730,7 @@ begin
                     begin
                       if pathqueuelength^<MAXQUEUESIZE-1 then
                       begin
-                        //still room
+
 
                         CopyMemory(@pathqueue[pathqueuelength^].tempresults[0], @tempresults[0], maxlevel*sizeof(dword));
                         if noLoop then
@@ -828,21 +758,20 @@ begin
 
                 if not addedToQueue then
                 begin
-                  //I'll have to do it myself
+
                   rscan(plist.list[j].address,level+1);
 
-                  ///done with this branch
+
                 end;
 
               end
               else
               begin
 
-                //!!Out of diskspace or terminated!!
 
-                if outofdiskspace^ or savestate then //save to the overflowqueueu and return
+                if outofdiskspace^ or savestate then
                 begin
-                  //fill in the temppathqueue and send it to the overflowqueuewriter
+
                   temppathqueue.startlevel:=level+1;
                   temppathqueue.valuetofind:=plist.list[j].address;
 
@@ -859,13 +788,12 @@ begin
                   overflowqueuewriter(self, temppathqueue);
                 end
                 else
-                  exit;//it was a terminate
+                  exit;
 
-                //^^^^out of diskspace or save state!^^^^
 
               end;
 
-              if (not staticonly) then //store this results entry
+              if (not staticonly) then
               begin
                 nostatic.moduleindex:=$FFFFFFFF;
                 nostatic.offset:=plist.list[j].address;
@@ -875,8 +803,8 @@ begin
             end
             else
             begin
-              //end of the line
-              if (not staticonly) then //store this results entry
+
+              if (not staticonly) then
               begin
                 nostatic.moduleindex:=$FFFFFFFF;
                 nostatic.offset:=plist.list[j].address;
@@ -884,11 +812,11 @@ begin
               end;
             end
 
-          end; //else don't go deeper
+          end;
         end
         else
         begin
-          //found a static one
+
           StorePath(level, plist.list[j].staticdata.moduleindex, plist.list[j].staticdata.offset);
 
           if onlyOneStaticInPath then DontGoDeeper:=true;
@@ -896,13 +824,13 @@ begin
       end;
 
 
-      if LimitToMaxOffsetsPerNode then //check if the current itteration is less than maxOffsetsPerNode
+      if LimitToMaxOffsetsPerNode then
       begin
         if level>0 then
           inc(DifferentOffsetsInThisNode);
 
         if (DifferentOffsetsInThisNode>=maxOffsetsPerNode) then
-          exit; //the max node has been reached
+          exit;
       end;
 
 
@@ -910,7 +838,7 @@ begin
       if plist<>nil then
         stopvalue:=plist.pointervalue
       else
-        exit; //nothing else to be found
+        exit;
 
     end else
     begin

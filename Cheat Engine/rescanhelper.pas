@@ -7,7 +7,7 @@ interface
 {$ifdef darwin}
 
 uses macport, LCLIntf, classes, symbolhandler, CEFuncProc,NewKernelHandler, maps,
-  sysutils, syncobjs, pagemap, Sockets, (*CELazySocket, PointerscanNetworkCommands, *)
+  sysutils, syncobjs, pagemap, Sockets,
   zstream, commonTypeDefs;
 {$endif}
 
@@ -55,36 +55,35 @@ var
   Found: Boolean;
   Pivot: integer;
 begin
-  First  := 0; //Sets the first item of the range
-  Last   := length(memoryregion)-1; //Sets the last item of the range
-  Found  := False; //Initializes the Found flag (Not found yet)
-  Result := -1; //Initializes the Result
+  First  := 0;
+  Last   := length(memoryregion)-1;
+  Found  := False;
+  Result := -1;
 
   while (First <= Last) and (not Found) do
   begin
 
-    //Gets the middle of the selected range
+
     Pivot := (First + Last) div 2;
-    //Compares the String in the middle with the searched one
+
     if (address >= memoryregion[Pivot].BaseAddress) and (address<memoryregion[Pivot].BaseAddress+memoryregion[Pivot].MemorySize) then
     begin
       Found  := True;
       Result := Pivot;
     end
-    //If the Item in the middle has a bigger value than
-    //the searched item, then select the first half
+
+
     else if memoryregion[Pivot].BaseAddress > address then
       Last := Pivot - 1
-        //else select the second half
+
     else
       First := Pivot + 1;
   end;
 end;
 
 function TRescanHelper.ispointer(address: ptrUint): boolean;
-{
-Check the memoryregion array for this address. If it's in, return true
-}
+
+
 begin
   result:=BinSearchMemRegions(address)<>-1;
 end;
@@ -100,9 +99,8 @@ begin
 end;
 
 function TRescanHelper.findPage(Index: ptrUint): TPageInfo;
-{
-will find the pageinfo. If not found, it will add it
-}
+
+
 var
   pi: TPageInfo;
   x: ptruint;
@@ -110,50 +108,43 @@ var
   r: PPageInfo;
 begin
 
-  //the old method is faster, but has a small threading issue where adding new entries would lead to a memory leak if multiple threads added the same thing
 
   r:=pagemap.GetPageInfo(index);
 
 
   if r=nil then
   begin
-    //not yet added, add it to the list
+
     pi.data:=nil;
     if ispointer(index shl 12) then
     begin
-      //save the data
-      {if socket>=0 then
-      begin
-        result:=DownloadPages(index shl 12);
-        exit;
-      end
-      else  }
+
+
       begin
         getmem(pi.data, 4096);
         if ReadProcessMemory(ProcessHandle, pointer(index shl 12), pi.data, 4096, x)=false then
         begin
-          //unexpected failure reading the memory
+
           freememandnil(pi.data);
 
         end;
       end;
     end;
 
-    pagemapcs.enter; //adding on the other hand does require a lock, as it needs to fidn out where to add it, and what variables to initialize to what value (next/previous)
+    pagemapcs.enter;
 
     r:=pagemap.GetPageInfo(index);
     if r=nil then
     begin
-      //not yet added by another thread
 
-      //add it
+
       pagemap.Add(index, pi.data);
 
       result:=pi;
     end
     else
     begin
-      //another thread added it, abort
+
       if pi.data<>nil then
         freememandnil(pi.data);
 
@@ -164,7 +155,7 @@ begin
     pagemapcs.Leave;
 
   end
-  else //found:
+  else
     result:=r^;
 end;
 
@@ -214,12 +205,11 @@ begin
   pagemapcs:=TCriticalSection.create;
 
 
-  //enumerate all memory regions
   address:=0;
 
   while (Virtualqueryex(processhandle,pointer(address),mbi,sizeof(mbi))<>0) and ((address+mbi.RegionSize)>address) do
   begin
-    if (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then  //look if it is commited
+    if (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then
     begin
       if Skip_PAGE_NOCACHE then
         if (mbi.AllocationProtect and PAGE_NOCACHE)=PAGE_NOCACHE then
@@ -239,7 +229,7 @@ begin
 
       setlength(memoryregion,length(memoryregion)+1);
 
-      memoryregion[length(memoryregion)-1].BaseAddress:=ptrUint(mbi.baseaddress);  //just remember this location
+      memoryregion[length(memoryregion)-1].BaseAddress:=ptrUint(mbi.baseaddress);
       memoryregion[length(memoryregion)-1].MemorySize:=mbi.RegionSize;
     end;
 
@@ -248,9 +238,6 @@ begin
   end;
 
 
-
-
-  //sort memoryregions from small to high
   quicksortmemoryregions(0,length(memoryregion)-1);
 
 end;

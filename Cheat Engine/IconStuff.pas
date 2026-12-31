@@ -32,9 +32,9 @@ type TICONDIRENTRY=packed record
 end;
 
 type TICONDIR=packed record
-  idReserved: word; //0
-  idType: word; //1=icon
-  idCount: word; //nrofentries
+  idReserved: word;
+  idType: word;
+  idCount: word;
   icondirentry: array [0..255] of TICONDIRENTRY;
 end;
 
@@ -50,9 +50,9 @@ type TGRPICONDIRENTRY=packed record
 end;
 
 type TGRPICONDIR=packed record
-  idReserved: word; //0
-  idType: word; //1=icon
-  idCount: word; //nrofentries
+  idReserved: word;
+  idType: word;
+  idCount: word;
   icondirentry: array [0..255] of TGRPICONDIRENTRY;
 end;
 
@@ -61,7 +61,7 @@ type PICONDIR=^TICONDIR;
 type PGRPICONDIR=^TGRPICONDIR;
 
 
-function pickIcon: TIcon; //small memleak, I can live with it
+function pickIcon: TIcon;
 
 
 implementation
@@ -94,7 +94,7 @@ begin
 
   for i:=0 to icondir.idCount-1 do
   begin
-    //more than 1 icon
+
 
     newiconstream:=tmemorystream.Create;
     newiconstream.Size:=12+sizeof(TICONDIRENTRY);
@@ -148,9 +148,6 @@ begin
   result:=true;
 end;
 
-//type
-//  ENUMRESNAMEPROC2 = function (_para1:HANDLE; _para2:LPCTSTR; _para3:LPTSTR; _para4:LONG_PTR):WINBOOL; stdcall;
-//function EnumResourceNames(hModule:HINST; lpType:LPCSTR; lpEnumFunc:ENUMRESNAMEPROC2; lParam:LONG_PTR):WINBOOL; external 'kernel32' name 'EnumResourceNamesA';
 
 function pickIcon: TIcon;
 var opendialog: Topendialog;
@@ -170,7 +167,6 @@ begin
   result:=nil;
   iconlist:=tlist.Create;
   opendialog:=TOpenDialog.Create(application);
-
 
 
   if opendialog.execute then
@@ -204,7 +200,7 @@ begin
     if iconlist.count>=1 then
     begin
       maxheight:=10;
-      //if iconlist.count>1 then
+
       begin
         iconpicker:=TIconPicker.CreateNew(nil);
         iconpicker.AutoScroll:=false;
@@ -230,17 +226,13 @@ begin
         end;
 
 
-
-
-
-
         if iconpicker.clientwidth>nextpos then
           iconpicker.clientwidth:=nextpos+6;
 
         if nextpos>iconpicker.clientwidth then
           iconpicker.clientwidth:=maxheight*2;
 
-        if nextpos>iconpicker.clientwidth then //still bigger, then scroll
+        if nextpos>iconpicker.clientwidth then
           iconpicker.HorzScrollBar.Range:=nextpos+5;
 
         iconpicker.HorzScrollBar.Tracking:=true;
@@ -259,7 +251,7 @@ begin
           iconpicker.showmodal;
 
         result:=ticon(iconlist[iconpicker.usedicon]);
-        //small memleak here
+
 
         for i:=0 to iconlist.count-1 do
         begin

@@ -1,7 +1,5 @@
 unit fontSaveLoadRegistry;
 
-{Responsible for saving and loading a font from the registry}
-
 
 {$mode objfpc}{$H+}
 
@@ -14,7 +12,6 @@ procedure SaveFontToRegistry(f: TFont; reg: TRegistry);
 procedure LoadFontFromRegistry(f: TFont; reg: TRegistry);
 
 implementation
-
 
 
 procedure SaveFontToRegistry(f: TFont; reg: TRegistry);

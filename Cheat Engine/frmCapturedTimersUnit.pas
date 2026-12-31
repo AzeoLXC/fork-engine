@@ -20,7 +20,6 @@ end;
 
 type
 
-  { TfrmCapturedTimers }
 
   TfrmCapturedTimers = class(TForm)
     Button1: TButton;
@@ -33,10 +32,10 @@ type
     procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);
   private
-    { Private declarations }
+
     TimerMessages: array of TTimerMessage;
   public
-    { Public declarations }
+
     {$ifdef windows}
     windowhandle:thandle;
     procedure receivedtimermessage(var Message: TMessage); message WM_USER+1;
@@ -84,7 +83,7 @@ begin
       end;
     end;
 
-    if j=-1 then //add a new one
+    if j=-1 then
     begin
       j:=length(timermessages);
       setlength(timermessages,j+1);
@@ -105,7 +104,7 @@ begin
   except
 
   end;
-  //find it in the listview and edit it's count
+
 
   finally
     freememandnil(title);

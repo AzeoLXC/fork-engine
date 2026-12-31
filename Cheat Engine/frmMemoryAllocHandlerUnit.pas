@@ -2,9 +2,7 @@ unit frmMemoryAllocHandlerUnit;
 
 {$MODE Delphi}
 
-{
-ZwVirtualAllocEx
-}
+
 interface
 
 uses
@@ -78,8 +76,7 @@ type TmemoryAllocevent=class
     HookEvent: THookEvent;
 
     BaseAddress: ptrUint;
-    //stack: array [0..4095] of byte;
-    //stacksize: dword;
+
 
     procedure assign(o: TMemoryAllocEvent);
 end;
@@ -89,8 +86,8 @@ type
   PMemRecTableArray=^TMemRecTableArray;
   TMemRecTable=record
     case integer of
-      1: (memallocevent: TmemoryAllocevent); //if this is the last level (7) this is a memallocevent pointer
-      2: (MemrecArray: PMemRecTableArray);   //else it's a PMemrectablearray
+      1: (memallocevent: TmemoryAllocevent);
+      2: (MemrecArray: PMemRecTableArray);
   end;
   TMemRecTableArray=array [0..15] of TMemRecTable;
 
@@ -104,9 +101,9 @@ type TDisplayThread=class(tthread)
     ObjectQueue: TCircularObjectBuffer;
     ListContainsEntries: TEvent;
 
-    errorcount: dword; //debug variable
+    errorcount: dword;
     heapcount: integer;
-    //-----
+
     procedure AddObject_Free(o: TMemoryAllocEvent);
     procedure AddObject_Alloc(o: TMemoryAllocEvent);
     procedure AddObject_HeapAlloc(o: TMemoryAllocEvent);
@@ -118,14 +115,14 @@ type TDisplayThread=class(tthread)
     constructor create(suspended: boolean);
     destructor destroy; override;
 end;
-  
+
 type TAllocWatcher=class(TThread)
   private
     HasSetupDataEvent: THandle;
     CEHasHandledItEvent: THandle;
     HookEventDataAddress: ptrUint;
 
-    errorcount: dword; //debug variable
+    errorcount: dword;
 
     HookEvent: THookEvent;
     maxlevel: integer;
@@ -134,7 +131,7 @@ type TAllocWatcher=class(TThread)
     procedure heapAllocEvent;
     procedure heapFreeEvent;
     procedure headpDestroyEvent;
-   //  procedure addObject;
+
     procedure addObjectToList(o: TmemoryAllocevent);
   public
     procedure execute; override;
@@ -142,12 +139,8 @@ type TAllocWatcher=class(TThread)
 end;
 
 
-
-
-
 type
 
-  { TfrmMemoryAllocHandler }
 
   TfrmMemoryAllocHandler = class(TForm)
     Label1: TLabel;
@@ -178,7 +171,7 @@ type
     procedure btnReloadClick(Sender: TObject);
     procedure cbHookAllocsClick(Sender: TObject);
   private
-    { Private declarations }
+
     HasSetupDataEvent: THandle;
     CEHasHandledItEvent: THandle;
     CEInitializationFinished: THandle;
@@ -192,12 +185,8 @@ type
     maxlevel: integer;
     pointermask: integer;
   public
-    { Public declarations }
 
-//level0 (0000000-10000000-20000000-30000000-40000000-50000000-60000000-70000000-80000000-90000000-a0000000-b0000000-c0000000-d0000000-e0000000-f0000000
-//level1.0 (01000000-02000000-03000000-04000000-....
-//level1.1 (11000000-12000000-13000000-14000000-....
-//max level (7/15) is the actual record
+
     memrecCS: TCriticalSection;
     HeapBaselevel: TMemRecTableArray;
     AllocBaseLevel: TMemRecTableArray;
@@ -240,7 +229,7 @@ begin
   begin
     entrynr:=memallocevent.baseaddress shr ((maxlevel-level)*4) and $f;
     if currentarray[entrynr].MemrecArray=nil then
-      exit; //not found
+      exit;
 
     currentarray:=currentarray[entrynr].MemrecArray;
 
@@ -250,13 +239,13 @@ begin
   entrynr:=memallocevent.baseaddress shr ((maxlevel-level)*4) and $f;
   if currentarray[entrynr].memallocevent<>nil then
   begin
-    //remove it
+
     temp:=currentarray[entrynr].memallocevent;
     currentarray[entrynr].memallocevent:=nil;
 
     if addresslist=@frmMemoryAllocHandler.HeapBaselevel then
       dec(heapcount);
-     
+
     temp.Free;
   end;
 end;
@@ -275,7 +264,7 @@ begin
   begin
 
     entrynr:=memallocevent.baseaddress shr ((maxlevel-level)*4) and $f;
-    if currentarray[entrynr].MemrecArray=nil then //allocate the array
+    if currentarray[entrynr].MemrecArray=nil then
     begin
       GetMem(temp, sizeof(TMemRecTableArray));
       ZeroMemory(temp, sizeof(TMemRecTableArray));
@@ -303,8 +292,6 @@ begin
 end;
 
 
-
-
 procedure TDisplayThread.AddObject_HeapAlloc(o: TMemoryAllocEvent);
 begin
   addaddress(@frmMemoryAllocHandler.HeapBaseLevel, o);
@@ -330,7 +317,7 @@ begin
     for i:=0 to 15 do
       if (a[i].memallocevent<>nil) and (a[i].memallocevent.HookEvent.HeapAllocEvent.HeapHandle=heaphandle) then
       begin
-        //delete this one
+
         temp:=a[i].memallocevent;
         a[i].memallocevent:=nil;
         dec(heapcount);
@@ -377,7 +364,7 @@ begin
 end;
 
 procedure TDisplayThread.addobject(objecttoadd: TMemoryAllocEvent);
-//Handles the current object with the gui (add, delete, etc...)
+
 begin
   try
     case objecttoadd.HookEvent.eventtype of
@@ -418,19 +405,19 @@ begin
         end;
       end
       else
-        ListContainsEntries.WaitFor(1000); //nothing to add to the list, wait a second and check again
+        ListContainsEntries.WaitFor(1000);
 
     except
       inc(errorcount);
       OutputDebugString('Error in TDisplayThread.execute');
-    end; 
+    end;
   end;
 end;
 
 constructor TDisplayThread.create(suspended: boolean);
 begin
   csObjectList:=TCriticalSection.Create;
-  ObjectQueue:=TCircularObjectBuffer.Create(5000000, 1000); //arround 20MB of of pointe storage   
+  ObjectQueue:=TCircularObjectBuffer.Create(5000000, 1000);
 
   ListContainsEntries:=TEvent.Create(nil,false,false,'');
 
@@ -452,12 +439,12 @@ begin
 
   if ObjectQueue<>nil then
     freeandnil(ObjectQueue);
-    
+
   inherited destroy;
 end;
 
 procedure TAllocWatcher.addObjectToList(o: TmemoryAllocevent);
-//Will add this object to a list that will later on be read out by the display thread
+
 begin
   frmMemoryAllocHandler.displaythread.csObjectList.Enter;
   try
@@ -473,17 +460,9 @@ var i: integer;
 begin
   self.HookEvent:=o.HookEvent;
 
- { for i:=0 to o.stacksize-1 do
-    self.stack[i]:=o.stack[i];
 
-  self.stacksize:=o.stacksize; }
 end;
 
-
-            {
-procedure TAllocWatcher.addObject;
-
-end;  }
 
 procedure TAllocWatcher.allocEvent;
 var s: integer;
@@ -494,17 +473,8 @@ begin
   o.HookEvent:=hookevent;
   o.BaseAddress:=hookevent.AllocEvent.baseaddress;
 
-   {
 
-  if not ReadProcessMemory(processhandle,pointer(o.HookEvent.AllocEvent.esp),@o.stack[0],4096,o.stacksize) then
-  begin
-    //probably couldn't read because of pageerror
-    //read the remaining of the page
-    s:=4096-(o.HookEvent.AllocEvent.esp mod 4096);
-    ReadProcessMemory(processhandle,pointer(o.HookEvent.AllocEvent.esp),@o.stack[0],s,o.stacksize);
-  end; }
-
-  setevent(CEHasHandledItEvent); //tell the hooked app to continue
+  setevent(CEHasHandledItEvent);
   addObjectToList(o);
   {$ENDIF}
 end;
@@ -530,14 +500,7 @@ begin
   o:=TmemoryAllocevent.create;
   o.HookEvent:=hookevent;
   o.BaseAddress:=ptrUint(hookevent.HeapAllocEvent.address);
-{
-  if not ReadProcessMemory(processhandle,pointer(o.HookEvent.HeapAllocEvent.esp),@o.stack[0],4096,o.stacksize) then
-  begin
-    //probably couldn't read because of pageerror
-    //read the remaining of the page
-    s:=4096-(o.HookEvent.AllocEvent.esp mod 4096);
-    ReadProcessMemory(processhandle,pointer(o.HookEvent.HeapAllocEvent.esp),@o.stack[0],s,o.stacksize);
-  end;     }
+
 
   setevent(CEHasHandledItEvent);
   addObjectToList(o);
@@ -614,7 +577,6 @@ begin
 end;
 
 
-
 procedure TfrmMemoryAllocHandler.FormCreate(Sender: TObject);
 var
   injectionscript: TStringlist;
@@ -627,7 +589,7 @@ begin
   if processhandler.is64Bit then
   begin
     maxlevel:=15;
-    pointermask:=7; //AND the value/address with this value. If the result=0 it's aligned
+    pointermask:=7;
   end
   else
   begin
@@ -640,7 +602,7 @@ begin
   displaythread:=TDisplayThread.create(false);
   injectionscript:=tstringlist.Create;
   try
-    //inject allochook.dll
+
 
     if processhandler.is64bit then
       mname:='allochook-x86_64.dll'
@@ -653,8 +615,6 @@ begin
       injectdll(CheatEngineDir+mname);
       symhandler.reinitialize(True);
     end;
-      
-
 
 
     HasSetupDataEvent:=CreateEvent(nil, false, false, nil);
@@ -673,7 +633,7 @@ begin
     if not DuplicateHandle(GetCurrentProcess, CEInitializationFinished, processhandle, @z, 0, false, DUPLICATE_SAME_ACCESS	) then
       raise exception.Create(rsEvent3Failure+inttostr(getlasterror));
 
-    //set event handles
+
     injectionscript.Add('HasSetupDataEvent:');
     injectionscript.Add('DQ '+inttohex(x,8));
     injectionscript.Add('CEHasHandledItEvent:');
@@ -686,7 +646,7 @@ begin
 
     HookEventDataAddress:=symhandler.getAddressFromName('HookEventData');
 
-    //everything configured successful, start thread that watches for HasSetupDataEvent events
+
     watcher:=TAllocWatcher.create(false, HasSetupDataEvent, CEHasHandledItEvent, HookEventDataAddress);
 
     hookedprocessid:=processid;
@@ -695,7 +655,7 @@ begin
     injectionscript.Add('CreateThread(CeInitializeAllocHook)');
     if not autoassemble(injectionscript,false) then raise exception.Create(rsFailureToInitialize);
 
-    
+
   finally
     injectionscript.Free;
   end;
@@ -720,7 +680,7 @@ begin
   if CEHasHandledItEvent>0 then
     closehandle(CEHasHandledItEvent);
 
-  //cleanup memory allocs
+
 end;
 
 procedure TfrmMemoryAllocHandler.FormShow(Sender: TObject);
@@ -843,7 +803,7 @@ begin
     end;
 
   end;
-  //still here
+
   if level>0 then
   begin
     lvl[level].entrynr:=$f;
@@ -859,7 +819,7 @@ begin
 end;
 
 function TfrmMemoryAllocHandler.FindAddress(addresslist: PMemrecTableArray; address: ptrUint): TMemoryAllocEvent;
-  //only call this when displaythread is suspended
+
 var
   level: integer;
   entrynr: integer;
@@ -872,8 +832,7 @@ begin
 
   result:=nil;
 
-  //memrecCS.Enter;
- // try
+
     level:=0;
     currentarray:=addresslist;
 
@@ -887,8 +846,6 @@ begin
       begin
 
 
-        //not a direct match (this will happen almost every time)
-        //try to find a previous entry
         result:=findprevious(lvl, level, maxlevel);
         if (result<>nil) and (not InRangeX(address,result.BaseAddress,result.BaseAddress+result.HookEvent.HeapAllocEvent.Size)) then
           result:=nil;
@@ -909,18 +866,16 @@ begin
       result:=currentarray[entrynr].memallocevent
     else
     begin
-      //not a direct match
-      //try to find a previous entry
+
+
       result:=findprevious(lvl,level, maxlevel);
     end;
 
 
     if (result<>nil) and (not InRangeX(address,result.BaseAddress,result.BaseAddress+result.HookEvent.HeapAllocEvent.Size)) then
       result:=nil;
-  {
-  finally
-    //memrecCS.Leave;
-  end;}
+
+
 end;
 
 procedure DeletePath(addresslist: PMemrecTableArray; level: integer; maxlevel: integer);
@@ -948,9 +903,7 @@ begin
     end;
 
 
-
   end;
-
 
 
 end;
@@ -967,7 +920,7 @@ begin
   memrecCS.Enter;
   displaythread.csObjectList.Enter;
   try
-    //whipe the old list
+
     DeletePath(@HeapBaselevel, 0, maxlevel);
     displaythread.heapcount:=0;
 
@@ -997,10 +950,8 @@ begin
     hookscript.Add('[Enable]');
     hookscript.Add('');
     hookscript.Add('[Disable]');
-    hookscript.Add('');    
+    hookscript.Add('');
 
-
-    //hook apis
 
     generateAPIHookScript(hookscript,'NtAllocateVirtualMemory','CeAllocateVirtualMemory', 'NtAllocateVirtualMemoryOrig','0');
     generateAPIHookScript(hookscript,'NtFreeVirtualMemory','CeFreeVirtualMemory', 'NtFreeVirtualMemoryOrig','1');
@@ -1012,15 +963,14 @@ begin
   end
   else
   begin
-    //unload
-    if hookscript=nil then exit; //should never happen
+
+    if hookscript=nil then exit;
 
     if not autoassemble(hookscript,false,false,false,false,disableinfo) then raise exception.Create(rsFailureToHook);
 
     freeandnil(hookscript);
   end;
   {$endif}
-
 
 
 end;

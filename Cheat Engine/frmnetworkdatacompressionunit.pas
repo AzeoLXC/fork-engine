@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmNetworkDataCompression }
 
   TfrmNetworkDataCompression = class(TForm)
     Label1: TLabel;
@@ -20,9 +19,9 @@ type
     procedure FormShow(Sender: TObject);
     procedure tbCompressionLevelChange(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
   end;
 
 var
@@ -32,7 +31,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmNetworkDataCompression }
 
 uses networkConfig;
 

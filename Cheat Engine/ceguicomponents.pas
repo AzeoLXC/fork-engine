@@ -1,6 +1,5 @@
 unit ceguicomponents;
 
-{Modified components so they don't show unsupported properties}
 
 {$warn 3057 off}
 
@@ -25,27 +24,7 @@ type
   end;
 
 type TCESplitter=class(TSplitter);
-{  property Align;
-  property Anchors;
-  property AutoSnap;
-  property Beveled;
-  property Color;
-  property Constraints;
-  property Cursor;
-  property Height;
-  property MinSize;
-  property OnCanResize;
-  property OnChangeBounds;
-  property OnMoved;
-  property ParentColor;
-  property ParentShowHint;
-  property PopupMenu;
-  property ResizeAnchor;
-  property ResizeStyle;
-  property ShowHint;
-  property Visible;
-  property Width;
-end;  }
+
 
 type TCETimer=class(Ttimer);
 
@@ -53,483 +32,30 @@ type TCESaveDialog=class(TSaveDialog);
 type TCEOpenDialog=class(TOpendialog);
 
 type TCEListView=class(TListView);
-{published
-  property Align;
-  property AllocBy;
-  property Anchors;
-  property AutoSort;
-  property BorderSpacing;
-  property BorderStyle;
-  property BorderWidth;
-  property Checkboxes;
-  property Color;
-  property Items;
-  property Columns;
-  property ColumnClick;
-  property Constraints;
- // property DragCursor;
-//  property DragKind;
-//  property DragMode;
 
-  property Enabled;
-  property Font;
-  property GridLines;
-  property HideSelection;
-  property IconOptions;
-
- // property LargeImages;
-  property MultiSelect;
-  property OwnerData;
-  property ParentColor default False;
-  property ParentFont;
-  property ParentShowHint;
-  property PopupMenu;
-  property ReadOnly;
-  property RowSelect;
-  property ScrollBars;
-  property ShowColumnHeaders;
-  property ShowHint;
-//  property SmallImages;
-  property SortColumn;
-  property SortType;
-  property SortDirection;
-//  property StateImages;
-  property TabStop;
-  property TabOrder;
-  property ToolTips;
-  property Visible;
-  property ViewStyle;
-//  property OnAdvancedCustomDraw;
-///  property OnAdvancedCustomDrawItem;
- // property OnAdvancedCustomDrawSubItem;
-//  property OnChange;
-  property OnClick;
-  property OnColumnClick;
-  property OnCompare;
-  property OnContextPopup;
-  property OnCustomDraw;
-  property OnCustomDrawItem;
-  property OnCustomDrawSubItem;
-  property OnData;
-  property OnDblClick;
- // property OnDeletion;
- // property OnDragDrop;
- // property OnDragOver;
- // property OnEndDock;
-//  property OnEndDrag;
-  property OnEnter;
-  property OnExit;
-  property OnItemChecked;
-  property OnKeyDown;
-  property OnKeyPress;
-  property OnKeyUp;
-  property OnMouseDown;
-  property OnMouseEnter;
-  property OnMouseLeave;
-  property OnMouseMove;
-  property OnMouseUp;
-  property OnResize;
-  property OnSelectItem;
- // property OnStartDock;
- // property OnStartDrag;
- // property OnUTF8KeyPress;
-end;  }
 
 type TCEProgressBar=class(TProgressBar);
-{published
-  property Align;
-  property Anchors;
-  property BorderSpacing;
-  property BorderWidth;
-  property Constraints;
-//  property DragCursor;
-//  property DragKind;
-//  property DragMode;
-  property Enabled;
-  property Hint;
-  property Max;
-  property Min;
-  property Position;
-  property OnContextPopup;
-//  property OnDragDrop;
-//  property OnDragOver;
-//  property OnEndDrag;
-  property OnEnter;
-  property OnExit;
-  property OnMouseDown;
-  property OnMouseEnter;
-  property OnMouseLeave;
-  property OnMouseMove;
-  property OnMouseUp;
-//  property OnStartDock;
-//  property OnStartDrag;
-  property Orientation;
-  property ParentShowHint;
-  property PopupMenu;
 
-  property ShowHint;
-  property Smooth;
-  property Step;
-  property Style;
-  property TabOrder;
-  property TabStop;
-  property Visible;
-  property BarShowText;
-end;     }
 
 type TCETrackBar=class(TTrackBar);
-{  published
-    property Align;
-    property Anchors;
-    property BorderSpacing;
-    property Constraints;
- //   property DragCursor;
- //   property DragMode;
-    property Enabled;
-    property Frequency;
-    property Hint;
-    property LineSize;
-    property Max;
-    property Min;
-    property OnChange;
-    property OnChangeBounds;
-    property OnClick;
-    property OnContextPopup;
-//    property OnDragDrop;
-//    property OnDragOver;
-//    property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
- //   property OnMouseWheel;
-    property OnMouseWheelDown;
-    property OnMouseWheelUp;
-    property OnKeyDown;
-    property OnKeyPress;
-    property OnKeyUp;
-    property OnResize;
- //   property OnStartDrag;
- //   property OnUTF8KeyPress;
-    property Orientation;
-    property PageSize;
-    property ParentShowHint;
-    property PopupMenu;
-    property Position;
-    property Reversed;
-    property ScalePos;
-    property SelEnd;
-    property SelStart;
-    property ShowHint;
-    property ShowSelRange;
-    property TabOrder;
-    property TabStop;
-    property TickMarks;
-    property TickStyle;
-    property Visible;
-  end;    }
+
 
 type TCEListBox=class(TListBox);
-{  published
-    property Align;
-    property Anchors;
-    property BidiMode;
-    property BorderSpacing;
-    property BorderStyle;
-    property ClickOnSelChange;
-    property Color;
-    property Columns;
-    property Constraints;
-//    property DragCursor;
-//    property DragKind;
-//    property DragMode;
-    property ExtendedSelect;
-    property Enabled;
-    property Font;
-    property IntegralHeight;
-    property Items;
-    property ItemHeight;
-    property MultiSelect;
-    property OnChangeBounds;
-    property OnClick;
-    property OnContextPopup;
-    property OnDblClick;
-  //  property OnDragDrop;
-  //  property OnDragOver;
-    property OnDrawItem;
-    property OnEnter;
-  //  property OnEndDrag;
-    property OnExit;
-    property OnKeyPress;
-    property OnKeyDown;
-    property OnKeyUp;
- //   property OnMeasureItem;
-    property OnMouseMove;
-    property OnMouseDown;
-    property OnMouseUp;
-    property OnMouseEnter;
-    property OnMouseLeave;
- //   property OnMouseWheel;
-    property OnMouseWheelDown;
-    property OnMouseWheelUp;
-    property OnResize;
-    property OnSelectionChange;
- //   property OnShowHint;
-//    property OnStartDrag;
-//    property OnUTF8KeyPress;
-    property ParentBidiMode;
-    property ParentColor;
-    property ParentShowHint;
-    property ParentFont;
-    property PopupMenu;
-    property ShowHint;
-    property Sorted;
-    property Style;
-    property TabOrder;
-    property TabStop;
-    property TopIndex;
-    property Visible;
-  end; }
+
 
 type TCEComboBox=class(TComboBox);
-{published
-  property Align;
-  property Anchors;
-  property ArrowKeysTraverseList;
-  property AutoComplete;
-  property AutoCompleteText;
-  property AutoDropDown;
-  property AutoSelect;
-  property AutoSize;// Note: windows has a fixed height in some styles
-  property BidiMode;
-  property BorderSpacing;
-  property CharCase;
-  property Color;
-  property Constraints;
-//  property DragCursor;
-//  property DragKind;
-//  property DragMode;
-  property DropDownCount;
-  property Enabled;
-  property Font;
-  property ItemHeight;
-  property ItemIndex;
-  property Items;
-  property ItemWidth;
-  property MaxLength;
-  property OnChange;
-  property OnChangeBounds;
-  property OnClick;
-  property OnCloseUp;
-  property OnContextPopup;
-  property OnDblClick;
-////  property OnDragDrop;
- // property OnDragOver;
-  property OnDrawItem;
-//  property OnEndDrag;
-  property OnDropDown;
-  property OnEditingDone;
-  property OnEnter;
-  property OnExit;
-  property OnGetItems;
-  property OnKeyDown;
-  property OnKeyPress;
-  property OnKeyUp;
- // property OnMeasureItem;
-  property OnMouseDown;
-  property OnMouseEnter;
-  property OnMouseLeave;
-  property OnMouseMove;
-  property OnMouseUp;
- // property OnStartDrag;
-  property OnSelect;
- // property OnUTF8KeyPress;
- // property ParentBidiMode;
-  property ParentColor;
-  property ParentFont;
-  property ParentShowHint;
-  property PopupMenu;
-  property ReadOnly;
-  property ShowHint;
-  property Sorted;
-  property Style;
-  property TabOrder;
-  property TabStop;
-  property Text;
-  property Visible;
-end; }
 
 
 type TCEGroupBox=class(TGroupBox);
-{published
-  property Align;
-  property Anchors;
-  property AutoSize;
-  property BidiMode;
-  property BorderSpacing;
-  property Caption;
-  property ChildSizing;
-  property ClientHeight;
-  property ClientWidth;
-  property Color;
-  property Constraints;
-  //property DockSite;
- // property DragCursor;
- // property DragKind;
- // property DragMode;
-  property Enabled;
-  property Font;
-  property ParentBidiMode;
-  property ParentColor;
-  property ParentFont;
-  property ParentShowHint;
-  property PopupMenu;
-  property ShowHint;
-  property TabOrder;
-  property TabStop;
-  property Visible;
-  property OnChangeBounds;
-  property OnClick;
-  property OnContextPopup;
-  property OnDblClick;
-//  property OnDragDrop;
-//  property OnDockDrop;
-//  property OnDockOver;
-//  property OnDragOver;
-//  property OnEndDock;
-//  property OnEndDrag;
-  property OnEnter;
-  property OnExit;
- // property OnGetSiteInfo;
-  property OnKeyDown;
-  property OnKeyPress;
-  property OnKeyUp;
-  property OnMouseDown;
-  property OnMouseEnter;
-  property OnMouseLeave;
-  property OnMouseMove;
-  property OnMouseUp;
-  property OnResize;
-//  property OnStartDock;
-//  property OnStartDrag;
-//  property OnUnDock;
-//  property OnUTF8KeyPress;
-end;  }
+
 
 type TCERadioGroup=class(TRadioGroup);
-{published
-    property Align;
-    property Anchors;
-    property AutoFill;
-    property AutoSize;
-    property BidiMode;
-    property BorderSpacing;
-    property Caption;
-    property ChildSizing;
-    property ClientHeight;
-    property ClientWidth;
-    property Color;
-    property ColumnLayout;
-    property Columns;
-    property Constraints;
-//    property DragCursor;
-//    property DragMode;
-    property Enabled;
-    property Font;
-    property ItemIndex;
 
-
-
-    property Items;
-    property OnChangeBounds;
-    property OnClick;
-    property OnDblClick;
-  //  property OnDragDrop;
-  //  property OnDragOver;
-  //  property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnKeyDown;
-    property OnKeyPress;
-    property OnKeyUp;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
-    property OnResize;
- //   property OnStartDrag;
- //   property OnUTF8KeyPress;
-    property ParentBidiMode;
-    property ParentFont;
-    property ParentColor;
-    property ParentShowHint;
-    property PopupMenu;
-    property ShowHint;
-    property TabOrder;
-    property TabStop;
-    property Visible;
-end;    }
 
 type TCECheckBox=class(TCheckBox);
-{  public
-    constructor Create(TheOwner: TComponent); override;
-  published
-    //property Action;
-    property Align;
-    property AllowGrayed;
-    property Anchors;
-    property AutoSize default True;
-    property BidiMode;
-    property BorderSpacing;
-    property Caption;
-    property Checked;
-    property Color nodefault;
-    property Constraints;
-  //  property DragCursor;
-  //  property DragKind;
-  //  property DragMode;
-    property Enabled;
-    property Font;
-    property Hint;
-    property OnChange;
-    property OnChangeBounds;
-    property OnClick;
-    property OnContextPopup;
-   // property OnDragDrop;
-   // property OnDragOver;
-   // property OnEditingDone;
-   // property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnKeyPress;
-    property OnKeyDown;
-    property OnKeyUp;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
-    property OnResize;
- //   property OnStartDrag;
- //   property OnUTF8KeyPress;
-    property ParentColor;
-    property ParentFont;
-    property ParentShowHint;
-    property ParentBidiMode;
-    property PopupMenu;
-    property ShowHint;
-    property State;
-    property TabOrder;
-    property TabStop default True;
-    property Visible;
-  end;  }
 
 
-type TCEToggleBox=class(TToggleBox); //there is no custom...
+type TCEToggleBox=class(TToggleBox);
 
 
 type TCEEdit=class(TEdit)
@@ -539,60 +65,7 @@ type TCEEdit=class(TEdit)
   public
     property AutoSelected;
   published
-  //  property Action;
-  {  property Align;
-    property Alignment;
-    property Anchors;
-    property AutoSize;
-    property AutoSelect;
-    property BidiMode;
-    property BorderStyle;
-    property BorderSpacing;
-    property CharCase;
-    property Color;
-    property Constraints;
-//    property DragCursor;
-//    property DragKind;
-//    property DragMode;
-    property EchoMode;
-    property Enabled;
-    property Font;
-    property HideSelection;
-    property MaxLength;
-    property ParentBidiMode;
-    property OnChange;
-    property OnChangeBounds;
-    property OnClick;
-    property OnContextPopup;
-    property OnDblClick;
- //   property OnDragDrop;
- //   property OnDragOver;
- //   property OnEditingDone;
- //   property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnKeyDown;
-    property OnKeyPress;
-    property OnKeyUp;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
-    property OnResize;
- //   property OnStartDrag;
-  //  property OnUTF8KeyPress;
-    property ParentColor;
-    property ParentFont;
-    property ParentShowHint;
-    property PasswordChar;
-    property PopupMenu;
-    property ReadOnly;
-    property ShowHint;
-    property TabStop;
-    property TabOrder;
-    property Text;
-    property Visible; }
+
 
     property SelStart;
     property SelLength;
@@ -603,7 +76,7 @@ type TCEEdit=class(TEdit)
     property TextHintFontStyle: TFontStyle read fTextHintFontStyle write fTextHintFontStyle;
   end;
 
-type TCEForm=class(TForm) //TCustomForm)
+type TCEForm=class(TForm)
   private
     saving: boolean;
     fVisible: boolean;
@@ -659,10 +132,10 @@ type TCEForm=class(TForm) //TCustomForm)
     property DockSite;
     property DragKind;
     property DragMode;
-    //property Enabled;
+
     property Font;
     property FormStyle;
-   // property HelpFile;
+
     property Icon;
     property KeyPreview;
     property Menu;
@@ -676,14 +149,11 @@ type TCEForm=class(TForm) //TCustomForm)
     property OnDblClick;
     property OnDeactivate;
     property OnDestroy;
-   // property OnDockDrop;
-  //  property OnDockOver;
-   // property OnDragDrop;
-  //  property OnDragOver;
+
+
     property OnDropFiles;
-  //  property OnEndDock;
-  //  property OnGetSiteInfo;
- //   property OnHelp;
+
+
     property OnHide;
     property OnKeyDown;
     property OnKeyPress;
@@ -698,25 +168,23 @@ type TCEForm=class(TForm) //TCustomForm)
     property OnMouseWheelUp;
     property OnPaint;
     property OnResize;
-   // property OnShortCut;
+
     property OnShow;
-   // property OnShowHint;
-    //property OnStartDock;
-  //  property OnUnDock;
-  //  property OnUTF8KeyPress;
+
+
     property OnWindowStateChange;
     property ParentBiDiMode;
     property ParentFont;
     property PixelsPerInch;
     property PopupMenu;
     property PopupMode;
-  //  property PopupParent;
+
     property Position;
-   // property SessionProperties;
-  //  property ShowHint;
+
+
     property ShowInTaskBar;
-  //  property UseDockManager;
- //   property LCLVersion: string read FLCLVersion write FLCLVersion stored LCLVersionIsStored;
+
+
     property Visible read getVisible write setVisible;
     property WindowState;
 
@@ -725,61 +193,8 @@ end;
 
 type TCEMemo=class(TMemo)
   published
- {   property Align;
-    property Alignment;
-    property Anchors;
-    property BidiMode;
-    property BorderSpacing;
-    property BorderStyle;
-    property CharCase;
-    property Color;
-    property Constraints;
-//    property DragCursor;
-//    property DragKind;
-//    property DragMode;
-    property Enabled;
-    property Font;
-    property HideSelection;
-   // property Text;
-    property Lines;
-    property MaxLength;
-    property OnChange;
-    property OnClick;
-    property OnContextPopup;
-    property OnDblClick;
-   // property OnDragDrop;
-  //  property OnDragOver;
-    property OnEditingDone;
-   // property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnKeyDown;
-    property OnKeyPress;
-    property OnKeyUp;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
- //   property OnMouseWheel;
-    property OnMouseWheelDown;
-    property OnMouseWheelUp;
-  //  property OnStartDrag;
-  //  property OnUTF8KeyPress;
-    property ParentBidiMode;
-    property ParentColor;
-    property ParentFont;
-    property PopupMenu;
-    property ParentShowHint;
-    property ReadOnly;
-    property ScrollBars;
-    property ShowHint;
-    property TabOrder;
-    property TabStop;
-    property Visible;
-    property WantReturns;
-    property WantTabs;
-    property WordWrap; }
+
+
     property SelStart;
     property SelLength;
     property SelText;
@@ -787,197 +202,15 @@ type TCEMemo=class(TMemo)
 
 
 type TCEImage=class(TImage);
-{  published
-    property Align;
-    property Anchors;
-    property AutoSize;
-    property BorderSpacing;
-    property Center;
-    property Constraints;
- //   property DragCursor;
-//    property DragMode;
-    property Enabled;
-    //property OnChangeBounds;
-    property OnClick;
-    property OnDblClick;
-   // property OnDragDrop;
-   // property OnDragOver;
-  //  property OnEndDrag;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
-  //  property OnMouseWheel;
-    property OnMouseWheelDown;
-    property OnMouseWheelUp;
-    property OnPaint;
-    property OnPictureChanged;
-    property OnResize;
-    //property OnStartDrag;
-    property ParentShowHint;
-    property Picture;
-    property PopupMenu;
-    property Proportional;
-    property ShowHint;
-    property Stretch;
-    property Transparent;
-    property Visible;
-  end; }
+
 
 type TCEPanel=class(TPanel);
-{published
-    property Align;
-    property Alignment;
-    property Anchors;
-    property AutoSize;
-    property BorderSpacing;
-    property BevelInner;
-    property BevelOuter;
-    property BevelWidth;
-    property BidiMode;
-    property BorderWidth;
-    property BorderStyle;
-    property Caption;
-    property ChildSizing;
-    property ClientHeight;
-    property ClientWidth;
-    property Color;
-    property Constraints;
-    property DockSite;
-//    property DragCursor;
-//    property DragKind;
-//    property DragMode;
-    property Enabled;
-    property Font;
-    property FullRepaint;
-    property ParentBidiMode;
-    property ParentColor;
-    property ParentFont;
-    property ParentShowHint;
-    property PopupMenu;
-    property ShowHint;
-    property TabOrder;
-    property TabStop;
-    property UseDockManager default True;
-    property Visible;
-    property OnClick;
-    property OnContextPopup;
-    property OnDockDrop;
-    property OnDockOver;
-    property OnDblClick;
-   // property OnDragDrop;
-  //  property OnDragOver;
-  //  property OnEndDock;
-  //  property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-  //  property OnGetSiteInfo;
-  //  property OnGetDockCaption;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
-    property OnResize;
-  //  property OnStartDock;
-   // property OnStartDrag;
-   // property OnUnDock;
-  end; }
+
 
 type TCELabel=class(TLabel);
-{published
-  property Align;
-  property Alignment;
-  property Anchors;
-  property AutoSize;
-  property BidiMode;
-  property BorderSpacing;
-  property Caption;
-  property Color;
-  property Constraints;
-//  property DragCursor;
-// property DragKind;
- // property DragMode;
-  property Enabled;
-//  property FocusControl;
-  property Font;
-  property Layout;
-  property ParentBidiMode;
-  property ParentColor;
-  property ParentFont;
-  property ParentShowHint;
-  property PopupMenu;
-  property ShowAccelChar;
-  property ShowHint;
-  property Transparent;
-  property Visible;  //doesn't work well
-  property WordWrap;
-  property OnClick;
-  property OnDblClick;
-  //property OnDragDrop;
-  //property OnDragOver;
-  //property OnEndDrag;
-  property OnMouseDown;
-  property OnMouseMove;
-  property OnMouseUp;
-  property OnMouseEnter;
-  property OnMouseLeave;
-  property OnChangeBounds;
-  property OnContextPopup;
-  property OnResize;
-  property OnStartDrag;
-  property OptimalFill;
-end;   }
+
 
 type TCEButton=class(TButton);
- { private
-  published
-   //
-    property Align;
-    property Anchors;
-    property AutoSize;
-    property BidiMode;
-    property BorderSpacing;
-    property Cancel;
-    property Caption;
-   // property Color;
-    property Constraints;
-    property Default;
- //   property DragCursor;
- //   property DragKind;
- //   property DragMode;
-    property Enabled;
-    property Font;
-    //property ParentBidiMode;
-    property ModalResult;
-    property OnChangeBounds;
-    property OnClick;
-    property OnContextPopup;
-    //property OnDragDrop;
-    //property OnDragOver;
-    //property OnEndDrag;
-    property OnEnter;
-    property OnExit;
-    property OnKeyDown;
-    property OnKeyPress;
-    property OnKeyUp;
-    property OnMouseDown;
-    property OnMouseEnter;
-    property OnMouseLeave;
-    property OnMouseMove;
-    property OnMouseUp;
-    property OnResize;
-    //property OnStartDrag;
-   // property OnUTF8KeyPress;
-    property ParentFont;
-    property ParentShowHint;
-    property PopupMenu;
-    property ShowHint;
-    property TabOrder;
-    property TabStop;
-    property Visible;
-end;  }
 
 
 implementation
@@ -988,7 +221,7 @@ resourcestring
   rsInvalidFormData = 'Invalid formdata';
 
 {$ifdef cpu32}
-//In this implementation the data field of treenodes contain a pointer to an 8 byte storage  (I don't think I could just change/add to the Data field of the TTreenode components)
+
 destructor TCETreeview.destroy;
 var i: integer;
 begin
@@ -1001,16 +234,7 @@ begin
   inherited destroy;
 end;
 {$endif}
-        {
-constructor TCECheckBox.Create(TheOwner: TComponent);
-begin
-  inherited Create(TheOwner);
-  fCompStyle := csCheckbox;
-  TabStop := True;
-  AutoSize := True;
-end;  }
 
-//ceform
 
 procedure ModifiedCheck(AComponent: TComponent);
 var f: TCEForm;
@@ -1034,30 +258,26 @@ begin
   begin
 
     if active=false then
-      RestoreToDesignState; //it was disabled so change it to the saved state if possible and edit from there
+      RestoreToDesignState;
 
     OwnerFormDesignerModifiedProc:=ModifiedCheck;
 
 
-
-    //check if it is currenty being designed, if not, create a surface for this form
     if designsurface=nil then
     begin
-      //still here so the surface needs to be created for this form
+
       designsurface:=TJvDesignSurface.Create(nil);
 
       designsurface.Container:=self;
       designsurface.ControllerClass:=TJvDesignController;;
 
       designsurface.MessengerClass:= TJvDesignWinControlHookMessenger;
-      //designsurface.MessengerClass:=TJvDesignDesignerMessenger;
+
       designsurface.SelectorClass:=TJvDesignSelector;
 
       designsurface.OnGetAddClass:=formdesigner.DesignerGetAddClass;
       designsurface.OnSelectionChange:=formdesigner.DesignerSelectionChange;
       designsurface.OnChange:=formdesigner.surfaceOnChange;
-
-
 
 
       designsurface.name:='Surface';
@@ -1072,7 +292,7 @@ begin
     if designsurface<>nil then
     begin
       if designsurface.active then
-        SaveCurrentStateasDesign; //save the current state as the designed state
+        SaveCurrentStateasDesign;
 
       designsurface.active:=false;
     end;
@@ -1109,7 +329,7 @@ var
 begin
   if name='' then
   begin
-    //an object NEEDS a name
+
     CreateGUID(g);
 
     s:=GUIDToString(g);
@@ -1148,7 +368,6 @@ begin
 end;
 
 
-
 procedure TCEForm.RestoreToDesignState;
 var wasactive: boolean;
   reader: TReader;
@@ -1162,7 +381,6 @@ begin
   if designsurface<>nil then
     freeandnil(designsurface);
 
-  //RegisterPropertyToSkip(TCEForm, 'Visible', '','');
 
   if savedDesign<>nil then
   begin
@@ -1192,7 +410,7 @@ begin
 end;
 
 procedure TCEForm.SaveCurrentStateasDesign;
-//var ss: tstringstream;
+
 begin
   if saveddesign=nil then
     savedDesign:=Tmemorystream.create;
@@ -1240,17 +458,13 @@ begin
     SaveCurrentStateasDesign;
 
   if saveddesign=nil then
-    exit; //give up
+    exit;
 
-  //for now use a binarystream instead of xml. the xmlwriter/reader does not support stringlists
-  //create a stream for storage
+
   outputastext:=nil;
   try
 
-{
-    WriteComponentAsBinaryToStreamWithMethods(m);}
 
-    //compress the design
     m:=tmemorystream.create;
     c:=Tcompressionstream.create(clmax, m, true);
     size:=saveddesign.size;
@@ -1258,7 +472,7 @@ begin
     c.write(saveddesign.Memory^, size);
     c.free;
 
-    //and now save the stream as text to the xml file
+
     doc:=TXMLDocument(node.OwnerDocument);
 
 
@@ -1282,14 +496,12 @@ begin
     formnode.Attributes.SetNamedItem(a);
 
 
-
   finally
     if outputastext<>nil then
       FreeMemAndNil(outputastext);
   end;
 
-  //if dontdeactivate=false then
-  //  active:=wasactive;
+
 end;
 
 procedure TCEForm.LoadFromXML(Node: TDOMNode);
@@ -1317,8 +529,7 @@ begin
 
   s:=node.TextContent;
 
-  //check the "Encoding" attribute of this node
-  //If it's "Ascii85" then use ascii85, else use hextobin
+
   useascii85:=false;
 
   if node.HasAttributes then
@@ -1343,7 +554,6 @@ begin
       HexToBin(pchar(s), b, size);
     end;
 
-    //b now contains the data
 
     m:=tmemorystream.create;
     m.WriteBuffer(b^, size);
@@ -1361,7 +571,6 @@ begin
     if b<>nil then
       FreeMemAndNil(b);
   end;
-
 
 
   RestoreToDesignState;
@@ -1503,8 +712,8 @@ end;
 
 procedure TCEForm.ResyncWithLua;
 begin
-  ResyncWithLua(self); //still needed for backwards compatibility
- // Lua_RegisterObject(self.name, self)
+  ResyncWithLua(self);
+
 end;
 
 function TCEForm.getVisible:boolean;
@@ -1546,10 +755,6 @@ begin
     Controls[i].Free;
 
 
-
-
-
-
   self.EndFormUpdate;
 
   inherited destroy;
@@ -1563,7 +768,7 @@ initialization
   RegisterClass(TCEImage);
   RegisterClass(TCEMemo);
   RegisterClass(TCEEdit);
-  {$ifdef windows} //some components are not implemented in other os's yet
+  {$ifdef windows}
   RegisterClass(TCEToggleBox);
   {$endif}
 
@@ -1598,7 +803,6 @@ initialization
   RegisterClass(tceform);
 
 
-  //some support for those that use lazarus. This way ce can load these components  {
   RegisterClass(TButton);
   RegisterClass(TLabel);
   RegisterClass(TPanel);
@@ -1609,7 +813,6 @@ initialization
 
   RegisterClass(TComboBox);
   RegisterClass(TListBox);
-
 
 
   RegisterClass(TCheckBox);
@@ -1637,11 +840,11 @@ initialization
   registerclass(TStaticText);
   registerclass(TShape);
   registerclass(TBevel);
-  registerclass(TNotebook); //eww...
+  registerclass(TNotebook);
   registerclass(TLabeledEdit);
   registerclass(TControlBar);
   registerclass(TFlowPanel);
-  registerclass(TApplicationProperties); //might be usefull...
+  registerclass(TApplicationProperties);
   registerclass(TColorListBox);
   registerclass(TLazVirtualStringTree);
   registerclass(TSynEdit);
@@ -1649,12 +852,9 @@ initialization
   registerclass(TSynAutoComplete);
 
 
-
-
   RegisterPropertyEditor(ClassTypeInfo(TListItems), TCEListView, 'Items', TCEListViewItemsPropertyEditor);
 
-  //Hide some properties (mainly for the newer objects that have been introduced since 6.4+)
-  //example:   RegisterPropertyEditor(TypeInfo(TNotifyEvent), TCEButton, 'OnClick', THiddenPropertyEditor);
+
   RegisterPropertyEditor(TypeInfo(TStartDragEvent), nil, '', THiddenPropertyEditor);
   RegisterPropertyEditor(TypeInfo(TStartDockEvent), nil, '', THiddenPropertyEditor);
   RegisterPropertyEditor(TypeInfo(TUnDockEvent), nil, '', THiddenPropertyEditor);

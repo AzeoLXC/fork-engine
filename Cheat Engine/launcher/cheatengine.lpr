@@ -12,7 +12,7 @@ uses
   sysutils,
 
   ShellApi
-  { you can add units after this };
+  ;
 
 {$ifdef cpu64}
 {$ERROR You MUST compile this code as 32-bit!}
@@ -52,7 +52,7 @@ begin
   basename:='rt-mod';
   {$endif}
 
-  WindowsKernel:=LoadLibrary('Kernel32.dll'); //there is no kernel33.dll
+  WindowsKernel:=LoadLibrary('Kernel32.dll');
   IsWow64Process:=   GetProcAddress(WindowsKernel, 'IsWow64Process');
 
   launch32bit:=true;
@@ -69,13 +69,12 @@ begin
   if GetModuleFileNameW(self, selfname, 512)>0 then
     selfpath:=ExtractFilePath(selfname)
   else
-    selfpath:=''; //fuck it if it fails
+    selfpath:='';
 
   param:='';
   for i:=1 to paramcount do
    param:=param+'"'+ParamStrUTF8(i)+'" ';
 
-  //MessageBox(0, pchar(param),'bla',0);
 
   if launch32bit then
     exename:=basename+'-i386.exe'
@@ -96,7 +95,7 @@ begin
       exename:=basename+'-x86_64.exe';
   end;
 
-  
+
   if FileExists(selfpath+exename) then
     ShellExecuteW(0, 'open', pwidechar(selfpath+exename), pwidechar(widestring(param)), pwidechar(selfpath), sw_show)
   else

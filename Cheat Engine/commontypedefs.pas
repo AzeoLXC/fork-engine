@@ -8,12 +8,11 @@ uses
   {$ifdef windows}windows,{$endif}{$ifdef unix}unixporthelper,{$endif} Classes, SysUtils;
 
 
-//memscan
 type TScanOption=(soUnknownValue=0,soExactValue=1,soValueBetween=2,soBiggerThan=3,soSmallerThan=4, soIncreasedValue=5, soIncreasedValueBy=6, soDecreasedValue=7, soDecreasedValueBy=8, soChanged=9, soUnchanged=10, soForgot=11, soCustom);
 type TScanType=(stNewScan=0, stFirstScan=1, stNextScan=2);
 type TRoundingType=(rtRounded=0,rtExtremerounded=1,rtTruncated=2);
-type TVariableType=(vtByte=0, vtWord=1, vtDword=2, vtQword=3, vtSingle=4, vtDouble=5, vtString=6, vtUnicodeString=7, vtByteArray=8, vtBinary=9, vtAll=10, vtAutoAssembler=11, vtPointer=12, vtCustom=13, vtGrouped=14, vtByteArrays=15, vtCodePageString=16); //all ,grouped and MultiByteArray are special types
-type TPointerType=(ptStatic, ptDynamic, ptExecutable); // used for pointer variables in group scans. currently not using this as a bitfield but values selected to make it easy if any future features want to.
+type TVariableType=(vtByte=0, vtWord=1, vtDword=2, vtQword=3, vtSingle=4, vtDouble=5, vtString=6, vtUnicodeString=7, vtByteArray=8, vtBinary=9, vtAll=10, vtAutoAssembler=11, vtPointer=12, vtCustom=13, vtGrouped=14, vtByteArrays=15, vtCodePageString=16);
+type TPointerType=(ptStatic, ptDynamic, ptExecutable);
 type TPointerTypes=set of TPointerType;
 
 type TCustomScanType=(cstNone, cstAutoAssembler, cstCPP, cstDLLFunction);
@@ -25,7 +24,7 @@ type TVariableTypes=set of TVariableType;
 
 type TAddressArray=array of ptruint;
 
-Type TBytes = array of integer; //An array that represents a row of byte. Ints are used to be able to represent wildcards (-1)
+Type TBytes = array of integer;
      TWindowPosArray=TBytes;
 
 type tfloatscan=(rounded,extremerounded,truncated);
@@ -37,8 +36,8 @@ end;
 Type TMemoryRegion = record
   BaseAddress: ptrUint;
   MemorySize: qword;
-  IsChild: boolean;  //means there is a region before it
-  startaddress: pointer; //pointer to a spot in the whole memory copy, it means the start of this region
+  IsChild: boolean;
+  startaddress: pointer;
   end;
 type TMemoryRegions = array of TMemoryRegion;
 type PMemoryRegions = ^TMemoryRegions;
@@ -55,10 +54,9 @@ type
   PGroupAddressArray=^TGroupAddressArray;
 
 
-
 type TBitAddress = record
   address: ptruint;
-  bit: ptruint; //in 64-bit when it was dword it would get aligned to 64-bit anyhow
+  bit: ptruint;
 end;
 
 type TBitAddressArray=array [0..999999] of TBitAddress;
@@ -74,7 +72,7 @@ type TProcessListInfo=record
   processID: dword;
   winhandle: HWND;
   processIcon: HICON;
-  //issystemprocess: boolean;
+
 end;
 PProcessListInfo=^TProcessListInfo;
 {$ENDIF}
@@ -113,8 +111,8 @@ type TExtendedArray=array[0..100] of extended;
 type PExtendedArray=^TExtendedArray;
 
 type TCEPointer=record
-  Address: ptrUint;  //only used when last pointer in list
-  Interpretableaddress: string; //same as address
+  Address: ptrUint;
+  Interpretableaddress: string;
   offset: integer;
 end;
 
@@ -130,7 +128,6 @@ type PCEAlloc=^TCEAlloc;
 type TCEAllocArray=array of TCEAlloc;
 
 type TCEExceptionListArray=TDynPtrUintArray;
-
 
 
 type TKeyCombo=array [0..4] of word;

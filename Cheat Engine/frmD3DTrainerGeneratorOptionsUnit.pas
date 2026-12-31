@@ -13,7 +13,6 @@ uses
 
 type
 
-  { TfrmD3DTrainerGeneratorOptions }
 
   TfrmD3DTrainerGeneratorOptions = class(TForm)
     btnClear: TButton;
@@ -63,10 +62,10 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
     procedure updatefontexample;
   public
-    { public declarations }
+
     d3dkeys: TKeycombo;
 
   end;
@@ -78,7 +77,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmD3DTrainerGeneratorOptions }
 
 procedure TfrmD3DTrainerGeneratorOptions.FormCreate(Sender: TObject);
 begin

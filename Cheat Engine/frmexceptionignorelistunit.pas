@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmExceptionIgnoreList }
 
   TfrmExceptionIgnoreList = class(TForm)
     btnAdd: TButton;
@@ -29,10 +28,10 @@ type
     procedure lbExceptionCodeListDblClick(Sender: TObject);
     procedure PopupMenu1Popup(Sender: TObject);
   private
-    { private declarations }
+
     loadedPosition: boolean;
   public
-    { public declarations }
+
     procedure updateList;
   end;
 
@@ -45,7 +44,6 @@ implementation
 
 uses UnexpectedExceptionsHelper, CEFuncProc, math;
 
-{ TfrmExceptionIgnoreList }
 
 procedure TfrmExceptionIgnoreList.FormCreate(Sender: TObject);
 begin

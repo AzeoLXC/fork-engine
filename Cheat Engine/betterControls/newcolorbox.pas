@@ -23,8 +23,6 @@ implementation
 uses graphics, Menus, Win32WSMenus, betterControls, newComboBox;
 
 
-
-
 procedure TNewColorBox.CreateBrush;
 var
   cbi: TComboBoxINFO;
@@ -74,7 +72,6 @@ begin
   else
     inherited createbrush;
 end;
-
 
 
 end.

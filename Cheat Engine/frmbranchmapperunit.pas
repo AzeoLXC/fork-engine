@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmBranchMapper }
 
   TfrmBranchMapper = class(TForm)
     Button1: TButton;
@@ -30,9 +29,9 @@ type
     procedure FormShow(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     map: tmap;
     mapmrew: TMultiReadExclusiveWriteSynchronizer;
   end;
@@ -46,7 +45,6 @@ implementation
 
 uses CEFuncProc, CEDebugger, debugeventhandler, DebugHelper, symbolhandler, symbolhandlerstructs;
 
-{ TfrmBranchMapper }
 
 resourcestring
   rsStartMapping = 'Start Mapping';

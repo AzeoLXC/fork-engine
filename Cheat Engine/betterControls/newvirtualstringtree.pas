@@ -29,7 +29,7 @@ procedure TNewLazVirtualStringTree.oahd(Sender: TVTHeader; var PaintInfo: THeade
 begin
   if hpeBackground in elements then
   begin
-    //drawing background
+
     if PaintInfo.Column=nil then
     begin
       paintinfo.TargetCanvas.brush.color:=inccolor(colorset.TextBackground,8);

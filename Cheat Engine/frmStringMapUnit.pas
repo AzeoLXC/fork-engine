@@ -2,9 +2,6 @@ unit frmStringMapUnit;
 
 {$mode delphi}
 
-{
-This unit will create a map that holds the addresses of all the strings in the game
-}
 
 interface
 
@@ -22,7 +19,6 @@ uses
 
 type
 
-  { TfrmStringMap }
 
   Pstringdata=^TStringdata;
   TStringData=record
@@ -83,13 +79,13 @@ type
     procedure miNextClick(Sender: TObject);
     procedure Panel1Resize(Sender: TObject);
   private
-    { private declarations }
+
 
     bma: TBigMemoryAllocHandler;
     isfillinglist: boolean;
     regex: TRegExprEngine;
   public
-    { public declarations }
+
     scanner: TStringScan;
     stringtree: TAvgLvlTree;
 
@@ -100,14 +96,13 @@ type
     function isString(address: ptruint): boolean;
     function getString(address: ptruint): PStringData;
     function findNearestString(address: ptruint): PStringData;
-  end; 
+  end;
 
 var
   frmStringMap: TfrmStringMap;
 
 implementation
 
-{ TfrmStringMap }
 
 uses MemoryBrowserFormUnit, ProcessHandlerUnit;
 
@@ -123,7 +118,7 @@ resourcestring
 
 procedure TStringscan.docleanup;
 begin
-  if frmstringmap<>nil then //how the fuck did this thread get started if it is nil ?
+  if frmstringmap<>nil then
   begin
     progressbar.Position:=0;
 
@@ -134,8 +129,6 @@ begin
       btnFree.enabled:=true;
     end;
   end;
-
-
 
 
 end;
@@ -149,10 +142,10 @@ var e: Pstringdata;
   ws: pwidechar;
   x: dword;
 begin
-  if size>1024 then exit; //tl;dr
-  if symhandler.inSystemModule(address) then exit; //don't add it
+  if size>1024 then exit;
+  if symhandler.inSystemModule(address) then exit;
 
-  //replace this with saving the results to disk
+
   e:=bma.alloc(sizeof(TStringData));
   e.address:=address;
   e.stringsize:=size;
@@ -192,11 +185,11 @@ var buf: PByteArray;
 
   s: integer;
   currentbufsize: ptruint;
-  currentpos: ptruint; //position in the current memory region
+  currentpos: ptruint;
   x: ptruint;
 
   unicode: boolean;
-  start: integer; //index where the first valid character is
+  start: integer;
 
   str: string;
   index, len: integer;
@@ -207,14 +200,14 @@ begin
 
 
   try
-    //get memory regions
+
     buf:=nil;
     try
       setlength(mr,0);
       total:=getallmemoryregions(mr);
       if total>0 then
       begin
-        maxbuf:=0; //find the max size
+        maxbuf:=0;
         for i:=0 to length(mr)-1 do
 {$if FPC_FULLVERSION<30200}
           maxbuf:=max(int64(mr[i].MemorySize), maxbuf);
@@ -247,16 +240,15 @@ begin
         begin
           unicode:=false;
           s:=mr[i].MemorySize;
-          currentbufsize:=4096; //min(s-currentpos, maxbuf);
+          currentbufsize:=4096;
           if ReadProcessMemory(processhandle, pointer(mr[i].BaseAddress+currentpos) , buf, currentbufsize,x) then
           begin
-            //find and add the strings
+
             currentbufsize:=x;
 
             start:=-1;
             for j:=0 to currentbufsize-2 do
             begin
-
 
 
               if (buf[j] in [$20..$7f]) or (unicode and (buf[j]=0) and ((j<>0) and (buf[j-1]<>0))) then
@@ -273,10 +265,10 @@ begin
               begin
                 if start<>-1 then
                 begin
-                  //still here, so the previous character was 0 or the current char is invalid
+
                   if ((not unicode) and (j-start>4)) or (unicode and (j-start>9)) then
                   begin
-                    //found something that resembles a string
+
 
                     if regex<>nil then
                     begin
@@ -379,17 +371,15 @@ begin
   progressbar.max:=100;
 
 
-
   inherited create(suspended);
 end;
 
 function TfrmStringMap.treecompare(Tree: TAvgLvlTree; Data1, Data2: Pointer): integer;
 begin
-  //used to sort the binary tree
+
   result:=CompareValue(pstringdata(Data1).address, pstringdata(Data2).address);
 end;
 
-//------------------------------------------------------------
 
 procedure TfrmStringMap.cleanup;
 var n:  TAvgLvlTreeNode;
@@ -433,7 +423,6 @@ begin
 end;
 
 
-
 procedure TfrmStringMap.btnScanClick(Sender: TObject);
 var mapIdType: TMapIdType;
     regflags: tregexprflags;
@@ -452,19 +441,11 @@ begin
     Cleanup;
 
     if ProcessHandler.is64Bit then
-      mapIdType:=itu8 //unsigned 8 bytes
+      mapIdType:=itu8
     else
       mapIdType:=itu4;
 
     stringtree:=TAvgLvlTree.CreateObjectCompare(treecompare);
-
-   { treememorymanager:=TAvgLvlTreeNodeMemManager.Create;
-    treememorymanager.MinimumFreeNode:=102400;
-    treememorymanager.MaximumFreeNodeRatio:=16;
-
-
-    stringtree.NodeMemManager:=treememorymanager;}
-
 
 
     bma:=TBigMemoryAllocHandler.create;
@@ -588,7 +569,6 @@ begin
 end;
 
 
-
 procedure TfrmStringMap.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
   isfillinglist:=false;
@@ -659,7 +639,6 @@ begin
 end;
 
 
-
 procedure TfrmStringMap.Panel1Resize(Sender: TObject);
 begin
   btnShowList.Top:=(panel1.clientheight) - (btnShowList.height)-3;
@@ -700,10 +679,10 @@ begin
   result:=nil;
   p:=findNearestString(address);
 
-  //it is a fact that p.address <= address
+
   if p<>nil then
   begin
-    if p.address+p.stringsize>address then //if the address falls inside the range of the string
+    if p.address+p.stringsize>address then
       result:=p;
   end;
 

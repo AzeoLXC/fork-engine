@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmD3DHookSnapshotConfig }
 
   TfrmD3DHookSnapshotConfig = class(TForm)
     btnClearFullSnapshot: TButton;
@@ -42,9 +41,9 @@ type
     procedure FormCreate(Sender: TObject);
     procedure mbOkClick(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     fullsnapshotkey: integer;
     smallsnapshotkey: integer;
 
@@ -56,7 +55,6 @@ uses mainunit2;
 
 {$R *.lfm}
 
-{ TfrmD3DHookSnapshotConfig }
 
 procedure TfrmD3DHookSnapshotConfig.btnClearFullSnapshotClick(Sender: TObject);
 begin

@@ -1,5 +1,5 @@
 unit particle;
-//a non game (GUI) object that takes it's texture from a pre-existing texture id
+
 
 {$mode objfpc}{$H+}
 

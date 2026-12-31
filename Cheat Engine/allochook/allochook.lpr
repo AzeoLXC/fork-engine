@@ -4,7 +4,7 @@ library allochook;
 
 uses
   Classes, hookedfunctions
-  { you can add units after this };
+  ;
 
 exports NtAllocateVirtualMemoryOrig;
 exports NtFreeVirtualMemoryOrig;

@@ -32,7 +32,6 @@ const
   BCRYPT_ECCPRIVATE_BLOB          ='ECCPRIVATEBLOB';
 
 
-
   BCRYPT_OBJECT_LENGTH        = 'ObjectLength';
   BCRYPT_ALGORITHM_NAME       = 'AlgorithmName';
   BCRYPT_PROVIDER_HANDLE      = 'ProviderHandle';

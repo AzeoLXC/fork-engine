@@ -12,7 +12,7 @@ type
   TNewForm=class(TForm)
   private
   protected
-   // procedure WndProc(var TheMessage: TLMessage); override;
+
   public
     constructor Create(TheOwner: TComponent); override;
     constructor CreateNew(AOwner: TComponent; Num: Integer=0); override;

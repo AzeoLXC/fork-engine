@@ -17,9 +17,6 @@ uses
 
 type
 
-{%region TRegisters }
-
-  { TRegisters }
 
   TRegisters = class(TForm)
     EAXLabel: TLabel;
@@ -67,7 +64,7 @@ type
     procedure FormResize(Sender: TObject);
     procedure sbShowStackClick(Sender: TObject);
   private
-    { Private declarations }
+
     r8label: TLabel;
     r9label: TLabel;
     r10label: TLabel;
@@ -89,11 +86,10 @@ type
     stackview: TfrmStackView;
 
   public
-    { Public declarations }
+
     procedure SetContextPointer(newcontext: PContext; _stack: PByte; stacksize: integer);
   end;
 
-{%endregion TRegisters }
 
 implementation
 
@@ -122,10 +118,9 @@ begin
   contexthandler:=getBestContextHandler;
 
 
-
   if oldContextHandler<>contexthandler then
   begin
-    //clear the old screen
+
     BeginFormUpdate;
     while PanelRegistersList.controlcount>0 do
       PanelRegistersList.controls[0].Free;
@@ -133,7 +128,6 @@ begin
     while pnlFlags.ControlCount>0 do
       pnlFlags.controls[0].Free;
 
-    //fill the fields according to the contexthandler general and flags list
 
     gpRegList:=contexthandler.getGeneralPurposeRegisters;
     gpFlagList:=contexthandler.getGeneralPurposeFlags;
@@ -194,12 +188,9 @@ begin
   end;
 
 
-
-
-
   if _stack<>nil then
   begin
-    if stack.stack<>nil then //free old stack copy
+    if stack.stack<>nil then
       freememandnil(stack.stack);
 
     getmem(stack.stack, stacksize);
@@ -230,7 +221,7 @@ begin
   fpp.Left:=self.left+self.Width;
   fpp.Top:=self.top;
   fpp.SetContextPointer(context);
-  fpp.show;//pop to foreground
+  fpp.show;
 end;
 
 procedure TRegisters.BrowseMemoryRegionClick(Sender: TObject);
@@ -255,7 +246,7 @@ begin
     begin
       s:=trim(tlabel(sender).Caption);
       i:=pos(' ',s);
-      if i>0 then //should always be true
+      if i>0 then
       begin
         s:=copy(s,i+1,length(s));
         clipboard.AsText:=s;
@@ -294,9 +285,6 @@ begin
   widthNeeded:=canvas.TextWidth('XX  '+caption+'  XX');
 
 
-
-
-
   {$ifdef windows}
   if WindowsVersion>=wvVista then
   begin
@@ -316,7 +304,7 @@ begin
 
     widthNeeded:=max(panel1.width+panel2.width+4, widthneeded);
 
-    //if i<widthNeeded then
+
     Width:=widthNeeded;
   end;
   {$endif}
@@ -324,8 +312,7 @@ begin
 
 end;
 
-{%region registerLabelContextMenu }
-  
+
 procedure TRegisters.miCopyRegisterValueToClipboardClick(Sender: TObject);
 var
   digits: integer;
@@ -401,7 +388,6 @@ begin
   s.free;
 end;
 
-{%endregion registerLabelContextMenu }
 
 procedure TRegisters.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

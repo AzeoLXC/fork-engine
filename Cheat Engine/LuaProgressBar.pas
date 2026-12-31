@@ -157,7 +157,7 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'setMin', progressbar_setMin);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getPosition', progressbar_getPosition);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'setPosition', progressbar_setPosition);
-  luaclass_addClassFunctionToTable(L, metatable, userdata, 'setPosition2', progressbar_setPosition2); // without slow progress animation on win7 and later
+  luaclass_addClassFunctionToTable(L, metatable, userdata, 'setPosition2', progressbar_setPosition2);
 
   luaclass_addPropertyToTable(L, metatable, userdata, 'Min', progressbar_getMin, progressbar_setMin);
   luaclass_addPropertyToTable(L, metatable, userdata, 'Max', progressbar_getMax, progressbar_setMax);

@@ -16,7 +16,7 @@ uses
   vartypestrings, commonTypeDefs, betterControls;
 
 type
-  { TfrmGroupScanAlgoritmGenerator }
+
   TfrmGroupScanAlgoritmGenerator = class(TForm)
     btnCancel: TButton;
     btnOK: TButton;
@@ -40,12 +40,12 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
     Varinfolist: TList;
     calculatedWidth: integer;
     procedure sizechange;
   public
-    { public declarations }
+
 
     procedure parseParameters(p:string);
     function getParameters: string;
@@ -160,7 +160,7 @@ begin
     10: result:='w'+p+':';
     else
     begin
-      //custom
+
       ct:=Tcustomtype(cbVartype.Items.Objects[cbVartype.itemindex]);
       if ct<>nil then
         result:='c('+ct.name+')'+p+':'
@@ -189,17 +189,15 @@ begin
 
   if cbVartype.ItemIndex<>0 then
   begin
-    //check if this was the last item in the list
+
     if frm.Varinfolist.IndexOf(self)=frm.Varinfolist.count-1 then
-      TVariableInfo.create(frm); //add a new line
+      TVariableInfo.create(frm);
   end;
 
   if cbVartype.itemindex=9 then
     edtValue.TextHint:=rsSStaticDDynamicEExecutable
   else
     edtValue.TextHint:='';
-
-
 
 
   edtValue.visible:=cbVartype.ItemIndex<>0;
@@ -224,13 +222,13 @@ begin
   p:=frm.Varinfolist.IndexOf(self);
   if p=0 then
   begin
-    //place at top
+
     AnchorSideTop.Control:=parent;
     AnchorSideTop.Side:=asrTop;
   end
   else
   begin
-    //place before the previous one
+
     previous:=frm.Varinfolist[p-1];
     if previous<>nil then
     begin
@@ -267,10 +265,6 @@ begin
 
   autosize:=true;
 
-  //Color:=clRed;
-
-
-
 
   AnchorSideRight.Control := frm.ScrollBox1;
   AnchorSideRight.Side := asrRight;
@@ -293,19 +287,19 @@ begin
   edtValue2:=Tedit.create(self);
   cbVartype:=Tcombobox.create(self);
 
-  cbvartype.Items.Add('');                   //0
+  cbvartype.Items.Add('');
 
 
-  cbvartype.Items.Add(rs_vtByte);            //1
-  cbvartype.Items.Add(rs_vtWord);            //2
-  cbvartype.Items.Add(rs_vtDword);           //3
-  cbvartype.Items.Add(rs_vtQword);           //4
-  cbvartype.Items.Add(rs_vtSingle);          //5
-  cbvartype.Items.Add(rs_vtDouble);          //6
-  cbvartype.Items.Add(rs_vtString);          //7
-  cbvartype.Items.Add(rs_vtUnicodeString);   //8
-  cbvartype.Items.Add(rs_vtPointer);         //9
-  cbvartype.Items.Add(rsWildcard);           //10
+  cbvartype.Items.Add(rs_vtByte);
+  cbvartype.Items.Add(rs_vtWord);
+  cbvartype.Items.Add(rs_vtDword);
+  cbvartype.Items.Add(rs_vtQword);
+  cbvartype.Items.Add(rs_vtSingle);
+  cbvartype.Items.Add(rs_vtDouble);
+  cbvartype.Items.Add(rs_vtString);
+  cbvartype.Items.Add(rs_vtUnicodeString);
+  cbvartype.Items.Add(rs_vtPointer);
+  cbvartype.Items.Add(rsWildcard);
 
 
   for i:=0 to customTypes.count-1 do
@@ -314,7 +308,6 @@ begin
   maxwidth:=0;
   for i:=0 to cbVartype.items.count-1 do
     maxwidth:=max(frm.Canvas.TextWidth(cbVartype.items[i]), maxwidth);
-
 
 
   cbvartype.Style:=csDropDownList;
@@ -328,7 +321,7 @@ begin
 
   cbPicked:=TCheckBox.create(self);
   cbPicked.Caption:=rsAdd;
-  cbPicked.checked:=true; //default action is yes
+  cbPicked.checked:=true;
   cbPicked.visible:=false;
   cbPicked.parent:=self;
   cbPicked.hint:=rsPickedHint;
@@ -375,7 +368,6 @@ begin
 
   edtContainer.parent:=self;
 
-  //edtContainer.color:=clGreen;
 
   cbvartype.itemindex:=0;
   cbvartype.OnChange:=vartypeselect;
@@ -408,7 +400,7 @@ begin
   p:=frm.Varinfolist.IndexOf(self);
   frm.Varinfolist.remove(self);
 
-  //update the position of all the items that came after it
+
   if p<>-1 then
   begin
     for i:=p to frm.Varinfolist.count-1 do
@@ -424,7 +416,6 @@ begin
   inherited destroy;
 end;
 
-{ TfrmGroupScanAlgoritmGenerator }
 
 procedure TfrmGroupScanAlgoritmGenerator.FormCreate(Sender: TObject);
 begin
@@ -459,14 +450,14 @@ begin
     lblMustBeDividable.font.color:=clWindowText
   end
   else
-    lblMustBeDividable.font.color:=clRed; //error
+    lblMustBeDividable.font.color:=clRed;
 end;
 
 procedure TfrmGroupScanAlgoritmGenerator.btnOKClick(Sender: TObject);
 begin
-  getparameters; //test for validity
+  getparameters;
 
-  modalresult:=mrok; //still alive so no exception
+  modalresult:=mrok;
 end;
 
 procedure TfrmGroupScanAlgoritmGenerator.FormDestroy(Sender: TObject);
@@ -487,10 +478,10 @@ end;
 procedure TfrmGroupScanAlgoritmGenerator.FormShow(Sender: TObject);
 var i,j: integer;
 begin
-//  clientheight:=panel1.top+btnOK.top+btnOK.height+10;
+
   autosize:=false;
 
-  //create the initial variableinfo
+
   btnok.autosize:=false;
   btncancel.autosize:=false;
 
@@ -502,10 +493,8 @@ begin
   if i>0 then
     height:=height+i+15;
 
-  //width:=canvas.
 
-
-  if Varinfolist.count>0 then //should be true
+  if Varinfolist.count>0 then
   begin
     i:=trunc(TVariableInfo(Varinfolist[0]).cbVartype.width*3.5);
     j:=cereg.readInteger('GroupScanAlgoritmGenerator Width',i);
@@ -516,7 +505,7 @@ begin
     width:=i;
 
     calculatedWidth:=i;
-//    TVariableInfo(Varinfolist[0]).cbPicked.left+TVariableInfo(Varinfolist[0]).cbPicked.width
+
   end;
 
   position:=poDesigned;
@@ -534,7 +523,7 @@ begin
 
   if not cbOutOfOrder.checked then
   begin
-    //make sure blocksize is AT LEAST
+
     edtBlocksize.Text:=inttostr(s);
   end
   else
@@ -673,13 +662,13 @@ begin
       if (not ((vi.cbVartype.itemindex = 0) or (vi.cbVartype.itemindex = -1))) and (vi.cbPicked.checked=false) then
         allpicked:=false;
 
-//      if (vi.cbVartype.itemindex in [-1,0]=false) and (vi.cbPicked.checked=false) then allpicked:=false;
+
     end;
 
     for i:=0 to Varinfolist.count-1 do
     begin
       vi:=TVariableInfo(varinfolist[i]);
-      s:=vi.getParameterPart(allpicked); //if all are checked you can ignore the p part
+      s:=vi.getParameterPart(allpicked);
       if s<>'' then
         result:=result+s+' ';
     end;

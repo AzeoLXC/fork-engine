@@ -9,9 +9,8 @@ uses
 
 type
   TAnimationObject=class(TRenderobject)
-  {
-  Render object just for drawing animations
-  }
+
+
   protected
     currentTexture: integer;
     lastTextureTime: qword;
@@ -21,7 +20,7 @@ type
     function getHeight:single; override;
     function getTexture: integer; override;
   public
-    speed: integer; //ms per frame
+    speed: integer;
   end;
 
 implementation

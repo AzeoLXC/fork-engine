@@ -29,7 +29,6 @@ type
     procedure execute; override;
   end;
 
-  { TfrmSavedisassembly }
 
   TfrmSavedisassembly = class(TForm)
     Button1: TButton;
@@ -50,12 +49,12 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
     SaveDisassemblyThread: TSaveDisassemblyThread;
     FCopyMode: boolean;
     procedure setCopyMode(mode: boolean);
   public
-    { Public declarations }
+
     property copymode: boolean read FCopyMode write setCopyMode;
     procedure waittilldone;
   end;
@@ -116,7 +115,7 @@ begin
   while (not terminated) and (currentaddress<=stopaddress) do
   begin
     oldaddress:=currentaddress;
-    temps2:=disassembler.disassemble(currentaddress, desc); //contains the addresspart, bytepart and opcode part
+    temps2:=disassembler.disassemble(currentaddress, desc);
     splitDisassembledString(temps2,true,addresspart,bytepart,opcodepart,specialpart);
 
     if disassembler.showsymbols then
@@ -126,7 +125,7 @@ begin
     else
     if disassembler.showmodules then
     begin
-      //replace the address part with a modulename+offset when possible
+
       if symhandler.getmodulebyaddress(oldaddress,mi) then
       begin
         y:=inttohex(oldaddress,8);
@@ -170,16 +169,16 @@ begin
 
     if (address or opcode or comment) or (currentaddress>stopaddress) then
     begin
-      //each line for address/opcode/comment, and only one time at the and for bytes only
+
       if copymode then
       begin
-        //save to clipboard
+
         cpbuf.Add(temps);
       end
       else
-        writeln(f,temps); //write to file
+        writeln(f,temps);
 
-      temps:=''; //erase the current data
+      temps:='';
     end;
 
     progressbar.position:=trunc(currentaddress/stopaddress*1000);
@@ -217,7 +216,7 @@ begin
 
   if mode then
   begin
-    //configure for copy mode, so instead of saving to file save to clipboard
+
     caption:=rsCopyDisassembledOutput;
     button1.caption:=rsCopy;
   end
@@ -258,7 +257,7 @@ begin
   end;
 
   if startaddress>stopaddress then
-  begin  //xor swap
+  begin
     startaddress:=startaddress xor stopaddress;
     stopaddress:=stopaddress xor startaddress;
     startaddress:=startaddress xor stopaddress;
@@ -290,7 +289,7 @@ begin
       button1.caption:=rsStopCopying
     else
       button1.caption:=rsStopSaving;
-      
+
     SaveDisassemblyThread.start;
 
   end;
@@ -315,8 +314,8 @@ procedure TfrmSavedisassembly.FormShow(Sender: TObject);
 begin
     if processhandler.is64bit then
     begin
-      //init just once if needed
-      if (edit1.Text = '') or (edit2.Text = '') then  // if not initialized
+
+      if (edit1.Text = '') or (edit2.Text = '') then
        begin
           edit2.text:='7FFFFFFFFFFFFFFF';
           edit1.Text:='0000000000000000';
@@ -324,8 +323,8 @@ begin
     end
     else
     begin
-       //init just once if needed
-       if (edit1.Text = '') or (edit2.Text = '') then  // if not initialized
+
+       if (edit1.Text = '') or (edit2.Text = '') then
        begin
           edit2.text:='7FFFFFFF';
           edit1.Text:='00000000';

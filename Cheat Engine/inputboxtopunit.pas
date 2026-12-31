@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TInputboxTop }
 
   TInputboxTop = class(TForm)
     Button1: TButton;
@@ -23,11 +22,11 @@ type
     procedure Label1Click(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
   private
-    { Private declarations }
+
     selecttext: boolean;
     combobox: tcombobox;
   public
-    { Public declarations }
+
   end;
 
 function InputBoxTop(const ACaption, APrompt, ADefault: string): string; overload;
@@ -45,7 +44,6 @@ uses unit1;
 {$endif}
 
 
-  
 function InputBoxTop(const ACaption, APrompt, ADefault: string): string;
 var canceled: boolean;
 begin
@@ -75,7 +73,7 @@ begin
   inputbox:=TInputboxtop.Create(Memorybrowser);
   with inputbox do
   begin
-   // button1.setfocus;
+
 
     combobox:=nil;
     try
@@ -87,7 +85,7 @@ begin
 
       if history.Count>0 then
       begin
-        //fill combobox
+
         combobox:=tcombobox.Create(inputbox);
 
         combobox.AnchorSideTop:=edit1.AnchorSideTop;
@@ -96,8 +94,8 @@ begin
         combobox.Anchors:=edit1.Anchors;
 
         combobox.Visible:=true;
-        {combobox.Left:=edit1.left;
-        combobox.Top:=edit1.Top;   }
+
+
         combobox.Width:=edit1.Width;
         combobox.style:=csDropDown;
         combobox.Parent:=inputbox;
@@ -117,14 +115,14 @@ begin
         else
           result:=edit1.Text;
 
-        //Check if it is already in the history
+
         if history.IndexOfName(result)=-1 then
         begin
-          //if not, add it
+
           history.Insert(0,result);
 
-          //if the list got bigger than 25 delete the last one
-          while history.Count>25 do //should usually only do 1 time, but a while in case another routine somehow messes up the history 
+
+          while history.Count>25 do
             history.Delete(25);
         end;
 

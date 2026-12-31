@@ -1,15 +1,8 @@
 unit AccessCheck;
-{obsolete, all files are now in the user or temp folder}
+
 
 {$MODE Delphi}
 
-{
-This unit will contain routines to be used for testing and verifying that ce has
-the required access needed.
-
-FileAccessTest is the main routine
-
-}
 
 interface
 
@@ -56,7 +49,7 @@ begin
 
   if not deletefile(CheatEngineDir+'accesscheck.tmp') then
     raise exception.Create(rsNoFileDeletionRights);
-  
+
 end;
 
 end.

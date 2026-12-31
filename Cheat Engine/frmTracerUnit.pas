@@ -24,7 +24,7 @@ type
     instruction: string;
     instructionsize: integer;
     referencedAddress: ptrUint;
-    context: pointer; //was c
+    context: pointer;
     contexthandler: TContextInfo;
 
     bytes: pbytearray;
@@ -37,7 +37,6 @@ type
     end;
 
     compareindex: integer;
-
 
 
     function datatype: TVariableType;
@@ -61,7 +60,6 @@ type
     constructor Create(TheOwner: TComponent); override;
   end;
 
-  { TfrmTracer }
 
   TfrmTracer = class(TForm)
     aflabel: TLabel;
@@ -166,12 +164,12 @@ type
     procedure FormShow(Sender: TObject);
     procedure sbShowstackClick(Sender: TObject);
   private
-    { Private declarations }
+
     Stackview: TfrmStackView;
 
     comparetv: TTreeView;
 
-   // traceaddress: dword;
+
     fpp: TfrmFloatingPointPanel;
     isConfigured: boolean;
     dereference: boolean;
@@ -231,10 +229,10 @@ type
     function getSelectionCount: integer;
     procedure DBVMTraceDone(sender: TObject);
   public
-    { Public declarations }
+
     returnfromignore: boolean;
 
-    isdbvminterface: boolean; //faster than xxx is tdbvmdebuggerinterface
+    isdbvminterface: boolean;
     LastDisassembleData: TLastDisassembleData;
     procedure setDataTrace(state: boolean);
     procedure addRecord;
@@ -287,7 +285,7 @@ begin
     case bytesize of
       4: exit(vtSingle);
       8: exit(vtDouble);
-      10: ;//exit(vtExtended);
+      10: ;
     end;
   end;
 
@@ -360,36 +358,32 @@ end;
 procedure TTraceDebugInfo.saveToStream(s: tstream);
 var temp: dword;
 begin
-  //instruction: string;
+
   temp:=length(instruction);
   s.writebuffer(temp, sizeof(temp));
   s.WriteBuffer(instruction[1], temp);
 
-  //instructionsize: integer;
+
   s.writebuffer(instructionsize, sizeof(instructionsize));
 
-  //referencedAddress: ptrUint;
+
   s.WriteBuffer(referencedAddress, sizeof(referencedAddress));
 
-  //c: _CONTEXT;
+
   s.WriteBuffer(context^, contexthandler.ContextSize);
 
-  //bytesize: dword;
+
   s.WriteBuffer(bytesize, sizeof(bytesize));
 
-  //bytes: pbytearray;
+
   s.writebuffer(bytes[0], bytesize);
 
-  {stack: record
-    savedsize: dword;
-    stack: pbyte;
-  end;}
+
   s.writebuffer(stack.savedsize, sizeof(stack.savedsize));
   s.writebuffer(stack.stack^, stack.savedsize);
 end;
 
 
-//----------------------TDBVMStatusUpdater-------------------------
 procedure TDBVMStatusUpdater.CancelAndGetResultClick(sender: TObject);
 begin
   dbvm_cloak_traceonbp_stoptrace;
@@ -447,7 +441,7 @@ begin
   end;
 
 
-  if status=3 then //time to close
+  if status=3 then
   begin
     progressbar.Position:=100;
     if assigned(OnTraceDone) then
@@ -488,7 +482,6 @@ begin
   progressbar.anchors:=[akleft,aktop,akright];
 
 
-
   autosize:=true;
 
   OutputDebugString('create timer');
@@ -500,7 +493,6 @@ begin
   OutputDebugString('TDBVMStatusUpdater.create returned');
 end;
 
-//--------------------------TfrmTracer------------------------
 
 constructor TfrmTracer.createWithBreakpointMethodSet(Owner: TComponent; DataTrace: boolean=false; skipconfig: boolean=false; breakpointmethod: tbreakpointmethod=bpmDebugRegister); overload;
 begin
@@ -520,7 +512,7 @@ end;
 
 procedure TfrmTracer.finish;
 begin
-  //found a reason
+
   if lvtracer.items.count>0 then
   begin
     miOpenTraceForCompare.visible:=true;
@@ -546,7 +538,7 @@ var s,s2: string;
     cr3: qword;
     ch: TContextInfo;
 begin
-  //the debuggerthread is now paused so get the context and add it to the list
+
 
   try
     ch:=debuggerthread.CurrentThread.contexthandler ;
@@ -569,7 +561,6 @@ begin
       dacr3.showmodules:=symhandler.showmodules;
       dacr3.showsections:=symhandler.showsections;
     end;
-
 
 
     {$ifdef cpu64}
@@ -631,7 +622,7 @@ begin
 
     if returnfromignore then
     begin
-      //00500DD9
+
       returnfromignore:=false;
       if (currentAppendage<>nil) then
         currentAppendage:=currentAppendage.Parent;
@@ -645,7 +636,7 @@ begin
     if not stepover and currentda.LastDisassembleData.iscall then
       currentAppendage:=thisnode;
 
-    if (currentda.LastDisassembleData.isret) {or returnfromignore} then
+    if (currentda.LastDisassembleData.isret)  then
     begin
       returnfromignore:=false;
       if currentAppendage<>nil then
@@ -654,26 +645,25 @@ begin
 
         if currentAppendage<>nil then
         begin
-          //check if the return is valid, could be it's a parent jump
+
           d:=TTraceDebugInfo(currentAppendage.Data);
 
-          if d=nil then exit; //cleanup underway
-
+          if d=nil then exit;
 
 
           if (ch.InstructionPointerRegister.getValue(d.context)+d.instructionsize<>a) then
           begin
-            //see if a parent can be found that does match
+
             x:=currentappendage.Parent;
             while x<>nil do
             begin
               d:=TTraceDebugInfo(x.Data);
 
-              if d=nil then exit; //cleanup underway
+              if d=nil then exit;
 
               if (ch.InstructionPointerRegister.getValue(d.context)+d.instructionsize=a) then
               begin
-                //match found
+
                 currentAppendage:=x;
                 exit;
               end;
@@ -686,7 +676,7 @@ begin
       end
       else
       begin
-        //create a node at the top and append the current top node to it
+
         thisnode:=lvTracer.items.AddFirst(nil,'');
 
         thatnode:=thisnode.GetNextSibling;
@@ -739,7 +729,7 @@ var
   x: array of integer;
   reg: TRegistry;
 begin
-  //set a breakpoint and when that breakpoint gets hit trace a number of instructions
+
   contexthandler:=getBestContextHandler;
 
   setlength(x,0);
@@ -773,7 +763,7 @@ begin
     begin
       s:=tlabel(sender).Caption;
       i:=pos(' ',s);
-      if i>0 then //should always be true
+      if i>0 then
       begin
         s:=copy(s,i+1,length(s));
         clipboard.AsText:=s;
@@ -785,7 +775,7 @@ begin
   begin
     if (sender is tlabel) then
     begin
-      if tlabel(sender).tag=8 then exit; //not for eip/rip
+      if tlabel(sender).tag=8 then exit;
 
       if fsItalic in tlabel(sender).font.style then
       begin
@@ -815,7 +805,7 @@ var
   gp: PContextElementRegisterList;
   flags: PContextElementRegisterList;
 begin
-  //save the results of the trace to disk
+
   if SaveDialogText.Execute then
   begin
     ch:=getBestContextHandler;
@@ -923,7 +913,7 @@ begin
         ignorestack:=cbIgnoreStackPointers.checked;
 
         sender.BackgroundColor:=clWindow;
-        //check the registers and flags
+
 
         gpr:=contexthandler.getGeneralPurposeRegisters;
 
@@ -931,7 +921,7 @@ begin
         if length(registerCompareIgnore)<>length(gpr^) then raise exception.create('registercompare doesn''t match gpr');
         for i:=0 to length(gpr^)-1 do
         begin
-          if contexthandler.InstructionPointerRegister=@gpr^[i] then continue; //skip instruction pointer
+          if contexthandler.InstructionPointerRegister=@gpr^[i] then continue;
 
           if (not registerCompareIgnore[i]) and (gpr^[i].getValue(compareinfo.context) <> gpr^[i].getValue(thisinfo.context)) then
           begin
@@ -999,7 +989,7 @@ end;
 procedure TfrmTracer.lvTracerMouseMove(Sender: TObject; Shift: TShiftState; X,
   Y: Integer);
 begin
-  //update the help based on what register is focused
+
 end;
 
 procedure TfrmTracer.MenuItem5Click(Sender: TObject);
@@ -1075,7 +1065,7 @@ begin
   freeandnil(DBVMStatusUpdater);
 
 
-  startwait:=gettickcount64; //in case the user canceled the trace
+  startwait:=gettickcount64;
   while (dbvm_cloak_traceonbp_getstatus(count,max)<>3) and (gettickcount64<startwait+3000) do
     sleep(50);
 
@@ -1105,20 +1095,20 @@ begin
         begin
           if desc.datatype=1 then
           begin
-            //extended
+
             basic:=@list[desciterator].basic;
             fpu:=@list[desciterator].fpudata;
             stack:=nil;
           end
           else
           begin
-            //list with stack
+
             basic:=@stacklist[desciterator].basic;
             fpu:=@stacklist[desciterator].fpudata;
             stack:=@stacklist[desciterator].stack;
           end;
 
-          //same as addrecord, but limited by what dbvm can do
+
           a:=basic^.RIP;
           s:=da.disassemble(a,s2);
           i:=posex('-',s);
@@ -1128,7 +1118,7 @@ begin
           d:=TTraceDebugInfo.Create;
           d.instructionsize:=a-basic^.RIP;
           {$ifdef cpu64}
-          PContext(d.context)^.P1Home:=basic^.FSBASE; //just using these field for storage
+          PContext(d.context)^.P1Home:=basic^.FSBASE;
           PContext(d.context)^.p2home:=basic^.GSBASE;
           PContext(d.context)^.p3home:=basic^.CR3;
           {$endif}
@@ -1182,7 +1172,7 @@ begin
 
           if returnfromignore then
           begin
-            //00500DD9
+
             returnfromignore:=false;
             if (currentAppendage<>nil) then
               currentAppendage:=currentAppendage.Parent;
@@ -1205,12 +1195,12 @@ begin
 
               if currentAppendage<>nil then
               begin
-                //check if the return is valid, could be it's a parent jump
+
                 d:=TTraceDebugInfo(currentAppendage.Data);
 
                 if (contexthandler.InstructionPointerRegister^.getValue(d.context)+d.instructionsize<>a) then
                 begin
-                  //see if a parent can be found that does match
+
                   x:=currentappendage.Parent;
                   while x<>nil do
                   begin
@@ -1218,7 +1208,7 @@ begin
 
                     if (contexthandler.InstructionPointerRegister^.getValue(d.context)+d.instructionsize=a) then
                     begin
-                      //match found
+
                       currentAppendage:=x;
                       break;
                     end;
@@ -1231,7 +1221,7 @@ begin
             end
             else
             begin
-              //create a node at the top and append the current top node to it
+
               thisnode:=lvTracer.items.AddFirst(nil,'');
 
               thatnode:=thisnode.GetNextSibling;
@@ -1263,7 +1253,7 @@ begin
   else
     MessageDlg('Unexpected result from DBVM. dbvm_cloak_traceonbp_readlog returned '+inttostr(r), mtError,[mbok],0);
 
-  //load the list
+
 end;
 
 procedure TfrmTracer.miNewTraceClick(Sender: TObject);
@@ -1340,14 +1330,10 @@ begin
       StayInsideModule:=cbStayInsideInitialModule.checked;
 
 
-
       {$ifdef windows}
       if cbDBVMBreakAndTrace.checked then
       begin
         if loaddbvmifneeded(rsDBVMBreakAndTraceNeedsDBVM)=false then exit;
-
-
-        //setup dbvm trace
 
 
         if cbDBVMTriggerCOW.checked then
@@ -1381,12 +1367,12 @@ begin
             begin
               dbvm_cloak_traceonbp_stoptrace;
 
-              if count>15 then  //takes too long, force it
+              if count>15 then
                 dbvm_cloak_traceonbp_remove(0,true);
             end;
             3:
             begin
-              //need to allocate more memory
+
               if options=1 then memneeded:=sizeof(TTracerListDescriptor)+sizeof(TPageEventExtended)*tcount
               else memneeded:=sizeof(TTracerListDescriptor)+sizeof(TPageEventExtendedWithStack)*tcount;
 
@@ -1416,7 +1402,6 @@ begin
           end;
         end;
 
-        //still here, trace activation was succesful
 
         OutputDebugString('after TDBVMStatusUpdater');
         DBVMStatusUpdater:=TDBVMStatusUpdater.create(Self);
@@ -1448,19 +1433,19 @@ begin
 
         if fDataTrace then
         begin
-          //get breakpoint trigger
+
           if rbBreakOnAccess.checked then
             bpTrigger:=bptAccess
           else
             bpTrigger:=bptWrite;
 
-          //get address to break on
+
           if (owner is TMemoryBrowser) then
             (owner as TMemoryBrowser).hexview.GetSelectionRange(fromaddress,toaddress)
           else
             memorybrowser.hexview.GetSelectionRange(fromaddress,toaddress);
 
-          //set the breakpoint
+
           debuggerthread.setBreakAndTraceBreakpoint(self, fromaddress, bpTrigger, breakpointmethod, 1+(toaddress-fromaddress), tcount, startcondition, stopcondition, stepover, stepoverrep, nosystem);
         end
         else
@@ -1478,7 +1463,7 @@ begin
 end;
 
 procedure TfrmTracer.cleanuptv(tv: TTreeview);
-//deletes the tracedebuginfo for all the lines
+
 var
   i: integer;
   d: TTraceDebugInfo;
@@ -1531,10 +1516,10 @@ begin
 
       comparetv:=ttreeview.create(self);
 
-      comparetv.LoadFromStream(m); //load the texttrace regardless of version
+      comparetv.LoadFromStream(m);
       m.free;
 
-      //todo: save/load the contextinfo from the stream
+
       if version<>{$ifdef cpu64}1{$else}0{$endif} then
         raise exception.create('This trace was made with the '+{$ifdef cpu64}'32'{$else}'64'{$endif}+'-bit version of '+strCheatEngine+'. You need to use that version to see the register values and stacktrace');
 
@@ -1550,7 +1535,6 @@ begin
       miRealignCompare.visible:=true;
 
       caption:=rstracer+':'+currenttracefilename+' - '+extractfilename(opendialog1.filename);
-
 
 
       lvTracer.Refresh;
@@ -1590,10 +1574,10 @@ begin
       m.Position:=0;
       cleanuptv(lvtracer);
 
-      lvTracer.LoadFromStream(m); //load the texttrace regardless of version
+      lvTracer.LoadFromStream(m);
       m.free;
 
-      //todo: save/load the contextinfo from the stream
+
       if version<>{$ifdef cpu64}1{$else}0{$endif} then
         raise exception.create('This trace was made with the '+{$ifdef cpu64}'32'{$else}'64'{$endif}+'-bit version of '+strCheatEngine+'. You need to use that version to see the register values and stacktrace');
 
@@ -1606,7 +1590,6 @@ begin
         if not dereference and (TTraceDebugInfo(lvTracer.Items[i].Data).bytesize>0) then
           dereference:=true;
       end;
-
 
 
       miOpenTraceForCompare.Enabled:=true;
@@ -1677,7 +1660,7 @@ var
   newindex: integer;
   adjustment: integer;
 begin
-  //show the two treeviews side by side and let the user pick parts that match (also use color highlighting to show inconsistencies)
+
   frmRealign:=TCustomForm.CreateNew(self);
   frmrealign.caption:='Realign compare';
   frmrealign.position:=poScreenCenter;
@@ -1742,8 +1725,6 @@ begin
   select.caption:='Match up';
   select.autosize:=true;
 
-  //todo: Try to select an initial guess
-  //frmrealign;
 
   frmrealign.width:=frmrealign.canvas.TextWidth('XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXXXXXX XXXX');
 
@@ -1757,7 +1738,7 @@ begin
       exit;
     end;
 
-    //shift the compareindex from l1 to the selected entry in l2 and further
+
     newindex:=l2.selected.AbsoluteIndex;
     adjustment:=newindex-l1.selected.AbsoluteIndex;
     for i:=l1.selected.AbsoluteIndex to l1.items.count-1 do
@@ -1783,13 +1764,13 @@ var
   temp: dword;
   emptytracedebug: TTraceDebugInfo;
 begin
-  //save the results of the trace to disk
+
   if savedialog1.Execute then
   begin
     emptytracedebug:=TTraceDebugInfo.Create;
     f:=tfilestream.create(savedialog1.filename, fmCreate);
     try
-      //save if it's made with the 32 or 64-bit ce version (the 32-bit ce version can not load the 64-bit version and vice versa)
+
       {$ifdef cpu64}
       temp:=1;
       {$else}
@@ -1804,7 +1785,6 @@ begin
       f.writebuffer(temp, sizeof(temp));
       m.SaveToStream(f);
       m.free;
-
 
 
       for i:=0 to lvTracer.Items.Count-1 do
@@ -1868,7 +1848,7 @@ begin
     finddialog.FindText:=lastsearchstring;
     finddialog.Description:=rsTypeTheLUAConditionYouWantToSearchForExampleEAX0x1;
     check:=finddialog.Execute;
-//    check:=InputQuery(rsSearch, rsTypeTheLUAConditionYouWantToSearchForExampleEAX0x1, lastsearchstring);
+
     lastsearchstring:=finddialog.FindText;
   end;
 
@@ -1876,17 +1856,16 @@ begin
   if check then
   begin
     searchstring:='return '+lastsearchstring;
-    usesReferencedAddress:=searchstring.Contains('referencedAddress'); //screw the user if he uses comments
+    usesReferencedAddress:=searchstring.Contains('referencedAddress');
     usesReferencedBytes:=searchstring.Contains('referencedBytes');
     usesInstruction:=searchstring.Contains('instruction');
 
     script:=tstringlist.Create;
     script.Text:=searchstring;
 
-    script.Insert(0,''); //space for referencedAddress
-    script.Insert(1,''); //space for referencedBytes
-    script.Insert(2,''); //space for instruction
-
+    script.Insert(0,'');
+    script.Insert(1,'');
+    script.Insert(2,'');
 
 
     stopsearch:=false;
@@ -1900,7 +1879,6 @@ begin
         i:=0
       else
         i:=lvTracer.Selected.AbsoluteIndex+1;
-
 
 
       while (i<lvTracer.items.count) and (not stopsearch) do
@@ -1982,7 +1960,6 @@ begin
 end;
 
 
-
 procedure TfrmTracer.FormClose(Sender: TObject; var Action: TCloseAction);
 var i: integer;
 begin
@@ -1998,7 +1975,7 @@ begin
 
   cleanuptv(lvTracer);
 
-  action:=cafree; //if still buggy, change to cahide
+  action:=cafree;
 
   if DBVMStatusUpdater<>nil then
   begin
@@ -2034,9 +2011,8 @@ begin
 end;
 
 procedure TfrmTracer.configuredisplay;
-{
-if the process is 64-bit create r8-r15 and move all objects closer
-}
+
+
 var
   i: integer;
   l: tlabel;
@@ -2048,7 +2024,7 @@ begin
   pcindex:=-1;
   if not isConfigured then
   begin
-    //build the registerlists
+
     while pnlRegisters.ControlCount>0 do
       pnlRegisters.Controls[0].Free;
 
@@ -2076,8 +2052,6 @@ begin
         pcindex:=i;
     end;
 
-  {  if pcindex<>-1 then
-      gprlabels[pcindex].BringToFront;  }
 
     specialized:=contexthandler.getSpecializedRegisters;
     if specialized<>nil then
@@ -2144,7 +2118,6 @@ begin
         else
           lblAddressed.caption:=' ';
       end else lblAddressed.Caption:=' ';
-
 
 
       context:=t.context;
@@ -2224,7 +2197,7 @@ var di: TTraceDebugInfo;
 begin
   if (Stackview<>nil) and (lvTracer.selected<>nil) and (Stackview.Visible) then
   begin
-    //get stack
+
     di:=TTraceDebugInfo(lvTracer.selected.data);
     if (di<>nil) and (di.stack.stack<>nil) then
       StackView.SetContextPointer(di.context, di.stack.stack, di.stack.savedsize);
@@ -2284,13 +2257,13 @@ begin
 
   if fpp=nil then
   begin
-    fpp:=frmFloatingPointPanelUnit.TfrmFloatingPointPanel.create(self); //fpc complains it can't find it, so added the unit in front
+    fpp:=frmFloatingPointPanelUnit.TfrmFloatingPointPanel.create(self);
   end;
 
   fpp.Left:=self.left+self.Width;
   fpp.Top:=self.top;
   fpp.SetContextPointer(TTraceDebugInfo(lvTracer.selected.data).context);
-  fpp.show;//pop to foreground
+  fpp.show;
 end;
 
 procedure ApplyFontColor(control: TControl; color: TColor);

@@ -11,18 +11,17 @@ uses
 
 type
 
-  { TfrmDBVMLoadManual }
 
   TfrmDBVMLoadManual = class(TForm)
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
   private
-    { private declarations }
+
     cpulabels: array of TLabel;
     procedure launchDBVMForCpuClick(Sender: TObject);
     procedure checkfordbvm;
   public
-    { public declarations }
+
 
   end;
 
@@ -43,8 +42,7 @@ resourcestring
   rsChecking = '<Checking>';
   rsLoaded = 'Loaded:';
   rsNotLoaded = 'Not loaded';
-  
-{ TfrmDBVMLoadManual }
+
 
 {$ifdef windows}
 
@@ -53,7 +51,7 @@ var
   cpuid: integer;
   proc, sys: DWORD_PTR;
 begin
-  //LoadDBK32;
+
   GetProcessAffinityMask(GetCurrentProcess, proc, sys);
 
   try
@@ -71,7 +69,6 @@ begin
       else
         raise exception.create(rsCpuAlreadyRunningDBVM);
     end;
-
 
 
   finally
@@ -172,7 +169,7 @@ begin
   begin
     id:=TLabel(cpulabels[i]).Tag;
 
-    if id=-1 then continue; //already on loaded
+    if id=-1 then continue;
 
     SetProcessAffinityMask(GetCurrentProcess, 1 shl id);
     OutputDebugString(pchar('Testing '+inttostr(id)));

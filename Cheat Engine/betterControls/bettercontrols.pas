@@ -16,7 +16,7 @@ uses
   newToggleBox, {$ifndef bc_skipvirtualstringtree}newvirtualstringtree,{$endif}
   Graphics, Themes, UxTheme, bettercontrolColorSet;
 {$else}
-uses {macport,} graphics,math, bettercontrolColorSet;
+uses  graphics,math, bettercontrolColorSet;
 {$endif}
 
 {$ifdef windows}
@@ -46,7 +46,7 @@ type
   TTabControl=class(TNewTabControl);
   TStatusBar=class(TNewStatusBar);
   TCheckListbox=class(TNewCheckListBox);
-  TCheckGroup=class(TNewCheckGroup);  //not fully yet (too limited)
+  TCheckGroup=class(TNewCheckGroup);
   TColorBox=class(TNewColorBox);
   TDirectoryEdit=class(TNewDirectoryEdit);
   THintWindow=class(TNewHintwindow);
@@ -62,17 +62,17 @@ var
   globalCustomDraw: boolean;
   currentColorSet: TBetterControlColorSet;
 
-  //color overrides
+
   clWindowtext: TColor=graphics.clWindowText;
   clWindow: TColor=graphics.clWindow;
   clHighlight: TColor=graphics.clHighlight;
   clBtnFace: TColor=graphics.clBtnFace;
   clBtnText: TColor=graphics.clBtnText;
 
-  ColorSet: TBetterControlColorSet; //set based on querying the system
+  ColorSet: TBetterControlColorSet;
   clBtnBorder: TColor=graphics.clBtnText;
 
-  darkmodestring: string=''; //contains ' dark' if darkmode is used (used for settings)
+  darkmodestring: string='';
 
 {$ifdef windows}
 
@@ -222,14 +222,8 @@ end;
 
 procedure TBCFormEventHandler.FormAddedEvent(Sender: TObject; Form: TCustomForm);
 begin
-  {if ShouldAppsUseDarkMode then
-  begin
-    form.color:=$242424;
-    if form.font.color=clDefault then
-      form.font.color:=colorset.FontColor;
-  end;  }
 
-  //todo
+
 end;
 
 procedure registerDarkModeHintHandler;
@@ -255,7 +249,6 @@ var
 {$endif}
 initialization
 
-  //setup ColorSet
 
   ColorSet.FontColor:=clWindowtext;
   colorset.TextBackground:=clWindow;
@@ -305,7 +298,7 @@ initialization
       if not assigned(FlushMenuThemes) then FlushMenuThemes:=@RefreshImmersiveColorPolicyState_stub;
 
 
-      AllowDarkModeForApp({$IFDEF FORCEDDARKMODE}2{$ELSE}1{$ENDIF});  //3 is disable, 2=force on, 1=system default
+      AllowDarkModeForApp({$IFDEF FORCEDDARKMODE}2{$ELSE}1{$ENDIF});
 
 
       FlushMenuThemes;

@@ -14,10 +14,10 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
     procedure dissectIDTentry(entry: uint64; var offset_0_15: word; var segmentselector: word; var idttype: byte; var dpl: byte; var p: byte; var offset_16_31: word);
   public
-    { Public declarations }
+
   end;
 
 
@@ -80,21 +80,20 @@ begin
       dissectIDTentry(x[i], offset_0_15, segmentselector, idttype, dpl, p, offset_16_31);
 
       title:=inttostr(i)+' : ';
-      if p=0 then  //if it's not present then only say it's not present
+      if p=0 then
         title:=title+rsIDTNotPresent
       else
       case idttype of
-        5: title:=title+rsIDTTaskGate; //task gate
-        6: title:=title+rsIDT16bitInterruptGate; //16 bit interrupt gate
-        7: title:=title+rsIDT16BiyTrapGate; //16 bit trap gate
-       14: title:=title+rsIDT32bitInterruptGate; //32-bit interrupt gate
-       15: title:=title+rsIDT32BiyTrapGate; //32-bit trap gate
-       else title:=title+rsIDTUnkownIDT; //unknown type
+        5: title:=title+rsIDTTaskGate;
+        6: title:=title+rsIDT16bitInterruptGate;
+        7: title:=title+rsIDT16BiyTrapGate;
+       14: title:=title+rsIDT32bitInterruptGate;
+       15: title:=title+rsIDT32BiyTrapGate;
+       else title:=title+rsIDTUnkownIDT;
       end;
 
 
-
-      if p=1 then //there's more
+      if p=1 then
       begin
         title:=title+' ('+inttohex(segmentselector,4)+':';
         if idttype=5 then

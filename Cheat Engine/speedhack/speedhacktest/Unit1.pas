@@ -23,7 +23,6 @@ type
     procedure execute; override;
   end;
 
-  { TForm1 }
 
   TForm1 = class(TForm)
     Button1: TButton;
@@ -50,9 +49,9 @@ type
     procedure Timer1Timer(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 type TTimeGetTime=function: DWORD; stdcall;
@@ -86,7 +85,7 @@ begin
     QueryPerformanceCounter(oldperf);
     {$endif}
 
-    while {(not fail) and} (not terminated) do
+    while  (not terminated) do
     begin
       inc(threadheartbeat);
       newtick:=gettickcount;
@@ -330,7 +329,6 @@ begin
   x:=loadlibrary('libspeedhack.dylib');
   showmessage(inttohex(x,8));
 end;
-
 
 
 procedure TForm1.FormCreate(Sender: TObject);

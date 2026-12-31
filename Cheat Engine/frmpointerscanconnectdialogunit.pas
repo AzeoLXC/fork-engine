@@ -1,5 +1,5 @@
 unit frmPointerscanConnectDialogUnit;
-{OBSOLETE}
+
 
 {$mode delphi}
 
@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmPointerscanConnectDialog }
 
   TfrmPointerscanConnectDialog = class(TForm)
     btnCancel: TButton;
@@ -31,9 +30,9 @@ type
     procedure cbUseLoadedPointermapChange(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     host: THostAddr;
     port: UInt16;
     threadcount: integer;
@@ -51,7 +50,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmPointerscanConnectDialog }
 
 procedure TfrmPointerscanConnectDialog.btnOkClick(Sender: TObject);
 var hr:THostResolver;
@@ -107,11 +105,8 @@ procedure TfrmPointerscanConnectDialog.FormCreate(Sender: TObject);
 var
   cpucount: integer;
 begin
-  {cpucount:=GetCPUCount;
-  if HasHyperthreading then
-    cpucount:=1+(cpucount div 2);
 
-  edtThreadcount.text:=inttostr(cpucount); }
+
 end;
 
 end.

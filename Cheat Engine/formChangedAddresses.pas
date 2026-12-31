@@ -35,7 +35,7 @@ type
 
     procedure setContext(c: pointer);
   public
-    address: ptruint; //for whatever reason it could be used in the future
+    address: ptruint;
     base: ptruint;
 
     stack: record
@@ -63,9 +63,6 @@ type
 
     property context: pointer read fContext write setContext;
   end;
-
-
-  { TfrmChangedAddresses }
 
 
   {$ifdef windows}
@@ -153,7 +150,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
     hassetsizes: boolean;
 
     faddress: ptruint;
@@ -177,7 +174,7 @@ type
     procedure setAddress(a: ptruint);
     procedure setdebuggerinterfacewatchid(id: integer);
   public
-    { Public declarations }
+
     equation: string;
     foundcodedialog: pointer;
 
@@ -232,8 +229,6 @@ resourcestring
   rsNeedsIPTFindWhat = 'The debugger did not collect any IPT data. This may be due to the Intel PT feature not being enabled in settings/malfunctioning, or that the option to also log the trace in "find what..." results was disabled. Do you wish to enable this for this debugging session? You will need to recollect this information again though.'#13#10'(This is for this session only. If you wish to always turn it on from the start, go to settings->debugger options, and enable "Use Intel-PT feature" and the suboption for recording elements in "find what ..." routines)';
 
 
-
-
 destructor TAddressEntry.destroy;
 begin
   if stack.stack<>nil then
@@ -284,17 +279,14 @@ begin
   stackbase:=contexthandler.StackPointerRegister^.getValue(fcontext);
 
 
-
   if ReadProcessMemory(processhandle, pointer(stackbase), stack.stack, savedStackSize, stack.savedsize)=false then
   begin
-    //for some reason this sometimes returns 0 bytes read even if some of the bytes are readable.
+
     stack.savedsize:=4096-(stackbase mod 4096);
     ReadProcessMemory(processhandle, pointer(stackbase), stack.stack, stack.savedsize, stack.savedsize);
   end;
 end;
 
-
-//-----------------------------
 
 {$IFDEF windows}
 procedure TDBVMWatchExecutePollThread.addEntriesToList;
@@ -362,7 +354,7 @@ begin
       if haserror=false then
       begin
 
-        //check if address is in the list
+
         if fca.addresslist.GetData(address,x) then
         begin
           inc(x.count,basicinfo.Count+1);
@@ -370,7 +362,6 @@ begin
           continue;
         end;
 
-        //still here so not in the list, get more info and add it
 
         c.EFlags:=basicinfo.FLAGS;
         c.SegCs:=basicinfo.CS;
@@ -387,12 +378,12 @@ begin
         case results^.entryType of
           1:
           begin
-            //fpu
+
             copymemory(@c.{$ifdef cpu64}FltSave{$else}ext{$endif}, @extended^[i].fpudata, sizeof(c.{$ifdef cpu64}FltSave{$else}ext{$endif}));
           end;
           2:
           begin
-            //stack
+
             getmem(x.stack.stack, 4096);
             copymemory(x.stack.stack, @basics^[i].stack[0], 4096);
             x.stack.savedsize:=4096;
@@ -400,7 +391,7 @@ begin
 
           3:
           begin
-            //fpu/stack
+
             copymemory(@c.{$ifdef cpu64}FltSave{$else}ext{$endif}, @extended^[i].fpudata, sizeof(c.{$ifdef cpu64}FltSave{$else}ext{$endif}));
             getmem(x.stack.stack, 4096);
             copymemory(x.stack.stack, @basics^[i].stack[0], 4096);
@@ -455,12 +446,11 @@ begin
       i:=dbvm_watch_retrievelog(id, results, size);
       if i=0 then
       begin
-        //OutputDebugString('TDBVMWatchExecutePollThread returned 0.  results^.numberOfEntries='+inttostr(results^.numberOfEntries));
 
-        //process data
+
         if results^.numberOfEntries>0 then
         begin
-          //OutputDebugString('calling addEntriesToList');
+
           synchronize(addEntriesToList);
           sleep(10);
         end
@@ -470,7 +460,7 @@ begin
       else
       if i=2 then
       begin
-        //not enough memory. Allocate twice the needed amount
+
         outputdebugstring(inttostr(resultsize)+' is too small for the buffer. It needs to be at least '+inttostr(size));
         freememandnil(results);
 
@@ -479,7 +469,7 @@ begin
         getmem(results, resultsize);
         zeromemory(results,resultsize);
 
-        continue; //try again, no sleep
+        continue;
       end else
       begin
         outputdebugstring('dbvm_watch_retrievelog returned '+inttostr(i)+' which is not supported');
@@ -496,7 +486,6 @@ begin
 end;
 {$ENDIF}
 
-//-----------------------------
 
 procedure TfrmChangedAddresses.AddRecord;
 var
@@ -516,10 +505,10 @@ begin
 
   if foundcodedialog<>nil then
   begin
-     //TFoundCodeDialog(foundcodedialog).setChangedAddressCount(contexthan
+
     TFoundCodeDialog(foundcodedialog).setChangedAddressCount(newRecord.contexthandler.InstructionPointerRegister^.getValue(newrecord.context));
 
-    if (changedlist.Items.Count>=8) then //remove this breakpoint
+    if (changedlist.Items.Count>=8) then
       debuggerthread.FindWhatCodeAccessesStop(self);
   end;
 
@@ -569,7 +558,7 @@ begin
 
   if changedlist.SelCount>0 then
   begin
-    //find out which data dissect windows are open
+
     s:=tstringlist.create;
 
     if frmStructures2=nil then
@@ -589,15 +578,13 @@ begin
     begin
       if f.itemindex=-1 then f.itemindex:=0;
 
-      if f.itemindex>=frmStructures2.Count then       //new window
+      if f.itemindex>=frmStructures2.Count then
       begin
         structurefrm:=tfrmstructures2.create(application);
         structurefrm.show;
       end
       else
         structurefrm:=TfrmStructures2(frmStructures2[f.itemindex]);
-
-      //add the addresses
 
 
       maxoffset:=4096;
@@ -619,7 +606,7 @@ begin
 
       structurefrm.show;
 
-      if structurefrm.mainStruct=nil then //if no structure is selected define it then
+      if structurefrm.mainStruct=nil then
         structurefrm.DefineNewStructure(maxoffset);
 
     end;
@@ -627,11 +614,9 @@ begin
   end;
 
 
-
   ap.free;
 
 end;
-
 
 
 procedure TfrmChangedAddresses.ChangedlistColumnClick(Sender: TObject;
@@ -662,13 +647,13 @@ begin
   if (i1=nil) or (i2=nil) then exit;
 
   case changedlist.SortColumn of
-    0: //sort by address
+    0:
     begin
       compare:=CompareValue(i1.address, i2.address);
     end;
 
 
-    1: //sort by value
+    1:
     begin
       hex:=0;
       hex2:=0;
@@ -695,13 +680,13 @@ begin
 
       if not ReadProcessMemory(processhandle, pointer(i1.address), @hex, VarSize, x) then
       begin
-        compare:=-1;//1<2
+        compare:=-1;
         exit;
       end;
 
       if not ReadProcessMemory(processhandle, pointer(i2.address), @hex2, VarSize, x) then
       begin
-        compare:=1;//1>2
+        compare:=1;
         exit;
       end;
 
@@ -759,7 +744,7 @@ begin
       end;
     end;
 
-    2: //sort by count
+    2:
     begin
       compare:=CompareValue(i1.count, i2.count);
     end;
@@ -924,7 +909,7 @@ var
   address: ptruint;
   li: TListItem;
 begin
-  changedlist.Clear; //don't delete the data
+  changedlist.Clear;
 
   mi:=tmapiterator.Create(addresslist);
   mi.First;
@@ -971,7 +956,7 @@ begin
   begin
     if trim(f)<>'' then
     begin
-      //parse it
+
       if luaL_loadstring(LuaVM,pchar('return '+f))=0 then
       begin
         clearfilter;
@@ -1099,16 +1084,16 @@ begin
 
   if (length(g1)=0) and (length(g2)=0) then
   begin
-    if length(gs)>1 then //nothing marked, but more than 1 address selected
+    if length(gs)>1 then
     begin
       g1:=gs;
-      //delete all g0 entries that are in g1(gs)
+
       for i:=0 to length(g1)-1 do
       begin
         for j:=0 to length(g0)-1 do
           if g0[j]=g1[i] then
           begin
-            //found one
+
             for k:=j to length(g0)-2 do
               g0[k]:=g0[k+1];
 
@@ -1133,9 +1118,8 @@ begin
     g2:=g0;
   end;
 
-  //process g1 and g2
 
-  f:=TfrmChangedAddressesCommonalityScanner.Create(application); //don't destroy when you close this window
+  f:=TfrmChangedAddressesCommonalityScanner.Create(application);
   f.setgroup(1, g1);
   f.setgroup(2, g2);
 
@@ -1236,7 +1220,7 @@ begin
   saveformposition(self,x);
 
   try
-    //rename so that the next created dialog can have this name
+
     self.name:=self.name+'_tobedeleted'+inttohex(random(65535),4)+inttohex(random(65535),4)+inttohex(random(65535),4)+inttohex(random(65535),4)+'_'+inttohex(GetTickCount64,1);
   except
   end;
@@ -1245,7 +1229,7 @@ end;
 
 procedure TfrmChangedAddresses.FormShow(Sender: TObject);
 begin
-//  defaultcolor:=
+
   defaultcolor:=Changedlist.GetDefaultColor(dctFont);
 
   OKButton.Caption:=rsStop;
@@ -1331,7 +1315,7 @@ begin
     begin
       e:=TAddressEntry(changedlist.items[i].Data);
 
-      if (specificaddress<>0) and (e.address <> specificaddress) then //check if this is the line to update, if not, don't read and parse
+      if (specificaddress<>0) and (e.address <> specificaddress) then
         continue;
 
       if countonly=false then
@@ -1353,13 +1337,12 @@ begin
 
           else
             begin
-              //custom type
+
               s:=ReadAndParseAddress(e.address, vtCustom, TCustomType(cbDisplayType.Items.Objects[cbDisplayType.ItemIndex]), micbShowAsHexadecimal.checked, micbShowAsSigned.checked);
             end;
         end;
 
       end;
-
 
 
       while Changedlist.Items[i].SubItems.Count<2 do
@@ -1400,7 +1383,7 @@ begin
   begin
     with TRegisters.create(self) do
     begin
-      //borderstyle:=bsSingle;
+
 
       ae:=TAddressEntry(changedlist.Selected.Data);
 
@@ -1451,8 +1434,6 @@ begin
   end;
 
 
-
-
   if addresslist<>nil then
     freeandnil(addresslist);
 
@@ -1481,7 +1462,7 @@ begin
 
   end;
 
-  //fill in the custom types
+
   for i:=0 to customTypes.count-1 do
     cbDisplayType.Items.AddObject(TCustomType(customTypes[i]).name, customTypes[i]);
 

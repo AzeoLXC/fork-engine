@@ -1,6 +1,5 @@
 unit gamecube;
 
-//a rectangle you can collide with/stand on
 
 {$mode objfpc}{$H+}
 
@@ -32,7 +31,7 @@ implementation
 procedure TGameCube.renderRelative;
 var dw,dh: single;
 begin
-  glDisable(GL_TEXTURE_2D);    //just gonna be lazy for this last tutorial
+  glDisable(GL_TEXTURE_2D);
 
   dw:=w / 2;
   dh:=h / 2;
@@ -40,7 +39,7 @@ begin
   glTranslatef(x,-y,0);
 
   glColor3f(color.r,color.g,color.b);
-  glBegin(GL_QUADS);              // Each set of 4 vertices form a quad
+  glBegin(GL_QUADS);
   glVertex2f(dw*-1, dh*-1);
   glVertex2f(dw, dh*-1);
   glVertex2f(dw, dh);

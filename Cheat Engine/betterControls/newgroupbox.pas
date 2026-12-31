@@ -1,4 +1,4 @@
-unit newGroupBox; //for some reason parentfont does not work
+unit newGroupBox;
 
 {$mode objfpc}{$H+}
 
@@ -12,7 +12,7 @@ type
   TNewGroupBox=class(TGroupBox)
   private
   protected
-    //procedure PaintControls(DC: HDC; First: TControl);
+
     procedure ChildHandlesCreated; override;
   public
 
@@ -20,13 +20,11 @@ type
   end;
 
 
-
 function GroupBoxSubClass(wnd:HWND; msg:UINT; _wparam:WPARAM; _lparam:LPARAM):LRESULT; stdcall;
- 
+
 var
   OriginalGroupBoxHandler: ptruint;
 
-//function GroupBoxSubClass(wnd:HWND; msg:UINT; _wparam:WPARAM; _lparam:LPARAM):LRESULT; stdcall;
 
 implementation
 
@@ -116,15 +114,9 @@ begin
   end;
 
 
-
   result:=CallWindowProc(windows.WNDPROC(OriginalGroupBoxHandler), wnd, msg, _wparam, _lparam);
 end;
 
-  {
-procedure TNewGroupBox.PaintControls(DC: HDC; First: TControl);
-begin
-  inherited PaintControls(DC, First);
-end;}
 
 procedure TNewGroupBox.ChildHandlesCreated;
 begin

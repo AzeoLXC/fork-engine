@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmModuleSafety }
 
   TfrmModuleSafety = class(TForm)
     msImageList: TImageList;
@@ -27,9 +26,9 @@ type
     procedure Remove1Click(Sender: TObject);
     procedure rbAllowListClick(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var

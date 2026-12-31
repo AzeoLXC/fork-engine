@@ -44,7 +44,7 @@ begin
 
   lua_pop(L, lua_gettop(L));
 
-  f:=ce_createForm(visible);  //not relly a customform, but it inherits from it, so good enough
+  f:=ce_createForm(visible);
   f.PopupMode:=pmAuto;
   luaclass_newClass(L, f);
   result:=1;
@@ -80,7 +80,7 @@ var
 
   lc: TLuaCaller;
 
-//  clickroutine: integer;
+
 begin
   control:=luaclass_getClassObject(L);
   result:=0;
@@ -337,9 +337,8 @@ begin
     filename:=Lua_ToString(L, -1);
     lua_pop(L, lua_gettop(L));
 
-    f:=TCEForm.Createnew(nil);   //6.3: was application
+    f:=TCEForm.Createnew(nil);
     f.LoadFromFile(filename);
-
 
 
     luaclass_newClass(L, f);
@@ -361,7 +360,6 @@ begin
 
     f:=TCEForm.Createnew(nil);
     f.LoadFromStream(stream);
-
 
 
     luaclass_newClass(L, f);
@@ -388,7 +386,7 @@ begin
     begin
       try
         f.SaveToStream(s);
-        //no errors
+
 
         lua_pushboolean(L, true);
         result:=1;
@@ -430,7 +428,7 @@ begin
     begin
       try
         f.SaveToFile(filename);
-        //no errors
+
 
         lua_pushboolean(L, true);
         result:=1;

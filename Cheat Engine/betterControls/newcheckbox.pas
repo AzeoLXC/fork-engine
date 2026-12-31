@@ -28,9 +28,8 @@ type
   public
     procedure GetPreferredSize(var PreferredWidth, PreferredHeight: integer; Raw: boolean=false; WithThemeSpace: boolean=true); override;
   published
-   { property CustomDraw: boolean read fCustomDraw write fCustomDraw;
-    property OnPaint: TNotifyEvent read fOnPaint write fOnPaint;
-    property Canvas: TCanvas read fCanvas;  }
+
+
   end;
 
 
@@ -53,16 +52,16 @@ begin
       fcanvas:=TControlCanvas.Create;
       TControlCanvas(FCanvas).Control := Self;
 
-      //beep;
+
     end;
 
 
     dpiscale:=Screen.PixelsPerInch/96;
-    fcanvas.font:=font; //.size:=font.size;
+    fcanvas.font:=font;
     r:=rect(trunc(dpiscale)-1,trunc(3*dpiscale),(trunc(dpiscale)-1)*2+PreferredHeight-trunc((3*dpiscale)*2),(trunc(dpiscale)-1)+PreferredHeight-trunc((3*dpiscale)));
     x:=r.right+trunc(3*dpiscale);
 
-//    x:=x+fcanvas.TextWidth(caption);
+
     MeasureTextForWnd(Handle, Text, w,h);
     x:=x+w;
 
@@ -189,7 +188,7 @@ begin
       cbChecked:
       begin
         fCanvas.Pen.Width:=2;
-       // fcanvas.pen.EndCap:=pecFlat;
+
         fCanvas.PenPos:=point(r.left+trunc(1.5*dpiscale),r.top+(r.Height div 2)-(trunc(dpiscale)-1));
         fcanvas.LineTo(r.left+(r.Width div 3),r.Bottom-trunc(4*dpiscale));
         fcanvas.LineTo(r.right-trunc(2*dpiscale),r.top+trunc(2*dpiscale));
@@ -220,7 +219,6 @@ begin
 
 
     x:=r.right+trunc(3*dpiscale);
-
 
 
     fcanvas.TextRect(rect(0,0,width-4,height),x,(height div 2)-(fcanvas.TextHeight(caption) div 2),caption, ts);

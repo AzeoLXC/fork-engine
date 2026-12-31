@@ -1,7 +1,5 @@
 unit PointerscanConnector;
 
-//thread that will constantly check if it has a connection queue and if so try to connect it and initiate a connection
-//it also sets up the basic connection type
 
 {$mode delphi}
 
@@ -15,7 +13,7 @@ uses
 type
   TConnectEntry=record
                  id: integer;
-                 deleted: boolean; //when set this entry should get deleted
+                 deleted: boolean;
                  ip: pchar;
                  port: word;
 	         password: pchar;
@@ -34,18 +32,18 @@ type
     fOnConnected: TPointerscanConnectEvent;
     fOnLog: TPointerScanConnectorLogEvent;
 
-    nextid: integer; //id to pass on to the next added entry
-    lastlog: string;       //debug only
+    nextid: integer;
+    lastlog: string;
     list: TList;
     listcs: TCriticalSection;
 
     hr: THostResolver;
     procedure Log(msg: string);
     procedure FreeEntry(entry: PConnectEntry);
-    procedure RemoveDeletedEntries; //only called by the thread.
+    procedure RemoveDeletedEntries;
   public
     function AddConnection(ip: string; port: word; password: string; becomeparent: boolean; trusted: boolean=false): integer;
-    procedure MarkEntryForDeletion(id: integer); //marks for deletion
+    procedure MarkEntryForDeletion(id: integer);
     procedure GetList(var l: TConnectEntryArray);
 
     procedure execute; override;
@@ -66,9 +64,8 @@ resourcestring
   rsErrorWhileConnecting = 'Error while connecting: ';
 
 procedure TPointerscanConnector.GetList(var l: TConnectEntryArray);
-{
-Passes a copy of the list of entries to the caller
-}
+
+
 var i: integer;
 begin
   listcs.enter;
@@ -134,7 +131,7 @@ var
   i: integer;
   entry: PConnectentry;
 begin
-  if port=0 then exit; //do not allow port 0
+  if port=0 then exit;
 
   getmem(entry, sizeof(TConnectEntry));
   entry.ip:=strnew(pchar(ip));
@@ -192,11 +189,11 @@ begin
       wait:=false;
       listcs.enter;
 
-      //check the list
+
       try
-        if i>=list.count  then //start from the beginning
+        if i>=list.count  then
         begin
-          wait:=true; //end of the list, wait a bit to prevent hammering
+          wait:=true;
           i:=0;
         end;
 
@@ -214,8 +211,8 @@ begin
 
       if entry<>nil then
       begin
-        //connect to this entry
-        //first resolve the ip
+
+
         if entry.deleted then
         begin
           inc(i);
@@ -234,7 +231,7 @@ begin
 
         if sockaddr.sin_addr.s_bytes[4]<>0 then
         begin
-          //connect
+
           sockethandle:=fpsocket(AF_INET, SOCK_STREAM, 0);
           if sockethandle=INVALID_SOCKET then
             raise exception.create(rsFailureCreatingSocket);
@@ -244,18 +241,16 @@ begin
 
           if fpconnect(sockethandle, @SockAddr, sizeof(SockAddr))=0 then
           begin
-            //connected, do the initial handshake
-            //build the message
 
 
-            ss:=TSocketStream.Create(sockethandle, false); //don't take ownership of this socket
+            ss:=TSocketStream.Create(sockethandle, false);
 
             try
               ss.WriteByte(PSCONNECT_INIT);
               ss.WriteAnsiString8(entry.password);
               ss.WriteByte(ifthen(entry.becomeparent, 0, 1));
 
-              //send it
+
               ss.flushWrites;
 
               result:=ss.ReadByte;
@@ -271,7 +266,7 @@ begin
               begin
                 fOnConnected(self, sockethandle, entry.becomeparent, entry);
 
-                //remove this from the list
+
                 MarkEntryForDeletion(entry.id);
                 continue;
               end

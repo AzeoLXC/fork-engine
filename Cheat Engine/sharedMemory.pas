@@ -40,7 +40,6 @@ begin
   access:=FILE_MAP_EXECUTE or FILE_MAP_READ or FILE_MAP_WRITE;
 
 
-  //if name does not exist allocate it first
   h:=OpenFileMapping(access, false, pchar(name));
 
   if h=0 then
@@ -68,7 +67,6 @@ begin
   access:=FILE_MAP_EXECUTE or FILE_MAP_READ or FILE_MAP_WRITE;
 
 
-  //if name does not exist allocate it first
   h:=OpenFileMapping(access, false, pchar(name));
 
   if h=0 then
@@ -108,7 +106,7 @@ begin
   else
   begin
     s.add('push sname');
-    s.add('push 0'); //inherit handle
+    s.add('push 0');
     s.add('push '+inttohex(access,8));
     s.add('call OpenFileMappingA');
     s.add('cmp eax,0');
@@ -123,7 +121,7 @@ begin
     s.add('mov r9,0');
     s.add('xor rax,rax');
 
-    s.add('mov [rsp],rcx');    //just to be sure...
+    s.add('mov [rsp],rcx');
     s.add('mov [rsp+8],rdx');
     s.add('mov [rsp+10],r8');
     s.add('mov [rsp+18],r9');
@@ -156,7 +154,6 @@ begin
 
   s.add('createThread(allocator)');
 
- // Clipboard.AsText:=s.text;
 
   disableinfo:=TDisableInfo.create;
   try
@@ -171,7 +168,7 @@ begin
         begin
           while gettickcount64-starttime<10*1000 do
           begin
-            //poll if address is still 0
+
 
             if ReadProcessMemory(processhandle, pointer(disableinfo.allocs[i].address), @address, processhandler.pointersize, x) then
             begin
@@ -184,7 +181,7 @@ begin
               end;
 
 
-            end else exit; //unreadable...
+            end else exit;
           end;
           break;
         end;

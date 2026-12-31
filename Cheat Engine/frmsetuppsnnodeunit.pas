@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TfrmSetupPSNNode }
 
   TfrmSetupPSNNode = class(TForm)
     btnCancel: TButton;
@@ -61,9 +60,9 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     threadcount: integer;
     listenport: integer;
     connectport: integer;
@@ -81,7 +80,6 @@ uses CEFuncProc, mainunit2;
 
 {$R *.lfm}
 
-{ TfrmSetupPSNNode }
 
 procedure TfrmSetupPSNNode.FormCreate(Sender: TObject);
 var
@@ -94,10 +92,7 @@ var
 begin
   cpucount:=GetCPUCount;
 
-  //assumption: when a core with hyperthreading core is running at 100% it's hyperthreaded processor will be running at 90%
-  //This means that 10 cores are needed to provide an equivalent for one extra core when hyperthreading is used
-  //In short, leave the hyperhtreaded processors alone so the user can use that hardly useful processing power to surf the web or move the mouse...
-  //(at most use one)
+
   if HasHyperthreading then
     cpucount:=ceil((cpucount / 2)+(cpucount / 4));
 
@@ -262,8 +257,6 @@ begin
   finally
     reg.free;
   end;
-
-
 
 
   modalresult:=mrok;

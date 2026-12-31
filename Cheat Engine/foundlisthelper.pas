@@ -2,16 +2,9 @@ unit foundlisthelper;
 
 {$MODE Delphi}
 
-//todo: Change the list to the same kind of list used in the pointerscan (so no more concatenating the results)
-
 
 interface
-(*
-      {$ifdef jni} sysutils,classes, symbolhandler, ProcessHandlerUnit, NewKernelHandler, memscan,
-     byteinterpreter, CustomTypeHandler, groupscancommandparser, math, AvgLvlTree,
-     commonTypeDefs, parsers, unixporthelper
-     {$else}
-*)
+
 
 uses
 
@@ -34,31 +27,29 @@ type
   end;
 
 
-
   TFoundList=class
   private
     fmemscan: TMemscan;
 
     foundlist: TListView;
 
-    //foundcountlabel: tlabel;
 
     addressfile: tfilestream;
     scantype: TScanType;
     fvartype: TVariableType;
     fcustomType: TCustomType;
-    varlength: integer; //bitlength, stringlength, customscan
-    hexadecimal: boolean; //show result in hexadecimal notation (when possible)
+    varlength: integer;
+    hexadecimal: boolean;
     signed: boolean;
     unicode: boolean;
     codepage: boolean;
     binaryasdecimal: boolean;
 
     lastrebase: integer;
-    addresslist: array [0..1023] of ptruint; //this is a small list of addresses in the list
-    addresslistb: array [0..1023] of TBitAddress; //idem, but in case of bit
+    addresslist: array [0..1023] of ptruint;
+    addresslistb: array [0..1023] of TBitAddress;
     addresslistg: PByteArray;
-    addresslistfirst: qword; //index number the addresslist[0] has
+    addresslistfirst: qword;
 
     valuelist: array [0..1023] of string;
     RebaseAgainThread: TRebaseAgain;
@@ -83,19 +74,19 @@ type
     procedure RefetchValueList;
     function Initialize: int64; overload;
     function Initialize(vartype: TVariableType; customtype: TCustomType=nil):int64; overload;
-    function Initialize(vartype: TVariableType; varlength: integer; hexadecimal,signed,binaryasdecimal,unicode: boolean; customtype: TCustomType=nil):int64; overload;  //initialize after a scan
-    function Reinitialize: int64; //initializes it with the previous parameter
-    procedure Deinitialize; //free filehandles before the scan
+    function Initialize(vartype: TVariableType; varlength: integer; hexadecimal,signed,binaryasdecimal,unicode: boolean; customtype: TCustomType=nil):int64; overload;
+    function Reinitialize: int64;
+    procedure Deinitialize;
     function GetStartBit(i: integer):dword;
     function GetGroupAddress(i: qword): PGroupAddress;
     function GetAddressOnly(i: qword; var extra: dword; groupdata: PPGroupAddress=nil): ptruint;
-    function GetAddress(i: qword;var extra: dword; var value:string): ptruint; overload; //extra for stuff like bitnr
+    function GetAddress(i: qword;var extra: dword; var value:string): ptruint; overload;
     function GetAddress(i: qword):ptruint; overload;
     function FindClosestAddress(address: ptruint): qword;
     function InModule(i: integer):boolean;
     function GetModuleNamePlusOffset(i: integer):string;
     procedure RebaseAddresslist(i: integer);
-    procedure RebaseAddresslistAgain; //calls rebaseaddresslist with the same parameter as last time
+    procedure RebaseAddresslistAgain;
     procedure setListName(listname: string);
     constructor create(foundlist: tlistview; memscan: TMemScan; listname: string='');
     destructor destroy; override;
@@ -127,7 +118,7 @@ resourcestring
   rsError = 'Error';
 
 type
-  TLookupRecord=class(TObject) //lookup record for the tree
+  TLookupRecord=class(TObject)
                   index: integer;
                   address: ptruint;
                   constructor create(index: integer;  address: ptruint);
@@ -144,12 +135,12 @@ end;
 
 procedure TRebaseAgain.rerebase;
 begin
-  foundlistClass.RebaseAgainThread:=nil; //so it will spawn a new one if still not done
+  foundlistClass.RebaseAgainThread:=nil;
   foundlistClass.RebaseAddresslistAgain;
   {$ifdef windows}
   foundlistClass.foundlist.items[-1];
   foundlistClass.foundlist.Refresh;
-  foundlistClass.foundlist.Refresh; (* lazarus bug bypass *)
+  foundlistClass.foundlist.Refresh;
   {$endif}
 end;
 
@@ -165,10 +156,10 @@ end;
 
 procedure TFoundList.clear;
 begin
-  //log('TFoundList.clear');
+
   if self.foundlist<>nil then
   begin
-   // log('self.foundlist<>nil');
+
 
     self.foundlist.items.count:=0;
     self.foundlist.clear;
@@ -190,7 +181,7 @@ begin
 
   if symhandler.getmodulebyaddress(x,mi) then
   begin
-    //if the modulename has a special character, place the modulename between quotes
+
     if (pos(' ',mi.modulename)>0) or (pos('+',mi.modulename)>0) or (pos('-',mi.modulename)>0) or (pos('[',mi.modulename)>0) or (pos(']',mi.modulename)>0) then
       mi.modulename:='"'+mi.modulename+'"';
 
@@ -203,7 +194,7 @@ end;
 
 function TFoundList.GetVarLength:integer;
 begin
-  result:=varlength; //freepascal bug: you'll have to build instead of compile...
+  result:=varlength;
 end;
 
 function TFoundList.getGCP: TGroupscanCommandParser;
@@ -237,7 +228,6 @@ begin
 
   getmem(buf,512*1024);
   try
-    //memoryfile is initialized
 
 
     if vartype in [vtBinary,vtAll] then
@@ -255,7 +245,7 @@ begin
       vtSingle: entrysize:=sizeof(single);
       vtDouble: entrysize:=sizeof(double);
       vtQword: entrysize:=sizeof(int64);
-    end; //no binary , string,aob or group since they have no values stored
+    end;
 
 
     memorypos:=entrysize*i;
@@ -263,8 +253,7 @@ begin
     addressfile.Position:=0;
     memoryfile.Position:=0;
 
-    //address
-    //copy all address from 0 to addresspos
+
     outaddress.CopyFrom(addressfile,addresspos);
     if vartype in [vtBinary,vtAll] then
       addressfile.Position:=addresspos+sizeof(TBitAddress)
@@ -274,22 +263,22 @@ begin
     else
       addressfile.Position:=addresspos+sizeof(ptruint);
 
-    if addressfile.Size-addressfile.Position>0 then //if there are stil addresses left, copy them as well
+    if addressfile.Size-addressfile.Position>0 then
       outaddress.CopyFrom(addressfile,addressfile.Size-addressfile.Position);
 
-    //memory
+
     if not (vartype in [vtBinary,vtAll, vtGrouped]) then
     begin
-      //copy the memory from 0 to memorypos
+
       if memorypos>0 then
         outmemory.CopyFrom(memoryfile,memorypos);
 
       memoryfile.Position:=memorypos+entrysize;
 
-      if memoryfile.Size-memoryfile.Position>0 then //and copy what's left
+      if memoryfile.Size-memoryfile.Position>0 then
         outmemory.CopyFrom(memoryfile,memoryfile.Size-memoryfile.Position);
     end;
-    
+
 
   finally
     freeandnil(memoryfile);
@@ -299,7 +288,7 @@ begin
 
   end;
 
-  //still here, not crashed, so out with the old, in with the new...
+
   deinitialize;
 
   deletefile(fmemscan.ScanresultFolder+'MEMORY.'+fListName);
@@ -321,23 +310,23 @@ var j,k: dword;
 begin
 
 
-  if addressfile=nil then exit; //during a scan
+  if addressfile=nil then exit;
 
   lastrebase:=i;
-  
-  //reload buffer from index i-512; //so 512 above and below (result has to be bigger than or equal to 0)
+
+
   if i>512 then
     j:=i-512
   else
     j:=0;
 
-  //fill addresslist
+
   k:=foundlist.Items.Count-j;
   if k>1024 then k:=1024;
 
   if vartype in [vtBinary,vtAll] then
   begin
-    //binary/all
+
     addressfile.Position:=7+j*sizeof(TBitAddress);
 
     k:=sizeof(TBitAddress)*k;
@@ -346,7 +335,7 @@ begin
   end
   else
   if vartype=vtGrouped then
-  begin                 //7+elementcount+ X*groupelement
+  begin
     addressfile.Position:=7+sizeof(dword)+j*groupElementSize;
     k:=groupElementSize*k;
     addressfile.ReadBuffer(addresslistG[0],k);
@@ -354,7 +343,7 @@ begin
   end
   else
   begin
-    //normal
+
     addressfile.Position:=7+j*sizeof(ptruint);
 
     k:=sizeof(ptruint)*k;
@@ -362,7 +351,7 @@ begin
 
     if (k>8) and (addresslist[0]=addresslist[1]) then
     begin
-      //create a thread that calls rebase after a second
+
       if RebaseAgainThread=nil then
       begin
         RebaseAgainThread:=TRebaseAgain.Create(true);
@@ -370,7 +359,7 @@ begin
         RebaseAgainThread.start;
       end;
     end;
-    
+
     addresslistfirst:=j;
   end;
 
@@ -412,15 +401,13 @@ begin
   end;
 
 
-
-
   for i:=0 to 1023 do
     if valuelist[i]<>'' then
       valuelist[i]:='';
 
   if si>=0 then
   begin
-    //update the changed ones
+
     j:=0;
     for i:=si to si+l-1 do
     begin
@@ -458,8 +445,8 @@ begin
 end;
 
 function TFoundList.FindClosestAddress(address: ptruint): qword;
-//searched the addresslist for the given address and returns the index for it
-//If this is the first time being called create an index of max 100 entries and binary tree to search the index
+
+
 var last: integer;
     step: integer;
     i: qword;
@@ -471,8 +458,7 @@ begin
   begin
     lookuptree:=TAvgLvlTree.Create(AddressLookupCompare);
 
-    //first time init
-    //split 0 to fCount up into 100 TLookupRecord objects (if possible, else less)
+
     if fcount>100 then
       step:=fcount div 100
     else
@@ -493,15 +479,13 @@ begin
   if n<>nil then
   begin
     i:=TLookupRecord(n.data).index;
-    //find the best spot
 
-    //search till the address is too big
+
     while (i<fcount-1) and (GetAddress(i)<address) do
       inc(i);
 
-    //i is now at the end, or the address is too big or just correct
 
-    result:=i; //return the exact index, or higher side of the wanted address
+    result:=i;
   end;
 end;
 
@@ -514,8 +498,8 @@ begin
   if i=qword(-1) then exit;
   if i>=foundlist.Items.Count then exit;
 
-  if addressfile=nil then exit; //during a scan
-  if scantype=fs_advanced then exit; //should never happen...
+  if addressfile=nil then exit;
+  if scantype=fs_advanced then exit;
 
   if not InRangeQ(i, addresslistfirst, addresslistfirst+1023) then
     RebaseAddresslist(i);
@@ -523,7 +507,7 @@ begin
   j:=i-addresslistfirst;
 
 
-  if vartype in [vtAll,vtBinary] then  //bit,all
+  if vartype in [vtAll,vtBinary] then
   begin
     result:=addresslistb[j].address;
     extra:=addresslistb[j].bit;
@@ -541,9 +525,9 @@ begin
 
   end;
 
-  if result=0 then //address 0 is usually not possible
+  if result=0 then
   begin
-    //so means it wasn't loaded yet, klet's rebase it again (reload resultfile)
+
     if RebaseAgainThread=nil then
     begin
       RebaseAgainThread:=TRebaseAgain.Create(true);
@@ -593,10 +577,6 @@ begin
   if i=qword(-1) then exit;
 
 
-
-
-
-
   currentaddress:=GetAddressOnly(i,extra, @groupdata);
 
   result:=currentaddress;
@@ -608,7 +588,7 @@ begin
   begin
     if vartype=vtAll then
     begin
-      //override vtype with the type it scanned
+
       {$ifndef jni}
       if extra >=$1000 then
       begin
@@ -622,18 +602,17 @@ begin
     end else vtype:=vartype;
 
 
-
     case vtype of
       vtBinary:
-      begin //binary
-        //read the bytes
+      begin
+
 
         nrofbytes:=1+((addresslistb[j].bit+varlength) div 8);
         setlength(read8,nrofbytes);
 
         if readprocessmemory(processhandle,pointer(addresslistb[j].address),@read8[0],nrofbytes,count) then
         begin
-          //convert what i need to a string of bits
+
           temp:='';
           l:=addresslistb[j].bit;
           read9:=@read8[0];
@@ -667,7 +646,7 @@ begin
 
 
       vtString:
-      begin  //text
+      begin
         if unicode then
         begin
           vtype:=vtUnicodeString;
@@ -686,9 +665,9 @@ begin
 
       vtByteArray: nrofbytes:=varlength;
 
-      vtGrouped: //assumption is made that people have upgraded to faster cpu's by now since the ALL type was last added
+      vtGrouped:
       begin
-        //group check the offsets and parse accordingly (with help of the previously saved groupscan command)
+
 
         if groupdata<>nil then
         begin
@@ -697,10 +676,8 @@ begin
           begin
             valuelist[j]:=valuelist[j]+gcp.elements[k].command+'['+inttohex(groupdata^.offsets[k],1)+']:';
 
-            //if not gcp.elements[k].wildcard then
+
               valuelist[j]:=valuelist[j]+readAndParseAddress(currentaddress+groupdata^.offsets[k], gcp.elements[k].vartype, gcp.elements[k].customtype, false, false, gcp.elements[k].bytesize);
-            //else
-            //  valuelist[j]:=valuelist[j]+'*';
 
 
             if k<>length(gcp.elements)-1 then
@@ -722,11 +699,11 @@ end;
 
 
 function TFoundList.Initialize(vartype: TVariableType; customtype: TCustomType=nil):int64;
-var dataType:  String[6];  //REGION or NORMAL  (Always region in this procedure)
+var dataType:  String[6];
     i: uint64;
 begin
   result:=0;
-  //log('TFoundList.Initialize');
+
   Deinitialize;
 
   foundlist.itemindex:=-1;
@@ -737,11 +714,8 @@ begin
   fcustomType:=customtype;
 
 
- // log('Checking if '+fmemscan.ScanresultFolder+'ADDRESSES.'+fListName+' exists');
-
   if fileexists(fmemscan.ScanresultFolder+'ADDRESSES.'+fListName) then
   begin
-   // log('it exists');
 
 
     try
@@ -767,16 +741,15 @@ begin
         fisUnknownInitialValue:=false;
         scantype:=fs_addresslist;
 
-        if vartype in [vtBinary,vtAll] then //bit, or all (address+bit)
+        if vartype in [vtBinary,vtAll] then
         begin
           result:=(addressfile.Size-sizeof(datatype)) div sizeof(TBitAddress);
-
 
 
         end
         else
         if vartype=vtGrouped then
-        begin //group
+        begin
           gcp:=TGroupscanCommandParser.Create(fmemscan.LastScanValue);
 
           groupElementSize:=sizeof(ptruint)+sizeof(dword)*length(gcp.elements);
@@ -788,7 +761,7 @@ begin
 
           result:=(addressfile.Size-sizeof(datatype)) div groupElementSize;
         end
-        else //normal (address)
+        else
         begin
           result:=(addressfile.Size-sizeof(datatype)) div sizeof(ptruint);
 
@@ -814,9 +787,7 @@ begin
   end
   else
   begin
-    //messagebox(0,'no','',0);
-    //exit;
-    //log('it does not exist');
+
 
     foundlist.Items.Count:=0;
     scantype:=fs_advanced;
@@ -830,10 +801,9 @@ begin
 
   if fmemscan<>nil then
   begin
-    //log('using fmemscan');
-    //guess the default display types
-    //can later be overriden
-    self.hexadecimal:=memscan.isHexadecimal;   //memscan.VarType=vtByteArray;
+
+
+    self.hexadecimal:=memscan.isHexadecimal;
     self.varlength:=memscan.Getbinarysize div 8;
 
     self.unicode:=memscan.isUnicode;
@@ -845,7 +815,7 @@ begin
 end;
 
 
-function TFoundList.Reinitialize: int64; //initializes it with the previous parameters
+function TFoundList.Reinitialize: int64;
 begin
   Deinitialize;
   result:=initialize(fvartype, varlength, hexadecimal, signed, binaryasdecimal, unicode, fcustomType);
@@ -873,23 +843,21 @@ end;
 
 procedure TFoundlist.Deinitialize;
 begin
-  //log('TFoundList.Deinitialize');
+
   fcount:=0;
 
-  //log('0');
+
   clear;
 
-  //log('1');
 
   if addressfile<>nil then
     freeandnil(addressfile);
 
- // log('2');
 
   if lookupTree<>nil then
     lookupTree.FreeAndClear;
 
-  //log('Return from TFoundList.Deinitialize');
+
 end;
 
 procedure  TFoundlist.setListName(listname: string);
@@ -923,7 +891,7 @@ begin
   else
     self.foundlist:=foundlist;
 
-  //self.foundcountlabel:=foundcountlabel;
+
   fmemscan:=memscan;
   fmemscan.attachedFoundlist:=self;
 

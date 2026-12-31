@@ -9,7 +9,7 @@ uses
   windows, lmessages, Classes, SysUtils, controls, ExtCtrls, GL, GLext, glu,
   graphics, renderobject, dialogs, types;
 
-//optimizations will come later, or never. It's just a tutorial/example for CE. Not a high speed competitive first person shooter...
+
 type
   TMEvent = function(TGamePanel: TObject; meventtype: integer; Button: TMouseButton; Shift: TShiftState; X, Y: Integer):boolean of Object;
   TKEvent = function(TGamePanel: TObject; keventtype: integer; Key: Word; Shift: TShiftState):boolean of Object;
@@ -127,7 +127,7 @@ var i,j: integer;
 begin
   setlength(KeyEventHandlers,length(KeyEventHandlers)+1);
 
-  if position=-1 then //at the end (highest order)
+  if position=-1 then
     KeyEventHandlers[length(KeyEventHandlers)-1]:=KeyEvent
   else
   begin
@@ -161,7 +161,7 @@ var i,j: integer;
 begin
   setlength(mouseEventHandlers,length(mouseEventHandlers)+1);
 
-  if position=-1 then //at the end (highest order)
+  if position=-1 then
     mouseEventHandlers[length(mouseEventHandlers)-1]:=mouseEvent
   else
   begin
@@ -193,22 +193,16 @@ end;
 
 procedure TGamePanel.render;
 begin
-  //render the 'game'
+
 
   wglMakeCurrent(canvas.handle, glrc);
 
-//  glViewport(0, 0, Width, Height);
-  glViewport(0, 0, Width,Height); //width, height
+
+  glViewport(0, 0, Width,Height);
 
 
-
-//  glMatrixMode(GL_PROJECTION);
-//  glLoadIdentity();
-//  gluOrtho2D(-1,1,-1,1); //default anyhow
-
-  //setup some states
-  glClearColor(background.r, background.g, background.b, 1.0); // Set background color to black and opaque
-  glClear(GL_COLOR_BUFFER_BIT);         // Clear the color buffer (background)
+  glClearColor(background.r, background.g, background.b, 1.0);
+  glClear(GL_COLOR_BUFFER_BIT);
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
@@ -223,15 +217,14 @@ begin
   glDepthMask(GL_FALSE);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
-  glColor4f(1.0,1.0,1.0,1.0);//Replace this alpha for transparency
+  glColor4f(1.0,1.0,1.0,1.0);
 
   if assigned(fOnRender) then
     fOnRender(self);
 
-  glFlush();  // Render now
+  glFlush();
 
 
-  //present
   SwapBuffers(canvas.handle);
 end;
 
@@ -294,7 +287,6 @@ begin
       pfd.dwDamageMask:=0;
 
 
-
       i:=ChoosePixelFormat(canvas.handle, @pfd);
       SetPixelFormat(canvas.handle, i, @pfd);
 
@@ -316,7 +308,7 @@ end;
 
 constructor TGamePanel.Create(TheOwner: TComponent);
 begin
- // if Load_GL_version_1_3=false then raise exception.create('Opengl failed to load');
+
 
   inherited create(TheOwner);
   oldWndProc:=WindowProc;
@@ -333,7 +325,5 @@ end;
 initialization
 
 
-
 end.
-
 

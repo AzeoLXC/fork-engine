@@ -1,32 +1,5 @@
 unit memdisplay;
-{
-Will render a memory block using an opengl drawPixel command. Display options are userchangable
 
-Should also have the ability to highlight blocks of memory with a specific color
-
-setPointer(block, address)
-setWidth(integer)
-setFormat(x)
-
-id=createOverlay(address, size)
-setOverlayColor(id, color)
-
-render()
-  Render the graphics bitmap
-  Then render the overlays
-
-setUpdateInterval()
-
-
-expose: onKeyPress
-
-
-When the user scrolls left and right the limits will be the  pitch
-When the user scrolls up or down, it will send an onData event when the new line on is outside of it's current region
-If onData returns false, the scroll will not succeed and be put back to the max allowed
-
-
-}
 
 {$mode delphi}
 
@@ -52,7 +25,7 @@ end;
 
 type
   TOnDataEvent=function(newAddress: ptruint; PreferedMinimumSize: integer; var newbase: pointer; var newsize: integer): boolean of object;
-  //This event will be called when the displayed size is changed, or when the position is moved, and it won't fit in the current block anymore
+
 
   TOnRequestTextEvent=function (Address: ptruint): string of object;
 
@@ -71,7 +44,7 @@ type
     fPixelFormat: integer;
 
 
-    fMaxCharCount: integer; //defines how big the font will be
+    fMaxCharCount: integer;
 
     fOnRequestText: TOnRequestTextEvent;
 
@@ -92,14 +65,14 @@ type
     p: pointer;
     size: integer;
     fOnData: TOnDataEvent;
-    fPixelByteSize: integer; //the number of bytes one pixel exists of (I do not support monochrome...)
+    fPixelByteSize: integer;
     fZoom: single;
     fPitch: integer;
     address: ptruint;
     fXpos, fYpos: integer;
     PosOrigin: TPoint;
     AddressOrigin: ptruint;
-    dragAddress: boolean; //Use this to change the address instead (horizontal movement only)
+    dragAddress: boolean;
     DragOrigin: TPoint;
     isDragging: boolean;
     totaldiff: qword;
@@ -120,7 +93,7 @@ type
 
     function getAddressFromScreenPosition(x: integer; y: integer): ptruint;
 
-    function GetTopLeftPixelCoordinates: TPoint; //returns the unzoomed coordinates of the selected pixel
+    function GetTopLeftPixelCoordinates: TPoint;
     function GetBottomRightPixelCoordinates: TPoint;
     function getTopLeftAddress: ptruint;
 
@@ -166,7 +139,7 @@ begin
   begin
     p:=newp;
     size:=newsize;
-    LimitCoordinates; //recheck with the new ypos. (in case of size change (end of buf?))
+    LimitCoordinates;
     render;
   end
   else
@@ -189,7 +162,7 @@ begin
     p:=newp;
     size:=newsize;
 
-    LimitCoordinates; //recheck with the new ypos. (in case of size change (end of buf?))
+    LimitCoordinates;
 
     render;
   end
@@ -303,12 +276,12 @@ end;
 
 function TMemdisplay.GetBottomRightPixelCoordinates: TPoint;
 begin
-  result.x:=min((fPitch div fPixelByteSize)-1 , trunc((-fxpos+width) / fzoom) );  //trunc((-fxpos+width) / fzoom);
+  result.x:=min((fPitch div fPixelByteSize)-1 , trunc((-fxpos+width) / fzoom) );
   result.y:=min((size div fPitch)-1, trunc((fypos+height)/fzoom));
 end;
 
 procedure TMemdisplay.LimitCoordinates;
-//Sets the coordinates to their max possible allowed. Preference to top left if both sides are out of range
+
 var
   visiblepixelwidth: integer;
   visiblerows: integer;
@@ -338,14 +311,12 @@ begin
     fXpos:=0;
 
 
-
   a:=address;
   preferedsize:=(visiblerows+16)*bytesperrow;
 
-  //check if the ypos is outside the allowed region
 
   row:=fYpos / fZoom;
-  if (row>0) and (row*bytesperrow>(size-(visiblerows*bytesperrow))) then //-(visiblerows*bytesperrow)) then //outside
+  if (row>0) and (row*bytesperrow>(size-(visiblerows*bytesperrow))) then
   begin
     a:=getTopLeftAddress;
     if assigned(fOnData) and fOnData(a,preferedsize,newp,newsize) then
@@ -357,7 +328,7 @@ begin
       p:=newp;
       size:=newsize;
 
-      //set the new ypos to the new topleft position
+
       f:=fypos / fZoom;
       f:=abs(f-trunc(f));
       f:=f*fZoom;
@@ -370,7 +341,7 @@ begin
     end
     else
     begin
-      //not overriden so no new data, scroll till the half
+
       if row*bytesperrow>size-((visiblerows*bytesperrow)/2) then
       begin
         row:=(size div bytesperrow)-(visiblerows/2);
@@ -395,7 +366,7 @@ begin
       p:=newp;
       size:=newsize;
 
-      //set the new ypos to the new topleft position
+
       f:=fypos / fZoom;
       f:=abs(f-trunc(f));
       f:=f*fZoom;
@@ -403,7 +374,7 @@ begin
       if isDragging then
         RecenterDrag;
 
-      LimitCoordinates //recheck with the new ypos. (in case of size)
+      LimitCoordinates
     end
     else
     begin
@@ -508,7 +479,6 @@ begin
       pfd.dwDamageMask:=0;
 
 
-
       i:=ChoosePixelFormat(canvas.handle, @pfd);
       SetPixelFormat(canvas.handle, i, @pfd);
 
@@ -523,17 +493,17 @@ end;
 
 procedure TMemDisplay.resize;
 begin
-//  render;
+
 end;
 
 procedure TMemDisplay.update;
 begin
-// render;
+
 end;
 
 procedure TMemDisplay.repaint;
 begin
-//  render;
+
 end;
 
 procedure TMemDisplay.wndproc_mem(var TheMessage: TLMessage);
@@ -551,7 +521,7 @@ var
   before: TLargeInteger;
   after: TLargeInteger;
   diff: TLargeInteger;
- // map: array of float;
+
   constantAlpha: float;
   row: single;
   overlay: PCurrentOverlay;
@@ -565,7 +535,7 @@ begin
   {$ifdef windows}
   QueryPerformanceCounter(before);
 
-  //render the memory bitmap
+
   if parent=nil then exit;
 
   if hasfont=false then
@@ -602,10 +572,9 @@ begin
   glShadeModel(GL_FLAT);
   glClearColor(0.0, 0.0, 0.0, 0.5);
   glClearDepth(1.0);
-  //glEnable(GL_DEPTH_TEST);
+
   glDisable(GL_DITHER);
-  //glDepthFunc(GL_LEQUAL);
-  //glHint(GL_PERSPECTIVE_CORRECTION_HINT,GL_NICEST);
+
 
   glViewport(0, 0, Width, Height);
   glMatrixMode(GL_PROJECTION);
@@ -629,7 +598,7 @@ begin
   if p<>nil then
   begin
     maxheight:=size div fPitch;
-    maxheight:=min(ceil((height+fypos) / fzoom), maxheight ); //limit by the height
+    maxheight:=min(ceil((height+fypos) / fzoom), maxheight );
 
     row:=fypos / fZoom;
     i:=fpitch*trunc(row);
@@ -639,13 +608,12 @@ begin
   end;
 
 
-  //todo: Display the pixel values if the zoom factor is big enough
-  if hasfont and (fZoom>8) and (assigned(fOnRequestText)) then //at least 8 pixels...
+  if hasfont and (fZoom>8) and (assigned(fOnRequestText)) then
   begin
     glListBase(1000);
-    //get the top left pixel
+
     tl:=GetTopLeftPixelCoordinates;
-    //get the bottom right pixel
+
     br:=GetBottomRightPixelCoordinates;
     glRasterPos2f(0,0);
     s:=tstringlist.create;
@@ -660,7 +628,7 @@ begin
 
           w:=canvas.TextWidth(s[k]);
           x:=i*fZoom+0.5*fZoom-(w/2);
-          y:=h*(k+1)+j*fzoom;//+0.5*fZoom-(h/2);
+          y:=h*(k+1)+j*fzoom;
 
           if x<0 then x:=0;
           if y<0 then y:=0;
@@ -705,7 +673,7 @@ begin
   oldWndProc:=WindowProc;
   WindowProc:=wndproc_mem;
 
-  //some default inits
+
   fZoom:=32;
   ftype:=GL_UNSIGNED_BYTE;
   setFormat(GL_RGBA);

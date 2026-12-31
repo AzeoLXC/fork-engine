@@ -44,7 +44,6 @@ end;
   function getRegNumber(regstring: string): integer;
 
 
-
   function ArmAssemble(address: ptruint; instruction: string; var bytes: TAssemblerBytes): boolean;
 
 implementation
@@ -80,12 +79,9 @@ type
   TOpcodeData=record
     opcode: string;
     parser: TParser;
-    //scanner
-    //bitmask
-    //bits
+
+
   end;
-
-
 
 
 const OpcodeCount=30;
@@ -114,8 +110,7 @@ const OpcodeList : array [0..OpcodeCount-1] of TOpcodeData= (
   (opcode: 'MLA'; parser:@MULParser),
   (opcode: 'MUL'; parser:@MULParser),
   (opcode: 'ORR'; parser:@DataProcessingParser),
- // (opcode: 'PUSH'; parser:@PushParser),
- // (opcode: 'POP'; parser:@PushParser),
+
 
   (opcode: 'RSB'; parser:@DataProcessingParser),
   (opcode: 'RSC'; parser:@DataProcessingParser),
@@ -161,7 +156,7 @@ begin
   end
   else
   begin
-    //i'm sure there is some sort of calculation for this. For now just brute force it
+
     smallest.rolcount:=0;
     smallest.value:=value;
 
@@ -214,7 +209,7 @@ begin
   oldparserpos:=parserpos;
 
   _param:=GetParam(instruction, parserpos);
-  if _param<>'' then //there could be a <shift> part
+  if _param<>'' then
   begin
     shiftnumber:=ShiftTypeToNumber(_param);
     if shiftnumber=-1 then
@@ -231,7 +226,7 @@ begin
 
     if _param[1]='R' then
     begin
-      //shift with register
+
       if noregisterbasedshift then
         raise exception.create(rsThisInstructionClassDoesNotAllow);
 
@@ -246,7 +241,7 @@ begin
     end
     else
     begin
-      //shift with number
+
       shiftamount:=strtoint('$'+_param) and $ff;
       _result:=_result or (shiftamount shl 7);
     end;
@@ -278,7 +273,7 @@ var
 begin
   result:='';
   startpos:=0;
-  //find the start of the next param
+
   for i:=parserpos to length(instruction) do
   begin
     if not (instruction[i] in [' ',',','[',']','{', '}', '!','^']) then
@@ -288,7 +283,7 @@ begin
     end;
   end;
 
-  //copy till the end or till another seperator is encountered and update parserpos
+
   if startpos<>0 then
   begin
     insideblock:=false;
@@ -308,8 +303,6 @@ begin
   end;
 
 
-
-
 end;
 
 function getCondition(instruction: string; var parserpos: integer): integer;
@@ -317,7 +310,7 @@ var
   i: integer;
   s: string;
 begin
-  //check if at the current parserpos there's a condition
+
   result:=14;
 
   s:=copy(instruction, parserpos,2);
@@ -351,22 +344,21 @@ var
   rn: integer;
   parserpos: integer;
 begin
-  //BX{cond} <Rn>
+
   result:=$12FFF10;
-  if length(instruction)<3 then exit; //invalid, there's just not enough space for this to be valid  (B 0)
+  if length(instruction)<3 then exit;
 
   parserpos:=3;
-  result:=result or (getCondition(instruction, parserpos) shl 28);  //set the condition bits
+  result:=result or (getCondition(instruction, parserpos) shl 28);
 
-  //and set the register
+
   _param:=getParam(instruction, parserpos);
   rn:=getRegNumber(_param);
 
   if rn=-1 then
     raise exception.create(rsInvalidRegister);
 
-  result:=result or rn; //set the register bits
-
+  result:=result or rn;
 
 
 end;
@@ -385,29 +377,29 @@ var
 
   _cond: string;
 begin
-  //B{L}{cond} <expression>
+
   result:=5 shl 25;
-  if length(instruction)<3 then exit; //invalid, there's just not enough space for this to be valid  (B 0)
+  if length(instruction)<3 then exit;
 
   parserpos:=2;
   if instruction[2]='L' then
   begin
     islink:=true;
 
-    //might be branch if Less than (BLT) wich is NOT a BL
-    if instruction[3]<>'T' then //Not BLT  , so BLxx X
+
+    if instruction[3]<>'T' then
     begin
       parserpos:=3;
-      result:=result or (1 shl 24); //set the L flag
+      result:=result or (1 shl 24);
     end;
   end
   else
     islink:=false;
 
   condition:=getCondition(instruction, parserpos);
-  result:=result or (condition shl 28);  //set the condition bits
+  result:=result or (condition shl 28);
 
-  //and set the offset
+
   _param:=getParam(instruction, parserpos);
 
 
@@ -423,17 +415,14 @@ begin
   if abs(offset)>16777215 then
   begin
     e:=ENeedRewrite.create(rsDistanceIsTooBig);
-    //push the destination into the stack and pop it out into pc
-
 
 
     if condition<>14 then
     begin
-      //not always
-      //reminder: ADD<cond> and not ADDS<cond> (or ADD<cond>S): The S would mean the flags get updated after execution
+
 
       if islink then
-        e.useinstead.add('ADD'+ArmConditions[condition]+' LR, PC, 8'); //LR=PC+8 :  PC is at +8  (B XXXXXXXX) so +8 to get over those B and DD instructions
+        e.useinstead.add('ADD'+ArmConditions[condition]+' LR, PC, 8');
 
       e.useinstead.add('LDR'+ArmConditions[condition]+' PC, [PC, -4]');
       e.useinstead.add('B '+inttohex(address+12,8));
@@ -442,7 +431,7 @@ begin
     else
     begin
       if islink then
-        e.useinstead.add('ADD LR, PC, 4'); //LR=PC+4 : PC is at +8 (DD xxxxxxxx) so +4 to get over that
+        e.useinstead.add('ADD LR, PC, 4');
 
       e.useinstead.add('LDR PC, [PC, -4]');
       e.useinstead.add('DD '+inttohex(destinationaddress,8));
@@ -463,19 +452,13 @@ end;
 
 function CDPPArser(address: int32; instruction:string): int32;
 begin
-  result:=0; //NYI
+  result:=0;
 end;
 
 
 procedure SingleDataParser_AddressRegister(address: int32; instruction: string; var parserpos: integer; var result: int32);
-//either twe preindexed:        (p=1)
-//  [Rn]
-//  [Rn, offset] {!}
-//  [Rn,{+/-}Rm{,<shift>}]{!}
 
-//or postindexed          (p=0)
-//[Rn],<#expression>
-//[Rn],{+/-}Rm{,<shift>}
+
 var _Rn, _Rm: string;
 
   Rn, Rm: integer;
@@ -499,10 +482,10 @@ begin
   rn:=getRegNumber(_rn);
   if rn=-1 then
   begin
-    //if hexadecimal value then convert to a pc,offset
+
 
     offset_:=symhandler.getAddressFromName(_rn);
-    //convert this to a pc relative address
+
     offset:=offset_-(address+8);
 
     if abs(offset)>$fff then
@@ -531,8 +514,8 @@ begin
 
   if not ((instruction[parserpos]=']') and (length(instruction)<>parserpos)) then
   begin
-    //not postindexed, (so preindexed)
-    //set P=1
+
+
     result:=result or (1 shl 24);
   end;
 
@@ -542,17 +525,17 @@ begin
   begin
     if (length(_param)>=2) and ((_param[1]='R') or (_param[2]='R')) then
     begin
-      //  [Rn,{+/-}Rm{,<shift>}]{!}
-      result:=result or (1 shl 25); //set I to 1 to mark it's a register
+
+      result:=result or (1 shl 25);
 
       if _param[1]<>'-' then
       begin
-        //+ or R, add to base
+
         result:=result or (1 shl 23);
 
 
         if _param[1]='+' then
-          _param:=copy(_param, 2, length(_param)-1); //strip the plus from the register
+          _param:=copy(_param, 2, length(_param)-1);
       end;
 
 
@@ -562,13 +545,13 @@ begin
         raise exception.create(rsInvalidRegister);
 
       if ParseShift(instruction, parserpos, result)=false then
-        raise exception.create(rsInvalidShift); //ParseShift returns false if there IS a parameter, but it's not a shift
+        raise exception.create(rsInvalidShift);
 
 
     end
     else
     begin
-      //  [Rn, offset] {!}
+
 
       if _param='' then offset:=0
       else
@@ -579,7 +562,7 @@ begin
           offset:=strtoint('$'+_param);
       end;
 
-      if offset>0 then //set the U bit
+      if offset>0 then
         result:=result or (1<<23)
       else
         offset:=abs(offset);
@@ -594,7 +577,7 @@ begin
 end;
 
 procedure SingleDataParser_AddressExpression(address: int32; instruction: string; var parserpos: integer; var result: int32);
-//  <expression>
+
 var
   _destination: string;
   destination: uint32;
@@ -613,13 +596,7 @@ begin
 end;
 
 function SingleDataParser(address: int32; instruction: string): int32;
-//<LDR|STR>{cond}{B}{T} Rd,<Address>
 
-//<Address>:
-//  <expression>
-//  [Rn]
-//  [Rn, offset] {!}
-//  [Rn,{+/-}Rm{,<shift>}]{!}
 
 var
   parserpos: integer;
@@ -649,7 +626,6 @@ begin
   else
     T:=false;
 
-  //rd
 
   rd:=getRegNumber(getParam(instruction, parserpos));
   if rd=-1 then
@@ -658,12 +634,6 @@ begin
   result:=result or (rd shl 12);
 
 
-  //parse <Address>
-  {
-  //  <expression>
-  //  [Rn]
-  //  [Rn, offset] {!}
-  //  [Rn,{+/-}Rm{,<shift>}]{!}
   }
 
   while parserpos<length(instruction) do
@@ -684,9 +654,8 @@ begin
 end;
 
 procedure DataProcessingParser_OP2(address: int32; instruction: string; var parserpos: integer; var result: int32);
-{
-parse the <op2> part
-}
+
+
 var
   _param: string;
   _rm: string;
@@ -696,30 +665,30 @@ var
 
   imm, rotate: integer;
 begin
-  //<Op2>
+
   _param:=GetParam(instruction, parserpos);
   if _param='' then raise exception.create(rsInvalidParameters);
 
   rm:=getRegNumber(_param);
   if rm<>-1 then
   begin
-    //register  (Rm,{<shift>}
+
     result:=result or rm;
 
     if ParseShift(instruction, parserpos, result)=false then
-      raise exception.create(rsInvalidShift); //ParseShift returns false if there IS a parameter, but it's not a shift
+      raise exception.create(rsInvalidShift);
 
-    //else leave shift 0
+
   end
   else
   begin
-    //number   (Op2=number)
-    //Operand2 is an imm with a rotate
+
+
     ImmediateOperand:=1;
     result:=result or (ImmediateOperand shl 25);
 
     v:=symhandler.getAddressFromName(_param);
-    //calculate an value that gets to here
+
     generateRotateAndImm(v, Rotate, Imm);
 
     result:=result or (imm and $ff);
@@ -776,7 +745,7 @@ begin
 
   if (_opcode='MOV') or (_opcode='MVN') then
   begin
-    //<opcode>{cond}{S} Rd,<Op2>
+
 
     if instruction[parserpos]='S' then
     begin
@@ -797,7 +766,7 @@ begin
   else
   if (_opcode='CMP') or (_opcode='CMN') or (_opcode='TEQ') or (_opcode='TST') then
   begin
-    //<opcode>{cond} Rn,<Op2>
+
     S:=1;
     result:=result or (s shl 20);
 
@@ -813,14 +782,14 @@ begin
   end
   else
   begin
-    //<opcode>{cond}{S} Rd,Rn,<Op2>
+
     if instruction[parserpos]='S' then
     begin
       S:=1;
       inc(parserpos);
       result:=result or (s shl 20);
     end;
-    //destination
+
     _Rd:=GetParam(instruction, parserpos);
     rd:=GetRegNumber(_Rd);
     if rd=-1 then
@@ -828,7 +797,7 @@ begin
 
     result:=result or (rd shl 12);
 
-    //1st op reg
+
     _Rn:=GetParam(instruction, parserpos);
     rn:=GetRegNumber(_Rn);
     if rn=-1 then
@@ -842,7 +811,7 @@ begin
 end;
 
 function MultiDataParser(address: int32; instruction:string):int32;
-//<LDM|STM>{cond}<FD|ED|FA|EA|IA|IB|DA|DB> Rn{!},<Rlist>{^}
+
 const
   bP=1 shl 24;
   bU=1 shl 23;
@@ -860,27 +829,26 @@ var
 begin
   result:=4 shl 25;
 
-  //<LDM|STM>
-  if instruction[1]='L' then //LDM
+
+  if instruction[1]='L' then
   begin
     ldm:=true;
-    result:=result or (1 shl 20);      //set bit L
+    result:=result or (1 shl 20);
   end;
 
   parserpos:=4;
 
 
-  //<cond>
   result:=result or (getCondition(instruction, parserpos) shl 28);
 
-  //<FD|ED|FA|EA|IA|IB|DA|DB>
+
   _modename:=copy(instruction, parserpos, 2);
   inc(parserpos,2);
 
   case _modename[1] of
     'D':
       case _modename[2] of
-        'A': ;   // 0 - 0
+        'A': ;
         'B': result:=result or bP;
         else raise exception.create(rsInvalidOpcode);
       end;
@@ -944,18 +912,18 @@ begin
 
   result:=result or (rn shl 16);
 
-  if instruction[parserpos]='!' then //set Write back
+  if instruction[parserpos]='!' then
   begin
     result:=result or (1 shl 21);
     inc(parserpos);
   end;
 
-  //todo, add some checks to see that brackets {} are used
+
   _param:=getParam(instruction, parserpos);
   reg:=-1;
   while (_param<>'') do
   begin
-    if _param='^' then //set S
+    if _param='^' then
     begin
       result:=result or (1 shl 22)
     end
@@ -963,9 +931,9 @@ begin
     begin
       i:=pos('-',_param);
 
-      if i>0 then //register range
+      if i>0 then
       begin
-        //get the first regisster
+
 
         reg:=getRegNumber(trim(copy(_param,1,i-1)));
         reg2:=getRegNumber(trim(copy(_param,i+1,length(_param))));
@@ -991,13 +959,11 @@ begin
   end;
 
 
-
-
 end;
 
 function MRSParser(address: int32; instruction:string): int32;
-//MRS{cond} Rd,<psr>
-//<psr> is CPSR, CPSR_all, SPSR or SPSR_all.
+
+
 var
   parserpos: integer;
 
@@ -1006,29 +972,24 @@ begin
   result:=($f shl 16) or (2 shl 23);
 
   parserpos:=4;
-  //cond
+
   result:=result or (getCondition(instruction, parserpos) shl 28);
 
-  //rd
+
   result:=result or (getRegNumber(getParam(instruction, parserpos)) shl 12);
 
   _psr:=getParam(instruction, parserpos);
 
   if _psr='CPSR' then
-    exit; //done
+    exit;
 
   if copy(_psr, 1, 4)='SPSR' then
     result:=result or (1 shl 22);
 end;
 
 function MSRParser(address: int32; instruction:string): int32;
-//MSR{cond} <psr>,Rm
-//MSR{cond} <psrf>,Rm
-//MSR{cond} <psrf>,<#expression>
-{
-<psr> is CPSR, CPSR_all, SPSR or SPSR_all. (CPSR and CPSR_all are synonyms as are SPSR and SPSR_all)
-<psrf> is CPSR_flg or SPSR_flg
-}
+
+
 var
   p1, p2: string;
   parserpos: integer;
@@ -1060,12 +1021,12 @@ begin
 
   if (rm<>-1) then
   begin
-    //register
+
     result:=result or Rm;
   end
   else
   begin
-    //expression
+
     result:=result or (1 shl 25);
 
     v:=symhandler.getAddressFromName(p2);
@@ -1078,9 +1039,7 @@ begin
 end;
 
 function MULParser(address: int32; instruction:string): int32;
-//MUL/MLA
-//MUL{cond}{S} Rd,Rm,Rs
-//MLA{cond}{S} Rd,Rm,Rs,Rn
+
 
 var _opcode: string;
   parserpos: integer;
@@ -1089,7 +1048,7 @@ begin
   result:=9 shl 4;
   _opcode:=copy(instruction,1,3);
 
-  //fill in condition
+
   parserpos:=4;
   result:=result or (getCondition(instruction, parserpos) shl 28);
 
@@ -1118,10 +1077,10 @@ begin
 
   result:=result or (rs shl 8);
 
-  //finally check which opcode it is
+
   if _opcode='MLA' then
   begin
-    //fill in Rn and set bit 21
+
     result:=result or (1 shl 21);
 
     rn:=getRegNumber(getParam(instruction, parserpos));
@@ -1135,7 +1094,7 @@ begin
 end;
 
 function SWPParser(address: int32; instruction:string): int32;
-//<SWP>{cond}{B} Rd,Rm,[Rn]
+
 var
   rd, rm, rn: integer;
   parserpos: integer;
@@ -1164,7 +1123,7 @@ begin
 end;
 
 function SWIParser(address: int32; instruction:string): int32;
-//SWI{cond} <expression>
+
 var
   parserpos: integer;
   v: integer;
@@ -1217,11 +1176,7 @@ begin
         dThumb.assemble(address, instruction);
 
         bytes:=dthumb.LastDisassembleData.Bytes;
-        {setlength(bytes,len);
-        if len=2 then
-          pword(@bytes[0])^:=r
-        else
-          pdword(@bytes[0])^:=r;   }
+
 
         exit(true);
 
@@ -1240,7 +1195,7 @@ begin
     end;
   end;
 
-  if (address and 1) = 1 then exit(FalsE);  //no thumb supported yet
+  if (address and 1) = 1 then exit(FalsE);
 
   r:=$ffffffff;
   setlength(bytes,0);
@@ -1254,7 +1209,7 @@ begin
   try
     if instruction[1]='B' then
     begin
-      //B/BL/BIC/BX
+
       if copy(instruction,1,3)='BIC' then
         r:=DataProcessingParser(address, instruction)
       else
@@ -1274,7 +1229,6 @@ begin
       opcode:=copy(instruction,1,3);
 
 
-      //find the opcode in the array and call the specific parser
       if length(opcode)<3 then exit;
 
       searchstart:=lookupindex[instruction[1]];
@@ -1284,7 +1238,7 @@ begin
 
       for i:=searchstart to OpcodeCount-1 do
       begin
-        if OpcodeList[i].opcode[1]>opcode[1] then exit; //too far
+        if OpcodeList[i].opcode[1]>opcode[1] then exit;
 
         if OpcodeList[i].opcode=opcode then
         begin
@@ -1299,16 +1253,15 @@ begin
   except
     on e: ENeedRewrite do
     begin
-      //reformat this instruction
-      //The ENeedRewrite contains a list of instructions that should be used instead
+
 
       if e.useinstead.count>0 then
       begin
-        //assemble with this instead
+
         for i:=0 to e.useinstead.count-1 do
         begin
           setlength(b,0);
-          //the useinstead code should be a program counter independant code so no need to watch it
+
           if armassemble(address+i*4, e.useinstead[i], b) then
           begin
             oldlength:=length(bytes);
@@ -1321,7 +1274,7 @@ begin
 
         end;
 
-        //still here
+
         result:=true;
         exit;
       end
@@ -1355,7 +1308,7 @@ begin
     begin
       if OpcodeList[j].opcode[1]=i then
       begin
-        //found it
+
         lookupindex[i]:=j;
         currentpos:=j+1;
         break;
@@ -1363,7 +1316,7 @@ begin
 
       if OpcodeList[j].opcode[1]>i then
       begin
-        //too far, not found
+
         currentpos:=j;
         break;
       end;

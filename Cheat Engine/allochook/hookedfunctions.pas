@@ -85,17 +85,17 @@ type
 var
   HookEventData: THookEvent;
 
-var HasSetupDataEvent: qword; //set by this routine
-var CEHasHandledItEvent: qword; //set by ce
-var CEInitializationFinished: qword; //set by CeInitializeAllocHook, and reset by ce (or never)
+var HasSetupDataEvent: qword;
+var CEHasHandledItEvent: qword;
+var CEInitializationFinished: qword;
 
 implementation
 
 var allocCS: TCriticalSection;
 
 function CeInitializeAllocHook: BOOL; stdcall;
-//this function will gather the start memory situation using a heapwalk and pass off that information to ce (ce's lookup is faster for the pointerscan)
-//call this after the hooks are in place and all configuration has been completed (handles)
+
+
 var heaphandles: array of thandle;
     size: integer;
     h: THandle;
@@ -103,7 +103,7 @@ var heaphandles: array of thandle;
     phe: TProcessHeapEntry;
 begin
 
-  ResetEvent(CEInitializationFinished); //in case ce forgot to reset it...
+  ResetEvent(CEInitializationFinished);
 
   h:=0;
   size:=GetProcessHeaps(0,h);
@@ -134,10 +134,10 @@ begin
                 HookEventData.HeapAllocEvent.esp:=0;
                 HookEventData.HeapAllocEvent.address:=qword(phe.lpData);
 
-                //signal ce that the event has been filled in
+
                 SetEvent(HasSetupDataEvent);
 
-                //and wait till ce is done with it
+
                 if waitforsingleobject(CEHasHandledItEvent,5000)<>WAIT_OBJECT_0	then
                   outputdebugstring('CeRtlAllocateHeap:timeout on CEHasHandledItEvent');
               finally
@@ -174,10 +174,10 @@ begin
 
     HookEventData.HeapAllocEvent.address:=qword(result);
 
-    //signal ce that the event has been filled in
+
     SetEvent(HasSetupDataEvent);
 
-    //and wait till ce is done with it
+
     if waitforsingleobject(CEHasHandledItEvent,5000)<>WAIT_OBJECT_0	then
       outputdebugstring('CeRtlAllocateHeap:timeout on CEHasHandledItEvent');
 
@@ -198,10 +198,10 @@ begin
       HookEventData.HeapFreeEvent.Flags:=flags;
       HookEventData.HeapFreeEvent.HeapBase:=qword(HeapBase);
 
-      //signal ce that the event has been filled in
+
       SetEvent(HasSetupDataEvent);
 
-      //and wait till ce is done with it
+
       if waitforsingleobject(CEHasHandledItEvent,5000)<>WAIT_OBJECT_0	then
         outputdebugstring('CeRtlFreeHeap:timeout on CEHasHandledItEvent');
 
@@ -211,7 +211,7 @@ begin
 end;
 
 function CeRtlDestroyHeap(HeapHandle: pointer): pointer; stdcall;
-//Hooked because destroying a heaphandle destroys ALL related heap allocs
+
 begin
   result:=RtlDestroyHeapOrig(heaphandle);
 
@@ -223,10 +223,10 @@ begin
       HookEventData.eventtype:=HOOKEVENT_HEAPDESTROY;
       HookEventData.HeapDestroyEvent.HeapHandle:=qword(HeapHandle);
 
-      //signal ce that the event has been filled in
+
       SetEvent(HasSetupDataEvent);
 
-      //and wait till ce is done with it
+
       if waitforsingleobject(CEHasHandledItEvent,5000)<>WAIT_OBJECT_0	then
         outputdebugstring('CeRtlDestroyHeap:timeout on CEHasHandledItEvent');
 
@@ -239,17 +239,14 @@ function CeAllocateVirtualMemory(processHandle: THandle; BaseAddress: PPtrUint; 
 var
   stack: dword;
 begin
-  //note: don't call anything that allocs memory
+
   result:=NtAllocateVirtualMemoryOrig(processHandle, BaseAddress, ZeroBits, RegionSize, AllocationType, Protect);
 
-  if result=0 then //successfully allocated
+  if result=0 then
   begin
     allocCS.Enter;
 
 
-      //fill in allocation field
-
-      //post a message to the handlerthread with the address of CreateEvent and wait till it's done
       HookEventData.eventtype:=HOOKEVENT_ALLOC;
       HookEventData.AllocEvent.handle:=processHandle;
 
@@ -259,24 +256,19 @@ begin
         HookEventData.AllocEvent.baseaddress:=0;
 
 
-
       HookEventData.AllocEvent.allocationType:=AllocationType;
       HookEventData.AllocEvent.protect:=protect;
 
-     // asm
-     //   mov stack,ebp
-     // end;
-     // HookEventData.AllocEvent.esp:=stack;
 
       if regionsize<>nil then
         HookEventData.AllocEvent.size:=regionsize^
       else
         HookEventData.AllocEvent.size:=0;
 
-      //signal ce that the createEvent has been filled in
+
       SetEvent(HasSetupDataEvent);
 
-      //and wait till ce is done with it
+
       if waitforsingleobject(CEHasHandledItEvent,5000)<>WAIT_OBJECT_0	then
         outputdebugstring('Alloc:timeout on CEHasHandledItEvent');
 
@@ -290,8 +282,7 @@ begin
   result:=NtFreeVirtualMemoryOrig(processHandle, BaseAddress, RegionSize, FreeType);
 
 
-
-  if result=0 then //success
+  if result=0 then
   begin
     allocCS.Enter;
 
@@ -309,10 +300,10 @@ begin
 
       HookEventData.FreeEvent.FreeType:=FreeType;
 
-      //signal ce that the createEvent has been filled in
+
       SetEvent(HasSetupDataEvent);
 
-      //and wait till ce is done with it
+
       if waitforsingleobject(CEHasHandledItEvent,5000)<>WAIT_OBJECT_0	then
         outputdebugstring('Free:timeout on CEHasHandledItEvent');
 

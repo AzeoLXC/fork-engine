@@ -2,7 +2,6 @@ unit LuaPipe;
 
 {$mode delphi}
 
-//pipe class specifically made for lua. Only 1 client and 1 server connection at a time
 
 interface
 
@@ -31,7 +30,7 @@ type
     cs: TGuiSafeCriticalSection;
     foverlapped: boolean;
     ftimeout: integer;
-    fWarnOnMainThreadLockObtaining: boolean; //to debug mainthread locks
+    fWarnOnMainThreadLockObtaining: boolean;
     fErrorOnMainThreadLockObtaining: boolean;
 
     procedure setTimeout(newtimeout: integer);
@@ -267,7 +266,7 @@ begin
     end
     else
     begin
-     // sleep(10);
+
       r:=WaitForSingleObject(o^.hEvent, ifthen<DWORD>(ftimeout=0, 1000, ftimeout));
       case r of
         WAIT_OBJECT_0, WAIT_TIMEOUT: fconnected:=true;
@@ -282,7 +281,7 @@ begin
     end;
 
 
-    if fconnected and (GetOverlappedResult(pipe, o^, bt,false)=false) then   //todo: check for GetOverlappedResultEx and use that
+    if fconnected and (GetOverlappedResult(pipe, o^, bt,false)=false) then
     begin
       if bt<>lastbt then
         starttime:=GetTickCount64;
@@ -507,7 +506,7 @@ var
 
   ba: pbytearray;
 begin
-  //writeBytes(ByteTable, size OPTIONAL)
+
 
   result:=0;
 
@@ -519,7 +518,7 @@ begin
     if paramcount>1 then
       size:=lua_tointeger(L,2)
     else
-      size:=lua_objlen(L, 1); //get size from the table
+      size:=lua_objlen(L, 1);
 
     getmem(ba, size);
     readBytesFromTable(L, 1, ba, size);
@@ -545,7 +544,7 @@ var
 
   ba: pbytearray;
 begin
-//  readBytes(size: integer): returns a byte table from the pipe, or nil on failure
+
   result:=0;
   p:=luaclass_getClassObject(L);
   paramcount:=lua_gettop(L);
@@ -751,7 +750,7 @@ begin
 end;
 
 function pipecontrol_readString(L: PLua_State): integer; cdecl;
-//readString(size: integer)
+
 var
   p: TPipeconnection;
   v: QWord;
@@ -787,7 +786,7 @@ begin
 end;
 
 function pipecontrol_readWideString(L: PLua_State): integer; cdecl;
-//readString(size: integer)
+
 var
   p: TPipeconnection;
   v: QWord;
@@ -943,7 +942,7 @@ begin
 
     if p.connected then
     begin
-      //return the number of bytes written
+
       if include0terminator then
         lua_pushinteger(L, slength+1)
       else
@@ -1096,7 +1095,6 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'readIntoStream', pipecontrol_readIntoStream);
 
 
-
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'writeDouble', pipecontrol_writeDouble);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'writeFloat', pipecontrol_writeFloat);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'writeQword', pipecontrol_writeQword);
@@ -1112,7 +1110,6 @@ end;
 
 initialization
   luaclass_register(TPipeConnection, pipecontrol_addMetaData );
-
 
 
 end.

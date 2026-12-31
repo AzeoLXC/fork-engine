@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TChangeOffset }
 
   TChangeOffset = class(TForm)
     Cancel: TButton;
@@ -26,9 +25,9 @@ type
     procedure TabControl1Change(Sender: TObject);
     procedure cbHexadecimalClick(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     offset: Int64;
     FromAddress: ptrUint;
     toAddress: ptrUint;
@@ -84,7 +83,7 @@ end;
 
 procedure TChangeOffset.FormCreate(Sender: TObject);
 begin
-  //tabcontrol1.AutoSize:=true;
+
 end;
 
 procedure TChangeOffset.FormShow(Sender: TObject);
@@ -154,7 +153,7 @@ begin
     if cbHexadecimal.Checked then edit1.Text:=IntToHex(toaddress-fromaddress,8) else
                               edit1.Text:=IntToStr(integer(toaddress-fromaddress));
   end;
-end;                        
+end;
 
 initialization
   {$i Changeoffsetunit.lrs}

@@ -45,9 +45,8 @@ uses
     IPT_TRACE_VERSION_CURRENT=IPT_TRACE_VERSION_V1;
 
   type
-    //
-    // See OnProcessCreate
-    //
+
+
     IPT_MATCH_SETTINGS=(
       IptMatchByAnyApp,
       IptMatchByImageFileName,
@@ -58,33 +57,28 @@ uses
     PIPT_MATCH_SETTINGS=^IPT_MATCH_SETTINGS;
 
 
-    //
-    // See GetIptOptionForTracingThreads vs GetIptOptionForTracingCores
-    //
     IPT_MODE_SETTINGS=(
-      IptCtlUserModeOnly,                 // Sets BranchEn[2000], ToPA[100], User[8]
-      IptCtlKernelModeOnly,               // Sets BranchEn[2000], ToPA[100], OS[4]
-      IptCtlUserAndKernelMode,            // Sets BranchEn[2000], ToPA[100], User[8], OS[4]
+      IptCtlUserModeOnly,
+      IptCtlKernelModeOnly,
+      IptCtlUserAndKernelMode,
 
-      //
-      // Set through registry (IptOptions)
-      //
-      IptRegUserModeOnly,                 // Sets BranchEn[2000], ToPA[100], User[8]
-      IptRegKernelModeOnly,               // Sets BranchEn[2000], ToPA[100], OS[4]
-      IptRegUserAndKernelMode             // Sets BranchEn[2000], ToPA[100], User[8], OS[4]
+
+      IptRegUserModeOnly,
+      IptRegKernelModeOnly,
+      IptRegUserAndKernelMode
     );
     PIPT_MODE_SETTINGS=^IPT_MODE_SETTINGS;
 
     IPT_TIMING_SETTINGS=(
-      IptNoTimingPackets,                 // No additional IA32_RTIT_CTL bits enabled
-      IptEnableMtcPackets,                // Sets MTCEn[200], TSCEn[400]. Requires CPUID.(EAX=014H,ECX=0H):EBX[3]= 1
-      IptEnableCycPackets                 // Sets MTCEn[200], TSCEn[400], CYCEn[2]. Requires CPUID.(EAX=014H,ECX=0H):EBX[1]= 1
+      IptNoTimingPackets,
+      IptEnableMtcPackets,
+      IptEnableCycPackets
     );
 
     IPT_FILTER_RANGE_SETTINGS=(
-      IptFilterRangeDisable,              // Sets ADDRn_CFG[0]
-      IptFilterRangeIp,                   // Sets ADDRn_CFG[1]
-      IptFilterRangeTraceStop            // Sets ADDRn_CFG[2]
+      IptFilterRangeDisable,
+      IptFilterRangeIp,
+      IptFilterRangeTraceStop
     );
 
     IPT_OPTIONS=record
@@ -112,7 +106,7 @@ uses
       TraceVersion: WORD;
       ValidTrace: WORD;
       TraceSize: DWORD;
-      TraceData: array [0..0] of BYTE;   //IPT_TRACE_HEADER
+      TraceData: array [0..0] of BYTE;
     end;
     PIPT_TRACE_DATA=^IPT_TRACE_DATA;
 
@@ -128,12 +122,11 @@ uses
     PIPT_TRACE_HEADER=^IPT_TRACE_HEADER;
 
 
-
   IPT_INPUT_TYPE=(
     IptInvalid=-1,
     IptGetTraceVersion=0,
     IptGetProcessTraceSize,
-    IptGetProcessTrace,                 // Use IOCTL_IPT_READ_TRACE
+    IptGetProcessTrace,
     IptStartCoreTracing,
     IptRegisterExtendedImageForTracing,
     IptStartProcessTrace,
@@ -142,7 +135,7 @@ uses
     IptResumeThreadTrace,
     IptQueryProcessTrace,
     IptQueryCoreTrace,
-    // Requests available since Windows 10 v2004
+
     IptStopTraceOnEachCore = 12,
     IptConfigureThreadAddressFilterRange,
     IptQueryThreadAddressFilterRange,
@@ -283,9 +276,8 @@ uses
   {$endif}
 
   {$ifdef windows}
-//
-// IOCTLs that the IPT Driver Handles
-//
+
+
 const
   FILE_ANY_ACCESS      =           0;
   FILE_GENERIC_READ    =           STANDARD_RIGHTS_READ or FILE_READ_DATA or FILE_READ_ATTRIBUTES or FILE_READ_EA or SYNCHRONIZE;
@@ -446,7 +438,7 @@ begin
     if result then
     begin
       dwTraceSize := outputBuffer.GetTraceSize.TraceSize;
-      if outputBuffer.GetTraceSize.TraceSize>$ffffffff then result:=false; //not yet supported
+      if outputBuffer.GetTraceSize.TraceSize>$ffffffff then result:=false;
     end;
 
     closehandle(hIpt);

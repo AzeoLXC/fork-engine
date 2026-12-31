@@ -24,9 +24,6 @@ type
   end;
 
 
-
-  { TfrmExeTrainerGenerator }
-
   TfrmExeTrainerGenerator = class(TForm)
     Button1: TButton;
     btnGenerateTrainer: TButton;
@@ -78,7 +75,7 @@ type
     procedure miEditFolderClick(Sender: TObject);
     procedure pmFilesPopup(Sender: TObject);
   private
-    { private declarations }
+
     saving: boolean;
     archive: Tcompressionstream;
     _archive: TMemoryStream;
@@ -91,11 +88,11 @@ type
     procedure addFile(filename: string; folder: string='');
     procedure addFolder(basepath: string; folder: string='');
   public
-    { public declarations }
+
     filename: string;
     procedure addFiletoList(fn: string);
     procedure addDirToList(dir: string);
-  end; 
+  end;
 
 var
   frmExeTrainerGenerator: TfrmExeTrainerGenerator;
@@ -108,7 +105,6 @@ var
 
 implementation
 
-{ TfrmExeTrainerGenerator }
 
 uses MainUnit,ceguicomponents, OpenSave, Globals, LuaHandler, commonTypeDefs,
   libcepack;
@@ -135,7 +131,7 @@ resourcestring
   rsInvalidIconType = '(Invalid icon type)';
   rsTrainerFileMissing = 'Copying %s.dat to %s failed. Please make sure the '
     +'file still exists';
-  
+
 procedure TfrmExeTrainerGenerator.FormActivate(Sender: TObject);
 begin
 
@@ -202,7 +198,7 @@ begin
   if (folder<>'') and ((folder[1]='\') or (folder[1]='/')) then
     folder:='';
 
-  if addedfiles.IndexOf(folder+filename)<>-1 then exit; //it was already added earlier by the user
+  if addedfiles.IndexOf(folder+filename)<>-1 then exit;
 
   f:=TMemoryStream.create;
   try
@@ -210,18 +206,18 @@ begin
     f.position:=0;
     size:=f.size;
 
-    //write the filename
+
     currentfile:=extractfilename(filename);
     size:=length(currentfile);
     archive.write(size, sizeof(size));
     archive.write(currentfile[1], size);
 
-    //write the relative folder
+
     size:=length(folder);
     archive.write(size, sizeof(size));
     archive.write(folder[1], size);
 
-    //write the size, and the file itself
+
     size:=f.size;
     archive.Write(size, sizeof(size));
 
@@ -276,7 +272,7 @@ begin
 
     if tiny then
     begin
-      //temporarily insert this in front of the lua script
+
       MainForm.frmLuaTableScript.assemblescreen.BeginUpdate;
       MainForm.frmLuaTableScript.assemblescreen.Lines.Insert(0, 'RequiredCEVersion='+floattostr(ceversion));
       MainForm.frmLuaTableScript.assemblescreen.Lines.Insert(1, 'if (getCEVersion==nil) or (getCEVersion()<RequiredCEVersion) then');
@@ -291,14 +287,13 @@ begin
     finally
       if tiny then
       begin
-        //undo that addition
+
         for i:=0 to 4 do
           MainForm.frmLuaTableScript.assemblescreen.Lines.Delete(0);
 
         MainForm.frmLuaTableScript.assemblescreen.EndUpdate;
       end;
     end;
-
 
 
     btnGenerateTrainer.caption:=rsSaving+rot;
@@ -320,14 +315,14 @@ begin
         updatehandle:=BeginUpdateResourceA(pchar(filename), false);
         if updatehandle<>0 then
         begin
-          _archive:=TMemorystream.create; //create the archive
+          _archive:=TMemorystream.create;
 
           if not tiny then
           begin
-            //all files go into a compressed archive
+
 
             filecount:=0;
-            _archive.WriteBuffer(filecount, sizeof(filecount)); //allocate space for the filecount  (omg trainers will be thirtytwo bits longer!)
+            _archive.WriteBuffer(filecount, sizeof(filecount));
 
             case comboCompression.itemindex of
               0: compression:=clnone;
@@ -350,7 +345,7 @@ begin
             addfile(CETRAINER);
             deletefile(cetrainer);
 
-            //first the custom files (this way you can override files with your own from other folders)
+
             for i:=0 to listview1.Items.Count-1 do
               addfile(TFileData(listview1.items[i].data).filepath, TFileData(listview1.items[i].data).folder);
 
@@ -436,7 +431,7 @@ begin
               end;
             end;
 
-            //do the exe trainer features
+
             for i:=0 to length(exeTrainerFeatures)-1 do
               if (exeTrainerFeatures[i].cb<>nil) and exeTrainerFeatures[i].cb.checked then
               begin
@@ -491,15 +486,13 @@ begin
 
             archive.free;
 
-            pinteger(_archive.Memory)^:=filecount;  //fill in the count (uncompressed)
+            pinteger(_archive.Memory)^:=filecount;
 
 
           end
           else
-            _archive.LoadFromFile(CETRAINER); //tiny version has the .cetrainer only
+            _archive.LoadFromFile(CETRAINER);
 
-
-          {_Archive.SaveToFile('c:\bla.dat');}
 
           try
 
@@ -509,7 +502,7 @@ begin
 
             if not tiny then
             begin
-              //tiny has no decompressor
+
               if not UpdateResourceA(updatehandle, RT_RCDATA, 'DECOMPRESSOR', 0, decompressor.memory, decompressor.size) then
                 raise exception.create(rsFailureOnWriting+rsDECOMPRESSOR+inttostr(
                   getlasterror()));
@@ -518,13 +511,10 @@ begin
             icon:=tmemorystream.create;
             try
               image1.picture.icon.SaveToStream(icon);
-             // sizeof(TBitmapInfoHeader)
 
-              //GetIconInfo();
 
               z:=TIcon.create;
-             // z.LoadFromFile('F:\svn\favicon.ico');
-              //z.SaveToStream(icon);
+
 
               ii:=icon.memory;
 
@@ -532,11 +522,11 @@ begin
               begin
                 if ii.idCount>0 then
                 begin
-                  //update the icon
+
                   if not updateResourceA(updatehandle,pchar(RT_ICON),MAKEINTRESOURCE(1),1033, pointer(ptruint(icon.Memory)+ii.icondirentry[0].dwImageOffset), ii.icondirentry[0].dwBytesInRes) then
                     raise exception.create(rsIconUpdateError+' 2');
 
-                  //update the group
+
                   gii.idCount:=1;
                   gii.icondirentry[0].id:=1;
                   if not updateResourceA(updatehandle,pchar(RT_GROUP_ICON),MAKEINTRESOURCE(101),1033, gii, sizeof(TGRPICONDIR)+sizeof(TGRPICONDIRENTRY)) then
@@ -594,7 +584,7 @@ var dirinfo: TSearchRec;
 begin
   ZeroMemory(@DirInfo,sizeof(TSearchRec));
 
-  while dir[length(dir)]=pathdelim do //cut of \
+  while dir[length(dir)]=pathdelim do
     dir:=copy(dir,1,length(dir)-1);
 
   {$warn 5044 off}
@@ -747,7 +737,7 @@ begin
   OpenDialog1.InitialDir:=CheatEngineDir;
   SelectDirectoryDialog1.InitialDir:=CheatEngineDir;
 
-  //scan the current script for markers that might indicate a used feature
+
   s:=lowercase(mainform.frmLuaTableScript.assemblescreen.Text);
 
   cbSpeedhack.checked:=pos('speedhack_',s)>0;
@@ -784,13 +774,13 @@ begin
     end;
   end;
 
-  if mainform.LuaForms.count=1 then  //if there is only one form use that icon as default
+  if mainform.LuaForms.count=1 then
     image1.Picture.Icon:=TCEForm(mainform.LuaForms[0]).icon
-  else   //else check if there is a TRAINERFORM
+  else
   for i:=0 to mainform.LuaForms.count-1 do
     if TCEForm(mainform.LuaForms[i]).Name='TRAINERFORM' then
     begin
-      //use the icon from this form
+
       image1.Picture.Icon:=TCEForm(mainform.LuaForms[i]).icon;
       break;
     end;

@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmOpenFileAsProcessDialog }
 
   TfrmOpenFileAsProcessDialog = class(TForm)
     mbOK: TButton;
@@ -22,9 +21,9 @@ type
     rb64: TRadioButton;
     procedure mbOKClick(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     startaddress: ptruint;
   end;
 
@@ -35,7 +34,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmOpenFileAsProcessDialog }
 
 procedure TfrmOpenFileAsProcessDialog.mbOKClick(Sender: TObject);
 begin

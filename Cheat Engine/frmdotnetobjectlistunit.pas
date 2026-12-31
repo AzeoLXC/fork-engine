@@ -9,14 +9,13 @@ uses
 
 type
 
-  { TfrmDotNetObjectList }
 
   TfrmDotNetObjectList = class(TForm)
     ListView1: TListView;
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     procedure loadlist;
   end;
 
@@ -42,7 +41,7 @@ type
 
 var loadListThread: TLoadListThread;
 
-procedure TLoadListThread.flush;    //synchronize routine
+procedure TLoadListThread.flush;
 var
   i: integer;
   li: tlistitem;
@@ -65,7 +64,7 @@ var
 begin
   FreeOnTerminate:=true;
   try
-    //get the list
+
     l:=symhandler.getdotnetobjectlist;
 
     if l<>nil then
@@ -75,7 +74,7 @@ begin
       flushcount:=0;
       while not li.eom do
       begin
-        //add to frmDotNetObjectList
+
         li.GetData(e[flushcount]);
 
         inc(flushcount);

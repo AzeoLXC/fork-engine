@@ -1,6 +1,5 @@
 unit guiobject;
 
-//not part of the game mechanics, but handles click events and wraps basic gui stuff like text
 
 {$mode objfpc}{$H+}
 
@@ -11,7 +10,7 @@ uses
 
 type
   TNotifyEventF=function(sender: TObject): boolean of object;
-  TGUIObject=class(TRenderObject)  //abstract
+  TGUIObject=class(TRenderObject)
   private
     fOwner: TGamePanel;
 
@@ -31,7 +30,7 @@ implementation
 
 function TGUIObject.getTopLeftCorner: TPointF;
 begin
-  //only functions when no rotation is applied
+
   result.x:=x-(width/2)*(rotationpoint.x+1);
   result.y:=y-(height/2)*(rotationpoint.y+1);
 end;

@@ -25,10 +25,10 @@ type
     procedure Button2Click(Sender: TObject);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
     procedure relocate;
   public
-    { Public declarations }
+
   end;
 
 type TLevel4 = record
@@ -74,9 +74,6 @@ type TLevel1 = record
   f: integer;
 end;
 type PLevel1=^TLevel1;
-
-
-
 
 
 var
@@ -127,22 +124,20 @@ resourcestring
           'pointer when debugging is troublesome.';
 
 
-
 procedure TForm9.relocate;
 begin
-  //just adding some more chaos:
+
   if (basepointer<>nil) then
   begin
-    FillChar(basepointer.p.p.p^, sizeof(TLevel4),0); //zeromemory(basepointer.p.p.p,sizeof(TLevel4));
-    FillChar(basepointer.p.p^,sizeof(TLevel3), 0); //zeromemory(basepointer.p.p,sizeof(TLevel3));
+    FillChar(basepointer.p.p.p^, sizeof(TLevel4),0);
+    FillChar(basepointer.p.p^,sizeof(TLevel3), 0);
     freemem(basepointer.p.p);
-    FillChar(basepointer.p^,sizeof(TLevel2),0); //zeromemory(basepointer.p,sizeof(TLevel2));
+    FillChar(basepointer.p^,sizeof(TLevel2),0);
     freemem(basepointer.p);
-    FillChar(basepointer^,sizeof(TLevel1), 0); //zeromemory(basepointer,sizeof(TLevel1));
-    //delete a chunk inbetween if emptying wasn't enough already
+    FillChar(basepointer^,sizeof(TLevel1), 0);
+
 
   end;
-
 
 
   getmem(basepointer,sizeof(TLevel1)+random(128));
@@ -308,13 +303,12 @@ begin
   label2.anchors:=[akLeft, akBottom];
 
 
-  //check if it is 5000
   if d.health=5000 then button2.Enabled:=true;
 
   {$O+}
   j:=0;
   {$O-}
-  //if j=1 then beep;
+
 end;
 
 procedure TForm9.FormClose(Sender: TObject; var Action: TCloseAction);
@@ -326,7 +320,6 @@ procedure TForm9.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
   canclose:=MessageDlg(rsTryAgain9, mtconfirmation, [mbyes, mbno], 0)=mryes;
 end;
-
 
 
 procedure TForm9.Button2Click(Sender: TObject);
@@ -341,9 +334,7 @@ begin
   form10.height:=height;
   form10.show;
 
- { hide;
-  form4:=tform4.create(self);
-  form4.show; }
+
 end;
 
 procedure TForm9.SpeedButton1Click(Sender: TObject);

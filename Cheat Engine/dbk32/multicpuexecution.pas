@@ -1,7 +1,5 @@
 unit multicpuexecution;
-{
-This unit provides some routines that make it easier to pinpoint which cpu will execute a certain piece of code
-}
+
 
 {$MODE Delphi}
 
@@ -43,11 +41,10 @@ begin
 
   if ((1 shl cpunr) and SA) = 0 then
   begin
-    //cpu doesn't exist, do nothing
+
     OutputDebugString(pchar(format('forspecificcpu:Cpu number %d does not exist',[cpunr])));
     exit;
   end;
-
 
 
   SetProcessAffinityMask(GetCurrentProcess,(1 shl cpunr));
@@ -58,7 +55,7 @@ begin
     parameter:=parameters;
     start;
     waitfor;
-    if result then result:=r; //one false and it stays false
+    if result then result:=r;
     free;
   end;
   SetProcessAffinityMask(GetCurrentProcess,PA);
@@ -77,7 +74,7 @@ begin
   GetProcessAffinityMask(getcurrentprocess,PA,SA);
 
   for cpunr:=0 to 31 do
-    if ((1 shl cpunr) and SA)>0 then //cpu found
+    if ((1 shl cpunr) and SA)>0 then
     begin
       r:=forspecificcpu(cpunr,functionpointer, parameters);
       if result then result:=r;

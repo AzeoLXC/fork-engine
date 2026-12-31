@@ -27,10 +27,10 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
     health: integer;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -72,7 +72,6 @@ resourcestring
           'We know the value is between 0 and 500, so pick the one that is most likely the address we need, and add it to '+
           'the list.'+#13#10+
           'Now change the health to 5000, to proceed to the next step.';
-
 
 
 procedure TForm3.FormCreate(Sender: TObject);

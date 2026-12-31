@@ -19,7 +19,6 @@ PPageData=^TPageData;
 
 type
 
-  { TfrmPaging }
 
   TfrmPaging = class(TForm)
     Button1: TButton;
@@ -43,22 +42,21 @@ type
     procedure tvPageExpanding(Sender: TObject; Node: TTreeNode;
       var AllowExpansion: Boolean);
   private
-    { private declarations }
+
     base: ptrUint;
     procedure cleanup;
     procedure FillNodeLevel3(node: TTreenode);
     procedure FillNodeLevel2(node: TTreenode);
     procedure FillNodeLevel1(node: TTreenode);
   public
-    { public declarations }
-  end; 
+
+  end;
 
 var
   frmPaging: TfrmPaging;
 
 implementation
 
-{ TfrmPaging }
 
 uses MemoryBrowserFormUnit, ProcessHandlerUnit, Parsers;
 
@@ -121,7 +119,6 @@ begin
   showmessage(rsNotFound);
 
 
-
 end;
 
 procedure TfrmPaging.FormCreate(Sender: TObject);
@@ -137,7 +134,6 @@ begin
   {$endif}
 
 
-  //check if pae is enabled or not
   cr4:=GetCR4;
   cb8byteentries.checked:=((cr4 shr 5) and 1)=1;
 
@@ -198,7 +194,7 @@ var
   physicalbase: qword;
 
 begin
-  //page table
+
   {$ifdef windows}
 
   if node=nil then
@@ -245,7 +241,7 @@ begin
       end
       else
       begin
-        //4 byte entries
+
         for i:=0 to 1023 do
         begin
           if odd(d[i]) then
@@ -295,7 +291,7 @@ var
   physicalbase: qword;
 
 begin
-  //fill in the pagedir table
+
   {$ifdef windows}
   if node=nil then
   begin
@@ -357,7 +353,7 @@ begin
       end
       else
       begin
-        //4 byte entries (1024 entries)
+
         for i:=0 to 1023 do
         begin
           if odd(d[i]) then
@@ -419,7 +415,7 @@ var
   physicalbase: qword;
   pd: PPageData=nil;
 begin
-  //fill in the pagedir pointer table
+
   {$ifdef windows}
   if node=nil then
   begin
@@ -442,7 +438,7 @@ begin
 
 
     if cb64bit.checked then
-      max:=511 //all 8 byte entries
+      max:=511
     else
       max:=3;
 
@@ -487,7 +483,7 @@ procedure TfrmPaging.tvPageExpanding(Sender: TObject; Node: TTreeNode;
 
 var pd: PPageData;
 begin
-  if node.Count=0 then //try to expand
+  if node.Count=0 then
   begin
     pd:=node.data;
     if pd=nil then exit;
@@ -530,7 +526,7 @@ begin
 
     if ReadPhysicalMemory(0, pointer(base), buf, 4096, x) then
     begin
-      if cb64bit.checked then //this is the pml4 table
+      if cb64bit.checked then
       begin
         q:=buf;
         for i:=0 to 511 do

@@ -19,7 +19,7 @@ begin
   ZeroMemory(@DirInfo,sizeof(TSearchRec));
   result := true;
 
-  while dir[length(dir)]=pathdelim do //cut of \
+  while dir[length(dir)]=pathdelim do
     dir:=copy(dir,1,length(dir)-1);
 
   r := FindFirst(dir + pathdelim+'*.*', FaAnyfile, DirInfo);
@@ -91,7 +91,7 @@ begin
     begin
       secondaryparams:=' ';
       for i:=1 to Paramcount do
-        secondaryparams:=secondaryparams+'"'+ParamStr(i)+'"'; //quotes got removed
+        secondaryparams:=secondaryparams+'"'+ParamStr(i)+'"';
 
 
     end;
@@ -101,9 +101,9 @@ begin
 
     z:=Tdecompressionstream.create(s, true);
 
-    while filenumber<filecount do //still has a file
+    while filenumber<filecount do
     begin
-      //get the filename
+
       z.read(size, sizeof(size));
       getmem(temp, size+1);
       z.read(temp^, size);
@@ -112,7 +112,7 @@ begin
       filename:=temp;
       freemem(temp);
 
-      //get the folder
+
       z.read(size, sizeof(size));
       getmem(temp, size+1);
       z.read(temp^, size);
@@ -130,10 +130,10 @@ begin
 
 
       if (filename='forkengine-i386.exe') or (filename='cheatengine-i386.exe') then
-        filename:=ExtractFileName(GetModuleName(0)); //give it the same name as the trainer
+        filename:=ExtractFileName(GetModuleName(0));
 
       if (filename='forkengine-x86_64.exe') or (filename='cheatengine-x86_64.exe') then
-        filename:=ExtractFileName(GetModuleName(0)); //give it the same name as the trainer
+        filename:=ExtractFileName(GetModuleName(0));
 
       if (filename='forkengine-i386.exe.sig') or (filename='cheatengine-i386.exe.sig') then
         filename:=ExtractFileName(GetModuleName(0))+'.sig';
@@ -143,7 +143,7 @@ begin
 
       filelist.add(launchdir+filename);
       {$ifndef release}
-      deletefile(launchdir+filename); //in case it didn't get deleted
+      deletefile(launchdir+filename);
       {$endif}
       outfile:=tfilestream.Create(launchdir+folder+filename, fmCreate);
 
@@ -174,11 +174,11 @@ begin
         WaitForSingleObject(ProcessInformation.hProcess, INFINITE);
         sleep(2000);
       end;
-    end; //else file does not exist
+    end;
 
   end;
 
-  while not deleteFolder(launchdir) do //deletion failed, try again in 10 seconds
+  while not deleteFolder(launchdir) do
     sleep(10000);
 end;
 

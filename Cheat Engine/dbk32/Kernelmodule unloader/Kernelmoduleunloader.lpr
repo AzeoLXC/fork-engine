@@ -4,7 +4,7 @@ program Kernelmoduleunloader;
 
 uses
   windows,
-  {winsvc,}
+
   SysUtils,
   multicpuexecution in '..\multicpuexecution.pas';
 
@@ -46,11 +46,11 @@ function noIsWow64(processhandle: THandle; var isWow: BOOL): BOOL; stdcall;
 begin
   if @isWow<>nil then
     isWow:=false;
-    
+
   result:=false;
 end;
 
-  
+
 function UpperCase(const S: string): string;
 var
   Ch: Char;
@@ -79,13 +79,12 @@ end;
 
 
 function disableGlobalDebug(parameters: pointer): BOOL; stdcall;
-{
-Sets the global debug flag to 0 for the current cpu
-}
+
+
 var state: BOOL;
 begin
   state:=false;
-  cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $0830 {IOCTL_CE_SETGLOBALDEBUGSTATE}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+  cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $0830 , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
   result:=deviceiocontrol(hdevice,cc,@state,sizeof(state),nil,0,x,nil);
   if not result then
   begin
@@ -95,13 +94,12 @@ begin
 end;
 
 function disableInterruptHooks(parameters: pointer): BOOL; stdcall;
-{
-Sets the global debug flag to 0 for the current cpu
-}
+
+
 var state: BOOL;
 begin
   state:=false;
-  cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $083b {IOCTL_CE_UNHOOKALLINTERRUPTS}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+  cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $083b , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
   result:=deviceiocontrol(hdevice,cc,nil,0,nil,0,x,nil);
   if not result then
   begin
@@ -168,14 +166,14 @@ begin
       if hservice<>0 then
       begin
         outputdebugstring('Opened service DBKDRVR');
-        hDevice := FileCreate('\\.\DBKDRVR'); { *Converted from CreateFile*  }
+        hDevice := FileCreate('\\.\DBKDRVR');
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
-          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e {unprotect}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+
+          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
           ok:=deviceiocontrol(hdevice,cc,@x,4,@x,4,x,nil);
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ok:=ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -187,14 +185,14 @@ begin
       if hservice<>0 then
       begin
         outputdebugstring('Opened service DRIVER1111');
-        hDevice := FileCreate('\\.\DRIVER1111'); { *Converted from CreateFile*  }
+        hDevice := FileCreate('\\.\DRIVER1111');
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
-          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e {unprotect}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+
+          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
           ok:=deviceiocontrol(hdevice,cc,@x,4,@x,4,x,nil);
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ok:=ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -207,19 +205,19 @@ begin
       if hservice<>0 then
       begin
         outputdebugstring('Opened service CEDRIVER50');
-        hDevice := FileCreate('\\.\CEDRIVER50'); { *Converted from CreateFile*  }
+        hDevice := FileCreate('\\.\CEDRIVER50');
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
-          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e {unprotect}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+
+          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
           ok:=deviceiocontrol(hdevice,cc,@x,4,@x,4,x,nil);
           if not ok then
           begin
             if not setup then messagebox(0,'The driver was found and present. But it can''t unload itself right now','driver error',mb_ok or MB_ICONERROR);
           end;
 
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -234,19 +232,19 @@ begin
       if hservice<>0 then
       begin
         outputdebugstring('Opened service CEDRIVER51');
-        hDevice := FileCreate('\\.\CEDRIVER51'); { *Converted from CreateFile*  }
+        hDevice := FileCreate('\\.\CEDRIVER51');
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
-          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e {unprotect}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+
+          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
           ok:=deviceiocontrol(hdevice,cc,@x,4,@x,4,x,nil);
           if not ok then
           begin
             if not setup then messagebox(0,'The driver was found and present. But it can''t unload itself right now','driver error',mb_ok or MB_ICONERROR);
           end;
 
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -260,19 +258,19 @@ begin
       if hservice<>0 then
       begin
         outputdebugstring('Opened service CEDRIVER52');
-        hDevice := FileCreate('\\.\CEDRIVER52'); { *Converted from CreateFile*  }
+        hDevice := FileCreate('\\.\CEDRIVER52');
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
-          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e {unprotect}, METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
+
+          cc:=CTL_CODE(IOCTL_UNKNOWN_BASE, $080e , METHOD_BUFFERED, FILE_READ_ACCESS or FILE_WRITE_ACCESS);
           ok:=deviceiocontrol(hdevice,cc,@x,4,@x,4,x,nil);
           if not ok then
           begin
             if not setup then messagebox(0,'The driver was found and present. But it can''t unload itself right now','driver error',mb_ok or MB_ICONERROR);
           end;
 
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -287,18 +285,18 @@ begin
       if hservice<>0 then
       begin
         outputdebugstring('Opened service CEDRIVER55');
-        hDevice := FileCreate('\\.\CEDRIVER55'); { *Converted from CreateFile*  }
+        hDevice := FileCreate('\\.\CEDRIVER55');
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
+
           outputdebugstring('Calling disableglobaldebug');
           foreachcpu(disableGlobalDebug,nil);
 
           outputdebugstring('calling disableInterruptHooks');
           foreachcpu(disableInterruptHooks,nil);
 
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -322,18 +320,16 @@ begin
                               0);
 
 
-        //hDevice := FileCreate('\\.\CEDRIVER60'); { *Converted from CreateFile*  }
-
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
+
           outputdebugstring('Calling disableglobaldebug');
           foreachcpu(disableGlobalDebug,nil);
 
           outputdebugstring('calling disableInterruptHooks');
           foreachcpu(disableInterruptHooks,nil);
 
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -360,13 +356,13 @@ begin
           try
             assignfile(driverdat,dataloc);
             reset(driverdat);
-            readln(driverdat,s2);  //dbk servicename
-            readln(driverdat,s2);  //processeventname
-            readln(driverdat,s2);  //threadeventname
-            readln(driverdat,s2);  //sysfile
-            readln(driverdat,s2);  //vmx_p1_txt
-            readln(driverdat,s2);  //vmx_p2_txt
-            readln(driverdat,s);  //ultimapservicename
+            readln(driverdat,s2);
+            readln(driverdat,s2);
+            readln(driverdat,s2);
+            readln(driverdat,s2);
+            readln(driverdat,s2);
+            readln(driverdat,s2);
+            readln(driverdat,s);
             closefile(driverdat);
           except
           end;
@@ -440,14 +436,14 @@ begin
 
         if hdevice<>INVALID_HANDLE_VALUE then
         begin
-          //unhook (in case it was protecting something)
+
           outputdebugstring('Calling disableglobaldebug');
           foreachcpu(disableGlobalDebug,nil);
 
           outputdebugstring('calling disableInterruptHooks');
           foreachcpu(disableInterruptHooks,nil);
 
-          FileClose(hdevice); { *Converted from CloseHandle*  }
+          FileClose(hdevice);
         end else ok:=false;
 
         ControlService(hService, SERVICE_CONTROL_STOP, serviceStatus);
@@ -461,9 +457,9 @@ begin
         outputdebugstring('count=0');
         if not setup then
         begin
-         // outputdebugstring('showing message that the driver isn''t in the registry');
+
           messageboxA(0,'Failed to find the driver in the registry','driver error',mb_ok);
-         // outputdebugstring('AFTER the messagebox');
+
         end
         else outputdebugstring('setup=true');
         exit;

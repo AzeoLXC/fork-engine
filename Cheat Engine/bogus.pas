@@ -1,22 +1,22 @@
-unit bogus; 
+unit bogus;
 
 {$mode objfpc}{$H+}
 
 interface
 
 uses
-  Classes, SysUtils, FileUtil, LResources, Forms, Controls, Graphics, Dialogs; 
+  Classes, SysUtils, FileUtil, LResources, Forms, Controls, Graphics, Dialogs;
 
 type
   TForm1 = class(TForm)
   private
-    { private declarations }
+
   public
-    { public declarations }
-  end; 
+
+  end;
 
 var
-  Form1: TForm1; 
+  Form1: TForm1;
 
 implementation
 

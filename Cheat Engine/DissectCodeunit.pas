@@ -17,12 +17,10 @@ uses
   MemFuncs, commonTypeDefs, ProcessHandlerUnit, betterControls;
 
 
-
 type TOnDoneDissect=(odDoNothing, odOpenReferedStringList, odOpenReferedFunctionsList);
 
 type
 
-  { TfrmDissectCode }
 
   TfrmDissectCode = class(TForm)
     edtCustomRangeStart: TEdit;
@@ -67,12 +65,12 @@ type
     procedure FormShow(Sender: TObject);
     procedure cbIncludesystemModulesClick(Sender: TObject);
   private
-    { Private declarations }
+
     starttime: dword;
     procedure cleanModuleList;
     procedure fillModuleList(withSystemModules: boolean);
   public
-    { Public declarations }
+
     ondone: TOnDoneDissect;
 
   end;
@@ -116,7 +114,7 @@ begin
     Timer1Timer(timer1);
 
     btnStart.Caption:=rsStart;
-    //showmessage('dissected till address '+inttohex(dissectcode.currentaddress,8));
+
     exit;
   end;
 
@@ -127,8 +125,6 @@ begin
 
     hasCustomRange:=true;
   end;
-
-
 
 
   if (lbModuleList.SelCount=0) and (hasCustomRange=false) then raise exception.Create(rsPleaseSelectSomethingToScan);
@@ -175,14 +171,13 @@ begin
   end;
 
 
-  //sort the regions so they are from big to small (bubblesort)
   n:=length(dissectcode.memoryregion);
   for i:=0 to n-1 do
   begin
     flipped:=false;
     for j:=0 to n-2-i do
     begin
-      if dissectcode.memoryregion[j+1].BaseAddress<dissectcode.memoryregion[j].BaseAddress then//swap
+      if dissectcode.memoryregion[j+1].BaseAddress<dissectcode.memoryregion[j].BaseAddress then
       begin
         temp:=dissectcode.memoryregion[j+1];
         dissectcode.memoryregion[j+1]:=dissectcode.memoryregion[j];
@@ -254,13 +249,11 @@ var h,m,s,ms: word;
 begin
   currenttime:=gettickcount;
   currenttime:=currenttime-starttime;
-  //currenttime holds the number of milliseconds that have passed (usually devidable by 1000 because of the timer)
 
-  //dissectcode.bytesread holds the number of bytes read in currenttime
+
   x:=dissectcode.totalread/currenttime;
   if x=0 then beep;
-  //x now holds the number of bytes it scans in 1 ms
-  //bytes left / x = milliseconds left
+
 
   x:=(dissectcode.totalmemory-dissectcode.totalread)/x;
   currenttime:=trunc(x);
@@ -291,8 +284,6 @@ begin
     btnStart.Caption:=rsStart;
     ProgressBar1.Position:=0;
     label7.Caption:=rsDone;
-
-
 
 
     if ondone=odOpenReferedStringList then
@@ -344,7 +335,7 @@ var i: integer;
 begin
   cefuncproc.GetModuleList(lbModuleList.Items, withSystemModules);
 
-  //adjust the moduleinfo to code section only
+
   for i:=0 to lbModuleList.Count-1 do
   begin
     md:=tmoduledata(lbModuleList.Items.Objects[i]);
@@ -369,7 +360,7 @@ procedure TfrmDissectCode.FormShow(Sender: TObject);
 begin
   fillModuleList(cbIncludesystemModules.checked);
 
-  if (lbModuleList.Count>0) and (trim(edtCustomRangeStart.text)='') and (trim(edtCustomRangeStop.text)='') then //select the first one
+  if (lbModuleList.Count>0) and (trim(edtCustomRangeStart.text)='') and (trim(edtCustomRangeStop.text)='') then
   begin
     lbModuleList.ItemIndex:=0;
     lbModuleList.Selected[0]:=true;

@@ -23,12 +23,12 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure Clear1Click(Sender: TObject);
   private
-    { Private declarations }
+
     debugeventfunctionid: integer;
     logging: boolean;
     procedure onDebugEvent(var m: TMessage); message wm_debugevent;
   public
-    { Public declarations }
+
   end;
 
 type TControlwindowThread= class(TThread)
@@ -61,12 +61,12 @@ end;
 function _OnDebugEvent(debugevent: PDebugEvent): integer; stdcall;
 var x: PDebugEvent;
 begin
-  //copy the structure so it can be read out by the gui without
+
   getmem(x,sizeof(TDebugEvent));
   x^:=debugevent^;
   postmessage(frmEventLog.handle, wm_debugevent, ptruint(x),0);
 
-  result:=0; //I want ce to handle this debug event. Perhaps in the future add some filtering, but for now, this is enough
+  result:=0;
 end;
 
 procedure TfrmEventLog.onDebugEvent(var m: TMessage);
@@ -82,7 +82,6 @@ begin
   tid:=inttohex(x.dwThreadId,4);
 
 
-  //might want to add reading the filenames using readprocessmemory
   details:='';
   case x.dwDebugEventCode of
     EXCEPTION_DEBUG_EVENT:
@@ -138,11 +137,9 @@ begin
   end;
 
 
+  freemem(x);
 
-  
-  freemem(x); //this object was created at _OnDebugEvent, so free it
 
-  //now add it
   li:=listview1.Items.Add;
   li.Caption:=inttostr(gettickcount);
   li.SubItems.Add(PID);

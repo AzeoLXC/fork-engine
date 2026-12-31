@@ -105,8 +105,6 @@ begin
     end;
 
 
-
-
     brush.color:=ColorSet.EditBackground;
     font.color:=colorset.FontColor;
 
@@ -121,7 +119,6 @@ begin
   else
     inherited createbrush;
 end;
-
 
 
 end.

@@ -16,7 +16,6 @@ resourcestring
     +' structure';
 type
 
-  { TfrmStructures2ElementInfo }
 
   TfrmStructures2ElementInfo = class(TForm)
     Button1: TButton;
@@ -54,7 +53,7 @@ type
     procedure FormShow(Sender: TObject);
     procedure pnlBackgroundClick(Sender: TObject);
   private
-    { private declarations }
+
     fOffset: integer;
     fbytesize: integer;
     Fchildstructstart: integer;
@@ -88,7 +87,7 @@ type
     procedure setExpandChangedaddress(s: boolean);
     procedure FillStructureList;
   public
-    { public declarations }
+
     ChangedDescription: boolean;
     ChangedOffset: boolean;
     ChangedHexadecimal: boolean;
@@ -114,7 +113,7 @@ type
     property childstruct: TDissectedStruct read getChildStruct write setChildStruct;
     property childstructstart: integer read getchildstructstart write setChildStructStart;
     property ExpandChangesAddress: boolean read getExpandChangedAddress write setExpandChangedAddress;
-  end; 
+  end;
 
 var
   frmStructures2ElementInfo: TfrmStructures2ElementInfo;
@@ -137,7 +136,6 @@ const
   TYPEINDEX_AOB=8;
   TYPEINDEX_POINTER=9;
 
-{ TfrmStructures2ElementInfo }
 
 procedure TfrmStructures2ElementInfo.setChildStructStart(o: integer);
 begin
@@ -159,7 +157,7 @@ begin
       exit;
     end;
 
-  //still here so it's a "local" type
+
   localChild:=s;
   cbStructType.ItemIndex:=cbStructType.Items.AddObject(rsS2EILocalStruct+s.name, s);
 
@@ -200,7 +198,7 @@ end;
 
 function TfrmStructures2ElementInfo.getBytesize: integer;
 begin
- // if vartype in [vtString, vtUnicodeString, vtByteArray] then
+
 
   case vartype of
     vtByte: result:=1;
@@ -268,7 +266,7 @@ end;
 procedure TfrmStructures2ElementInfo.setCustomType(ct: TCustomType);
 var i: integer;
 begin
-  //find the index with the given ct and focus that
+
   if ct<>nil then
   begin
     for i:=9 to cbtype.Items.Count-1 do
@@ -278,7 +276,7 @@ begin
         exit;
       end;
 
-    setVariableType(vtCustom); //triggers an graphical update
+    setVariableType(vtCustom);
   end;
 
 
@@ -288,7 +286,7 @@ function TfrmStructures2ElementInfo.getCustomType: TCustomType;
 begin
   result:=nil;
   if (cbType.ItemIndex<>-1) then
-    result:=TCustomType(cbType.Items.Objects[cbType.ItemIndex]); //returns nil or the custom type
+    result:=TCustomType(cbType.Items.Objects[cbType.ItemIndex]);
 end;
 
 procedure TfrmStructures2ElementInfo.setHexadecimal(state: boolean);
@@ -357,11 +355,10 @@ begin
 
   cbStructType.itemindex:=0;
 
-  //fill the type combobox (for translations)
 
   cbtype.items.BeginUpdate;
   cbtype.Items.clear;
-  //Note to others: Keep this order!
+
   cbtype.items.add(rs_vtByte);
   cbtype.items.add(rs_vtWord);
   cbtype.items.add(rs_vtDWord);
@@ -377,7 +374,7 @@ begin
   cbtype.items.add(rs_vtPointer);
   {$endif}
 
-  //add custom types
+
   for i:=0 to customTypes.count-1 do
     cbType.items.AddObject(TCustomType(customTypes[i]).name, customtypes[i]);
 
@@ -396,7 +393,6 @@ begin
   maxwidth:=cbStructType.width;
   for i:=0 to cbStructType.items.count-1 do
     maxwidth:=max(maxwidth, cbStructType.Canvas.TextWidth(cbStructType.items[i]));
-
 
 
   SendMessage(cbStructType.Handle, CB_SETDROPPEDWIDTH, maxwidth+10, 0);
@@ -451,7 +447,7 @@ begin
   cbNestedStructure.visible:=i=TYPEINDEX_POINTER;
   {$endif}
 
-  if i=TYPEINDEX_POINTER then   //pointer, uncheck hex and signed
+  if i=TYPEINDEX_POINTER then
   begin
     cbHexadecimal.checked:=false;
     cbSigned.checked:=false;
@@ -459,7 +455,7 @@ begin
 
   ChangedVartype:=true;
 
-  if cbStructType.enabled then //fill the list of structures
+  if cbStructType.enabled then
     FillStructureList;
 end;
 

@@ -1,6 +1,5 @@
 unit unixporthelper;
 
-//
 
 {$mode delphi}
 
@@ -9,7 +8,7 @@ interface
 uses
   Classes, SysUtils{$ifdef android},log{$endif}, BaseUnix;
 
-//just fill in some basic info. Most of it won't be used for jni. It's mostly for some structures and function declaration/pointers
+
 type
   TColor = DWord;
 
@@ -73,13 +72,11 @@ type
   _MEMORYSTATUS=record end;
 
 
-  //ce classes not implemented yet, but globally accessed
   TCustomProgressBar=class(Tobject)
   private
   public
     position: integer;
   end;
-
 
 
   TListViewItem=class(TObject)
@@ -111,8 +108,6 @@ type
     destructor destroy; override;
   published
   end;
-
-
 
 
 const
@@ -157,7 +152,7 @@ const
                         TH32CS_SNAPTHREAD or TH32CS_SNAPMODULE;
   TH32CS_GETALLMODS   = $80000000;
 
-  PROCESS_ALL_ACCESS = $1f0fff; //not really used
+  PROCESS_ALL_ACCESS = $1f0fff;
 
   clWindowText=0;
 
@@ -189,7 +184,7 @@ function UTF16ToUTF8(s: widestring): string;
 
 
 {$ifndef cefuncproc}
-//for now...
+
 function InRangeX(const AValue, AMin, AMax: ptrUint): Boolean;inline;
 function InRangeQ(const AValue, AMin, AMax: QWord): Boolean;inline;
 
@@ -214,7 +209,6 @@ begin
 end;
 
 
-
 function TListViewItems.getItem(index: integer): TListViewItem;
 begin
   result:=nil;
@@ -222,17 +216,17 @@ end;
 
 procedure TListViewItem.MakeVisible(s: boolean);
 begin
-  //
+
 end;
 
 procedure TListView.Refresh;
 begin
-  //
+
 end;
 
 procedure TListView.clear;
 begin
-  //
+
 end;
 
 constructor TListView.create(aowner: TObject);
@@ -293,9 +287,9 @@ begin
     try
       src:=tfilestream.create(source, fmOpenRead);
       dst:=tfilestream.create(destination, fmCreate);
-      dst.CopyFrom(src,0); //copy the whole file
+      dst.CopyFrom(src,0);
 
-      result:=true; //still here and no exception
+      result:=true;
       log('Copy successful')
     finally
       if src<>nil then
@@ -352,9 +346,9 @@ end;
 
 procedure ZeroMemory(destination: pointer; size: integer);
 begin
-  //log('ZeroMemory');
-  FillByte(destination^, size, 0); //perhaps filldword might be faster, but for now keep it compatible
-  //log('ZeroMemory returned');
+
+  FillByte(destination^, size, 0);
+
 end;
 
 procedure MoveMemory(destination: pointer; Origin: pointer; size: integer);

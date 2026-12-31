@@ -78,7 +78,7 @@ unit LuaSyntax;
 {$ENDIF}
 
 {$IFDEF VER93}
-  {$DEFINE SYN_COMPILER_2}  { C++B v1 compiler is really v2 }
+  {$DEFINE SYN_COMPILER_2}
   {$DEFINE SYN_CPPB}
   {$DEFINE SYN_CPPB_1}
 {$ENDIF}
@@ -146,7 +146,7 @@ unit LuaSyntax;
 {$ENDIF}
 
 {$IFDEF SYN_CPPB_3_UP}
-  // C++Builder requires this if you use Delphi components in run-time packages.
+
   {$ObjExportAll On}
 {$ENDIF}
 
@@ -162,29 +162,16 @@ unit LuaSyntax;
   {$DEFINE SYN_LAZARUS}
 {$ENDIF}
 
-{------------------------------------------------------------------------------}
-{ Common compiler defines                                                      }
-{------------------------------------------------------------------------------}
 
-// defaults are short evaluation of boolean values and long strings
-
-// lazarus change   no $B-
 {$H+}
 
-{------------------------------------------------------------------------------}
-{ Please change this to suit your needs                                        }
-{------------------------------------------------------------------------------}
 
-// support for multibyte character sets
 {$IFDEF SYN_COMPILER_3_UP}
 {$IFNDEF SYN_LAZARUS}
 {$DEFINE SYN_MBCSSUPPORT}
 {$ENDIF}
 {$ENDIF}
 
-// additional tests for debugging
-
-{.$DEFINE SYN_DEVELOPMENT_CHECKS}
 
 {$IFDEF SYN_DEVELOPMENT_CHECKS}
 
@@ -241,7 +228,7 @@ const
   MaxKey = 236;
 
 type
-  //TSynLuaSyn = class(TSynCustomHighlighter)
+
   TSynLuaSyn = class(TSynCustomFoldHighlighter)
   private
     FTokenPos, FTokenEnd: Integer;
@@ -250,7 +237,7 @@ type
     StartCodeFold: boolean;
     EndCodeFold: boolean;
 
-    //FCurRange: integer;
+
     fProcTable: array[#0..#255] of TProcTableProc;
     fRangeExtended: ptrUInt;
     fStringLen: Integer;
@@ -481,8 +468,6 @@ const
 var
   Identifiers: array[#0..#255] of ByteBool;
   mHashTable : array[#0..#255] of Integer;
-
-
 
 
 procedure MakeIdentTable;
@@ -1557,7 +1542,7 @@ procedure TSynLuaSyn.LuaCommentOpenProc;
 var sep: Integer;
 begin
   Inc(FTokenEnd);
-  //check for --[ or --
+
 
   if FTokenEnd>length(FLineText) then
   begin
@@ -1580,7 +1565,7 @@ begin
     end;
   end;
 
-  if (FTokenEnd<length(flinetext)) and (FLineText[FTokenEnd] = '-') then   //--
+  if (FTokenEnd<length(flinetext)) and (FLineText[FTokenEnd] = '-') then
   begin
     fRangeExtended := PtrUInt(0);
     LuaCommentProc;
@@ -1697,7 +1682,7 @@ end;
 
 procedure TSynLuaSyn.NumberProc;
 var
-  idx1: Integer; // token[1]
+  idx1: Integer;
   i: Integer;
 begin
   idx1 := FTokenEnd;
@@ -1713,18 +1698,18 @@ begin
         else
           if (fTokenID <> tkHex) then
             fTokenID := tkFloat
-          else // invalid
+          else
           begin
             fTokenID := tkUnknown;
             Exit;
           end;
       '-', '+':
         begin
-          if fTokenID <> tkFloat then // number <> float. an arithmetic operator
+          if fTokenID <> tkFloat then
             Exit;
           if not (FLineText[Pred(FTokenEnd)] in ['e', 'E']) then
-            Exit; // number = float, but no exponent. an arithmetic operator
-          if (FTokenEnd<Length(FLineText)) and (not (FLineText[Succ(FTokenEnd)] in ['0'..'9', '+', '-'])) then // invalid
+            Exit;
+          if (FTokenEnd<Length(FLineText)) and (not (FLineText[Succ(FTokenEnd)] in ['0'..'9', '+', '-'])) then
           begin
             Inc(FTokenEnd);
             fTokenID := tkUnknown;
@@ -1732,21 +1717,21 @@ begin
           end
         end;
       '0'..'7':
-        if (FTokenEnd = Succ(idx1)) and (FLineText[idx1] = '0') then // octal number
-          fTokenID := tkNumber; // Jean-Franois Goulet - Changed for token Number because token Octal was plain text and cannot be modified...
+        if (FTokenEnd = Succ(idx1)) and (FLineText[idx1] = '0') then
+          fTokenID := tkNumber;
       '8', '9':
         if (FLineText[idx1] = '0') and
-           ((fTokenID <> tkHex) and (fTokenID <> tkFloat)) then // invalid octal char
+           ((fTokenID <> tkHex) and (fTokenID <> tkFloat)) then
              fTokenID := tkUnknown;
       'a'..'d', 'A'..'D':
-        if fTokenID <> tkHex then // invalid char
+        if fTokenID <> tkHex then
           Break;
       'e', 'E':
         if (fTokenID <> tkHex) then
-          if FLineText[Pred(FTokenEnd)] in ['0'..'9'] then // exponent
+          if FLineText[Pred(FTokenEnd)] in ['0'..'9'] then
           begin
             for i := idx1 to Pred(FTokenEnd) do
-              if FLineText[i] in ['e', 'E'] then // too many exponents
+              if FLineText[i] in ['e', 'E'] then
               begin
                 fTokenID := tkUnknown;
                 Exit;
@@ -1756,20 +1741,20 @@ begin
             else
               fTokenID := tkFloat
           end
-          else // invalid char
+          else
             Break;
       'f', 'F':
         if fTokenID <> tkHex then
         begin
           for i := idx1 to Pred(FTokenEnd) do
-            if FLineText[i] in ['f', 'F'] then // declaration syntax error
+            if FLineText[i] in ['f', 'F'] then
             begin
               fTokenID := tkUnknown;
               Exit;
             end;
           if fTokenID = tkFloat then
           begin
-            if FLineText[Pred(FTokenEnd)] in ['l', 'L'] then // can't mix
+            if FLineText[Pred(FTokenEnd)] in ['l', 'L'] then
               Break;
           end
           else
@@ -1778,43 +1763,43 @@ begin
       'l', 'L':
         begin
           for i := idx1 to Pred(FTokenEnd) do
-            if FLineText[i] in ['l', 'L'] then // declaration syntax error
+            if FLineText[i] in ['l', 'L'] then
             begin
               fTokenID := tkUnknown;
               Exit;
             end;
           if fTokenID = tkFloat then
-            if FLineText[Pred(FTokenEnd)] in ['f', 'F'] then // can't mix
+            if FLineText[Pred(FTokenEnd)] in ['f', 'F'] then
               Break;
         end;
       'u', 'U':
-        if fTokenID = tkFloat then // not allowed
+        if fTokenID = tkFloat then
           Break
         else
           for i := idx1 to Pred(FTokenEnd) do
-            if FLineText[i] in ['u', 'U'] then // declaration syntax error
+            if FLineText[i] in ['u', 'U'] then
             begin
               fTokenID := tkUnknown;
               Exit;
             end;
       'x', 'X':
-        if (FTokenEnd<length(FLineText)) and (FTokenEnd = Succ(idx1)) and   // 0x... 'x' must be second char
-           (FLineText[idx1] = '0') and  // 0x...
-           (FLineText[Succ(FTokenEnd)] in ['0'..'9', 'a'..'f', 'A'..'F']) then // 0x... must be continued with a number
+        if (FTokenEnd<length(FLineText)) and (FTokenEnd = Succ(idx1)) and
+           (FLineText[idx1] = '0') and
+           (FLineText[Succ(FTokenEnd)] in ['0'..'9', 'a'..'f', 'A'..'F']) then
              fTokenID := tkHex
-           else // invalid char
+           else
            begin
              if (FTokenEnd<length(FLineText)) and (not Identifiers[FLineText[Succ(FTokenEnd)]]) and
                 (FLineText[Succ(idx1)] in ['x', 'X']) then
              begin
-               Inc(FTokenEnd); // highlight 'x' too
+               Inc(FTokenEnd);
                fTokenID := tkUnknown;
              end;
              Break;
            end;
-    end; // case
+    end;
     Inc(FTokenEnd);
-  end; // while
+  end;
   if (FTokenEnd<=length(FlineText)) and (FLineText[FTokenEnd] in ['A'..'Z', 'a'..'z', '_']) then
     fTokenID := tkUnknown;
 end;
@@ -1944,7 +1929,7 @@ procedure TSynLuaSyn.SetLine(const NewValue: String; LineNumber: Integer);
 begin
   inherited;
   FLineText := NewValue;
-  // Next will start at "FTokenEnd", so set this to 1
+
   FTokenEnd := 1;
   Next;
 end;
@@ -1983,12 +1968,12 @@ begin
   EndCodeFold:=false;
 
   FTokenPos := FTokenEnd;
-  // assume empty, will only happen for EOL
+
   FTokenEnd := FTokenPos;
 
   l := length(FLineText);
   If FTokenPos > l then
-    // At line end
+
     exit
   else
 
@@ -2007,24 +1992,6 @@ begin
 
   if EndCodeFold then
     EndCodeFoldBlock;
-
-        {
-  if (copy(FLineText, FTokenPos, FTokenEnd - FTokenPos) = 'if') then
-    StartCodeFoldBlock;
-  if (copy(FLineText, FTokenPos, FTokenEnd - FTokenPos) = 'do') then
-    StartCodeFoldBlock;
-  if (copy(FLineText, FTokenPos, FTokenEnd - FTokenPos) = 'function') then
-    StartCodeFoldBlock;
-  if (copy(FLineText, FTokenPos, FTokenEnd - FTokenPos) = 'end') then
-    EndCodeFoldBlock;
-
-
-
-  if (copy(FLineText, FTokenPos, FTokenEnd - FTokenPos) = 'repeat') then
-    StartCodeFoldBlock;
-
-  if (copy(FLineText, FTokenPos, FTokenEnd - FTokenPos) = 'until') then
-    EndCodeFoldBlock;   }
 
 
 end;
@@ -2129,9 +2096,9 @@ end;
 
 procedure TSynLuaSyn.ResetRange;
 begin
-  //
+
   inherited ResetRange;
-//  FCurRange := 0;
+
   fRangeExtended := PtrUInt(rsUnknown);
 end;
 
@@ -2144,7 +2111,7 @@ end;
 
 function TSynLuaSyn.GetRange: Pointer;
 begin
-  //Result := Pointer(fRangeExtended);
+
   CodeFoldRange.RangeType := Pointer(PtrInt(fRangeExtended));
 
   result:=inherited GetRange;

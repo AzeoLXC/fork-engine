@@ -61,7 +61,7 @@ begin
   if lua_gettop(L)=1 then
     k:=lua_tointeger(L, 1)
   else
-    k:=$c0; //~
+    k:=$c0;
 
   d.enableConsole(k);
 
@@ -83,13 +83,13 @@ begin
 
     if lua_isuserdata(L,1) then
     begin
-      //picture
+
       o:=lua_toceuserdata(L,1);
       if (o is TPicture) then
       begin
-        if lua_gettop(L)=2 then //transparency color given
+        if lua_gettop(L)=2 then
         begin
-          //create a new picture with 32-bit color and change the transparent color
+
           p:=tpicture.create;
           p.png.PixelFormat:=pf32bit;
           p.png.Transparent:=true;
@@ -111,7 +111,7 @@ begin
     else
     if lua_isstring(L,1) then
     begin
-      //filename
+
       try
         s:=Lua_ToString(L,1);
         luaclass_newClass(L, d.createTexture(s));
@@ -253,8 +253,6 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getTextWidth', d3dhook_fontmap_getTextWidth);
 end;
 
-//renderobject has only publised properties and inherits from object, no need to define
-//same for D3DHook_Sprite and textcontainer
 
 {$endif}
 

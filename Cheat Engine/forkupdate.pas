@@ -44,10 +44,7 @@ type
     constructor Create(manual: boolean);
   end;
 
-  { Downloads and verifies the installer off the UI thread so the
-    progress dialog stays alive. Stage: 0 downloading, 1 verifying
-    SHA-256, 2 starting the installer. Error: 0 none, 1 download
-    failed, 2 checksum mismatch, 3 checksum could not be verified. }
+
   TDownloadThread = class(TThread)
   private
     FInfo: TReleaseInfo;
@@ -124,7 +121,7 @@ begin
   result := a3 > b3;
 end;
 
-{ SHA-256, needed to verify the downloaded installer against SHA256SUMS.txt }
+
 function SHA256Hex(stream: TStream): string;
 const
   K: array[0..63] of cardinal = (
@@ -385,8 +382,8 @@ begin
     bar.Left := 16; bar.Top := 70;
     bar.Width := form.Width - 32;
     bar.Height := 20;
-    { getURL reports no byte progress, so the bar stays indeterminate
-      instead of showing a made-up percentage. }
+
+
     bar.Style := pbstMarquee;
     form.Show;
     thread.Start;
@@ -509,8 +506,8 @@ begin
           'You are running the latest version (' + strVersionPart + ').',
           mtInformation, [mbOK], 0);
   else
-    // A failed check must never claim the current version is latest.
-    // Startup checks stay silent; manual checks say what happened.
+
+
     if FManual then
       case FStatus of
         ucsOffline:
@@ -564,7 +561,7 @@ var
 begin
   if ReadRegString('UpdateCheckEnabled', '1') = '0' then exit;
   last := StrToFloatDef(ReadRegString('UpdateLastCheck', '0'), 0);
-  if Now - last < 1/24 then exit; // at most once an hour
+  if Now - last < 1/24 then exit;
   WriteRegString('UpdateLastCheck', FloatToStr(Now));
   StartCheck(false);
 end;

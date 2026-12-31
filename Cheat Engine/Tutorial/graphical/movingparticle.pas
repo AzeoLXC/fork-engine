@@ -1,6 +1,5 @@
 unit movingparticle;
 
-//a particle, but then with a speed and direction. Every render it will update it's position
 
 {$mode objfpc}{$H+}
 
@@ -22,7 +21,7 @@ end;
 implementation
 
 procedure TMovingParticle.renderRelative;
-//update x and y based on the time, speed and direction
+
 
 var
   distance: single;

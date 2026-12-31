@@ -1,4 +1,4 @@
-unit frmStructPointerRescanUnit; 
+unit frmStructPointerRescanUnit;
 
 {$mode delphi}
 
@@ -9,7 +9,6 @@ uses
 
 type
 
-  { TfrmStructPointerRescan }
 
   TfrmStructPointerRescan = class(TForm)
     Button1: TButton;
@@ -29,17 +28,16 @@ type
     procedure cbStringscanChange(Sender: TObject);
     procedure comboTypeChange(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
-  end; 
+
+  end;
 
 var
   frmStructPointerRescan: TfrmStructPointerRescan;
 
 implementation
 
-{ TfrmStructPointerRescan }
 
 procedure TfrmStructPointerRescan.cbStringscanChange(Sender: TObject);
 begin

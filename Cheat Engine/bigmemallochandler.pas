@@ -3,12 +3,6 @@ unit bigmemallochandler;
 {$MODE Delphi}
 
 
-{
-This unit will provide a class (TBigMemoryAllocHandler) that will allocate more
-memory than it actually needs and just returns pointers to buffers. No tracking
-of individual memory allocs, so no data loss for allocating small chunks of memory
-}
-
 interface
 
 uses {$ifdef darwin}macport,mactypes,math,{$endif}{$ifdef windows}windows,{$endif}classes,sysutils, newkernelhandler, LCLIntf;
@@ -19,14 +13,14 @@ private
   allocspos: integer;
   allocssize: integer;
 
-  currentBuffer: pointer; //current memory region to use //updated on each alloc
+  currentBuffer: pointer;
   lastsize: integer;
   memoryleft: integer;
 public
   constructor create;
   destructor destroy; override;
   function alloc(size: integer):pointer;
-  function realloc(oldaddress: pointer; oldsize: integer; size: integer): pointer;//just throws away the old region
+  function realloc(oldaddress: pointer; oldsize: integer; size: integer): pointer;
 end;
 
 implementation
@@ -71,27 +65,27 @@ begin
   try
     if size>memoryleft then
     begin
-      //need to alloce a new memory regions
+
       lpm:=GetLargePageMinimum;
       newsize:=lpm;
       if newsize=0 then
-        newsize:=2*1024*1024; //2mb
+        newsize:=2*1024*1024;
 
       newsize:=newsize*lastsize;
       if newsize<16*1024*1024 then
-        inc(lastsize); //next time allocate more memory
+        inc(lastsize);
 
       while newsize<size do
       begin
         newsize:=newsize*lastsize;
         if newsize<16*1024*1024 then
-          inc(lastsize); //next time allocate more memory
+          inc(lastsize);
 
-//        raise Exception.create('some really fucked up parameter is given for size:'+inttostr(size));
+
       end;
 
       flAllocationType:=MEM_COMMIT or MEM_RESERVE;
-      if lpm>0 then //cpu supports large pages
+      if lpm>0 then
         flAllocationType:=flAllocationType or MEM_LARGE_PAGES;
 
 
@@ -116,7 +110,7 @@ begin
       inc(allocspos);
       if allocspos>=allocssize then
       begin
-        allocssize:=min(allocssize*2, allocssize+4096); //allocate twice the ammount it was, with a max of 4096
+        allocssize:=min(allocssize*2, allocssize+4096);
         setlength(allocs,allocssize);
       end;
 
@@ -126,7 +120,7 @@ begin
 
 
     result:=currentBuffer;
-    inc(pbyte(currentbuffer),size); //adjust the pointer to point to the next free spot
+    inc(pbyte(currentbuffer),size);
     dec(memoryleft,size);
   except
     on e: Exception do

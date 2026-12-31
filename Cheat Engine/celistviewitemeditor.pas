@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmCEListviewItemEditor }
 
   TfrmCEListviewItemEditor = class(TForm)
     btnDelete: TButton;
@@ -34,11 +33,11 @@ type
     procedure TreeView1Change(Sender: TObject; Node: TTreeNode);
     procedure TreeView1SelectionChanged(Sender: TObject);
   private
-    { private declarations }
-    c: TWinControl; //the TCEListview object
+
+    c: TWinControl;
   public
     procedure setControl(wc: TWincontrol);
-    { public declarations }
+
   end;
 
   TCEListViewItemsPropertyEditor = Class(TClassPropertyEditor)
@@ -61,7 +60,7 @@ var
 
   tn: TTreenode;
 begin
-  //apply the changes
+
   lv:=TCEListView(c);
 
   lv.Items.Clear;

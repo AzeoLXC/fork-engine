@@ -2,15 +2,6 @@ program scan_benchmark;
 
 {$MODE Delphi}
 
-// Native scan benchmark. Measures the GUI-free buffer scans in
-// forkscancore, the same core unit memscan uses for its predicates,
-// over a deterministic in-memory buffer. No process is attached and
-// no Python or other runtime is needed: run the .exe as-is.
-//
-//   scan_benchmark.exe [--size-mib 256] [--repeat 3] [--no-pause]
-//
-// Build (from the repository root, Windows x64):
-//   fpc -Mdelphi -O3 -Fu"Cheat Engine" tools\benchmark\scan_benchmark.lpr
 
 uses
   SysUtils, forkscancore
@@ -55,7 +46,7 @@ var
 begin
   BufferSize := PtrInt(SizeMiB) * 1024 * 1024;
   GetMem(Buffer, BufferSize);
-  // Deterministic xorshift32 fill so every run scans identical data.
+
   state := $20261224;
   for i := 0 to BufferSize - 1 do
   begin
@@ -64,7 +55,7 @@ begin
     state := state xor (state shl 5);
     Buffer[i] := byte(state shr 24);
   end;
-  // Plant known hits spread across the buffer.
+
   step := BufferSize div 1024;
   if step < 128 then step := 128;
   offset := 0;

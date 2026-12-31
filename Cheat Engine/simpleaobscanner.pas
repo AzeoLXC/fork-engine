@@ -2,9 +2,6 @@ unit simpleaobscanner;
 
 {$MODE Delphi}
 
-{
-Will search for an array of bytes and returns as soon as it finds it
-}
 
 interface
 
@@ -56,7 +53,7 @@ begin
   end;
 
   ms.firstscan(soExactValue, vtByteArray, rtRounded, aobstring, '', 0, max, true,  false, false, false, alignmenttype, alignmentparam);
-  ms.waittillreallydone; //wait till it's finished scanning AND saving
+  ms.waittillreallydone;
 
 
   count:=foundlist.Initialize(vtByteArray,nil);
@@ -76,8 +73,8 @@ begin
 end;
 
 function AsyncAOBScan(modulename: string; aobstring: string; protectionflags: string=''; alignmenttype: TFastScanMethod=fsmNotAligned; alignmentparam: string=''; isunique: boolean=false): TMemScan;
-//starts a scan and returns a memscan object.
-//It's recommended to use finishAOBScan(ms) to get the address and free the object
+
+
 var
   ms: tmemscan;
   minaddress: ptruint;
@@ -107,7 +104,7 @@ begin
   end
   else
   begin
-    //get the modulebase and modulesize and use those as min and max
+
     if symhandler.getmodulebyname(modulename, mi) then
     begin
       minaddress:=mi.baseaddress;
@@ -122,11 +119,11 @@ begin
 end;
 
 function FinishAOBScan(ms: TMemscan): ptruint;
-{scans the game's memory for aobstring and returns the pointer if found. returns 0 if not found}
+
 var x: ptruint;
 begin
   result:=0;
-  ms.waittilldone; //wait till it's finished scanning
+  ms.waittilldone;
   if ms.GetOnlyOneResult(x) then
     result:=x;
 

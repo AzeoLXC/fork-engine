@@ -1,8 +1,5 @@
 unit LuaThread;
 
-{
-This unit contains the class used to control the threads spawned by lua
-}
 
 {$mode delphi}
 
@@ -43,7 +40,7 @@ type
     syncfunction: integer;
     syncparam: integer;
     syncparamcount: integer;
-    procedure sync; //called by lua_synchronize from inside the thread
+    procedure sync;
     procedure execute; override;
     destructor destroy; override;
     constructor create(L: Plua_State; functionid: integer; suspended: boolean); overload;
@@ -61,7 +58,7 @@ var
   paramcount: integer;
   i: integer;
 begin
-  //call the lua function
+
   lua_rawgeti(L, LUA_REGISTRYINDEX, syncfunction);
   luaclass_newclass(L, self);
 
@@ -97,7 +94,7 @@ var errorstring: string;
   newstateScriptWrapper: TStringlist;
   r: integer;
 begin
-  //call the lua function
+
   {$ifdef windows}
   CoInitializeEx(nil,0);
   {$endif}
@@ -126,9 +123,8 @@ begin
         exit;
       end;
 
-      //there is a function on the stack now
 
-      extraparamcount:=0; //only lua state
+      extraparamcount:=0;
     end
     else
     begin
@@ -173,7 +169,7 @@ end;
 
 destructor TCEThread.destroy;
 begin
-  //dereference the function
+
   luaL_unref(L, LUA_REGISTRYINDEX, functionid);
 
   lua_pushnil(L);
@@ -198,7 +194,7 @@ end;
 
 constructor TCEThread.create(script: string; suspended: boolean);
 begin
-  //limited thread, it has to create the lua state itself, and also destroy it when done
+
   newstate:=true;
   l:=luaL_newstate;
   luaL_openlibs(L);
@@ -209,7 +205,6 @@ begin
 
   inherited create(suspended);
 end;
-
 
 
 function createNativeThreadInternal(L: PLua_State; suspended: boolean): integer; cdecl;
@@ -241,7 +236,7 @@ begin
     if lua_isstring(L,1) then
     begin
       routine:=lua_tostring(L,1);
-      //get a reference to this function
+
 
       lua_getglobal(L, pchar(routine));
       f:=luaL_ref(L,LUA_REGISTRYINDEX);
@@ -254,12 +249,12 @@ begin
     s:='CELUATHREAD_'+IntToHex(ptruint(newL),8);
     lua_setglobal(L, pchar(s));
 
-    lua_sethook(newL, nil, 0, 0);   //no debugging on this thread for now
+    lua_sethook(newL, nil, 0, 0);
 
-    //copy the extra parameters from the original call to the new one
+
     for i:=2 to paramcount do
     begin
-      //get a ref to this parameter
+
       lua_pushvalue(L, i);
       v:=luaL_ref(L,  LUA_REGISTRYINDEX);
       lua_rawgeti(newL,LUA_REGISTRYINDEX,  v);
@@ -267,9 +262,8 @@ begin
       lua_unref(L, v);
     end;
 
-    //clear the stack  (just in case)
-    lua_pop(L, lua_gettop(L));
 
+    lua_pop(L, lua_gettop(L));
 
 
     c:=TCEThread.create(newL, f, true);
@@ -285,7 +279,6 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-//Lua functions
 
 function luaCreateCriticalSection(L: PLua_State): integer; cdecl;
 var cs: TCriticalSection;
@@ -355,7 +348,7 @@ begin
 
     if script<>'' then
     begin
-      t:=TCEThread.create(script, false); //not an autodestroy thread, the result has to be able to be obtained
+      t:=TCEThread.create(script, false);
       luaclass_newClass(L, t);
       result:=1;
     end;
@@ -399,7 +392,7 @@ begin
     if lua_isstring(L,paramstart) then
     begin
       routine:=lua_tostring(L,paramstart);
-      //get a reference to this function
+
 
       lua_getglobal(L, pchar(routine));
       f:=luaL_ref(L,LUA_REGISTRYINDEX);
@@ -601,7 +594,7 @@ end;
 
 initialization
   luaclass_register(TThread, thread_addMetaData);
- // luaclass_register(TCEThread, thread_addMetaData);
+
 
   luaclass_register(TCriticalSection, criticalsection_addMetaData);
   luaclass_register(TEvent, event_addMetaData);
@@ -610,5 +603,4 @@ initialization
 
 
 end.
-
 

@@ -17,11 +17,8 @@ uses
   {$endif}  ;
 
 
-
-
 type
 
-  { TfrmThreadlist }
 
   TfrmThreadlist = class(TForm)
     miRefresh: TMenuItem;
@@ -52,9 +49,9 @@ type
     procedure threadTreeviewExpanding(Sender: TObject; Node: TTreeNode;
       var AllowExpansion: Boolean);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     procedure FillThreadlist;
   end;
 
@@ -111,7 +108,6 @@ end;
 procedure TfrmThreadlist.MenuItem1Click(Sender: TObject);
 var
   c: TCONTEXT;
-
 
 
   {$ifdef windows}
@@ -215,15 +211,13 @@ begin
   end;
 
 
-
-
 end;
 
 procedure TFrmthreadlist.FillThreadlist;
 type
   TExpandedInfo=record
     tid: dword;
-    selectedIndex: integer; //mostly -1
+    selectedIndex: integer;
   end;
   PExpandedInfo=^TExpandedInfo;
 
@@ -298,9 +292,9 @@ begin
   end
   else
   begin
-    //get the list using thread32first/next
+
     ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,processid);
-    //OutputDebugString('after CreateToolhelp32Snapshot ths='+inttohex(ths,8));
+
 
     if ths<>INVALID_HANDLE_VALUE then
     begin
@@ -322,7 +316,7 @@ begin
   for i:=0 to threadTreeview.Items.Count-1 do
     threadTreeview.Items[i].HasChildren:=true;
 
-  //expand the selected items
+
   for i:=0 to expandedlist.Count-1 do
   begin
     expinfo:=expandedlist.items[i];
@@ -345,9 +339,6 @@ begin
 
   expandedlist.free;
 
-
-  {if threadtreeview.Selected<>nil then
-    threadtreeview.selected.MakeVisible;}
 
   threadTreeview.EndUpdate;
 end;
@@ -393,9 +384,9 @@ begin
     begin
       s:=threadTreeview.Selections[j];
 
-      // if (threadTreeview.Selected<>nil) then
+
       begin
-        //s:=threadTreeview.Selected;
+
         while s.level>0 do
           s:=s.parent;
 
@@ -571,7 +562,6 @@ var s: TTreeNode;
   cp: pcontext;
 
 
-
   regnr: integer;
 
   regaddress: PPtrUInt;
@@ -592,11 +582,11 @@ var s: TTreeNode;
 
   isCurrentDebuggedThread: boolean;
 begin
-  //change the selected register
+
   isCurrentDebuggedThread:=false;
 
   s:=threadTreeview.Selected;
-  if (s<>nil) and (s.level=1) then //selected a registers
+  if (s<>nil) and (s.level=1) then
   begin
     regnr:=s.Index;
     ai:=s.AbsoluteIndex;
@@ -606,7 +596,7 @@ begin
 
     tid:=integer(s.data);
 
-    if (tid=dword(GetCurrentThreadId)) then exit; //don't accidentally freeze the ce main thread
+    if (tid=dword(GetCurrentThreadId)) then exit;
 
     isCurrentDebuggedThread:=(debuggerthread<>nil) and debuggerthread.isWaitingToContinue and (debuggerthread.CurrentThread.ThreadId=tid);
 
@@ -638,14 +628,14 @@ begin
 
         if use32bitcontext then
         begin
-          //override, the user wants the 32-bit context
+
 
           ZeroMemory(@c32, sizeof(c32));
           c32.ContextFlags:=CONTEXT_ALL;
           x:=WOW64GetThreadContext(th, c32);
           if x then
           begin
-            //convert
+
             cp^.Dr0:=c32.Dr0;
             cp^.Dr1:=c32.Dr1;
             cp^.Dr2:=c32.Dr2;
@@ -677,7 +667,6 @@ begin
           else
             x:=true;
         end;
-
 
 
         if x then
@@ -786,9 +775,6 @@ begin
         s.Expand(true);
 
 
-        //threadTreeviewExpanding(threadTreeview, s,x);
-
-        //threadTreeview.Items.SelectOnlyThis(threadTreeview.Items[ai]);
         threadTreeview.Selected:=threadTreeview.Items[ai];
         threadTreeview.selected.MakeVisible;
       finally
@@ -798,9 +784,6 @@ begin
     end;
   end;
 end;
-
-
-
 
 
 procedure TfrmThreadlist.threadTreeviewExpanding(Sender: TObject;
@@ -868,7 +851,7 @@ begin
 
   if node.level=0 then
   begin
-    //extract thread info
+
     if node.HasChildren then
       Node.DeleteChildren;
 
@@ -877,7 +860,7 @@ begin
     cenet:=getConnection;
     if cenet<>nil then
     begin
-      //if debuggerthread<>nil then
+
       begin
 
         if processhandler.SystemArchitecture=archArm then
@@ -936,7 +919,7 @@ begin
             else
               prefix:='e';
 
-            //no dr access yet for x86
+
             with threadTreeview.items do
             begin
               AddChild(node,prefix+'ax='+inttohex(c.{$ifdef cpu64}rax{$else}eax{$endif},8));
@@ -965,11 +948,10 @@ begin
 
               threadTreeview.items.AddChild(node,'cs='+inttohex(c.SegCs,8));
               {$ifdef cpu64}
-              //context has room for some extra data
+
               AddChild(node,'fsbase='+inttohex(c.P2Home,8));
               AddChild(node,'gsbase='+inttohex(c.P3Home,8));
               {$endif}
-
 
 
             end;
@@ -977,13 +959,8 @@ begin
         end;
 
       end
-     { else
-      begin
-        //threads can only be inspected when debugging (for now)
-        beep;
-        allowexpansion:=false;
-        exit;
-      end; }
+
+
     end
     else
     begin
@@ -1001,14 +978,14 @@ begin
 
         if use32bitcontext then
         begin
-          //override, the user wants the 32-bit context
+
 
           ZeroMemory(@c32, sizeof(c32));
           c32.ContextFlags:=CONTEXT_ALL;
           x:=WOW64GetThreadContext(th, c32);
           if x then
           begin
-            //convert
+
             c.Dr0:=c32.Dr0;
             c.Dr1:=c32.Dr1;
             c.Dr2:=c32.Dr2;
@@ -1109,7 +1086,6 @@ begin
             end;
 
 
-
             if drinfo<>'' then
               s:=s+' :'+drinfo;
 
@@ -1173,7 +1149,6 @@ begin
         {$ifdef darwin}
         end;
         {$endif}
-
 
 
         closehandle(th);

@@ -1,6 +1,5 @@
 unit LuaCollectionItem;
 
-//first new object added since the conversion (no initializeLuaCollectionItem because no backwards compatibility and no create)
 
 {$mode delphi}
 

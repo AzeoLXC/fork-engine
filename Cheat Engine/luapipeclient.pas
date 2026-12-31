@@ -1,9 +1,6 @@
 unit LuaPipeClient;
 
 
-//pipe server class specifically made for lua. Only 1 client and 1 server connection at a time
-
-
 {$mode delphi}
 
 interface
@@ -38,7 +35,7 @@ begin
   inherited create;
 
   ftimeout:=timeout;
-  fOverLapped:=true; //timeout>0;
+  fOverLapped:=true;
 
   pipe:=INVALID_HANDLE_VALUE;
 

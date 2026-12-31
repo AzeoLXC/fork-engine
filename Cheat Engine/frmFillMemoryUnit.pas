@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TfrmFillMemory }
 
   TfrmFillMemory = class(TForm)
     Button1: TButton;
@@ -34,9 +33,9 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var
@@ -62,7 +61,7 @@ var start,stop: ptrUint;
     actualwritten: dword;
 
 begin
-  //fill the memory
+
   try
     start:=strtoint64('$'+edit1.Text);
   except

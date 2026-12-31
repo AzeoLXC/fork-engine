@@ -36,35 +36,34 @@ uses
   windows, Classes, SysUtils, lua;
 
 const LUAJIT_VERSION = 'LuaJIT 2.0.0-beta5';
-const LUAJIT_VERSION_NUM = 20000; //Version 2.0.0 = 02.00.00.
-//const LUAJIT_VERSION_SYM = luaJIT_version_2_0_0_beta5
+const LUAJIT_VERSION_NUM = 20000;
+
 const LUAJIT_COPYRIGHT = 'Copyright (C) 2005-2010 Mike Pall';
 const LUAJIT_URL = 'http://luajit.org/';
 
-// Modes for luaJIT_setmode.
+
 const LUAJIT_MODE_MASK = $00ff;
 
 const
-  LUAJIT_MODE_ENGINE=0; // Set mode for whole JIT engine.
-  LUAJIT_MODE_DEBUG=1;		// Set debug mode (idx = level).
+  LUAJIT_MODE_ENGINE=0;
+  LUAJIT_MODE_DEBUG=1;
 
-  LUAJIT_MODE_FUNC=2;		// Change mode for a function.
-  LUAJIT_MODE_ALLFUNC=3;		// Recurse into subroutine protos.
-  LUAJIT_MODE_ALLSUBFUNC=4;	// Change only the subroutines.
+  LUAJIT_MODE_FUNC=2;
+  LUAJIT_MODE_ALLFUNC=3;
+  LUAJIT_MODE_ALLSUBFUNC=4;
 
-  LUAJIT_MODE_TRACE=5;		// Flush a compiled trace.
+  LUAJIT_MODE_TRACE=5;
 
-  LUAJIT_MODE_WRAPCFUNC = $10;	// Set wrapper mode for C function calls.
+  LUAJIT_MODE_WRAPCFUNC = $10;
 
   LUAJIT_MODE_MAX=$11;
 
 
-// Flags or'ed in to the mode.
-const LUAJIT_MODE_OFF = $0000;	 // Turn feature off.
-const LUAJIT_MODE_ON = $0100;	 // Turn feature on.
-const LUAJIT_MODE_FLUSH = $0200; // Flush JIT-compiled code.
+const LUAJIT_MODE_OFF = $0000;
+const LUAJIT_MODE_ON = $0100;
+const LUAJIT_MODE_FLUSH = $0200;
 
-//LuaJIT public C API.
+
 function luaJIT_setmode(L: Plua_State; idx: integer; mode: integer): integer;
 {$ENDIF}
 
@@ -95,8 +94,6 @@ end;
 initialization
   InitializeLuaJIT;
 {$ENDIF}
-
-
 
 
 end.

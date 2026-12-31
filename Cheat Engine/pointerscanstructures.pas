@@ -19,7 +19,6 @@ const
 type
 
 
-
   TPathQueueElement=record
     tempresults: array of dword;
     valuelist: array of qword;
@@ -55,9 +54,9 @@ type
 
   PPointerscanControllerParent=^TPointerscanControllerParent;
 
-  TPointerscancontrollerchild=record   //todo: maybe turn this into a class with methods to call child commands ?
+  TPointerscancontrollerchild=record
     socket: TSocketstream;
-    MissingSince: qword; //holds the time when the connection was lost. If this is set to 0 the child info will be deleted
+    MissingSince: qword;
     Error: string;
 
     iConnectedTo: boolean;
@@ -74,7 +73,7 @@ type
     terminating: boolean;
 
     idle: boolean;
-    //pathspersecond: qword;
+
 
     totalPathsEvaluated: qword;
     pathqueuesize: integer;
@@ -101,8 +100,8 @@ type
 
     LastUpdateReceived: qword;
 
-    scanresultDownloader: TThread; //not nil if the results it has sent me are still being processed
-    resultstream: TFilestream; //if initializer this holds an open filestream to the .ptr associated with this child
+    scanresultDownloader: TThread;
+    resultstream: TFilestream;
   end;
 
   PPointerscancontrollerchild=^TPointerscancontrollerchild;

@@ -1,6 +1,5 @@
 unit KernelDebugger;
 
-{obsolete}
 
 {$MODE Delphi}
 

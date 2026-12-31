@@ -2,9 +2,6 @@ unit frmStructuresConfigUnit;
 
 {$MODE Delphi}
 
-{
-Note: The "Selected" part has been removed
-}
 
 interface
 
@@ -20,7 +17,6 @@ uses
 
 type
 
-  { TfrmStructuresConfig }
 
   TfrmStructuresConfig = class(TForm)
     Button1: TButton;
@@ -63,7 +59,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure Color2Click(Sender: TObject);
   private
-    { private declarations }
+
     fbackgroundcolor: TColor;
     fequalText: TColor;
     fdefaultText: TColor;
@@ -81,14 +77,13 @@ type
     fcustomfont: boolean;
 
 
-//    procedure setbackgroundcolor(x: TColor);
     procedure setdefaultText(x: TColor);
     procedure setequalText(x: TColor);
     procedure setdifferentText(x: TColor);
     procedure setgroupequalText(x: TColor);
     procedure setgroupdifferentText(x: TColor);
 
- //   procedure setselectedbackgroundcolor(x: TColor);
+
     procedure setselectedDefaultText(x: TColor);
     procedure setselectedEqualText(x: TColor);
     procedure setselectedDifferentText(x: TColor);
@@ -96,20 +91,19 @@ type
     procedure setselectedGroupDifferentText(x: TColor);
 
 
-
-    function Get_Color(tag: integer):TColor;     //_ because inherited method exists
+    function Get_Color(tag: integer):TColor;
     procedure Set_Color(tag: integer; color: TColor);
   public
-    { public declarations }
+
     maxautoexpandlevel: integer;
-   // property backgroundcolor: TColor read fbackgroundcolor write setBackgroundColor;
+
     property defaultText: TColor read fdefaultText write setdefaultText;
     property equalText: TColor read fequalText write setequalText;
     property differentText: TColor read fdifferentText write setdifferentText;
     property groupequalText: TColor read fgroupequalText write setgroupequalText;
     property groupDifferentText: TColor read fgroupDifferentText write setgroupdifferentText;
 
-   // property selectedbackgroundcolor: TColor read fselectedbackgroundcolor write setselectedbackgroundcolor;
+
     property selectedDefaultText: TColor read fselectedDefaultText write setselectedDefaultText;
     property selectedEqualText: TColor read fselectedEqualText write setselectedEqualText;
     property selectedDifferentText: TColor read fselectedDifferentText write setselectedDifferentText;
@@ -130,13 +124,6 @@ resourcestring
   rsNormal = 'Normal';
   rsHighlighted = 'Highlighted';
 
-{ TfrmStructuresConfig }
-  {
-procedure TfrmStructuresConfig.setbackgroundcolor(x: TColor);
-begin
-  fbackgroundcolor:=x;
- // groupbox1.color:=x;
-end;    }
 
 procedure TfrmStructuresConfig.setdefaultText(x: TColor);
 begin
@@ -173,12 +160,6 @@ begin
     label9.Font.Color:=x;
 end;
 
-    {
-procedure TfrmStructuresConfig.setselectedbackgroundcolor(x: TColor);
-begin
-  fselectedbackgroundcolor:=x;
-  //groupbox2.color:=x;
-end;  }
 
 procedure TfrmStructuresConfig.setselectedDefaultText(x: TColor);
 begin
@@ -260,7 +241,7 @@ procedure TfrmStructuresConfig.comboBackgroundChange(Sender: TObject);
 begin
   if comboBackground.itemindex=0 then
   begin
-    //normal colors
+
     Label1.Font.color:=fdefaultText;
     Label7.font.color:=fequalText;
     Label2.font.color:=fdifferentText;
@@ -270,7 +251,7 @@ begin
   end
   else
   begin
-    //highlighted
+
     Label1.Font.color:=fselecteddefaultText;
     Label7.font.color:=fselectedequalText;
     Label2.font.color:=fselecteddifferentText;
@@ -373,8 +354,7 @@ end;
 procedure TfrmStructuresConfig.FormCreate(Sender: TObject);
 var reg: tregistry;
 begin
-  //load the settings from the registry
-  //def colors
+
 
   maxautoexpandlevel:=1;
   defaultText:=clWindowText;
@@ -443,7 +423,7 @@ end;
 
 procedure TfrmStructuresConfig.FormDestroy(Sender: TObject);
 begin
- // showmessage('this should never happen');
+
 end;
 
 procedure TfrmStructuresConfig.Color2Click(Sender: TObject);

@@ -7,7 +7,7 @@ uses
   cthreads,
   {$ENDIF}{$ENDIF}
   Classes, main, xmplayer_defines
-  { you can add units after this };
+  ;
 
 begin
   StartListening;

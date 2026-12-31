@@ -12,13 +12,11 @@ uses
 type
 
 
-
-  { TForm1 }
   TForm1 = class(TForm)
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
     p: TGamePanel;
     currentGame: TGameBase;
 
@@ -40,7 +38,7 @@ type
     procedure gametick(sender: TObject);
     function KeyHandler(GamePanel: TObject; keventtype: integer; Key: Word; Shift: TShiftState):boolean;
   public
-    { public declarations }
+
   end;
 
 var
@@ -50,7 +48,6 @@ implementation
 
 {$R *.lfm}
 
-{ TForm1 }
 
 uses registry, md5, frmHelpUnit;
 
@@ -206,7 +203,7 @@ var
 begin
   s:=form1.caption;
   i:=Pos(' (Integrity check error)',s);
-  if i>0 then //valid now
+  if i>0 then
   begin
     form1.caption:=copy(form1.caption,1,i);
   end;
@@ -304,7 +301,7 @@ begin
   if ((gettickcount64-hb)>1000) then
   begin
     startwait:=gettickcount64;
-    while (gettickcount64-startwait)<5000 do //wait 5 seconds max
+    while (gettickcount64-startwait)<5000 do
     begin
       if itt.heartbeat>hb then exit;
       CheckSynchronize(100);
@@ -357,7 +354,7 @@ begin
 
   caption:='Step 3';
   currentgame:=TGame3.create(p);
-  currentgame.OnWin:=@finishedTutorial;    //todo someday: rpg kinda game, followed by an online 'game' (chatgame more likely)
+  currentgame.OnWin:=@finishedTutorial;
 
   frmHelp.Attach(self,'G3');
 end;
@@ -399,7 +396,6 @@ begin
 end;
 
 
-
 procedure TForm1.FormCreate(Sender: TObject);
 begin
   integrityCheckThread:=TIntegrityCheckThread.create(false);
@@ -414,22 +410,20 @@ begin
   p.Align:=alClient;
   p.parent:=self;
 
-  // startgame3(Self);
-  // startgame2(self);
 
   reg:=tregistry.create;
   if reg.OpenKey('\Software\Cheat Engine\GTutorial', false) then
   begin
-    //if reg.ValueExists('This does not count as a solution for tutorial 1') then
+
     begin
-      //level select screen
+
       Caption:='Select Level';
       currentGame:=TLevelSelect.create(p);
       currentGame.OnWin:=@GameSelect;
     end;
   end;
 
-  //still here, so game1:
+
   if currentgame=nil then
   begin
     IntegrityCheckCheck;

@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TForm2 }
 
   TForm2 = class(TForm)
     Label1: TLabel;
@@ -30,10 +29,10 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure SpeedButton1Click(Sender: TObject);
   private
-    { Private declarations }
+
     health: integer;
   public
-    { Public declarations }
+
   end;
 
 var
@@ -83,7 +82,6 @@ resourcestring
     'Note:'+#13#10+
     'If you did anything wrong while scanning, click "New Scan" and repeat the scanning again.'+#13#10+
     'Also, try playing around with the value and click ''Hit me''.';
-
 
 
 type TTester=class(TThread)

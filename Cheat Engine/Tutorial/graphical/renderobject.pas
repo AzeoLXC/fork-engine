@@ -61,20 +61,14 @@ implementation
 
 function TRenderObject.getLeft: single;
 begin
-  //todo: deal with rotation  (or just let the caller deal with that)
+
   result:=x-width*((rotationpoint.x+1)/2);
 end;
 
 function TRenderObject.getRight: single;
 begin
-  //rx=-1 : x+0   |  x+w*0
-  //rx=0 :  x+w/2 |  x+w*0.5
-  //rx=1 :  x+w/1 |  x+w*1
 
-  //(rx+1)/2:
-  //-1 -> (-1+1)/2=0/2=0
-  //0 -> (0+1)/2=1/2=0.5
-  //1 -> (1+1)/2=2/2=1
+
   result:=x+width*((rotationpoint.x+1)/2);
 end;
 
@@ -91,12 +85,12 @@ end;
 
 procedure TRenderObject.setWidth(w: single);
 begin
-  //
+
 end;
 
 procedure TRenderObject.setHeight(h: single);
 begin
-  //
+
 end;
 
 procedure TRenderObject.addChild(child: TRenderObject);
@@ -134,12 +128,12 @@ var w, h: single;
   rx,ry: single;
   i: integer;
 begin
-  //set the texture
+
   glBindTexture(GL_TEXTURE_2D, getTexture);
   glActiveTexture(GL_TEXTURE0);
 
-  w:=width; // / 2;
-  h:=height;// / 2;
+  w:=width;
+  h:=height;
 
   dw:=width / 2;
   dh:=height / 2;
@@ -160,7 +154,7 @@ begin
 
   if fChildrenOnly=false then
   begin
-    glBegin(GL_QUADS);              // Each set of 4 vertices form a quad
+    glBegin(GL_QUADS);
 
 
     glTexCoord2f(fTextureCoords.x,fTextureCoords.y2);
@@ -178,7 +172,7 @@ begin
     glEnd();
   end;
 
-  //render children
+
   for i:=0 to length(children)-1 do
   begin
     glPushMatrix();

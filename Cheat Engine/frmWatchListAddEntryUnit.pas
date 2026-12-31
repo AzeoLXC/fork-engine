@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmWatchListAddEntry }
 
   TfrmWatchListAddEntry = class(TForm)
     btnOK: TButton;
@@ -20,9 +19,9 @@ type
     rgType: TRadioGroup;
     procedure FormShow(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
   end;
 
 var
@@ -32,7 +31,6 @@ implementation
 
 {$R *.lfm}
 
-{ TfrmWatchListAddEntry }
 
 procedure TfrmWatchListAddEntry.FormShow(Sender: TObject);
 begin

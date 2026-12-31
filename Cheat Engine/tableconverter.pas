@@ -1,7 +1,5 @@
 unit tableconverter;
-{
-Converts Cheat engine 5.6 tables to xmlformat tables
-}
+
 
 {$mode delphi}
 
@@ -82,13 +80,10 @@ begin
       ctfile.ReadBuffer(x^,11);
       x[11]:=#0;
 
-     // if x<>'CHEATENGINE' then
-     //   raise exception.Create('Not a valid cheat engine 5.6 table. If this table was made by a uce, get ce 5.6 and open/resave it');
 
     finally
       freememandnil(x);
     end;
-
 
 
     ctfile.ReadBuffer(version,4);
@@ -97,7 +92,7 @@ begin
 
     ctfile.ReadBuffer(records,4);
 
-    //first create the 6 possible groups, unused ones will be deleted after filling is done
+
     for i:=1 to 6 do
     begin
       cheatEntry:=doc.CreateElement('CheatEntry');
@@ -118,25 +113,23 @@ begin
       begin
         cheatEntry:=doc.CreateElement('CheatEntry');
 
-        //get description
+
         ctfile.ReadBuffer(j,4);
         getmem(x,j+1);
         ctfile.readbuffer(x^,j);
         x[j]:=#0;
 
 
-
         t:=cheatEntry.AppendChild(doc.CreateElement('Description'));
         t.TextContent:=ansitoutf8(x);
 
-       // showmessage(x+' = '+t.textcontent);
+
         freememandnil(x);
 
         ctfile.ReadBuffer(tempdword,4);
         Address:=cheatEntry.AppendChild(doc.CreateElement('Address'));
         Address.TextContent:=inttohex(tempdword,8);
 
-        //if no interpretable address and no pointer is given this will be the address
 
         ctfile.ReadBuffer(j,4);
         getmem(x,j+1);
@@ -144,7 +137,7 @@ begin
         x[j]:=#0;
         if x<>'' then Address.TextContent:=Utf8ToAnsi(x);
         freememandnil(x);
-        //if it's not a pointer this will be the address
+
 
         ctfile.ReadBuffer(tempbyte,1);
         vtype:=OldVarTypeToNewVarType(tempbyte);
@@ -156,36 +149,36 @@ begin
         else
           cheatEntry.AppendChild(doc.CreateElement('Unicode')).TextContent:='1';
 
-        ctfile.ReadBuffer(tempbyte,1); //bit, could be used for bitstart or stringlength, glad that is separate now
+        ctfile.ReadBuffer(tempbyte,1);
         cheatEntry.AppendChild(doc.CreateElement('Length')).TextContent:=inttostr(tempbyte);
         cheatEntry.AppendChild(doc.CreateElement('ByteLength')).TextContent:=inttostr(tempbyte);
 
 
         cheatEntry.AppendChild(doc.CreateElement('BitStart')).TextContent:=inttostr(tempbyte);
 
-        ctfile.ReadBuffer(tempdword,4); //bitlength
+        ctfile.ReadBuffer(tempdword,4);
         cheatEntry.AppendChild(doc.CreateElement('BitLength')).TextContent:=inttostr(tempdword);
 
-        ctfile.ReadBuffer(tempbyte,1); //group
+        ctfile.ReadBuffer(tempbyte,1);
 
         if (tempbyte<>0) and (tempbyte<=6) then
         begin
           groups[tempbyte].used:=true;
-          groups[tempbyte].AppendNode.AppendChild(cheatEntry); //append this entry to the group
+          groups[tempbyte].AppendNode.AppendChild(cheatEntry);
         end
         else
-          entries.AppendChild(cheatEntry); //append this entry to the main table
+          entries.AppendChild(cheatEntry);
 
-        ctfile.ReadBuffer(tempbyte,1); //showashex
+        ctfile.ReadBuffer(tempbyte,1);
         if tempbyte=0 then
           cheatEntry.AppendChild(doc.CreateElement('ShowAsHexadecimal')).TextContent:='0'
         else
           cheatEntry.AppendChild(doc.CreateElement('ShowAsHexadecimal')).TextContent:='1';
 
-        ctfile.ReadBuffer(tempbyte,1); //ispointer
-        //unused since that will be obvious from having an offset list
+        ctfile.ReadBuffer(tempbyte,1);
 
-        ctfile.ReadBuffer(pointercount,4); //pointers, ugh, this is sooo bad
+
+        ctfile.ReadBuffer(pointercount,4);
 
         if pointercount>0 then
         begin
@@ -201,7 +194,7 @@ begin
             ctfile.ReadBuffer(tempdword,sizeof(dword));
             Offsets.AppendChild(doc.CreateElement('Offset')).TextContent:=inttohex(tempdword,1);
 
-            //interpretableaddress
+
             ctfile.ReadBuffer(tempdword,sizeof(dword));
             getmem(x,tempdword+1);
             ctfile.readbuffer(x^,tempdword);
@@ -216,7 +209,7 @@ begin
           end;
         end;
 
-        //autoassemblescript
+
         ctfile.ReadBuffer(j,sizeof(j));
         getmem(x,j+1);
         ctfile.readbuffer(x^,j);
@@ -232,7 +225,7 @@ begin
     ctfile.ReadBuffer(records,4);
     if records>0 then
     begin
-      //it has code records
+
       CodeRecords:=CheatTable.AppendChild(doc.CreateElement('CheatCodes'));
 
       for i:=0 to records-1 do
@@ -273,7 +266,7 @@ begin
         tempdescription:=x;
         freememandnil(x);
 
-        //now add it to the xml
+
         CodeRecord.AppendChild(doc.CreateElement('Description')).TextContent:=tempdescription;
         CodeRecord.AppendChild(doc.CreateElement('Address')).TextContent:=inttohex(tempaddress,8);
         CodeRecord.AppendChild(doc.CreateElement('ModuleName')).TextContent:=tempmodulename;
@@ -294,9 +287,6 @@ begin
     end;
 
 
-
-
-    //add the used groups as last
     for i:=1 to 6 do
     begin
       if groups[i].used then

@@ -88,13 +88,10 @@ begin
   result:=INVALID_HANDLE_VALUE;
 
 
-  //ShowMessage('SecondaryDriverLoad');
-
   try
     part:=1;
-   // ShowMessage('Part 1');
 
-    //load the 64 bit driver
+
     if dbvm_version =0 then
     begin
       showmessage(rsSeemsLikeDbvmIsntLoadedAfterAll);
@@ -102,12 +99,12 @@ begin
     end;
 
     part:=2;
-    //ShowMessage('Part 2');
+
 
     ml:=TModuleLoader.create(CheatEngineDir+'dbk64.sys');
 
     part:=3;
-   // ShowMessage('Part 3');
+
     if ml.loaded then
     begin
       part:=4;

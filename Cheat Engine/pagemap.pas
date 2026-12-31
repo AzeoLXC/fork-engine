@@ -1,7 +1,5 @@
 unit PageMap;
-{
-A container specifically for storing and looking up pages
-}
+
 
 {$mode delphi}
 
@@ -25,8 +23,8 @@ type
   PPageEntryArray=^TPageEntryArray;
   TPageEntryTable=record
     case integer of
-      1: (pageinfo: PPageInfo); //if this is the last level (maxlevel) this is an PPointerList
-      2: (PageEntryArray: PPageEntryArray);   //else it's a PReversePointerListArray
+      1: (pageinfo: PPageInfo);
+      2: (PageEntryArray: PPageEntryArray);
   end;
   TPageEntryArray=array [0..15] of TPageEntryTable;
 
@@ -63,15 +61,15 @@ begin
   begin
 
     entrynr:=pageindex shr ((maxlevel-level)*4) and $f;
-    if currentarray[entrynr].PageEntryArray=nil then exit; //not found
+    if currentarray[entrynr].PageEntryArray=nil then exit;
 
     currentarray:=currentarray[entrynr].PageEntryArray;
     inc(level);
   end;
 
-  //got till level (maxlevel)
+
   entrynr:=pageindex shr ((maxlevel-level)*4) and $f;
-  result:=currentarray[entrynr].pageinfo;   //can be nil
+  result:=currentarray[entrynr].pageinfo;
 end;
 
 function TPagemap.Remove(pageindex: integer): boolean;
@@ -90,7 +88,7 @@ begin
   while level<maxlevel do
   begin
     entrynr:=pageindex shr ((maxlevel-level)*4) and $f;
-    if currentarray[entrynr].PageEntryArray=nil then exit; //not found
+    if currentarray[entrynr].PageEntryArray=nil then exit;
 
     currentarray:=currentarray[entrynr].PageEntryArray;
     inc(level);
@@ -108,10 +106,8 @@ begin
 end;
 
 function TPagemap.Add(pageindex: integer; pagedata: pointer): PPageInfo;
-{
-add a page to the map
-precondition: only one thread can call this at a time. Not thread safe
-}
+
+
 var
   level: integer;
   maxlevel: integer;
@@ -120,7 +116,7 @@ var
 
   pi: PPageinfo;
 begin
-  //pageindex has already stripped of the 12 useless bits, so in theory, the maxlevel could be maxlevel-3
+
 
   maxlevel:=self.maxlevel;
   currentarray:=@level0list;
@@ -129,9 +125,9 @@ begin
 
   while level<maxlevel do
   begin
-    //add the path if needed
+
     entrynr:=pageindex shr ((maxlevel-level)*4) and $f;
-    if currentarray[entrynr].PageEntryArray=nil then //allocate
+    if currentarray[entrynr].PageEntryArray=nil then
     begin
       getmem(temp, sizeof(TPageEntryArray));
       ZeroMemory(temp, sizeof(TPageEntryArray));
@@ -142,10 +138,10 @@ begin
     inc(level);
   end;
 
-  //got till level (maxlevel)
+
   entrynr:=pageindex shr ((maxlevel-level)*4) and $f;
   pi:=currentarray[entrynr].pageinfo;
-  if pi=nil then //add it
+  if pi=nil then
   begin
     getmem(pi, sizeof(TPageInfo));
     pi.data:=pagedata;

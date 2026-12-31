@@ -87,7 +87,7 @@ begin
   cb.Constraints.MinWidth:=w;
 end;
 
-procedure ScaleImageList(ImgList: TImageList; NewWidth, NewHeight: Integer); //from http://wiki.freepascal.org/TImageList
+procedure ScaleImageList(ImgList: TImageList; NewWidth, NewHeight: Integer);
 var
   TempImgList: TImageList;
   TempBmp1: TBitmap;
@@ -105,15 +105,15 @@ begin
     TempImgList.Height := NewHeight;
 
     for I := 0 to ImgList.Count - 1 do begin
-      // Load image for given index to temporary bitmap
+
       ImgList.GetBitmap(I, TempBmp1);
 
-      // Clear transparent image background
+
       TempBmp2.Canvas.Brush.Style := bsSolid;
       TempBmp2.Canvas.Brush.Color := TempBmp2.TransparentColor;
       TempBmp2.Canvas.FillRect(0, 0, TempBmp2.Width, TempBmp2.Height);
 
-      // Stretch image to new size
+
       TempBmp2.Canvas.StretchDraw(Rect(0, 0, TempBmp2.Width, TempBmp2.Height), TempBmp1);
       TempImgList.Add(TempBmp2, nil);
     end;
@@ -159,46 +159,12 @@ begin
     end;
 
 
-
-    {
-    for i:=0 to tb.images.Count-1 do
-    begin
-      originalbm:=TBitmap.Create;
-      tb.images.GetBitmap(i,originalbm);
-
-      originalbm.Transparent:=false;
-
-      originalbm.SaveToFile('d:\bla.bmp');
-
-      bm:=Tbitmap.create;
-      bm.Assign(originalbm);
-
-
-
-      if (screen.PixelsPerInch<>designtimedpi) then
-      begin
-        bm.width:=scalex(originalbm.Width, designtimedpi);
-        bm.height:=scaley(originalbm.Height, designtimedpi);
-      end
-      else
-      begin
-        bm.width:=trunc(originalbm.width*fontmultiplication);
-        bm.height:=trunc(originalbm.height*fontmultiplication);
-      end;
-
-      bm.SaveToFile('d:\bla1.5.bmp');
-
-      bm.Canvas.StretchDraw(rect(0,0, bm.width, bm.height),originalbm);
-      bm.SaveToFile('d:\bla2.bmp');
-
-      tb.Images.Replace(i,bm,nil);
-    end; }
   end;
 end;
 
 procedure AdjustSpeedButtonSize(sb: TCustomSpeedButton);
 
-//  designtimedpi=50;
+
 var
   bm: TBitmap;
   ng: integer;

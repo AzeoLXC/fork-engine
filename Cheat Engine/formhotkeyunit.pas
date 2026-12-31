@@ -16,7 +16,6 @@ uses
 
 type
 
-  { TFormHotkey }
 
   TFormHotkey = class(TForm)
     Button1: TButton;
@@ -28,11 +27,11 @@ type
       Shift: TShiftState);
     procedure Button1Click(Sender: TObject);
   private
-    { Private declarations }
+
     lastkey: word;
     laststate: TShiftstate;
   public
-    { Public declarations }
+
     hotkeystring: string;
     modifier: dword;
     key: word;

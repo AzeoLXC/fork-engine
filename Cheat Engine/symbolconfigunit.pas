@@ -11,7 +11,6 @@ uses
 
 type
 
-  { TfrmSymbolhandler }
 
   TfrmSymbolhandler = class(TForm)
     miUnregister: TMenuItem;
@@ -49,12 +48,12 @@ type
     procedure tvSymbolGroupsExpanding(Sender: TObject; Node: TTreeNode;
       var AllowExpansion: Boolean);
   private
-    { Private declarations }
+
     updatepart: TUserdefinedSymbolCallbackPart;
     procedure SymUpdate;
 
   public
-    { Public declarations }
+
 
     procedure refreshlist;
     procedure refreshSymbolHandlerList;
@@ -73,7 +72,7 @@ resourcestring
 
 procedure SymbolUpdate(item: TUserdefinedSymbolCallbackPart=suUserdefinedSymbol);
 begin
-  //can be called from other threads
+
   if frmsymbolhandler<>nil then
   begin
     frmsymbolhandler.updatepart:=item;
@@ -181,9 +180,6 @@ begin
   symhandler.DeleteUserdefinedSymbol(symbolname);
   symhandler.AddUserdefinedSymbol(edtaddress.Text,symbolname);
 
-//  li:=listview1.Items.Add;
-//  li.Caption:=symbolname;
- // li.SubItems.Add(edtaddress.Text);
 
   edtSymbolname.SetFocus;
   edtSymbolname.SelectAll;
@@ -222,7 +218,7 @@ end;
 
 procedure TfrmSymbolhandler.ListView1DblClick(Sender: TObject);
 begin
-  //go to the selected address
+
   if listview1.ItemIndex<>-1 then
     MemoryBrowser.disassemblerview.TopAddress:=symhandler.GetUserdefinedSymbolByName(listview1.Items[listview1.ItemIndex].Caption);
 end;
@@ -322,7 +318,7 @@ begin
 
     if node.Count=0 then
     begin
-      //fill it
+
       l:=tstringlist.create;
       sl.GetSymbolList(l);
 

@@ -1,106 +1,5 @@
 unit LuaSQL;
 
-{
-routines for SQL access
-example script:
-c=createSQLite3Connection()
-c.DatabaseName='e:\\something.sqlite3'
-c.Connected=true
-
-t=createSQLTransaction()
-t.SQLConnection=c
-t.Active=true
-
-tn=c.getTableNames()
-if #tn==0 then
-  print("empty")
-
-  c.ExecuteDirect([[
-    CREATE TABLE something (
-    'id' INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    'processname' char(256) NOT NULL,
-    'rating' INTEGER);
-  ]])
-  tn=c.getTableNames()
-  if #tn==0 then error('no table created') end
-
-end
-
-print("tables:")
-local hassomething=false
-local i
-for i=1,#tn do
-  print(tn[i])
-  if tn[i]=='something' then hassomething=true end
-end
-
-if hassomething then
-  pn=process
-  if (pn==nil) or (p=='nil') then pn='no process'  end
-
-  --check if pn is in the table, if so, increment rating, else add it
-  q=createSQLQuery()
-  q.SQLConnection=c
-  q.SQLTransaction=t
-
-  q.SQL.Text=string.format([[ Select * from something where processname='%s' ]],pn) --not secure, I know, just an example
-  q.Active=true
-
-  if q.RecordCount>0 then
-    print("In the list")
-    fields=q.Fields
-    print("fieldcount="..fields.Count)
-
-    local id=q.FieldByName('id').asInteger
-    print("id="..id)
-
-    local rating=q.FieldByName('rating')
-    print("rating="..rating.asInteger)
-
-    q.Active=false
-    q.StatementType='stUpdate'
-    q.SQL.Text=string.format([[update something set rating=rating+1 where id=%d]], id)
-    q.ExecSQL()
-                                   09
-  else
-    print("Not yet in the list")
-    c.ExecuteDirect(string.format([[insert into something(processname,rating) values('%s',1)]],pn))
-  end
-
-  q.Active=false
-
-  q.StatementType='stSelect'
-  q.SQL.Text=[[select * from something]]
-  q.Active=true
-
-  count=1
-  print(string.format("RecordCount=%d", q.RecordCount))
-  while not q.EOF do
-    print("line "..count)
-    local i
-    for i=0, q.Fields.Count-1 do
-      print(string.format("  %s = %s", q.Fields[i].FieldName, q.Fields[i].Value))
-    end
-
-    q.next()
-    count=count+1
-  end
-
-  q.Active=false
-  q.destroy()
-
-else
-  error("something doesn't exist")
-end
-
-t.Commit()
-t.Active=false
-c.Connected=false
-
-t.destroy()
-c.destroy()
-
-}
 
 {$mode delphi}
 
@@ -254,7 +153,7 @@ begin
   end;
 end;
 
-//procedure GetFieldNames(const TableName : string; List : TStrings); virtual;
+
 function sqlconnection_getFieldNames(L: Plua_State): integer; cdecl;
 var
   tablename: string;
@@ -476,7 +375,6 @@ begin
   end;
 end;
 
-//-----------------------
 
 function dataset_getBlockReadSize(L: Plua_State): integer; cdecl;
 begin
@@ -866,7 +764,7 @@ begin
   luaclass_addPropertyToTable(L, metatable, userdata, 'Filter', dataset_getFilter, dataset_setFilter);
   luaclass_addPropertyToTable(L, metatable, userdata, 'Filtered', dataset_getFiltered, dataset_setFiltered);
   luaclass_addPropertyToTable(L, metatable, userdata, 'FilterOptions', dataset_getFilterOptions, dataset_setFilterOptions);
-  luaclass_addPropertyToTable(L, metatable, userdata, 'Active', dataset_getActive, dataset_setActive); //
+  luaclass_addPropertyToTable(L, metatable, userdata, 'Active', dataset_getActive, dataset_setActive);
   luaclass_addPropertyToTable(L, metatable, userdata, 'AutoCalcFields', dataset_getAutoCalcFields, dataset_setAutoCalcFields);
 
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'append', dataset_append);
@@ -1073,7 +971,7 @@ procedure sqlquery_addMetaData(L: PLua_state; metatable: integer; userdata: inte
 begin
   customsqlquery_addMetaData(L, metatable, userdata);
 
-  //TSQLQuery(0).Params;
+
   luaclass_addPropertyToTable(L, metatable, userdata, 'SchemaType', sqlquery_getSchemaType, nil);
   luaclass_addPropertyToTable(L, metatable, userdata, 'StatementType', sqlquery_getStatementType, nil);
 
@@ -1435,8 +1333,6 @@ begin
 end;
 
 
-
-
 procedure params_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
   collection_addMetaData(L, metatable, userdata);
@@ -1444,7 +1340,6 @@ begin
   luaclass_addArrayPropertyToTable(L, metatable, userdata, 'Items', params_getItem, params_setItem);
   luaclass_setDefaultArrayProperty(L, metatable, userdata, params_getItem, params_setItem);
 end;
-
 
 
 procedure param_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
@@ -1479,7 +1374,7 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'startTransaction', sqltransaction_startTransaction);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'endTransaction', sqltransaction_endTransaction);
 
-  luaclass_addPropertyToTable(L, metatable, userdata, 'SQLConnection', dbtransaction_getDataBase, dbtransaction_setDataBase); //not a mistake. sqlconnection is the database
+  luaclass_addPropertyToTable(L, metatable, userdata, 'SQLConnection', dbtransaction_getDataBase, dbtransaction_setDataBase);
 end;
 
 procedure customconnection_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
@@ -1533,7 +1428,6 @@ begin
   lua_register(LuaVM, 'setSQLiteLibraryName', setSQLiteLibraryName);
 
 
-
 end;
 
 initialization
@@ -1561,8 +1455,6 @@ initialization
 
   luaclass_register(TField, field_addMetaData);
   luaclass_register(TFields, fields_addMetaData);
-
-
 
 
   registerclass(TSQLConnection);

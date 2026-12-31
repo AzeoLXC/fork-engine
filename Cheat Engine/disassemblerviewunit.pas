@@ -2,21 +2,6 @@ unit disassemblerviewunit;
 
 {$MODE Delphi}
 
-{
-Disassemblerview is a component that displays the memory using the disassembler routines
-
-requirements:
-display disassembled lines split up into sections, resizable with a section bar
-selecting one or more lines
-keyboard navigation
-show function names before each function
-
-extra classes:
-Lines
-
-Lines contain he disassembled address and the description of that line
-
-}
 
 interface
 
@@ -33,8 +18,7 @@ uses {$ifdef darwin}macport,messages,lcltype,{$endif}
      , betterControls, Contnrs;
 
 
-
-type TShowjumplineState=(jlsAll, jlsOnlyWithinRange);     
+type TShowjumplineState=(jlsAll, jlsOnlyWithinRange);
 
 type TDisassemblerSelectionChangeEvent=procedure (sender: TObject; address, address2: ptruint) of object;
 type TDisassemblerExtraLineRender=function(sender: TObject; Address: ptruint; AboveInstruction: boolean; selected: boolean; var x: integer; var y: integer): TRasterImage of object;
@@ -48,7 +32,7 @@ type TDisassemblerview=class(TPanel)
     header: THeaderControl;
     previousCommentsTabWidth: integer;
 
-    scrollbox: TScrollbox; //for the header
+    scrollbox: TScrollbox;
     verticalscrollbar: TScrollbar;
     disassembleDescription: TPanel;
 
@@ -60,21 +44,19 @@ type TDisassemblerview=class(TPanel)
 
     offscreenbitmap: TBitmap;
 
-    lastselected1, lastselected2: ptruint; //reminder for the update on what the previous address was
+    lastselected1, lastselected2: ptruint;
 
-    fSelectedAddress: ptrUint; //normal selected address
-    fSelectedAddress2: ptrUint; //secondary selected address (when using shift selecting)
-    fTopAddress: ptrUint; //address to start disassembling from
+    fSelectedAddress: ptrUint;
+    fSelectedAddress2: ptrUint;
+    fTopAddress: ptrUint;
 
-    fTopSubline: integer; //in case of multiline lines
+    fTopSubline: integer;
 
-    fShowJumplines: boolean; //defines if it should draw jumplines or not
+    fShowJumplines: boolean;
     fShowjumplineState: TShowjumplineState;
 
     fCenterOnAddressChangeOutsideView: boolean;
 
-
-   // fdissectCode: TDissectCodeThread;
 
     lastupdate: dword;
     destroyed: boolean;
@@ -101,11 +83,10 @@ type TDisassemblerview=class(TPanel)
     fRelativeBase: ptruint;
 
 
-
     procedure updateScrollbox;
     procedure scrollboxResize(Sender: TObject);
 
-    //-scrollbar-
+
     procedure scrollUp(sender: TObject);
     procedure scrollDown(sender: TObject);
     procedure updateScroller(speed: integer);
@@ -164,11 +145,10 @@ type TDisassemblerview=class(TPanel)
 
     {$ifdef USELAZFREETYPE}
     FTFont: TFreeTypeFont;
-    FTFontb: TFreeTypeFont; //bold version
+    FTFontb: TFreeTypeFont;
     IntfImage: TLazIntfImage;
     drawer: TIntfFreeTypeDrawer;
     {$endif}
-
 
 
     procedure GoBack;
@@ -176,9 +156,9 @@ type TDisassemblerview=class(TPanel)
 
     procedure DoDisassemblerViewLineOverride(address: ptruint; var addressstring: string; var bytestring: string; var opcodestring: string; var parameterstring: string; var specialstring: string);
 
-    procedure reinitialize; //deletes the assemblerlines
+    procedure reinitialize;
 
-    procedure BeginUpdate; //stops painting until endupdate
+    procedure BeginUpdate;
     procedure EndUpdate;
     procedure Update; override;
     procedure setCommentsTab(state: boolean);
@@ -219,7 +199,7 @@ type TDisassemblerview=class(TPanel)
 
     property RelativeBase: ptruint read fRelativeBase write fRelativeBase;
     property UseRelativeBase: boolean read fUseRelativeBase write fUseRelativeBase;
-    property CenterOnAddressChangeOutsideView: boolean read fCenterOnAddressChangeOutsideView write fCenterOnAddressChangeOutsideView; //if false, top
+    property CenterOnAddressChangeOutsideView: boolean read fCenterOnAddressChangeOutsideView write fCenterOnAddressChangeOutsideView;
 end;
 
 
@@ -331,7 +311,7 @@ end;
 
 procedure TDisassemblerview.setSelectedAddress2(address: ptrUint);
 begin
-  //just set the address and refresh, no need to do anything special
+
   fSelectedAddress2:=address;
   update;
 end;
@@ -353,7 +333,7 @@ begin
 
   if (fTotalvisibledisassemblerlines>1) and (InRangeX(fSelectedAddress, Tdisassemblerline(disassemblerlines[0]).address, Tdisassemblerline(disassemblerlines[fTotalvisibledisassemblerlines-2]).address)) then
   begin
-    //in range
+
     found:=false;
     for i:=0 to fTotalvisibledisassemblerlines-1 do
       if address=Tdisassemblerline(disassemblerlines[i]).address then
@@ -362,7 +342,7 @@ begin
         break;
       end;
 
-    //not in one of the current lines. Looks like the disassembler order is wrong. Fix it by setting it to the top address
+
     if not found then
     begin
       fTopAddress:=address;
@@ -387,7 +367,7 @@ begin
       inc(count);
     until (Tdisassemblerline(disassemblerlines[fTotalvisibledisassemblerlines div 2]).Address=address) or (Tdisassemblerline(disassemblerlines[fTotalvisibledisassemblerlines-1]).Address<address) or (count>1000);
 
-    if (Tdisassemblerline(disassemblerlines[fTotalvisibledisassemblerlines-1]).Address<address) or (count>1000) then //failed to center
+    if (Tdisassemblerline(disassemblerlines[fTotalvisibledisassemblerlines-1]).Address<address) or (count>1000) then
       fTopAddress:=address;
 
     EndUpdate;
@@ -453,45 +433,28 @@ end;
 procedure TDisassemblerview.MouseScroll(Sender: TObject; Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
 var pos: integer;
 begin
-//  messagebox(0,'scroll','',0);
+
   pos:=0;
   if wheelDelta>0 then
     scrollBarScroll(sender, scLineUp, pos)
   else
     scrollBarScroll(sender, scLineDown, pos)
 
-//  update;
 
 end;
 
-         {
-function TDisassemblerview.getPopupMenu: Tpopupmenu;
-begin
-  if discanvas<>nil then
-    result:=discanvas.PopupMenu
-  else
-    result:=TControl(self).PopupMenu;
-end;
-
-procedure TDisassemblerview.SetPopupMenu(p: tpopupmenu);
-begin
-  TControl(self).PopupMenu:=p;
-  if discanvas<>nil then
-    discanvas.PopupMenu:=p;
-end;        }
 
 procedure TDisassemblerview.HandleSpecialKey(key: word);
 var i: integer;
     shiftispressed: boolean;
-  //  ctrlispressed: boolean;
-  //  altispressed: boolean;
+
+
 begin
- // messagebox(0,'secial key','',0);
+
   beginupdate;
 
   shiftispressed:=GetBit(15, GetKeyState(VK_SHIFT))=1;
- // ctrlispressed:=GetBit(15, GetKeyState(VK_CONTROL))=1;
- // altispressed:=GetBit(15, GetKeyState(VK_MENU))=1;
+
 
   case key of
     VK_UP:
@@ -527,7 +490,7 @@ begin
       if fSelectedAddress>TDisassemblerLine(disassemblerlines[0]).address then fSelectedAddress:=TDisassemblerLine(disassemblerlines[0]).address else
       begin
         for i:=0 to fTotalvisibledisassemblerlines-2 do
-          fTopAddress:=previousopcode(fTopAddress);  //go 'numberofaddresses'-1 times up
+          fTopAddress:=previousopcode(fTopAddress);
         fSelectedAddress:=0;
 
         update;
@@ -551,7 +514,7 @@ begin
 
   end;
 
-  //check if shift is pressed
+
   if not shiftispressed then
     fSelectedAddress2:=fSelectedAddress;
 
@@ -564,7 +527,7 @@ procedure TDisassemblerview.WndProc(var msg: TMessage);
 type
   TWMKey2 = record
     Msg: dword;
-    filler: dword; //fpc 2.4.1 has a broken tmessage structure
+    filler: dword;
     CharCode: Word;
     Unused: Word;
     KeyData: Longint;
@@ -583,20 +546,13 @@ begin
   y:=@msg;
   x:=y^;
 
-  //outputdebugstring(inttohex(msg.msg,8));
 
-  {if msg.msg=WM_MOUSEWHEEL then
-  begin
-//    messagebox(0,'wm_mousewheel','',0);
-
-  end;}
   if msg.Msg=CN_KEYDOWN then
   begin
-    // messagebox(0,pchar('1 : '+inttohex(ptrUint(@msg.msg),8)+' - '+inttohex(ptrUint(@msg.wparam),8)+' - '+inttohex(ptrUint(@msg.lparam),8)  ),'',0);
 
-    // messagebox(0,pchar('CN_KEYDOWN : '+inttohex(ptrUint(@y^.CharCode),8)+' - '+inttohex(ptrUint(@msg.wparam),8)+' - '+inttohex(msg.wparam,8)),'',0);
+
     case x.CharCode of
-      VK_LEFT,   //direction keys
+      VK_LEFT,
       VK_RIGHT,
       VK_UP,
       VK_DOWN,
@@ -645,7 +601,7 @@ begin
   end
   else
   begin
-    //outputdebugstring('skipped due to '+inttostr(timepassed)+' milliseconds');
+
   end;
 end;
 
@@ -657,9 +613,9 @@ begin
   if not Focused then SetFocus;
 
 
-  if (y<0) or (y>discanvas.Height) then exit; //moved out of range
+  if (y<0) or (y>discanvas.Height) then exit;
 
-  //find the selected line
+
   line:=nil;
   found:=false;
   for i:=0 to fTotalvisibledisassemblerlines-1 do
@@ -667,28 +623,26 @@ begin
     line:=disassemblerlines[i];
     if (y>=line.getTop) and (y<(line.getTop+line.getHeight)) then
     begin
-      //found the selected line
+
       found:=true;
       break;
     end;
   end;
-  if (line=nil) or (not found) then exit; //not found, which is weird, but whatever...
-
+  if (line=nil) or (not found) then exit;
 
 
   if line.address<>fSelectedAddress then
   begin
-    //not the selected address
+
 
     fSelectedAddress:=line.address;
 
-    //set the secondary address to the same as the first if shift isn't pressed
+
     if not (ssShift in shift) then
       fSelectedAddress2:=fSelectedAddress;
   end;
 
-  
-  //now update the RWAddress
+
   update;
 end;
 
@@ -700,10 +654,8 @@ begin
 end;
 
 procedure TDisassemblerview.renderJumpLines;
-{
-will render the lines of visible jumps
-pre: must be called after the disassemblerlines have been created and configured
-}
+
+
 var
   currentline,linex: TDisassemblerLine;
   i,j: integer;
@@ -734,7 +686,7 @@ begin
           found:=true;
           break;
         end else
-        if (j>0) and (linex.address>address) and (TDisassemblerline(disassemblerlines[j-1]).address<address) then //we past it...
+        if (j>0) and (linex.address>address) and (TDisassemblerline(disassemblerlines[j-1]).address<address) then
         begin
           currentline.drawJumplineTo(linex.gettop, jumplineoffset);
           found:=true;
@@ -747,15 +699,15 @@ begin
       begin
         if not found then
         begin
-          //not in the visible region
+
           if currentline.address>address then
           begin
-            //line to the top
+
             currentline.drawJumplineTo(0, jumplineoffset,false);
           end
           else
           begin
-            //line to the bottom
+
             currentline.drawJumplineTo(offscreenbitmap.Height-1, jumplineoffset,false);
           end;
         end;
@@ -820,11 +772,10 @@ begin
 end;
 
 function TDisassemblerview.getDisassemblerLineAtPoint(p: tpoint): TDisassemblerLine;
-var cp: tpoint; //canvas point
+var cp: tpoint;
   i: integer;
 begin
-  //checks the y coordinate and returns the appropriate disassemblerline
-  //p is in disassemblerview coordinates, convert it to line coordinates
+
 
   result:=nil;
   cp:=ClientToCanvas(p);
@@ -841,13 +792,10 @@ begin
 end;
 
 procedure TDisassemblerview.update;
-{
-fills in all the lines according to the current state
-and then renders the lines to the offscreen bitmap
-finally the bitmap is rendered by the onpaint event of the discanvas
-}
+
+
 var
-  currenttop:integer; //determines the current position that lines are getting renderesd
+  currenttop:integer;
   i: integer;
   currentline: TDisassemblerLine;
   currentAddress: ptrUint;
@@ -866,13 +814,13 @@ begin
 
   synchronizeDisassembler;
 
-  //if gettickcount-lastupdate>50 then
+
   begin
     if (symhandler.parsingdebuginfo or symhandler.loadingExtendedData or symhandler.parsingStructures or (not symhandler.isloaded)) and (not symhandler.haserror) then
     begin
       if processid>0 then
       begin
-       // symhandler.currentState:=
+
         if symhandler.parsingdebuginfo then
         begin
           statusinfolabel.Caption:=format(rsDebugSymbolsAreBeingLoaded,[symhandler.progress, symhandler.currentModule])
@@ -902,14 +850,14 @@ begin
       statusinfolabel.Caption:=AnsiToUtf8(symhandler.getnamefromaddress(TopAddress,symhandler.showsymbols, symhandler.showmodules,symhandler.showsections , nil,nil,8,false));
     end;
 
-    //initialize bitmap dimensions
+
     if discanvas.width>scrollbox.HorzScrollBar.Range then
       offscreenbitmap.Width:=discanvas.width
     else
       offscreenbitmap.Width:=scrollbox.HorzScrollBar.Range;
     offscreenbitmap.Height:=discanvas.Height;
 
-    //clear bitmap
+
     {$ifdef USELAZFREETYPE}
     if (not UseOriginalRenderingSystem) and (drawer<>nil) then
     begin
@@ -936,7 +884,7 @@ begin
 
     while currenttop<offscreenbitmap.Height do
     begin
-      while i>=disassemblerlines.Count do //add a new line
+      while i>=disassemblerlines.Count do
         disassemblerlines.Add(TDisassemblerLine.Create(self, offscreenbitmap, header.Sections, @colors));
 
       currentline:=disassemblerlines[i];
@@ -971,7 +919,6 @@ begin
       renderjumplines;
 
 
-
     if not isupdating then
       disCanvas.Repaint;
 
@@ -982,14 +929,13 @@ begin
 
   if assigned(fOnSelectionChange) then
   begin
-    //check if there has been a change since last update
+
     if (lastselected1<>fSelectedAddress) or (lastselected2<>fselectedaddress2) then
       fOnSelectionChange(self, fselectedaddress, fselectedaddress2);
   end;
 
   lastselected1:=fselectedaddress;
   lastselected2:=fSelectedAddress2;
-
 
 
 end;
@@ -1034,13 +980,10 @@ begin
   scrollbox.VertScrollBar.Visible:=false;
 
 
-
-
   scrollbox.HorzScrollBar.Range:=(x+scrollbox.HorzScrollBar.Page)-scrollbox.clientwidth;
   scrollbox.HorzScrollBar.Visible:=true;
 
   update;
-
 
 
   scrollbox.OnResize:=scrollboxResize;
@@ -1051,7 +994,7 @@ begin
   updatescrollbox;
 end;
 
-//scrollbar
+
 procedure TDisassemblerView.scrollbarChange(Sender: TObject);
 begin
   update;
@@ -1106,7 +1049,7 @@ begin
     if scrolltimer=nil then
       scrolltimer:=ttimer.create(self);
 
-    //max speed is 50 (50 and -50)
+
     scrolltimer.Interval:=10+100-(abs(speed)*(100 div 50));
 
     if speed<0 then
@@ -1137,23 +1080,13 @@ var x: integer;
 begin
   if sender<>nil then
     beginupdate;
-  
+
   if scrollcode=sctrack then
   begin
     delta:=scrollpos-50;
     updatescroller(delta);
-     {
-    if delta>0 then
-    begin
-      for i:=0 to delta do
-        scrollBarScroll(Sender,scLineDown, scrollpos);
-    end
-    else
-    begin
-      for i:=delta to 0 do
-        scrollBarScroll(Sender,scLineUp, scrollpos);
-    end;
-    }
+
+
     endupdate;
     exit;
   end;
@@ -1174,7 +1107,7 @@ begin
         begin
           fTopAddress:=previousopcode(fTopAddress);
 
-          update; //this will generate the proper disassemblerline data but won't render as beginupdate was called (if called from the scroll updater beginupdate was called there)
+          update;
 
           dl:=TDisassemblerLine(disassemblerlines[0]);
           inc(fTopSubline, dl.height);
@@ -1195,10 +1128,10 @@ begin
       if fTotalvisibledisassemblerlines>0 then
       begin
         dl:=TDisassemblerLine(disassemblerlines[0]);
-        inc(fTopSubline, dl.defaultHeight); //go to the next line
+        inc(fTopSubline, dl.defaultHeight);
 
-        //if the current position is bigger than the line, go to the next address (most of the time)
-        if fTopSubline>=dl.height then //next address
+
+        if fTopSubline>=dl.height then
         begin
           for x:=0 to fTotalvisibledisassemblerlines-1 do
             if fTopAddress<>TDisassemblerLine(disassemblerlines[x]).address then
@@ -1208,7 +1141,7 @@ begin
               break;
             end;
 
-          if not found then //disassemble
+          if not found then
             disassemble(fTopAddress,temp);
 
           fTopSubline:=fTopSubline mod dl.defaultHeight;
@@ -1231,7 +1164,7 @@ begin
     scPageUp:
     begin
       for x:=0 to fTotalvisibledisassemblerlines-2 do
-        fTopAddress:=previousopcode(fTopAddress);  //go 'numberofaddresses'-1 times up
+        fTopAddress:=previousopcode(fTopAddress);
 
       fTopSubline:=0;
     end;
@@ -1245,16 +1178,16 @@ begin
 
   end;
 
-  if sender<>nil then //not sent from the component
+  if sender<>nil then
   begin
-    scrollpos:=50;      //i dont want the slider to work 100%
+    scrollpos:=50;
 
     endupdate;
     SetFocus;
   end;
 end;
 
-//header
+
 procedure TDisassemblerview.headerSectionTrack(HeaderControl: TCustomHeaderControl; Section: THeaderSection; Width: Integer; State: TSectionTrackState);
 begin
   updatescrollbox;
@@ -1392,7 +1325,7 @@ begin
     ParentFont:=true;
     align:=alTop;
     bevelInner:=bvLowered;
-//    height:=19;
+
     parent:=self;
     PopupMenu:=emptymenu;
     color:=clBtnFace;
@@ -1405,8 +1338,8 @@ begin
     align:=alClient;
     Alignment:=taCenter;
     autosize:=true;
-    //font.Size:=25;
-    //transparent:=false;
+
+
     parent:=statusinfo;
     PopupMenu:=TPopupMenu.Create(statusinfolabel);
     with popupmenu do
@@ -1427,7 +1360,7 @@ begin
   with disassembleDescription do
   begin
     align:=alBottom;
-    //autosize:=true;
+
     bevelInner:=bvLowered;
     bevelOuter:=bvLowered;
     Color:=colorset.TextBackground;
@@ -1468,8 +1401,6 @@ begin
     align:=alClient;
 
 
-//    bevelInner:=bvNone;
-//    bevelOuter:=bvNone;
     Borderstyle:=bsNone;
     HorzScrollBar.Tracking:=true;
     VertScrollBar.Visible:=false;
@@ -1477,33 +1408,31 @@ begin
     scrollbox.OnResize:=scrollboxResize;
     parent:=self;
     OnEnter:=OnLostFocus;
-    //PopupMenu:=emptymenu;
-    //OnMouseWheel:=MouseScroll;
+
+
   end;
 
 
   header:=THeaderControl.Create(self);
 
 
-
   with header do
   begin
     top:=0;
-    //autosize:=true;
-    //height:=20;
+
+
     OnSectionResize:=headerSectionResize;
     OnSectionTrack:=headerSectionTrack;
     parent:=scrollbox;
     onenter:=OnLostFocus;
-    //header.Align:=alTop;
-    //header.ParentFont:=false;
+
+
     PopupMenu:=emptymenu;
 
     font.color:=clWindowtext;
 
     name:='Header';
   end;
-
 
 
   with header.Sections.Add do
@@ -1542,13 +1471,12 @@ begin
   end;
 
 
-
   disCanvas:=TPaintbox.Create(self);
   with disCanvas do
   begin
     AnchorSideTop.control:=header;
     anchorsidetop.Side:=asrBottom;
-    ParentFont:=true; //False;
+    ParentFont:=true;
 
     AnchorSideBottom.control:=scrollbox;
     AnchorSideBottom.side:=asrBottom;
@@ -1575,8 +1503,6 @@ begin
   self.OnMouseWheel:=mousescroll;
 
 
-
-
   getDefaultColors(colors);
 
 
@@ -1588,7 +1514,7 @@ end;
 procedure TDisassemblerview.getDefaultColors(var c: Tdisassemblerviewcolors);
 var defaultHexColor: TColor;
 begin
-  //setup the default colors:
+
   if ShouldAppsUseDarkMode() then
     defaultHexColor:=$ff7f00
   else
@@ -1599,7 +1525,7 @@ begin
   c[csNormal].registercolor:=clRed;
   c[csNormal].symbolcolor:=clGreen;
   if ShouldAppsUseDarkMode() then
-    c[csNormal].hexcolor:=$ff7f00 //inccolor(clBlue,18)
+    c[csNormal].hexcolor:=$ff7f00
   else
     c[csNormal].hexcolor:=clBlue;
 
@@ -1634,7 +1560,7 @@ begin
   c[csSecondaryHighlightedbreakpoint].symbolcolor:=clLime;
   c[csSecondaryHighlightedbreakpoint].hexcolor:=clBlue;
 
-  //ultimap2
+
   c[csUltimap].backgroundcolor:=clYellow;
   c[csUltimap].normalcolor:=clBlack;
   c[csUltimap].registercolor:=clGreen;

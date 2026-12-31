@@ -2,7 +2,6 @@ unit hypermode;
 
 {$MODE Delphi}
 
-{obsolete}
 
 interface
 

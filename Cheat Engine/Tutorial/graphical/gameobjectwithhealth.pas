@@ -55,7 +55,7 @@ begin
 
   if healthbar<>nil then
   begin
-    glRotatef(rotation,0,0,0.5); //undo rotation
+    glRotatef(rotation,0,0,0.5);
     healthbar.percentage:=fhealth/fmaxhealth*100;
     healthbar.render;
   end;

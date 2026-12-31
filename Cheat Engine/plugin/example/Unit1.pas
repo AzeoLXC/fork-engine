@@ -2,9 +2,6 @@ unit Unit1;
 
 {$MODE Delphi}
 
-{
-This is just an Version1 plugin example showing the old version plugins work too
-}
 
 interface
 
@@ -39,8 +36,8 @@ type TGetProcessNameFromPEProcess=function(peprocess:dword; buffer:pchar;buffers
 type TOpenProcess=function(dwDesiredAccess: DWORD; bInheritHandle: BOOL; dwProcessId: DWORD): THandle; stdcall;
 
 type TPluginVersion =record
-  version : integer; //write here the minimum version this dll is compatible with
-  pluginname: pchar;  //make this point to a 0-terminated string (allocated memory, not stack)
+  version : integer;
+  pluginname: pchar;
 end;
 
 type TExportedFunctions = record
@@ -64,7 +61,7 @@ type TExportedFunctions = record
   reloadsettings: pointer;
   getaddressfrompointer: pointer;
 
-  //pointers to the address that contains the pointers to the functions
+
   ReadProcessMemory     :pointer;
   WriteProcessMemory    :pointer;
   GetThreadContext      :pointer;
@@ -130,7 +127,7 @@ type TExportedFunctions = record
   Heap32ListFirst         :pointer;
   Heap32ListNext          :pointer;
 
-  //advanced for delphi 7 enterprise dll programmers only
+
   mainform                :pointer;
   memorybrowser           :pointer;
 end;
@@ -142,14 +139,14 @@ type TDWordArray = array[0..0] of DWord;
 
 
 type TSelectedRecord=record
-  interpretedaddress: pchar; //pointer to a 255 bytes long string (0 terminated)
-  address: dword; //this is a read-only representaion of the address. Change interpretedaddress if you want to change this
+  interpretedaddress: pchar;
+  address: dword;
   ispointer: boolean;
   countoffsets: integer;
-  offsets: PDWordArray; //pointer to a array of dwords randing from 0 to countoffsets-1
-  description: pchar; //pointer to a 255 bytes long string
+  offsets: PDWordArray;
+  description: pchar;
   valuetype: byte;
-  size: byte; //stringlenth or bitlength (max 255);
+  size: byte;
 end;
 type PSelectedRecord=^TSelectedRecord;
 
@@ -185,7 +182,6 @@ begin
 end;
 
 
-
 end;
 
 
@@ -200,7 +196,7 @@ begin
   getmem(versionname,length(s)+1);
   copymemory(versionname,@s[1],length(s));
   versionname[length(s)]:=#0;
-  
+
   PluginVersion.version:=1;
   PluginVersion.pluginname:=VersionName;
 
@@ -211,7 +207,7 @@ end;
 function InitializePlugin(ExportedFunctions: PExportedFunctions; pluginid: dword):BOOL; stdcall;
 var f: PFunction3;
 begin
- // messagebox(0,'InitializePlugin Called','Auto Attach for maple plugin',mb_ok);
+
   ce_exported:=ExportedFunctions^;
 
   ce_exported.showmessage('test. This was called from ce''s showmessage. (Not really usefull, but it works)');
@@ -234,4 +230,4 @@ begin
 end;
 
 end.
- 
+

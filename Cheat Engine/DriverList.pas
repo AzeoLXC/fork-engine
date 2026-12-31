@@ -17,7 +17,6 @@ resourcestring
 
 type
 
-  { TfrmDriverlist }
 
   TfrmDriverlist = class(TForm)
     Button1: TButton;
@@ -39,10 +38,10 @@ type
     procedure tvDriverListExpanding(Sender: TObject; Node: TTreeNode;
       var AllowExpansion: Boolean);
   private
-    { Private declarations }
+
 
   public
-    { Public declarations }
+
   end;
 
 
@@ -92,9 +91,6 @@ begin
 end;
 
 
-
-
-
 procedure TfrmDriverlist.FormCreate(Sender: TObject);
 var
   list: TStringlist;
@@ -129,8 +125,6 @@ begin
       if pos(uppercase(finddialog2.FindText),uppercase(n.text))>0 then
         n:=n.GetNext;
     end;
-
-
 
 
     while n<>nil do
@@ -212,7 +206,6 @@ begin
 end;
 
 
-
 procedure TfrmDriverlist.tvDriverListExpanding(Sender: TObject;
   Node: TTreeNode; var AllowExpansion: Boolean);
 var
@@ -230,7 +223,7 @@ begin
   begin
     tvDriverList.BeginUpdate;
 
-    //get the exportlist
+
     getmem(p,256);
     r:=GetDeviceDriverFileNameA(node.data, p,255);
     p[r]:=#0;
@@ -272,5 +265,4 @@ initialization
 finalization
 
 end.
-
 

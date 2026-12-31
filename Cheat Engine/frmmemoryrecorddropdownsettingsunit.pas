@@ -14,7 +14,6 @@ rsDDDropdownOtionsFor = 'Dropdown options for ';
 
 type
 
-  { TFrmMemoryRecordDropdownSettings }
 
   TFrmMemoryRecordDropdownSettings = class(TForm)
     btnCancel: TButton;
@@ -49,7 +48,7 @@ type
     procedure Copy1Click(Sender: TObject);
     procedure Paste1Click(Sender: TObject);
   private
-    { private declarations }
+
     addressList: TAddresslist;
     memrec: TMemoryrecord;
     synEditDropdownItems: TSynEdit;
@@ -57,7 +56,7 @@ type
     linkedMemrec: string;
 
   public
-    { public declarations }
+
     constructor create(memrec: TMemoryrecord; addresslist: TAddresslist);  overload;
   end;
 
@@ -65,7 +64,6 @@ implementation
 
 {$R *.lfm}
 
-{ TFrmMemoryRecordDropdownSettings }
 
 uses MainUnit,SynPluginMultiCaret;
 
@@ -170,7 +168,7 @@ begin
     memrec.DisplayAsDropDownListItem:=cbDisplayAsDropdownItem.checked;
   end;
 
-  if addresslist<>nil then //link the other entries to this one
+  if addresslist<>nil then
   begin
     for i:=0 to addresslist.Count-1 do
     begin

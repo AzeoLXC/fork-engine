@@ -137,18 +137,16 @@ begin
   newlist:=tlist.create;
   GetCurrentList(newlist);
 
-  //now try to find the differences
 
-  //is there a threadid that's not in the current threadlist?
   for i:=0 to newlist.Count-1 do
-    if threadlist.IndexOf(newlist[i])=-1 then //not found
+    if threadlist.IndexOf(newlist[i])=-1 then
       CreateThreadEvent(ptrUint(newlist[i]));
 
   for i:=0 to threadlist.count-1 do
-    if newlist.IndexOf(threadlist[i])=-1 then //the new list doesn't contain this threadid
+    if newlist.IndexOf(threadlist[i])=-1 then
       DestroyThreadEvent(ptrUint(threadlist[i]));
 
-  //free the old list and make the new list the current list
+
   threadlist.free;
   threadlist:=newlist;
 end;
@@ -171,9 +169,6 @@ begin
 end;
 
 
-
-//------------------------------------------------------------------------------
-
 procedure TKernelDebugInterface.injectEvent(e: pointer);
 begin
   if injectedEvents<>nil then
@@ -185,14 +180,13 @@ begin
 end;
 
 function TKernelDebugInterface.DebugActiveProcess(dwProcessId: DWORD): WINBOOL;
-{Start the kerneldebugger for the current process}
+
 var cpe: PInjectedEvent;
     tl: tlist;
     i: integer;
 begin
   loaddbk32;
-  //if not loaddbvmifneeded then
-  //  raise exception.Create('You can''t currently use the kernel debugger');
+
 
   outputdebugstring('Using the kernelmode debugger');
 
@@ -255,7 +249,7 @@ begin
   outputdebugstring('TKernelDebugInterface.SetThreadContext');
   if NeedsToContinue and isFrozenThread then
   begin
-    //use the currentdebuggerstate
+
     currentdebuggerstate.eax:=lpContext.{$ifdef cpu64}Rax{$else}eax{$endif};
     currentdebuggerstate.ebx:=lpContext.{$ifdef cpu64}Rbx{$else}ebx{$endif};
     currentdebuggerstate.ecx:=lpContext.{$ifdef cpu64}Rcx{$else}ecx{$endif};
@@ -316,7 +310,7 @@ begin
 
     result:=DBKDebug_GetDebuggerState(@currentdebuggerstate);
 
-    //use the currentdebuggerstate
+
     lpContext.{$ifdef cpu64}Rax{$else}eax{$endif}:=currentdebuggerstate.eax;
     lpContext.{$ifdef cpu64}Rbx{$else}ebx{$endif}:=currentdebuggerstate.ebx;
     lpContext.{$ifdef cpu64}Rcx{$else}ecx{$endif}:=currentdebuggerstate.ecx;
@@ -362,7 +356,7 @@ begin
       log('currentdebuggerstate.causedbydbvm<>0');
   end else
   begin
-   // outputdebugstring('Use the default method');
+
     result:=newkernelhandler.GetThreadContext(hthread, lpContext);
   end;
 end;
@@ -377,7 +371,7 @@ begin
   l:=PQWordarray(lbr);
   if NeedsToContinue then
   begin
-    if lbr<>nil then //if nil then it's only a query of how many items there are
+    if lbr<>nil then
     begin
       for i:=0 to currentdebuggerstate.LBR_Count-1 do
         l[i]:=currentdebuggerstate.LBR[i];
@@ -436,7 +430,7 @@ begin
 
       result:=true;
       injectedEvent:=injectedEvents.Pop;
-      if injectedEvent<>nil then //just to be sure
+      if injectedEvent<>nil then
       begin
 
         lpDebugEvent.dwProcessId:=injectedevent.processid;
@@ -494,7 +488,7 @@ begin
 
         end;
 
-        NeedsToContinue:=false; //it's not really paused
+        NeedsToContinue:=false;
         freememandnil(injectedEvent);
       end;
     end
@@ -507,12 +501,12 @@ begin
       begin
         OutputDebugString('Received a debug event that wasn''t injected');
 
-        //get the state and setup lpDebugEvent
+
         DBKDebug_GetDebuggerState(@currentdebuggerstate);
 
         Log(format('currentdebuggerstate.eip=%8x',[currentdebuggerstate.eip]));
 
-        //this is only a bp hit event
+
         lpDebugEvent.dwDebugEventCode:=EXCEPTION_DEBUG_EVENT;
 
         lpDebugEvent.dwProcessId:=pid;

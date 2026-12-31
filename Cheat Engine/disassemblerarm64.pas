@@ -9,7 +9,7 @@ uses
   {$ifdef darwin}macport,{$endif}{$ifdef windows}windows,{$endif}Classes, SysUtils, LastDisassembleData;
 
 type
-  
+
   TInstructionGroupPointerType=(igpGroup, igpInstructions);
   TInstructionGroup=record
     mask: DWORD;
@@ -38,14 +38,13 @@ type
     );
 
 
-
   TAParameters=record
     ptype: TArm64ParameterType;
-    offset: dword; //binary position  (in case of imm2/pt_reglist_*: offset is a 32-bit bitmask and assumed concatenated from left to right)
+    offset: dword;
     maxval: dword;
-    extra:  qword; //extra data for paramtypes
+    extra:  qword;
     optional: boolean;
-    defvalue: integer; //in case of optional
+    defvalue: integer;
     index: TIndexedParameter;
   end;
 
@@ -84,7 +83,7 @@ type
     function ParseParametersForDisassembler(plist: TAParametersList): boolean;
     function ScanOpcodeList(const list: topcodearray): boolean;
     function ScanGroupList(const list: TInstructionGroupArray): boolean;
-    //assembler
+
     function ParseParameterForAssembler(param:TAParameters; paramstr: string): boolean;
     function GuessTypes(param: string): TArm64ParameterTypes;
   public
@@ -96,8 +95,6 @@ type
   {$ifdef armdev}
   procedure GetArmInstructionsAssemblerListDebug(r: tstrings);
   {$endif}
-
-
 
 
 implementation
@@ -114,17 +111,6 @@ const
   ArmRegistersNoName32 : array [0..31] of string=('W0','W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14','W15','W16','W17','W18','W19','W20','W21','W22','W23','W24','W25','W26','W27','W28','W29','W30','W31');
   ArmRegistersNoName : array [0..31] of string=('X0','X1','X2','X3','X4','X5','X6','X7','X8','X9','X10','X11','X12','X13','X14','X15','X16','X17','X18','X19','X20','X21','X22','X23','X24','X25','X26','X27','X28','X29','X30','X31');
 
-//  ArmInstructionsBase: array [0..6] of  ...
-//    0:ArmInstructionsUnused [0..0]
-//    1:ArmInstructionsSystem: ...
-//    2:ArmInstructionsDataProcessing: ...
-
-//example:
-//191c: 4a c9 46 f9   ldr     x10, [x10, #3472]
-//f946c94a=11111001010001101100100101001010  = Load/store register (unsigned immediate)   , unsigned offset variant
-//LDR <Xt>, [<Xn|SP>{, #<pimm>}]
-
-//
 
   ArmInstructionsCompareAndBranch: array of TOpcode= (
     (mnemonic:'CBZ'; params:((ptype:pt_wreg),(ptype:pt_label; offset:5; maxval: $7ffff )); mask:%11111111000000000000000000000000; value: %00110100000000000000000000000000),
@@ -177,8 +163,6 @@ const
     (mnemonic:'BLR';  params:((ptype:pt_xreg; offset:5)); mask:%11111111111111111111110000011111; value: %11010110001111110000000000000000),
     (mnemonic:'RET';  params:((ptype:pt_xreg; offset:5; maxval:31; extra: 0; optional:true; defvalue:30)); mask:%11111111111111111111110000011111; value: %11010110010111110000000000000000)
 
-
-     //
 
   );
 
@@ -260,11 +244,11 @@ const
     );
 
   ArmInstructionsSystem: array of TOpcode= (
-   (mnemonic:'MSR'{_imm}; params:((ptype:pt_pstatefield_SP),(ptype:pt_imm; offset:8; maxval:15)); mask:%11111111111111111111000011111111; value:%11010101000000000100000010111111),
-   (mnemonic:'MSR'{_imm}; params:((ptype:pt_pstatefield_DAIFSet),(ptype:pt_imm; offset:8; maxval:15)); mask:%11111111111111111111000011111111;
+   (mnemonic:'MSR'; params:((ptype:pt_pstatefield_SP),(ptype:pt_imm; offset:8; maxval:15)); mask:%11111111111111111111000011111111; value:%11010101000000000100000010111111),
+   (mnemonic:'MSR'; params:((ptype:pt_pstatefield_DAIFSet),(ptype:pt_imm; offset:8; maxval:15)); mask:%11111111111111111111000011111111;
                                                                                                       value:%11010101000000110100000011011111),
 
-   (mnemonic:'MSR'{_imm}; params:((ptype:pt_pstatefield_DAIFClr),(ptype:pt_imm; offset:8; maxval:15)); mask:%11111111111111111111000011111111;
+   (mnemonic:'MSR'; params:((ptype:pt_pstatefield_DAIFClr),(ptype:pt_imm; offset:8; maxval:15)); mask:%11111111111111111111000011111111;
                                                                                                       value:%11010101000000110100000011111111),
 
 
@@ -308,7 +292,7 @@ const
 
 
    (mnemonic:'SYS';     params:((ptype:pt_imm;offset:16;maxval:7), (ptype:pt_creg; offset:12), (ptype:pt_creg; offset:8), (ptype:pt_imm;offset:5;maxval:7), (ptype:pt_xreg; offset:0; maxval:31; extra: 0; optional: true; defvalue:31)); mask:%11111111111110000000000000000000; value:%11010101000010000000000000000000 ; use:iuBoth; alt: @ArmInstructionsSYS_ALTS),
-   (mnemonic:'MSR'{_reg};params:((ptype:pt_systemreg; offset:5),(ptype:pt_xreg; offset:0)); mask:%11111111111110000000000000000000; value:%11010101000100000000000000000000),
+   (mnemonic:'MSR';params:((ptype:pt_systemreg; offset:5),(ptype:pt_xreg; offset:0)); mask:%11111111111110000000000000000000; value:%11010101000100000000000000000000),
    (mnemonic:'SYSL';    params:((ptype:pt_imm;offset:16;maxval:7), (ptype:pt_creg; offset:12), (ptype:pt_creg; offset:8), (ptype:pt_imm;offset:5;maxval:7), (ptype:pt_xreg; offset:0; maxval:31; extra: 0; optional: true; defvalue:31)); mask:%11111111111110000000000000000000; value:%11010101001010000000000000000000),
    (mnemonic:'MRS';     params:((ptype:pt_xreg; offset:0), (ptype:pt_systemreg; offset:5)); mask:%11111111111110000000000000000000; value:%11010101001100000000000000000000)
   );
@@ -813,7 +797,7 @@ const
   );
 
   ArmInstructionsExtract: array of TOpcode=(
-  //if param1=param2 then ror
+
     (mnemonic:'ROR';  params:((ptype:pt_wreg; offset:0),(ptype:pt_wreg2x;  offset:5; maxval: 0; extra:16),(ptype:pt_imm; offset: 10; maxval:$3f));  mask:%01111111111000000000000000000000; value:%00010011100000000000000000000000 ),
     (mnemonic:'ROR';  params:((ptype:pt_xreg; offset:0),(ptype:pt_xreg2x;  offset:5; maxval: 0; extra:16),(ptype:pt_imm; offset: 10; maxval:$3f));  mask:%01111111111000000000000000000000; value:%00010011100000000000000000000000),
     (mnemonic:'EXTR';  params:((ptype:pt_wreg; offset:0),(ptype:pt_wreg; offset:5),(ptype:pt_wreg; offset:5), (ptype:pt_imm; offset: 10; maxval:$3f));  mask:%11111111111000000000000000000000; value:%00010011100000000000000000000000),
@@ -1718,7 +1702,6 @@ const
     (mnemonic:'INS'; params:((ptype:pt_vreg_D_Index; offset: 0; maxval:$1; extra:20), (ptype:pt_vreg_S_Index; offset: 5; maxval:$1; extra:14));  mask:%11111111111011111000010000000000; value:%01101110000010000000010000000000)
 
 
-
   );
 
   ArmInstructionsAdvSIMDVectorXIndexedElement: array of TOpcode=(
@@ -1778,38 +1761,38 @@ const
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_8H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%01001111000000001010010000000000),
 
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));  mask:%11111111111110001111110000000000; value:%00001111000000000000010000000000),
-    (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));  mask:%11111111111110001111110000000000; value:%01001111000000000000010000000000),//0000
-    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));   mask:%11111111111110001111110000000000; value:%00001111000000000010010000000000), //0010
+    (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));  mask:%11111111111110001111110000000000; value:%01001111000000000000010000000000),
+    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));   mask:%11111111111110001111110000000000; value:%00001111000000000010010000000000),
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));   mask:%11111111111110001111110000000000; value:%01001111000000000010010000000000),
-    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00001111000000000100010000000000), //0100
+    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00001111000000000100010000000000),
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%01001111000000000100010000000000),
-    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%00001111000000000110010000000000), //0110
+    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%00001111000000000110010000000000),
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%01001111000000000110010000000000),
 
-    //shifting ones
-    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%00001111000000001100010000000000), //1100
+
+    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%00001111000000001100010000000000),
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%01001111000000001100010000000000),
-    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00001111000000001101010000000000), //1101
+    (mnemonic:'MOVI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00001111000000001101010000000000),
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%01001111000000001101010000000000),
 
     (mnemonic:'MOVI'; params:((ptype:pt_dreg; offset: 0), (ptype:pt_imm2_8; offset:%00000000000001110000001111100000),    (ptype:pt_mslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00101111000000001110010000000000),
     (mnemonic:'MOVI'; params:((ptype:pt_vreg_2D; offset: 0), (ptype:pt_imm2_8; offset:%00000000000001110000001111100000), (ptype:pt_mslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%01101111000000001110010000000000),
 
-    //orr
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_4H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%00001111000000001001010000000000), //q=0 1001
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_8H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%01001111000000001001010000000000), //q=1 1001
 
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_4H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%00001111000000001011010000000000), //q=0 1011
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_8H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%01001111000000001011010000000000), //q=0 1011
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_4H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%00001111000000001001010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_8H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%01001111000000001001010000000000),
 
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%00001111000000000001010000000000), //q=0 0001
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%01001111000000000001010000000000), //q=1 0001
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000;  value:%00001111000000000011010000000000), //q=0 0011
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000;  value:%01001111000000000011010000000000), //q=1 0011
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00001111000000000101010000000000), //q=0 0101
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%01001111000000000101010000000000), //q=1 0101
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%00001111000000000111010000000000), //q=0 0111
-    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%01001111000000000111010000000000), //q=1 0111
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_4H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%00001111000000001011010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_8H; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000; value:%01001111000000001011010000000000),
+
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%00001111000000000001010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                    mask:%11111111111110001111110000000000; value:%01001111000000000001010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000;  value:%00001111000000000011010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 8));  mask:%11111111111110001111110000000000;  value:%01001111000000000011010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00001111000000000101010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%01001111000000000101010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%00001111000000000111010000000000),
+    (mnemonic:'ORR'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000),(ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%01001111000000000111010000000000),
 
     (mnemonic:'FMOV'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2_8; offset:%00000000000001110000001111100000));  mask:%11111111111110001111110000000000; value:%00001111000000001111010000000000),
     (mnemonic:'FMOV'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2_8; offset:%00000000000001110000001111100000));  mask:%11111111111110001111110000000000; value:%01001111000000001111010000000000),
@@ -1823,9 +1806,9 @@ const
 
     (mnemonic:'MVNI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                      mask:%11111111111110001111110000000000; value:%00101111000000000000010000000000),
     (mnemonic:'MVNI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000));                                      mask:%11111111111110001111110000000000; value:%01101111000000000000010000000000),
-    (mnemonic:'MVNI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));   mask:%11111111111110001111110000000000; value:%00101111000000000010010000000000), //32 bit 0010
+    (mnemonic:'MVNI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));   mask:%11111111111110001111110000000000; value:%00101111000000000010010000000000),
     (mnemonic:'MVNI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 8));   mask:%11111111111110001111110000000000; value:%01101111000000000010010000000000),
-    (mnemonic:'MVNI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00101111000000000100010000000000), //32 bit 0100
+    (mnemonic:'MVNI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%00101111000000000100010000000000),
     (mnemonic:'MVNI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 16));  mask:%11111111111110001111110000000000; value:%01101111000000000100010000000000),
     (mnemonic:'MVNI'; params:((ptype:pt_vreg_2S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%00101111000000000110010000000000),
     (mnemonic:'MVNI'; params:((ptype:pt_vreg_4S; offset: 0), (ptype:pt_imm2; offset:%00000000000001110000001111100000), (ptype:pt_lslSpecific; offset: 24));  mask:%11111111111110001111110000000000; value:%01101111000000000110010000000000),
@@ -2454,7 +2437,6 @@ const
   );
 
 
-  //--------------------------- instruction groups----------------------------//
   ArmGroupDataProcessing: array of TInstructionGroup=(
     (mask:%00011111000000000000000000000000; value: %00010000000000000000000000000000; list: @ArmInstructionsPCRelAddressing; listType: igpInstructions),
     (mask:%00011111000000000000000000000000; value: %00010001000000000000000000000000; list: @ArmInstructionsAddSubtractImm; listType: igpInstructions),
@@ -2474,8 +2456,6 @@ const
    (mask:%11111111110000000000000000000000; value: %11010101000000000000000000000000; list: @ArmInstructionsSystem; listType: igpInstructions),
    (mask:%11111110000000000000000000000000; value: %11010110000000000000000000000000; list: @ArmInstructionsUnconditionalBranchReg; listType: igpInstructions)
   );
-
-
 
 
   ArmGroupLoadsAndStores: array of TInstructionGroup=(
@@ -2545,7 +2525,6 @@ const
   );
 
 
-
   ArmGroupBase: array of TInstructionGroup=(
     (mask:%00011000000000000000000000000000; value: %00000000000000000000000000000000; list: @ArmInstructionsUNALLOCATED; listType: igpInstructions),
     (mask:%00011100000000000000000000000000; value: %00010000000000000000000000000000; list: @ArmGroupDataProcessing; listType: igpGroup),
@@ -2594,7 +2573,6 @@ begin
     end;
 
 
-
     if (insideIndex) and (opcode^.params[i].index in [ind_no, ind_stop, ind_stopexp, ind_single, ind_singleexp]) then
     begin
       insideindex:=false;
@@ -2617,34 +2595,32 @@ end;
 {$endif}
 
 
-
 function SignExtend(value: qword; mostSignificantBit: integer): qword; inline;
-{
-Signextends a given offset. mostSignificant bit defines what bit determines if it should be sign extended or not
-}
+
+
 begin
-  if (value shr mostSignificantBit)=1 then //needs to be sign extended
+  if (value shr mostSignificantBit)=1 then
       value:=value or ((qword($ffffffffffffffff) shl mostSignificantBit));
 
   result:=value;
 end;
 
 function TArm64Instructionset.GetIMM2Value(mask: dword): dword;
-//scan the bitmask for 1's and convert them a value
+
 var
   i: integer;
   startbit: integer;
   bitcount: integer;
 
 begin
-  //scan for the first bit
+
   result:=0;
   startbit:=-1;
   for i:=0 to 31 do
   begin
     if (mask and (1 shl i)) <> 0 then
     begin
-      //found the start
+
       startbit:=i;
       break;
     end;
@@ -2666,7 +2642,7 @@ begin
 end;
 
 function TArm64Instructionset.GetIMM2_8Value(mask: dword): qword;
-//scan the bitmask for 1's and convert them a value (there are 8 bits in this mask)
+
 var
   v: byte;
   r: qword;
@@ -2964,13 +2940,10 @@ begin
   insideIndex:=false;
 
 
-
   for i:=0 to length(plist)-1 do
   begin
 
     p:='';
-
-
 
 
     case plist[i].ptype of
@@ -3016,7 +2989,7 @@ begin
         v:=(opcode shr plist[i].offset) and 31;
         v2:=(opcode shr plist[i].extra) and 31;
 
-        if v<>v2 then exit(false); //invalid instruction for this opcode
+        if v<>v2 then exit(false);
       end;
 
       pt_breg:
@@ -3120,12 +3093,12 @@ begin
         p:='V'+inttostr(v)+'.B['+inttohex(v2,1)+']';
       end;
 
-      pt_vreg_SD_HLIndex: //HL bits 11:21  size: 22
+      pt_vreg_SD_HLIndex:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
         p:='V'+inttostr(v)+'.';
 
-        v:=(opcode shr 22) and 1; //(size)
+        v:=(opcode shr 22) and 1;
         case v of
           0:
           begin
@@ -3135,13 +3108,13 @@ begin
 
           1:
           begin
-            v2:=(opcode shr 11) and 1;  //L=0
+            v2:=(opcode shr 11) and 1;
             p:='.D['+inttohex(v2,1)+']';
           end;
         end;
       end;
 
-      pt_vreg_HS_HLMIndex: //HLM bits 11(H):21(L):20(M)  size: 23:22
+      pt_vreg_HS_HLMIndex:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
         p:='V'+inttostr(v)+'.';
@@ -3163,21 +3136,21 @@ begin
       end;
 
 
-      pt_vreg_H_HLMIndex: //HLM = bits 11:21:20
+      pt_vreg_H_HLMIndex:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
         v2:=((opcode shr 20) and 3) or ((opcode shr 9) and 4) ;
         p:='V'+inttostr(v)+'.H['+inttohex(v2,1)+']';
       end;
 
-      pt_vreg_S_HLIndex: //bits: 11:21
+      pt_vreg_S_HLIndex:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
         v2:=((opcode shr 21) and 1) or ((opcode shr 10) and 2) ;
         p:='V'+inttostr(v)+'.S['+inttohex(v2,1)+']';
       end;
 
-      pt_vreg_D_HIndex: //bit: 11
+      pt_vreg_D_HIndex:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
         v2:=(opcode shr 11) and 1;
@@ -3235,7 +3208,7 @@ begin
       begin
         v:=(((opcode shr 5) and $7FFFF) shl 2) or ((opcode shr 29) and 3);
         v:=signextend(v,20);
-        if plist[i].extra=1 then //page
+        if plist[i].extra=1 then
         begin
           v:=v shl 12;
           qv:=(address and QWORD($fffffffffffff000))+v;
@@ -3278,7 +3251,7 @@ begin
         end;
       end;
 
-      pt_imm_1shlval: //take the number 1 and shift it left x times
+      pt_imm_1shlval:
       begin
         v:=(opcode shr plist[i].offset) and plist[i].maxval;
         p:='#'+inttohex(1 shl v,1);
@@ -3526,11 +3499,11 @@ begin
         p:='#'+IntToHex(v,4);
       end;
 
-//      pt_vreg_T_size1or2:
-      pt_vreg_T_sizenot3or0: //asumed that size is at offset 22 and q at offset 30
+
+      pt_vreg_T_sizenot3or0:
       begin
         v2:=(opcode shr 22 and 3);
-        if (v2=3) or (v2=0) then exit(false); //invalid
+        if (v2=3) or (v2=0) then exit(false);
 
         v2:=v2 or ((opcode shr (30-2)) and 4);
 
@@ -3539,10 +3512,10 @@ begin
         p:='V'+inttostr(v)+'.'+getVectorSizeString(v2);
       end;
 
-      pt_vreg_T_sizenot3: //asumed that size is at offset 22 and q at offset 30
+      pt_vreg_T_sizenot3:
       begin
         v2:=(opcode shr 22 and 3);
-        if v2=3 then exit(false); //invalid
+        if v2=3 then exit(false);
 
         v2:=v2 or ((opcode shr (30-2)) and 4);
 
@@ -3551,7 +3524,7 @@ begin
         p:='V'+inttostr(v)+'.'+getVectorSizeString(v2);
       end;
 
-      pt_vreg_B_1bit: //size is assumed to be at offset 22, q at 30
+      pt_vreg_B_1bit:
       begin
         p:='V'+inttostr(v)+'.';
         if ((opcode shr 22) and 3)<>0 then exit;
@@ -3561,7 +3534,7 @@ begin
           p:=p+'16B';
       end;
 
-      pt_vreg_SD_2bit: //size is assumed to be at offset 22
+      pt_vreg_SD_2bit:
       begin
         v2:=(opcode shr 22 and 1);
         v2:=v2 or (opcode shr (30-1)) and 2;
@@ -3578,7 +3551,7 @@ begin
 
       end;
 
-      pt_vreg_T: //size is assumed to be at offset 22
+      pt_vreg_T:
       begin
         v2:=(opcode shr 22 and 3);
         v2:=v2 or ((opcode shr (30-2)) and 4);
@@ -3586,7 +3559,7 @@ begin
         p:='V'+inttostr(v)+'.'+getVectorSizeString(v2);
       end;
 
-      pt_vreg_T2: //size is assumed to be at offset 22
+      pt_vreg_T2:
       begin
         v2:=(opcode shr 22 and 3);
         v2:=v2 or ((opcode shr (30-2)) and 4);
@@ -3594,29 +3567,29 @@ begin
         p:='V'+inttostr(v)+'.'+getVectorSizeString2(v2);
       end;
 
-      pt_vreg_T2_AssumeQ1: //size is assumed to be at offset 22
+      pt_vreg_T2_AssumeQ1:
       begin
         v2:=(opcode shr 22 and 3);
-        v2:=v2 or 4; //assume Q is 1 (even if not)
+        v2:=v2 or 4;
         v:=(opcode shr plist[i].offset) and $1f;
         p:='V'+inttostr(v)+'.'+getVectorSizeString2(v2);
       end;
 
-      pt_reglist_vector_specificsize: //size is provided in the extra field
+      pt_reglist_vector_specificsize:
       begin
         v:=(opcode shr plist[i].offset) and $1f;
         p:=getVectorRegisterListString(v, plist[i].extra, plist[i].maxval);
       end;
 
-      pt_reglist_vector:    //maxval is the range (1,2,3 or 4)
+      pt_reglist_vector:
       begin
-        v:=(opcode shr plist[i].offset) and $1f; //the v reg is store at the offset of extra
-        v2:=GetIMM2Value(plist[i].extra);  //size is stored in the extra bitfield  (q:size)
+        v:=(opcode shr plist[i].offset) and $1f;
+        v2:=GetIMM2Value(plist[i].extra);
 
         getVectorRegisterListString(v, v2, plist[i].maxval);
       end;
 
-      pt_reglist_vectorsingle:  //only the type
+      pt_reglist_vectorsingle:
       begin
         v:=(opcode shr plist[i].offset) and $1f;
         v2:=GetIMM2Value(dword(plist[i].extra));
@@ -3644,17 +3617,16 @@ begin
         v:=(opcode shr plist[i].offset) and $7;
         case v of
           %010: p:='UXTW';
-          %011: p:='LSL'; //ignored if default
+          %011: p:='LSL';
           %110: p:='SXTW';
           %111: p:='SXTX';
         end;
 
-        v2:=(opcode shr plist[i].extra) and 1; //s
-        if (v2=0) and (v=%011) then continue; //not even a ,
+        v2:=(opcode shr plist[i].extra) and 1;
+        if (v2=0) and (v=%011) then continue;
 
         p:=p+' #'+inttohex(plist[i].maxval,1);
       end;
-
 
 
       pt_extend_amount_Extended_Register:
@@ -3665,14 +3637,14 @@ begin
           %001: p:='UXTH';
           %010:
           begin
-            if ((opcode shr 31) and 1=0) and ((opcode and %11111)=%11111) or ((opcode and %1111100000)=%1111100000) then  //rd or rn==11111
+            if ((opcode shr 31) and 1=0) and ((opcode and %11111)=%11111) or ((opcode and %1111100000)=%1111100000) then
               p:='LSL'
             else
               p:='UXTW';
           end;
           %011:
           begin
-            if ((opcode shr 31) and 1=1) and ((opcode and %11111)=%11111) or ((opcode and %1111100000)=%1111100000) then  //rd or rn==11111
+            if ((opcode shr 31) and 1=1) and ((opcode and %11111)=%11111) or ((opcode and %1111100000)=%1111100000) then
               p:='LSL'
             else
               p:='UXTX';
@@ -3795,10 +3767,10 @@ begin
 
       LastDisassembleData.opcode:=list[i].mnemonic;
 
-      //parse the parameters
+
       if ParseParametersForDisassembler(list[i].params) then
         exit(true);
-      //else invalid parameters (alt's have param rules)
+
     end;
   end;
 end;
@@ -3821,7 +3793,6 @@ begin
     end;
   end;
 end;
-
 
 
 function TArm64Instructionset.disassemble(var DisassembleAddress: ptruint{$ifdef armdev}; _opcode: dword{$endif}): string;
@@ -3883,8 +3854,6 @@ begin
 end;
 
 
-
-
 function TArm64Instructionset.GuessTypes(param: string): TArm64ParameterTypes;
 var
   li: longint;
@@ -3894,7 +3863,7 @@ var
   f: single;
   r: boolean;
 begin
-  //pt_creg?
+
   result:=[];
   if length(param)=0 then exit;
 
@@ -3970,9 +3939,9 @@ begin
 
     '{':
     begin
-      //vectorlist
+
       if param.EndsWith('}') then result:=result+[pt_reglist_vector_specificsize, pt_reglist_vector, pt_reglist_vectorsingle];
-      //else broken
+
     end;
 
     'A':
@@ -4081,7 +4050,6 @@ begin
       if param.Substring(0,4)='SXTH' then result:=result+[pt_extend_amount_Extended_Register];
 
 
-
       if (length(param)>4) and (param[2]='1') and (param.EndsWith('R') or param.EndsWith('W')) then
         result:=result+[pt_sysop_at];
 
@@ -4094,7 +4062,6 @@ begin
       if param.Substring(0,4)='UXTB' then result:=result+[pt_extend_amount_Extended_Register];
       if param.Substring(0,4)='UXTH' then result:=result+[pt_extend_amount_Extended_Register];
       if param.Substring(0,4)='UXTX' then result:=result+[pt_extend_amount_Extended_Register];
-
 
 
     end;
@@ -4133,13 +4100,13 @@ end;
 
 
 procedure TArm64Instructionset.SetIMM2Value(mask: dword; v: dword);
-//scan the bitmask for 1's and convert them a value
+
 var
   i: integer;
   bitcount: integer;
 
 begin
-  //scan for the first bit
+
   bitcount:=0;
   for i:=0 to 31 do
   begin
@@ -4249,7 +4216,7 @@ begin
       opcode:=opcode or (v shl param.extra);
     end;
 
-    pt_vreg_8B, pt_vreg_16B, pt_vreg_4H, pt_vreg_8H, pt_vreg_2S, pt_vreg_4S, pt_vreg_2D: //the guess already verified the types
+    pt_vreg_8B, pt_vreg_16B, pt_vreg_4H, pt_vreg_8H, pt_vreg_2S, pt_vreg_4S, pt_vreg_2D:
     begin
       if paramstr[1]<>'V' then exit;
       i:=paramstr.IndexOf('.');
@@ -4308,19 +4275,19 @@ begin
       case paramstr[i+2] of
         'S':
         begin
-          //split between H and L
-          //v2 is a 2 bit value  (H:L)  (11:21)
-          opcode:=opcode or (((v2 shr 1) and 1) shl 11); //H
-          opcode:=opcode or ((v2 and 1) shl 21);     //L
+
+
+          opcode:=opcode or (((v2 shr 1) and 1) shl 11);
+          opcode:=opcode or ((v2 and 1) shl 21);
         end;
 
         'D':
         begin
-          opcode:=opcode or (1 shl 22); //size=1
+          opcode:=opcode or (1 shl 22);
           opcode:=opcode or ((v2 and 1) shl 11);
         end
 
-        else exit; //invalid
+        else exit;
       end;
     end;
 
@@ -4347,23 +4314,23 @@ begin
       case paramstr[i+2] of
         'H':
         begin
-          opcode:=opcode or (1 shl 22); //size=1
-          //v2 is a 3 bit value spread over H:L:M  (11:21:20)
+          opcode:=opcode or (1 shl 22);
 
-          opcode:=opcode or ((v2 and 3) shl 20); // (lower 2 bits of v2 to L:M)
-          opcode:=opcode or (((v2 shr 2) and 1) shl 11);  //bit 3 of v2 to H
+
+          opcode:=opcode or ((v2 and 3) shl 20);
+          opcode:=opcode or (((v2 shr 2) and 1) shl 11);
         end;
 
         'S':
         begin
-          opcode:=opcode or (2 shl 22); //size=2
+          opcode:=opcode or (2 shl 22);
 
-          //v2 is a 2 bit value spread over H:L (11:21)
-          opcode:=opcode or ((v2 and 1) shl 21); //L
+
+          opcode:=opcode or ((v2 and 1) shl 21);
           opcode:=opcode or (((v2 shr 1) and 1) shl 11);
         end
 
-        else exit; //invalid
+        else exit;
       end;
     end;
 
@@ -4390,11 +4357,11 @@ begin
       if paramstr[i+2]<>'H' then exit;
 
 
-      opcode:=opcode or (1 shl 22); //size=1
-      //v2 is a 3 bit value spread over H:L:M  (11:21:20)
+      opcode:=opcode or (1 shl 22);
 
-      opcode:=opcode or ((v2 and 3) shl 20); // (lower 2 bits of v2 to L:M)
-      opcode:=opcode or (((v2 shr 2) and 1) shl 11);  //bit 3 of v2 to H
+
+      opcode:=opcode or ((v2 and 3) shl 20);
+      opcode:=opcode or (((v2 shr 2) and 1) shl 11);
     end;
 
     pt_vreg_S_HLIndex:
@@ -4420,10 +4387,10 @@ begin
       if paramstr[i+2]<>'S' then exit;
 
 
-      opcode:=opcode or (2 shl 22); //size=2
+      opcode:=opcode or (2 shl 22);
 
-      //v2 is a 2 bit value spread over H:L (11:21)
-      opcode:=opcode or ((v2 and 1) shl 21); //L
+
+      opcode:=opcode or ((v2 and 1) shl 21);
       opcode:=opcode or (((v2 shr 1) and 1) shl 11);
     end;
 
@@ -4449,7 +4416,7 @@ begin
       v2:=strtoint('$'+s);
 
       if paramstr[i+2]<>'D' then exit;
-      opcode:=opcode or (1 shl 22); //size=1
+      opcode:=opcode or (1 shl 22);
       opcode:=opcode or ((v2 and 1) shl 11);
     end;
 
@@ -4648,7 +4615,7 @@ begin
       opcode:=opcode or (v shl param.offset);
     end;
 
-    pt_imm_val0_0, pt_imm_val0,pt_imm_val1,pt_imm_val2, pt_imm_val4, pt_imm_val8: ; //already verified by the guess function
+    pt_imm_val0_0, pt_imm_val0,pt_imm_val1,pt_imm_val2, pt_imm_val4, pt_imm_val8: ;
 
     pt_imm_mul4:
     begin
@@ -4810,7 +4777,7 @@ begin
       i:=highestbit(param.maxval);;
 
       v2:=v shr (i+1);
-      if (v2<>0) and (v2<>ones(64-i)) then exit; //out of range
+      if (v2<>0) and (v2<>ones(64-i)) then exit;
 
       opcode:=opcode or (v shl param.offset);
     end;
@@ -4820,7 +4787,7 @@ begin
       if paramstr[1]<>'#' then exit;
       s:=paramstr.Substring(1);
       v:=strtoint('$'+s);
-      if param.extra=0 then exit; //not implemented properly
+      if param.extra=0 then exit;
 
       if (v mod param.extra)<>0 then exit;
 
@@ -4849,7 +4816,7 @@ begin
     end;
 
     pt_imm_bitmask:
-    begin //someday maybe
+    begin
       exit;
     end;
 
@@ -4997,10 +4964,10 @@ begin
       i:=getVectorSizeFromString(s);
       if i=-1 then exit;
 
-      //not 3 or 0:
+
       if (i and 3) in [0,3] then exit;
 
-      //i contains a 3 bit value.  The highest bit goes to Q (bit 30) and the lowest 2 bits at 23 and 22
+
       opcode:=opcode or (((i shr 3) and 1) shl 30);
       opcode:=opcode or ((i and 3) shl 22);
     end;
@@ -5021,10 +4988,10 @@ begin
       i:=getVectorSizeFromString(s);
       if i=-1 then exit;
 
-      //not 3:
+
       if (i and 3)=3 then exit;
 
-      //i contains a 3 bit value.  The highest bit goes to Q (bit 30) and the lowest 2 bits at 23 and 22
+
       opcode:=opcode or (((i shr 3) and 1) shl 30);
       opcode:=opcode or ((i and 3) shl 22);
     end;
@@ -5063,8 +5030,8 @@ begin
 
       case s of
         '2S': ;
-        '4S': opcode:=opcode or (1 shl 22); //sz=1 Q=0
-        '2D': opcode:=opcode or (1 shl 22) or (1 shl 30); //sz=1 Q=1
+        '4S': opcode:=opcode or (1 shl 22);
+        '2D': opcode:=opcode or (1 shl 22) or (1 shl 30);
       end;
     end;
 
@@ -5084,7 +5051,7 @@ begin
       i:=getVectorSizeFromString(s);
       if i=-1 then exit;
 
-      //i contains a 3 bit value.  The highest bit goes to Q (bit 30) and the lowest 2 bits at 23 and 22
+
       opcode:=opcode or (((i shr 3) and 1) shl 30);
       opcode:=opcode or ((i and 3) shl 22);
     end;
@@ -5105,7 +5072,7 @@ begin
       i:=getVectorSize2FromString(s);
       if i=-1 then exit;
 
-      //i contains a 3 bit value.  The highest bit goes to Q (bit 30) and the lowest 2 bits at 23 and 22
+
       opcode:=opcode or (((i shr 3) and 1) shl 30);
       opcode:=opcode or ((i and 3) shl 22);
     end;
@@ -5126,7 +5093,7 @@ begin
       i:=getVectorSize2FromString(s);
       if i=-1 then exit;
 
-      //i contains a 3 bit value.  Q is assumed to be 1, but don't set it
+
       opcode:=opcode or ((i and 3) shl 22);
     end;
 
@@ -5162,7 +5129,7 @@ begin
       if param.maxval<>(v2-v) then exit;
 
       s3:=s.Substring(i+1);
-      if s3<>s2.Substring(j) then exit; //different vectorsize
+      if s3<>s2.Substring(j) then exit;
 
       i:=getVectorSizeFromString(s3);
       if param.extra<>i then exit;
@@ -5200,10 +5167,10 @@ begin
       if param.maxval<>(v2-v) then exit;
 
       s3:=s.Substring(i+1);
-      if s3<>s2.Substring(j) then exit; //different vectorsize
+      if s3<>s2.Substring(j) then exit;
 
       i:=getVectorSizeFromString(s3);
-      SetIMM2Value(param.extra,i); //todo: not 100 correct ( i saw a 4 bit extra field)
+      SetIMM2Value(param.extra,i);
 
     end;
 
@@ -5239,7 +5206,7 @@ begin
         if param.maxval<>(v2-v) then exit;
 
         s3:=s.Substring(i+1);
-        if s3<>s2.Substring(j) then exit; //different vectorsize
+        if s3<>s2.Substring(j) then exit;
       end
       else
       begin
@@ -5250,7 +5217,7 @@ begin
         s3:=s.Substring(i+1);
       end;
 
-      if ord(s3[1])<>((param.extra shr 32) and $ff) then exit; //different entry
+      if ord(s3[1])<>((param.extra shr 32) and $ff) then exit;
 
       i:=s3.IndexOf('[');
       j:=s3.indexof(']');
@@ -5297,7 +5264,7 @@ begin
 
         s:=s.Substring(1);
         v:=strtoint('$'+s);
-        if v<>param.maxval then exit; //incorrect number (in case there are different versions with different numbers)
+        if v<>param.maxval then exit;
         opcode:=opcode or (1 shl param.extra);
       end;
 
@@ -5317,7 +5284,7 @@ begin
         'UXTH': v:=%001;
         'LSL':
         begin
-          if not ((opcode and %11111=%11111) or (opcode and %1111100000=%1111100000)) then exit; //this parameter is parsed last so this check is valid
+          if not ((opcode and %11111=%11111) or (opcode and %1111100000=%1111100000)) then exit;
           if (opcode and (1 shl 31))=1 then
             v:=%011
           else
@@ -5404,12 +5371,12 @@ begin
     end;
   end;
 
-  result:=true; //reached the end
+  result:=true;
 end;
 
 
 function TArm64Instructionset.assemble(_address: ptruint; instruction: string): dword;
-//raises EInvalidInstruction if it can't be assembled
+
 var
   opcodestring,parameterstring: string;
   parameterstringsplit: array of string;
@@ -5476,7 +5443,6 @@ begin
   self.address:=_address;
 
 
-
   for i:=0 to length(parameterstringsplit)-1 do
   begin
     if inindex then
@@ -5516,31 +5482,26 @@ begin
 
 
   while (listindex>0) and (uppercase(ArmInstructionsAssemblerList.List[listindex-1]^.Key)=uppercase(opcodestring)) do
-    dec(listindex); //find the actual start of the list
+    dec(listindex);
 
   while (listindex<ArmInstructionsAssemblerList.Count) and (uppercase(ArmInstructionsAssemblerList.List[listindex]^.Key)=uppercase(opcodestring)) do
   begin
-    //check if this entry matches the parameters given
+
     selectedopcode:=POpcode(ArmInstructionsAssemblerList.List[listindex]^.Data);
 
     {$ifdef armdev}
     DebugOutputOpcode(selectedopcode);
     {$endif}
 
-  //  if listindex=405 then
-   // asm
-   // nop
-   // end;
-
 
     if length(parameters)>length(selectedopcode^.params) then
     begin
       inc(listindex);
-      continue; //don't bother.  (the other way is possible though if optional parameters are present)
+      continue;
     end;
 
     match:=true;
-    //first a quick check to see if the parameters match type and count
+
     for i:=0 to length(selectedopcode^.params)-1 do
     begin
       if i<length(parameters) then
@@ -5557,7 +5518,7 @@ begin
         end;
       end
       else if (not selectedopcode^.params[i].optional) then
-      begin //there is supposed to be another non-optional parameter
+      begin
         match:=false;
         break;
       end;
@@ -5565,16 +5526,16 @@ begin
 
     if match then
     begin
-      //all good, try to assemble it
+
       opcode:=selectedopcode^.value;
 
-      //try to apply the parameters
+
       for i:=0 to length(parameters)-1 do
       begin
         try
           if ParseParameterForAssembler(selectedopcode^.params[i], parameters[i].str)=false then
           begin
-            //the given parameter could not be parsed using the given type after all.
+
             match:=false;
             break;
           end;
@@ -5584,13 +5545,13 @@ begin
         end;
       end;
 
-      //check for extra rules?
+
     end;
 
     if match then
     begin
       result:=opcode;
-      exit; //still a match, so use this
+      exit;
     end;
 
     inc(listindex);

@@ -42,7 +42,7 @@ begin
        ((mbi.Protect and PAGE_GUARD)<>PAGE_GUARD) and
        ((mbi.Protect and PAGE_NOCACHE)<>PAGE_NOCACHE) then
     begin
-      //readable
+
       setlength(memoryregions,length(memoryregions)+1);
       memoryregions[length(memoryregions)-1].BaseAddress:=ptrUint(mbi.baseaddress);
       memoryregions[length(memoryregions)-1].MemorySize:=mbi.RegionSize;
@@ -71,7 +71,7 @@ begin
     )
     then
     begin
-      //executable
+
       setlength(memoryregions,length(memoryregions)+1);
       memoryregions[length(memoryregions)-1].BaseAddress:=ptrUint(mbi.baseaddress);
       memoryregions[length(memoryregions)-1].MemorySize:=mbi.RegionSize;

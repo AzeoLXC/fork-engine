@@ -15,7 +15,7 @@ type
     ftexture: integer; static;
     fwidth: single;
     fheight: single;
-    //animationpos: integer;
+
   protected
     function getWidth:single; override;
     function getHeight:single; override;
@@ -40,9 +40,8 @@ end;
 
 function TPlatformPlayer.getTexture: integer;
 begin
-  result:=ftexture; //todo: animate
+  result:=ftexture;
 end;
-
 
 
 constructor TPlatformPlayer.create;
@@ -62,7 +61,7 @@ begin
   glBindTexture(GL_TEXTURE_2D, ftexture);
   glActiveTexture(GL_TEXTURE0);
 
-  //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_FLOAT, @pixels[0]);
+
   pp:=img.BITMAP.RawImage.Data;
 
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.Width, img.height, 0, GL_BGRA,  GL_UNSIGNED_BYTE, pp);
@@ -78,7 +77,7 @@ end;
 destructor TPlatformPlayer.destroy;
 begin
   dec(instances);
-  if instances=0 then //destroy the texture
+  if instances=0 then
     glDeleteTextures(1,@ftexture);
 
   inherited destroy;

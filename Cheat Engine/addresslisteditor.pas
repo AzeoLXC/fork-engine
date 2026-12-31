@@ -1,27 +1,8 @@
 unit AddresslistEditor;
-{
-Editor for the addresslist
 
-an editor at the location of the value field
-self:
-
-when the enter key is pressed set the new value on the provided memoryrecord
-
-when the edit box loses focus apply the change and close the editor (OnEditorClose(sender: Editor))
-when escape is pressed, do not apply the change and just close (OnEditorClose)
-When the edit box is clicked between the create time and create time+GetDoubleClickTime(), return an "OnDoubleclick(sender: Editor)"
-When doubleclicked return an OnDoubleClick
-
-When the up or down key is pressed, apply the change, and send an event that the entry is changed (OnEntryChange(sender: editor; direction))
-If a dropdown list is implemented, make this an combobox and feed it the list on creation
-
-owner:
-when the view is scrolled/collapsed/expanded the owner should call UpdatePosition, or destroy the editor(optionally applying the current value)
-}
 
 {$mode delphi}
 
-//{$warn 3057 off}
 
 interface
 
@@ -63,7 +44,7 @@ type
   published
     property memrec: TMemoryrecord read fmemrec;
     property OnEditorClose: TNotifyEvent read fOnEditorClose write fOnEditorClose;
-    property OnDblClick; //: TNotifyEvent read fOnDoubleclick write fOnDoubleClick;
+    property OnDblClick;
   end;
 
 implementation
@@ -73,13 +54,13 @@ uses addresslist;
 procedure TAddressListEditor.SetSelStart(Val: integer);
 begin
   if canselect then
-    inherited; //(val)
+    inherited;
 end;
 
 procedure TAddressListEditor.SetSelLength(Val: integer);
 begin
   if canselect then
-    inherited; //(val)
+    inherited;
 end;
 
 procedure TAddressListEditor.DblClick;
@@ -91,9 +72,8 @@ end;
 
 procedure TAddressListEditor.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-//  if gettickcount<starttime+GetDoubleClickTime then
-//    DblClick
-//  else
+
+
     inherited MouseDown(Button, Shift, X, Y);
 end;
 
@@ -125,7 +105,7 @@ begin
     begin
       DoExit;
 
-      //send an VK_UP to the owner
+
       SendMessage(TTreeView(Owner).Handle, WM_KEYDOWN, VK_UP, 0);
 
 
@@ -136,7 +116,7 @@ begin
     begin
       DoExit;
 
-      //send an VK_UP to the owner
+
       SendMessage(TTreeView(Owner).Handle, WM_KEYDOWN, VK_DOWN, 0);
       TAddresslist(TTreeview(owner).Owner).doValueChange;
     end;
@@ -180,15 +160,13 @@ begin
   self.top:=dr.top;
 
 
-
-
   dr:=memrec.treenode.DisplayRect(false);
   self.width:=dr.Right-left;
 end;
 
 destructor TAddressListEditor.destroy;
 begin
-  memrec.endEdit; //jic
+  memrec.endEdit;
   inherited destroy;
 end;
 
@@ -216,8 +194,6 @@ begin
   updateposition(left);
 
 
-
-
   self.parent:=owner;
   {$ifdef windows}
   SendMessage(Handle, EM_SETMARGINS, EC_LEFTMARGIN, 0);
@@ -226,11 +202,9 @@ begin
   self.SetFocus;
 
 
-
-
   starttime:=GetTickCount;
 
-  if ((GetKeyState(VK_RETURN) shr 15) and 1)=1 then  //if launched with RETURN then select all
+  if ((GetKeyState(VK_RETURN) shr 15) and 1)=1 then
   begin
     canselect:=true;
     self.SelectAll;

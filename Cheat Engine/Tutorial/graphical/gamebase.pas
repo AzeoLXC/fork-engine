@@ -22,7 +22,7 @@ type
     property ticking: boolean read fticking write fticking;
   end;
 
-var usedcheats: boolean; //secret tutorial: make this false (hint: it's a static)
+var usedcheats: boolean;
 
 implementation
 

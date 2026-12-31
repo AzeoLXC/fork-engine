@@ -1,7 +1,5 @@
 unit CELazySocket;
-{
-Just some functions to make sockets easier
-}
+
 
 {$mode delphi}
 
@@ -17,14 +15,8 @@ uses
 
 type
   TSocketException=class(Exception);
-    {
-  TNetworkStream=class(TMemoryStream)
-  private
-  public
-    function WriteToSocket(s: tsocket; timeout: integer=10): integer;
-    function ReadFromSocket(s: tsocket; readsize: integer; timeout: integer=10): integer;
-  end;
-         }
+
+
   TSocketStream=class(TStream)
   private
     s: TSocket;
@@ -49,7 +41,6 @@ type
 function send(socket: TSocket; buffer: pointer; size: integer; timeout: integer=10): integer;
 function receive(socket: TSocket; buffer: pointer; size: integer; timeout: integer=10): integer;
 
-//todo: perhaps setup listener/connect for non blocking ?
 
 var
   debug_connectionfailure: boolean;
@@ -68,7 +59,7 @@ resourcestring
 
 function TSocketStream.Read(var Buffer; Count: Longint): Longint;
 begin
-  if writer.position>0 then flushwrites; //first make sure everything is sent before reading
+  if writer.position>0 then flushwrites;
 
   result:=receive(s, @buffer, count, ftimeout);
 end;
@@ -90,14 +81,14 @@ begin
 end;
 
 function TSocketStream.ReadAnsiString8 : String;
-//same as readAnsiStream, but make the header only one byte long (max stringsize=255)
+
 Var
   TheSize : byte;
   P : PByte ;
 begin
   ReadBuffer (TheSize,SizeOf(TheSize));
   SetLength(Result,TheSize);
-  // Illegal typecast if no AnsiStrings defined.
+
   if TheSize>0 then
   begin
     ReadBuffer (Pointer(Result)^,TheSize);
@@ -136,7 +127,7 @@ begin
   inherited create;
   writer:=TMemoryStream.create;
   self.s:=s;
-  fTimeout:=10; //default timeout
+  fTimeout:=10;
   fbecomeownerofsocket:=becomeownerofsocket;
 
   {$ifdef windows}
@@ -148,7 +139,6 @@ begin
 
 end;
 
-//----------------
 
 function send(socket: TSocket; buffer: pointer; size: integer; timeout: integer=10): integer;
 var
@@ -163,7 +153,7 @@ begin
   tname:=GetThreadName;
   {$endif}
   {$ifdef DEBUGPROTOCOL}
-  timeout:=0; //just let me test in peace
+  timeout:=0;
   {$endif}
 
   if debug_connectionfailure then
@@ -185,9 +175,9 @@ begin
 
         if i=EsockEWOULDBLOCK then
         begin
-          //wait till it's available
+
           zeromemory(@fdset,sizeof(fdset));
-//          fdset.fd_count:=0;
+
 
 {$ifdef windows}
           FD_SET(socket, fdset);
@@ -261,9 +251,9 @@ begin
 
         if i=EsockEWOULDBLOCK then
         begin
-          //wait till it's available
+
           zeromemory(@fdset,sizeof(fdset));
-//          fdset.fd_count:=0;
+
           {$ifdef unix}fpFD_SET{$else}FD_SET{$endif}(socket, fdset);
 
           if timeout>0 then

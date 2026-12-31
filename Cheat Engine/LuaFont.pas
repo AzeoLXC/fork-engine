@@ -19,7 +19,7 @@ begin
   result:=0;
   lua_pop(L, lua_gettop(L));
   f:=TFont.Create;
-  f.assign(mainform.font); //initialize it with the best font there is...
+  f.assign(mainform.font);
   luaclass_newClass(L, f);
   result:=1;
 end;

@@ -1,5 +1,5 @@
 //Copyright Cheat Engine. All rights reserved
-unit CECustomButton;  //more customizable button (not theme friendly)
+unit CECustomButton;
 
 {$mode objfpc}{$H+}
 
@@ -14,7 +14,7 @@ type
 
   TCECustomButton=class(TCustomControl)
   private
-    //state: T
+
     fAlignment : TAlignment;
 
     fScaled: boolean;
@@ -42,21 +42,17 @@ type
 
     autofontsize: integer;
 
-    //animated
+
     timer: TTimer;
-    //default button animation fields
+
     animationStart: qword;
-    animationLength: integer; //in milliseconds
+    animationLength: integer;
     animationStartColor: TColor;
     animationStopColor: TColor;
     lastanimationcolor: TColor;
 
     fFramesPerSecond: integer;
 
-{    fimagelist: Tpicture;
-    fCurrentFrame: integer;
-
-    fOnLastFrame: TNotifyEvent;  }
 
     procedure setRoundingX(x: integer);
     procedure setRoundingY(y: integer);
@@ -91,7 +87,7 @@ type
   public
     procedure SetFocus; override;
 
-    procedure startAnimatorTimer;   //starts the timer based on the current fps.  note: does not stop if CustomDrawnn is true
+    procedure startAnimatorTimer;
     procedure stopAnimatorTimer;
     constructor Create(AOwner: TComponent); override;
     destructor destroy; override;
@@ -121,11 +117,11 @@ type
     property AutoSize;
     property BidiMode;
     property BorderSpacing;
-    //todo: property Cancel;
+
     property Caption: string read getCaption write setCaption;
     property Color;
     property Constraints;
-    //todo: property Default;
+
     property DoubleBuffered;
     property DragCursor;
     property DragKind;
@@ -133,7 +129,7 @@ type
     property Enabled;
     property Font;
     property ParentBidiMode;
-    //todo: property ModalResult;
+
     property OnChangeBounds;
     property OnClick;
     property OnContextPopup;
@@ -166,14 +162,6 @@ type
     property Visible;
 
 
-  {
-    property framelist: TList read fimagelist write fimagelist; //if set it's an animated button instead of a rounded button
-    property currentFrame: integer read fCurrentFrame write fCurrentFrame;
-
-    //0=no automated animation
-    property onLastFrame: TNotifyEvent read fOnLastFrame write fOnLastFrame; //when the last frame of the imagelist has been drawn.  The user can then swap the imagelist, or leave it be , and/or change the currentframe back to 0
-
-    }
   end;
 
 implementation
@@ -409,7 +397,6 @@ begin
 end;
 
 
-
 procedure TCECustomButton.Paint;
 var
   w,h: integer;
@@ -444,7 +431,7 @@ begin
 
       if animpos>1 then
       begin
-        timer.enabled:=false; //animation ended
+        timer.enabled:=false;
         animpos:=1;
         lastanimationcolor:=0;
       end;
@@ -475,7 +462,6 @@ begin
       buttonc:=fButtonDownColor;
 
 
-
     w:=0;
     h:=0;
 
@@ -493,8 +479,6 @@ begin
       else
         autofontsize:=1;
     end;
-
-
 
 
     canvas.brush.color:=buttonc;
@@ -562,8 +546,8 @@ begin
   inherited Create(AOwner);
 
   Alignment:=taCenter;
-  froundingY:=20; //scaley(20,96);
-  froundingX:=20; //scalex(20,96);
+  froundingY:=20;
+  froundingX:=20;
   ControlStyle:=ControlStyle - [csOpaque] + [csParentBackground, csClickEvents];
 
   fButtonColor:=clBtnFace;

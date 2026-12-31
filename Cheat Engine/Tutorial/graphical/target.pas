@@ -2,7 +2,6 @@ unit target;
 
 {$mode objfpc}{$H+}
 
-//target practive object
 
 interface
 
@@ -11,7 +10,7 @@ uses
   globals;
 
 type
-  TTarget=class(TGameObject)  //tutorial step 1. Targets have their own health (so not a TGameObjectWithHealth)
+  TTarget=class(TGameObject)
   private
     instances: integer; static;
     ftextures: record
@@ -67,12 +66,12 @@ end;
 
 function TTarget.getWidth:single;
 begin
-  result:=0.25; //fwidth;
+  result:=0.25;
 end;
 
 function TTarget.getHeight:single;
 begin
-  result:=0.25; //*1.6; //fheight;
+  result:=0.25;
 end;
 
 function TTarget.getTexture: integer;
@@ -144,7 +143,7 @@ end;
 destructor TTarget.destroy;
 begin
   dec(instances);
-  if instances=0 then //destroy the texture
+  if instances=0 then
     glDeleteTextures(2,@ftextures);
 
 

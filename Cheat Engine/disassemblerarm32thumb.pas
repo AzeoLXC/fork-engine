@@ -9,7 +9,6 @@ uses
   Classes, SysUtils, LastDisassembleData;
 
 
-
 type
   TInstructionGroupPointerType=(igpGroup, igpInstructions);
   TInstructionGroup=record
@@ -24,45 +23,44 @@ type
 
 
   TIndexedParameter=(ind_no, ind_index, ind_stop, ind_stopexp, ind_single, ind_singleexp);
-  TThumbParameterType=(pt_rreg3, //3 bit to define a reg in r0 to r7
-                       pt_rreg3_same, //no-encoding, but must make sure that the given register is the same as already encoded at the given offset
-                       pt_rreg3_exp, //same as rreg3 but with a !
-                       pt_rreg3_1, //4 bit arm reg encoded as 3 bits and the last bit is in the extra field
-                       pt_rreg4, //4 bit arm reg
+  TThumbParameterType=(pt_rreg3,
+                       pt_rreg3_same,
+                       pt_rreg3_exp,
+                       pt_rreg3_1,
+                       pt_rreg4,
 
-                       pt_spreg, //just the sp reg, has no encoding bits
-                       pt_imm_val0, //just #0
+                       pt_spreg,
+                       pt_imm_val0,
                        pt_imm,
                        pt_imm5_1_shl1_label,
-                       pt_imm_shl2_poslabel, //positive label
+                       pt_imm_shl2_poslabel,
                        pt_imm_shl2,
-                       pt_immx, //offset if an aob of offsets, and maxval is an aob of bitlength (so max 4 encodings)
+                       pt_immx,
                        pt_simm_shl1_label,
                        pt_reglist13,
                        pt_reglist8,
-                       pt_reglist8_exclude_rreg3, //reglist, but if extra offset in extra contains an rreg specified in this entry, it's invalid
-                       pt_reglist8_withExtra, //the pbyte(@extra)[0]=extra registernr, pbyte(@extra)[1]=bitposition for 1/0
+                       pt_reglist8_exclude_rreg3,
+                       pt_reglist8_withExtra,
                        pt_cond,
 
-                       //32 bit
-                       pt_const_thumb, //A6.3.2
+
+                       pt_const_thumb,
                        pt_const_thumb_noenc,
-                       pt_const_thumb_noenc16, //same as pt_const_thumb_noenc but adds appends imm4 to tyhe value at offset 16
-                       pt_const_thumb_poslabel,//pc relative
+                       pt_const_thumb_noenc16,
+                       pt_const_thumb_poslabel,
                        pt_const_thumb_neglabel,
 
                        pt_shift5_thumb
                        );
 
 
-
   TAParameters=record
     ptype: TThumbParameterType;
-    offset: dword; //binary position  (in case of imm2/pt_reglist_*: offset is a 32-bit bitmask and assumed concatenated from left to right)
+    offset: dword;
     maxval: dword;
-    extra:  qword; //extra data for paramtypes
+    extra:  qword;
     optional: boolean;
-    defvalue: integer; //in case of optional
+    defvalue: integer;
     index: TIndexedParameter;
   end;
 
@@ -72,8 +70,8 @@ type
 
   TOpcodeAdditions=(
                     opa_s20,
-                    opa_ITCond_S, //if/then block condition, else S
-                    opa_tcond8 //opcode followed by conditional (EQ, NZ, etc...) bit 8 contains the condition
+                    opa_ITCond_S,
+                    opa_tcond8
 
                     );
 
@@ -105,7 +103,7 @@ type
     function ParseParametersForDisassembler(plist: TAParametersList): boolean;
     function ScanOpcodeList(const list: topcodearray): boolean;
     function ScanGroupList(const list: TInstructionGroupArray): boolean;
-    //assembler
+
     function ParseParameterForAssembler(param:TAParameters; paramstr: string): boolean;
     function GuessTypes(param: string): TThumbParameterTypes;
   public
@@ -117,8 +115,6 @@ type
   {$ifdef armdev}
   procedure GetThumbInstructionsAssemblerListDebug(r: tstrings);
   {$endif}
-
-
 
 
 implementation
@@ -144,7 +140,7 @@ const
   );
 
   ThumbInstructionsMiscellaneous16BitInstructions: array of TOpcode=(
-    //1011************
+
     (mnemonic:'ADD';  additions:[];  params:((ptype:pt_spreg), (ptype:pt_spreg), (ptype:pt_imm_shl2; offset:0; maxval:127));  mask: %1111111110000000; value: %1011000000000000),
     (mnemonic:'SUB';  additions:[];  params:((ptype:pt_spreg), (ptype:pt_spreg), (ptype:pt_imm_shl2; offset:0; maxval:127));  mask: %1111111110000000; value: %1011000010000000),
 
@@ -154,7 +150,7 @@ const
     (mnemonic:'PUSH'; additions:[];  params:((ptype:pt_reglist8_withExtra; offset:0; maxval:0; extra:$080e));                 mask: %1111111000000000; value: %1011010000000000),
     (mnemonic:'SETEND'; additions:[];  params:((ptype:pt_imm; offset:3; maxval:1));                                           mask: %1111111111110111; value: %1011011001010000),
 
-    (mnemonic:'CPS'; additions:[];  params:();                                                                                mask: %1111111111101000; value: %1011011001100000),//todo: fill in
+    (mnemonic:'CPS'; additions:[];  params:();                                                                                mask: %1111111111101000; value: %1011011001100000),
 
     (mnemonic:'REV';  additions:[];params:((ptype:pt_rreg3;offset:0),(ptype:pt_rreg3;offset:3));                              mask: %1111111111000000; value: %1011101000000000),
     (mnemonic:'REV16';additions:[];params:((ptype:pt_rreg3;offset:0),(ptype:pt_rreg3;offset:3));                              mask: %1111111111000000; value: %1011101001000000),
@@ -164,8 +160,6 @@ const
 
     (mnemonic:'BKPT'; additions:[]; params:((ptype:pt_imm; offset:0; maxval:255));                                            mask: %1111111100000000; value: %1011111000000000),
 
-
-    //if then and hints
 
     (mnemonic:'NOP'; additions:[]; params:();                                                                                 mask: %1111111111111111; value: %1011111100000000),
     (mnemonic:'YIELD'; additions:[]; params:();                                                                               mask: %1111111111111111; value: %1011111100010000),
@@ -178,7 +172,7 @@ const
   );
 
   ThumbInstructionsShiftAddSubtractMoveAndCompare16:array of TOpcode=(
-    //00**************
+
     (mnemonic:'MOVS'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3));                                                    mask: %1111111111000000; value: %0000000000000000),
     (mnemonic:'LSL';  additions:[opa_ITCond_S];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3), (ptype:pt_imm; offset:5; maxval: 63));  mask: %1111100000000000; value: %0000000000000000),
     (mnemonic:'LSR';  additions:[opa_ITCond_S];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3), (ptype:pt_imm; offset:5; maxval: 63));  mask: %1111100000000000; value: %0000100000000000),
@@ -194,7 +188,7 @@ const
   );
 
   ThumbInstructionsDataProcessing16:array of TOpcode=(
-    //010000**********
+
     (mnemonic:'AND'; additions:[opa_ITCond_S];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3));                                 mask: %1111111111000000; value: %0100000000000000),
     (mnemonic:'EOR'; additions:[opa_ITCond_S];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3));                                 mask: %1111111111000000; value: %0100000001000000),
     (mnemonic:'LSL'; additions:[opa_ITCond_S];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3));                                 mask: %1111111111000000; value: %0100000010000000),
@@ -214,7 +208,7 @@ const
   );
 
   ThumbInstructionsSpecialDataInstructionsAndBranchAndExchange16:array of TOpcode=(
-    //010001**********;
+
     (mnemonic:'ADD';  additions:[];  params:((ptype:pt_rreg3_1; offset:0; maxval:15; extra:7), (ptype:pt_rreg4; offset:3));     mask: %1111111100000000; value: %0100010000000000),
     (mnemonic:'CMP';  additions:[];  params:((ptype:pt_rreg3_1; offset:0; maxval:15; extra:7), (ptype:pt_rreg4; offset:3));     mask: %1111111100000000; value: %0100010100000000),
     (mnemonic:'MOV';  additions:[];  params:((ptype:pt_rreg3_1; offset:0; maxval:15; extra:7), (ptype:pt_rreg4; offset:3));     mask: %1111111100000000; value: %0100011000000000),
@@ -223,7 +217,7 @@ const
   );
 
   ThumbInstructionsLoadStoreSingleDataItem:array of TOpcode=(
-    //0101************
+
     (mnemonic:'STR';  additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_rreg3; offset:6; maxval:7; extra:0; optional:false; defvalue:0; index: ind_stop));   mask: %1111111000000000; value: %0101000000000000),
     (mnemonic:'STRH'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_rreg3; offset:6; maxval:7; extra:0; optional:false; defvalue:0; index: ind_stop));   mask: %1111111000000000; value: %0101001000000000),
     (mnemonic:'STRB'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_rreg3; offset:6; maxval:7; extra:0; optional:false; defvalue:0; index: ind_stop));   mask: %1111111000000000; value: %0101010000000000),
@@ -233,14 +227,14 @@ const
     (mnemonic:'LDRB'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_rreg3; offset:6; maxval:7; extra:0; optional:false; defvalue:0; index: ind_stop));   mask: %1111111000000000; value: %0101110000000000),
     (mnemonic:'LDRSH';additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_rreg3; offset:6; maxval:7; extra:0; optional:false; defvalue:0; index: ind_stop));   mask: %1111111000000000; value: %0101111000000000),
 
-    //011*************
+
     (mnemonic:'STR';  additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_imm_shl2;offset:6; maxval:$1f; extra:0; optional:true; defvalue:0; index: ind_stop));mask: %1111100000000000; value: %0110000000000000),
     (mnemonic:'LDR';  additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_imm_shl2;offset:6; maxval:$1f; extra:0; optional:true; defvalue:0; index: ind_stop));mask: %1111100000000000; value: %0110100000000000),
 
     (mnemonic:'STRB'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_imm_shl2;offset:6; maxval:$1f; extra:0; optional:true; defvalue:0; index: ind_stop));mask: %1111100000000000; value: %0111000000000000),
     (mnemonic:'LDRB'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_imm_shl2;offset:6; maxval:$1f; extra:0; optional:true; defvalue:0; index: ind_stop));mask: %1111100000000000; value: %0111100000000000),
 
-    //100*************
+
     (mnemonic:'STRH'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_imm_shl2;offset:6; maxval:$1f; extra:0; optional:true; defvalue:0; index: ind_stop));mask: %1111100000000000; value: %1000000000000000),
     (mnemonic:'LDRH'; additions:[];  params:((ptype:pt_rreg3; offset:0), (ptype:pt_rreg3; offset:3; maxval:7; extra:0; optional:false; defvalue:0; index: ind_index), (ptype:pt_imm_shl2;offset:6; maxval:$1f; extra:0; optional:true; defvalue:0; index: ind_stop));mask: %1111100000000000; value: %1000100000000000),
 
@@ -251,13 +245,12 @@ const
   );
 
   ThumbInstructionsConditionalBranchAndSupervisorCall16: array of TOpcode=(
-  //1101********
+
     (mnemonic:'UDF';  additions:[];  params:((ptype:pt_imm; offset:0; maxval:255));                      mask: %1111111100000000; value: %1101111000000000),
     (mnemonic:'SVC';  additions:[];  params:((ptype:pt_imm; offset:0; maxval:255));                      mask: %1111111100000000; value: %1101111100000000),
     (mnemonic:'B';    additions:[opa_tcond8]; params:((ptype:pt_simm_shl1_label; offset:0; maxval:255)); mask: %1111000000000000; value: %1101000000000000)
   );
 
-  //32 bit
 
   ThumbInstructionsUndefined: array of TOpcode=(
     (mnemonic:'UNDEFINED';  additions:[];  params:();  mask: %00000000000000000000000000000000; value: %00000000000000000000000000000000)
@@ -265,52 +258,51 @@ const
 
 
   ThumbInstructionsDataProcessingModifiedImmediate: array of TOpcode=(
-    //11110*0*********0***************
-    (mnemonic:'TST';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110000000100000000111100000000),  //16
-    (mnemonic:'TEQ';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110000100100000000111100000000),  //16
-    (mnemonic:'CMN';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110001000100000000111100000000),  //16
-    (mnemonic:'CMP';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110001101100000000111100000000),  //16
-    (mnemonic:'MOV';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8),(ptype:pt_const_thumb));                              mask: %11111011111011111000000000000000; value: %11110000010011110000000000000000),  //15
-    (mnemonic:'MVN';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8),(ptype:pt_const_thumb));                              mask: %11111011111011111000000000000000; value: %11110000011011110000000000000000),  //15
-    (mnemonic:'AND';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000000000000000000000000000),  //11
-    (mnemonic:'BIC';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000001000000000000000000000),  //11
-    (mnemonic:'ORR';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000010000000000000000000000),  //11
-    (mnemonic:'ORN';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000011000000000000000000000),  //11
-    (mnemonic:'EOR';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000100000000000000000000000),  //11
-    (mnemonic:'ADD';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001000000000000000000000000),  //11
-    (mnemonic:'ADC';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001010000000000000000000000),  //11
-    (mnemonic:'SBC';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001011000000000000000000000),  //11
-    (mnemonic:'SUB';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001101000000000000000000000),  //11
-    (mnemonic:'RSB';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001110000000000000000000000)   //11
+
+    (mnemonic:'TST';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110000000100000000111100000000),
+    (mnemonic:'TEQ';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110000100100000000111100000000),
+    (mnemonic:'CMN';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110001000100000000111100000000),
+    (mnemonic:'CMP';  additions:[]; params:((ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb));                                    mask: %11111011111100001000111100000000; value: %11110001101100000000111100000000),
+    (mnemonic:'MOV';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8),(ptype:pt_const_thumb));                              mask: %11111011111011111000000000000000; value: %11110000010011110000000000000000),
+    (mnemonic:'MVN';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8),(ptype:pt_const_thumb));                              mask: %11111011111011111000000000000000; value: %11110000011011110000000000000000),
+    (mnemonic:'AND';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000000000000000000000000000),
+    (mnemonic:'BIC';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000001000000000000000000000),
+    (mnemonic:'ORR';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000010000000000000000000000),
+    (mnemonic:'ORN';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000011000000000000000000000),
+    (mnemonic:'EOR';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110000100000000000000000000000),
+    (mnemonic:'ADD';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001000000000000000000000000),
+    (mnemonic:'ADC';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001010000000000000000000000),
+    (mnemonic:'SBC';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001011000000000000000000000),
+    (mnemonic:'SUB';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001101000000000000000000000),
+    (mnemonic:'RSB';  additions:[opa_s20]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb)); mask: %11111011111000001000000000000000; value: %11110001110000000000000000000000)
   );
 
   ThumbInstructionsDataProcessingPlainBinaryImmediate: array of TOpcode=(
-    //11110*1*********0***************
-    (mnemonic:'ADR.W';additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_poslabel));                          mask: %11111011111111111000000000000000; value: %11110010000011110000000000000000),  //16
-    (mnemonic:'ADR.W';additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_neglabel));                          mask: %11111011111111111000000000000000; value: %11110010101011110000000000000000),  //16
-    (mnemonic:'ADDW'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb_noenc)); mask: %11111011111100001000000000000000; value: %11110010000000000000000000000000),  //12
-    (mnemonic:'MOVW'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_noenc16));                           mask: %11111011111100001000000000000000; value: %11110010010000000000000000000000),  //12
-    (mnemonic:'SUBW'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb_noenc)); mask: %11111011111100001000000000000000; value: %11110010101000000000000000000000),  //12
-    (mnemonic:'MOVT'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_noenc16));                           mask: %11111011111100001000000000000000; value: %11110010110000000000000000000000),  //12
+
+    (mnemonic:'ADR.W';additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_poslabel));                          mask: %11111011111111111000000000000000; value: %11110010000011110000000000000000),
+    (mnemonic:'ADR.W';additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_neglabel));                          mask: %11111011111111111000000000000000; value: %11110010101011110000000000000000),
+    (mnemonic:'ADDW'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb_noenc)); mask: %11111011111100001000000000000000; value: %11110010000000000000000000000000),
+    (mnemonic:'MOVW'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_noenc16));                           mask: %11111011111100001000000000000000; value: %11110010010000000000000000000000),
+    (mnemonic:'SUBW'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_const_thumb_noenc)); mask: %11111011111100001000000000000000; value: %11110010101000000000000000000000),
+    (mnemonic:'MOVT'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_const_thumb_noenc16));                           mask: %11111011111100001000000000000000; value: %11110010110000000000000000000000),
 
 
-    (mnemonic:'SBFX'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111100001000000000100000; value: %11110011010000000000000000000000), //14
-    (mnemonic:'SSAT16';additions:[];params:((ptype:pt_rreg4; offset:8), (ptype:pt_imm; offset:0; maxval:$f), (ptype:pt_rreg4; offset:16));                                                       mask: %11111111111100001111000011110000; value: %11110011001000000000000000000000), //20
-    (mnemonic:'SSAT'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_imm; offset:0; maxval:$1f), (ptype:pt_rreg4; offset:16), (ptype:pt_shift5_thumb; offset:4));                   mask: %11111111110100001000000000100000; value: %11110011000000000000000000000000),  //13
+    (mnemonic:'SBFX'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111100001000000000100000; value: %11110011010000000000000000000000),
+    (mnemonic:'SSAT16';additions:[];params:((ptype:pt_rreg4; offset:8), (ptype:pt_imm; offset:0; maxval:$f), (ptype:pt_rreg4; offset:16));                                                       mask: %11111111111100001111000011110000; value: %11110011001000000000000000000000),
+    (mnemonic:'SSAT'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_imm; offset:0; maxval:$1f), (ptype:pt_rreg4; offset:16), (ptype:pt_shift5_thumb; offset:4));                   mask: %11111111110100001000000000100000; value: %11110011000000000000000000000000),
 
-    (mnemonic:'BFC'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f));                              mask: %11111111111111111000000000100000; value: %11110011011011110000000000000000), //18
-    (mnemonic:'BFI'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f));  mask: %11111111111100001000000000100000; value: %11110011011000000000000000000000), //14
+    (mnemonic:'BFC'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f));                              mask: %11111111111111111000000000100000; value: %11110011011011110000000000000000),
+    (mnemonic:'BFI'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f));  mask: %11111111111100001000000000100000; value: %11110011011000000000000000000000),
 
     (mnemonic:'USAT16';additions:[];params:((ptype:pt_rreg4; offset:8), (ptype:pt_imm; offset:0; maxval:$f), (ptype:pt_rreg4; offset:16));                                                       mask: %11111111111100001111000011110000; value: %11110011101000000000000000000000),
     (mnemonic:'USAT'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_imm; offset:0; maxval:$1f), (ptype:pt_rreg4; offset:16), (ptype:pt_shift5_thumb; offset:4));                   mask: %11111111110100001000000000100000; value: %11110011100000000000000000000000),
 
-    (mnemonic:'UBFX'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111100001000000000100000; value: %11110011110000000000000000000000) //14
+    (mnemonic:'UBFX'; additions:[]; params:((ptype:pt_rreg4; offset:8), (ptype:pt_rreg4; offset:16),(ptype:pt_immx; offset:$00000c06; maxval:$00000302),  (ptype:pt_imm; offset:0; maxval:$1f)); mask: %11111111111100001000000000100000; value: %11110011110000000000000000000000)
 
 
   );
 
   ThumbInstructionsBranchesAndMiscellaneousControl:array of TOpcode=(    );
-
 
 
   ThumbInstructionsLoadStoreMultiple32: array of TOpcode=(    );
@@ -329,22 +321,15 @@ const
   ThumbInstructionsMiscellaneousControlInstructions:array of TOpcode=(    );
 
 
-
-//--------------------------- instruction groups----------------------------//
-
-
- //
-
-
   ThumbGroupBase16: array of TInstructionGroup=(
     (mask:%1111110000000000; value: %0100000000000000; list: @ThumbInstructionsDataProcessing16; listType: igpInstructions; name: 'ThumbInstructionsDataProcessing'),
     (mask:%1111110000000000; value: %0100010000000000; list: @ThumbInstructionsSpecialDataInstructionsAndBranchAndExchange16; listType: igpInstructions; name: 'ThumbGroupSpecialDataInstructionsAndBranchAndExchange'),
-    (mask:%1111100000000000; value: %0100100000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'), //LDR
-    (mask:%1111100000000000; value: %1010000000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'), //ADR
-    (mask:%1111100000000000; value: %1010100000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'), //ADD
-    (mask:%1111100000000000; value: %1100000000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'), //STM
-    (mask:%1111100000000000; value: %1100100000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'), //LDM
-    (mask:%1111100000000000; value: %1110000000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'), //B
+    (mask:%1111100000000000; value: %0100100000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'),
+    (mask:%1111100000000000; value: %1010000000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'),
+    (mask:%1111100000000000; value: %1010100000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'),
+    (mask:%1111100000000000; value: %1100000000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'),
+    (mask:%1111100000000000; value: %1100100000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'),
+    (mask:%1111100000000000; value: %1110000000000000; list: @ThumbInstructionsBase16; listType: igpInstructions; name: 'ThumbInstructionsBase16'),
 
 
     (mask:%1111000000000000; value: %1011000000000000; list: @ThumbInstructionsMiscellaneous16BitInstructions; listType: igpInstructions; name: 'ThumbInstructionsMiscellaneous16BitInstructions'),
@@ -362,12 +347,10 @@ const
   );
 
 
-
-  //32
   ThumbGroupCoprocessorAdvancedSIMDAndFloatingPointInstructions: array of TInstructionGroup=();
 
   ThumbGroupBranchesAndMiscellaneousControl: array of TInstructionGroup=(
-         //11110***********1***************          11110***********1***************
+
     (mask:%11111111111100001101000000000000; value: %11110011101000001000000000000000; list: @ThumbInstructionsChangeProcessorState; listType: igpInstructions; name: 'ThumbInstructionsChangeProcessorState'),
     (mask:%11111111111100001101000000000000; value: %11110011101100001000000000000000; list: @ThumbInstructionsMiscellaneousControlInstructions; listType: igpInstructions; name: 'ThumbInstructionsMiscellaneousControlInstructions'),
     (mask:%00000000000000000000000000000000; value: %00000000000000000000000000000000; list: @ThumbInstructionsBranchesAndMiscellaneousControl; listType: igpInstructions; name: 'ThumbInstructionsBranchesAndMiscellaneousControl')
@@ -378,8 +361,7 @@ const
 
 
   ThumbGroupBase32: array of TInstructionGroup=(
-    //note: the words are swapped
-    //111*****************************
+
 
     (mask:%11111110010000000000000000000000; value: %11101000000000000000000000000000; list: @ThumbInstructionsLoadStoreMultiple32; listType: igpInstructions; name: 'ThumbInstructionsLoadStoreMultiple32'),
     (mask:%11111110010000000000000000000000; value: %11101000010000000000000000000000; list: @ThumbInstructionsLoadStoreDualLoadStoreExclusiveTableBranch32; listType: igpInstructions; name: 'ThumbInstructionsLoadStoreDualLoadStoreExclusiveTableBranch32'),
@@ -437,15 +419,7 @@ begin
 
     ti:=TypeInfo(TThumbParameterType);
     tn:=tn+GetEnumName(ti, integer(opcode^.params[i].ptype));
-    {
-    if (insideIndex) and (opcode^.params[i].index in [ind_no, ind_stop, ind_stopexp, ind_single, ind_singleexp]) then
-    begin
-      insideindex:=false;
-      tn:=tn+']';
 
-      if opcode^.params[i].index in [ind_stopexp, ind_singleexp] then
-        tn:=tn+'!';
-    end; }
 
     if i>0 then s:=s+', ';
     s:=s+tn;
@@ -461,11 +435,10 @@ end;
 
 
 function SignExtend(value: qword; mostSignificantBit: integer): qword; inline;
-{
-Signextends a given offset. mostSignificant bit defines what bit determines if it should be sign extended or not
-}
+
+
 begin
-  if (value and (1 shl mostSignificantBit))<>0 then //needs to be sign extended
+  if (value and (1 shl mostSignificantBit))<>0 then
       value:=value or ((qword($ffffffffffffffff) shl mostSignificantBit));
 
   result:=value;
@@ -713,7 +686,7 @@ var
   i: integer;
   ba: PByte;
 begin
-  //try pattern method
+
 
   ba:=@v;
 
@@ -723,15 +696,13 @@ begin
   if (ba[0]=ba[1]) and (ba[1]=ba[2]) and (ba[2]=ba[3]) then exit((3 shl 8) or ba[1]);
 
 
-  //still here
-  //cut down the value
   i:=0;
   while v and (1 shl 31)=0 do
   begin
     v:=v shl 1;
     inc(i);
   end;
-  v:=v shl 1; //one extra because the last bit is assumed a 1
+  v:=v shl 1;
   if (v and $007fffff)<>0 then raise exception.create('Value can not be encoded');
 
   v:=v shr 25;
@@ -775,7 +746,7 @@ begin
   bitlen:=0;
   for i:=0 to arraylength-1 do
   begin
-    if bitcounts[i]=0 then break; //end reached
+    if bitcounts[i]=0 then break;
     mask:=(1 shl bitcounts[i])-1;
 
     t:=((value shr offsets[i]) and mask) shl bitlen;
@@ -796,7 +767,7 @@ begin
   for i:=0 to arraylength-1 do
   begin
     mask:=(1 shl bitcounts[i])-1;
-    value:=value and ((not mask) shl offsets[i]); //erase the old value (should be 0, but lets be sure)
+    value:=value and ((not mask) shl offsets[i]);
 
     t:=((valueToSet shr bitpos) and mask) shl offsets[i];
     value:=value or t;
@@ -820,7 +791,6 @@ var
 begin
   result:=true;
   insideIndex:=false;
-
 
 
   for i:=0 to length(plist)-1 do
@@ -938,7 +908,7 @@ begin
         begin
           if ((opcode shr plist[i].offset) and (1 shl j))<>0 then
           begin
-            if j=v then exit(false); //invalid bit set
+            if j=v then exit(false);
 
             if not first then
               p:=p+', '
@@ -1019,13 +989,13 @@ begin
         p:=v.ToHexString(1);
       end;
 
-      pt_shift5_thumb: //shift is stored in imm3:imm2 stored at offset 6 and 12 . Type is stored in the 2 bits pointed at by offset (usually offset 4, but can be different)
+      pt_shift5_thumb:
       begin
         v:=(opcode shr 6) and 3;
         v:=v or ((opcode shr 12) and 7);
         v2:=(opcode shr plist[i].offset) and 3;
 
-        case v2 of //type
+        case v2 of
           0: if v=0 then continue else p:='LSL #'+inttohex(v,1);
           1: if v=0 then p:='LSR #20' else p:='LSR #'+inttohex(v,1);
           2: if v=0 then p:='ASR #20' else p:='ASR #'+inttohex(v,1);
@@ -1093,8 +1063,6 @@ begin
         LastDisassembleData.opcode:=LastDisassembleData.opcode+ArmConditions[(opcode shr 8) and $f];
 
 
-
-      //parse the parameters
       if ParseParametersForDisassembler(list[i].params) then
         exit(true);
     end;
@@ -1114,12 +1082,11 @@ begin
       else
         result:=ScanOpcodeList(POpcodeArray(list[i].list)^);
 
-      if result then //unlike arm64, Thumb is a chaotic pile of doodoo with many overlaps
+      if result then
         exit;
     end;
   end;
 end;
-
 
 
 function TThumbInstructionset.disassemble(var DisassembleAddress: ptruint{$ifdef armdev}; _opcode: dword{$endif}): string;
@@ -1167,7 +1134,7 @@ begin
     begin
       size:=4;
 
-      //swap the words
+
       t:=opcode;
 
       opcode:=t shr 16;
@@ -1205,8 +1172,6 @@ begin
 end;
 
 
-
-
 function TThumbInstructionset.GuessTypes(param: string): TThumbParameterTypes;
 var
   li: longint;
@@ -1220,7 +1185,7 @@ var
 
   notlabel: boolean;
 begin
-  //pt_creg?
+
   result:=[];
   param:=trim(param);
   if length(param)=0 then exit;
@@ -1242,7 +1207,7 @@ begin
   if (param[1]='#') then
   begin
     param:=param.Substring(1);
-    notlabel:=true;   //not a label when # is used
+    notlabel:=true;
   end
   else
     notlabel:=false;
@@ -1287,7 +1252,7 @@ begin
         result:=result+[pt_shift5_thumb];
     end;
 
-    'A': //ASR/APSR
+    'A':
     begin
       if (param.Substring(0,3)='ASR') then
         result:=result+[pt_shift5_thumb];
@@ -1365,9 +1330,6 @@ begin
       if j>15 then exit;
       opcode:=opcode or (j shl param.offset);
     end;
-
-
-
 
 
     pt_spreg: if paramstr<>'SP' then exit;
@@ -1505,9 +1467,8 @@ begin
         begin
           j:=reglist[i].Substring(1).ToInteger;
 
-          //the previous param field is already set, check it
 
-          if j=k then exit; //not allowed for this encoding
+          if j=k then exit;
 
           if (j>=0) and (j<=7) then
             opcode:=(opcode or (1 shl j)) shl param.offset
@@ -1528,7 +1489,7 @@ begin
 
       if param.extra<>0 then
       begin
-        if length(reglist)<param.extra then exit; //not allowed, needs more registers
+        if length(reglist)<param.extra then exit;
       end;
 
       for i:=0 to length(reglist)-1 do
@@ -1630,7 +1591,7 @@ begin
           'LSR': opcode:=opcode or (1 shl (param.offset));
           'ASR': opcode:=opcode or (2 shl (param.offset));
           'ROR': opcode:=opcode or (3 shl (param.offset));
-          else exit; //invalid
+          else exit;
         end;
 
         i:=strtoint('$'+s2);
@@ -1642,14 +1603,13 @@ begin
     end;
 
 
-
   end;
   exit(true);
 end;
 
 
 function TThumbInstructionset.assemble(_address: ptruint; instruction: string): dword;
-//raises EInvalidInstruction if it can't be assembled
+
 var
   opcodestring,parameterstring: string;
   opcodeend: string;
@@ -1687,7 +1647,7 @@ begin
   end;
 
   opcodeend:=uppercase(copy(opcodestring, length(opcodestring)-1,2));
-  condition:=14; //no condition
+  condition:=14;
 
   if ThumbInstructionsAssemblerList.Find(opcodestring)=-1 then
   begin
@@ -1699,8 +1659,6 @@ begin
         break;
       end;
   end;
-
-
 
 
   if pos(',',parameterstring)>0 then
@@ -1726,7 +1684,6 @@ begin
   inindex:=false;
 
   self.address:=_address;
-
 
 
   for i:=0 to length(parameterstringsplit)-1 do
@@ -1763,28 +1720,27 @@ begin
   end;
 
 
-
   listindex:=ThumbInstructionsAssemblerList.Find(opcodestring);
   if listindex=-1 then
   begin
     if opcodestring.EndsWith('S') then
     begin
-      //flag adjusting
+
       opcodestring:=copy(opcodestring,1,length(opcodestring)-1);
       listindex:=ThumbInstructionsAssemblerList.Find(opcodestring);
     end;
 
-    if listindex=-1 then //invalid
+    if listindex=-1 then
       exit;
   end;
 
 
   while (listindex>0) and (uppercase(ThumbInstructionsAssemblerList.List[listindex-1]^.Key)=uppercase(opcodestring)) do
-    dec(listindex); //find the actual start of the list
+    dec(listindex);
 
   while (listindex<ThumbInstructionsAssemblerList.Count) and (uppercase(ThumbInstructionsAssemblerList.List[listindex]^.Key)=uppercase(opcodestring)) do
   begin
-    //check if this entry matches the parameters given
+
     selectedopcode:=POpcode(ThumbInstructionsAssemblerList.List[listindex]^.Data);
 
     {$ifdef armdev}
@@ -1794,7 +1750,7 @@ begin
     if length(parameters)>length(selectedopcode^.params) then
     begin
       inc(listindex);
-      continue; //don't bother.  (the other way is possible though if optional parameters are present)
+      continue;
     end;
 
     if (selectedopcode^.mask shr 16)=0 then
@@ -1803,7 +1759,7 @@ begin
       size:=4;
 
     match:=true;
-    //first a quick check to see if the parameters match type and count
+
     for i:=0 to length(selectedopcode^.params)-1 do
     begin
       if i<length(parameters) then
@@ -1820,7 +1776,7 @@ begin
         end;
       end
       else if (not selectedopcode^.params[i].optional) then
-      begin //there is supposed to be another non-optional parameter
+      begin
         match:=false;
         break;
       end;
@@ -1828,19 +1784,19 @@ begin
 
     if match then
     begin
-      //all good, try to assemble it
+
       opcode:=selectedopcode^.value;
 
-      if (opa_tcond8 in selectedopcode^.additions) then //conditional field is modifiable, apply the condition value
+      if (opa_tcond8 in selectedopcode^.additions) then
         opcode:=opcode or (condition shl 8);
 
-      //try to apply the parameters
+
       for i:=0 to length(parameters)-1 do
       begin
         try
           if ParseParameterForAssembler(selectedopcode^.params[i], parameters[i].str)=false then
           begin
-            //the given parameter could not be parsed using the given type after all.
+
             match:=false;
             break;
           end;
@@ -1850,14 +1806,14 @@ begin
         end;
       end;
 
-      //check for extra rules?
+
     end;
 
     if match then
     begin
       if selectedopcode^.value>65535 then
       begin
-        //32-bit opcode
+
         result:=0;
         result:=opcode shl 16;
         result:=result or (opcode shr 16);
@@ -1865,7 +1821,7 @@ begin
       end;
 
       result:=opcode;
-      exit; //still a match, so use this
+      exit;
     end;
     opcode:=0;
     inc(listindex);
@@ -1899,7 +1855,6 @@ end;
 {$endif}
 
 
-//todo maybe: first sort each table by mask popcnt
 procedure FillThumbInstructionsAssemblerListWithOpcodeArray(const list: TOpcodeArray);
 var i: integer;
 begin

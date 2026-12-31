@@ -15,7 +15,7 @@ procedure initializeLuaCombobox;
 implementation
 
 uses luahandler, luaclass;
-//combobox
+
 function createComboBox(L: Plua_State): integer; cdecl;
 var
   ComboBox: TComboBox;

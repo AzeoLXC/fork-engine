@@ -1,6 +1,5 @@
 unit debugeventhandler;
 
-//handles the debug events
 
 {$MODE Delphi}
 
@@ -44,7 +43,7 @@ type
     Int3SetBackBP: PBreakpoint;
 
 
-    expectedUndefinedBreakpoint: ptruint; //ARM: When a breakpoint happens with this address handle it instead of ignoring it
+    expectedUndefinedBreakpoint: ptruint;
     setInt1Back: boolean;
     Int1SetBackBP: PBreakpoint;
 
@@ -53,26 +52,26 @@ type
     isBranchMapping: boolean;
     branchMappingDisabled: qword;
 
-    //break and trace:
+
     isTracing: boolean;
     tracecount: integer;
     traceWindow: TfrmTracer;
     traceQuitCondition: string;
-    traceStepOver: boolean; //perhaps also trace branches ?
+    traceStepOver: boolean;
     traceStepOverRep: boolean;
-    traceLastInstructionWasRep: boolean; //set by the addRecord function of the tracerform when adding.
+    traceLastInstructionWasRep: boolean;
     traceNoSystem: boolean;
     traceStayInsideModule: boolean;
     traceStartmodulebase: ptruint;
     traceStartmodulesize: dword;
-    //------------------
+
 
     unhandledException: boolean;
     unhandledExceptionCode: dword;
 
-    WaitingToContinue: boolean; //set to true when it's waiting for the user to continue
+    WaitingToContinue: boolean;
 
-    DebugEventString: string; //for outputdebugstring event
+    DebugEventString: string;
     secondcreateprocessdebugevent: boolean;
 
     temporaryDisabledExceptionBreakpoints: Tlist;
@@ -84,7 +83,7 @@ type
 
     fOnHandleBreakAsync: THandleBreakEvent;
 
-    lastContext: PContext; //for network contexts only
+    lastContext: PContext;
 
 
     hasiptlog: boolean;
@@ -121,25 +120,25 @@ type
     procedure foundCodeDialog_AddRecord;
     procedure frmchangedaddresses_AddRecord;
 
-    //sync functions
+
     procedure visualizeBreak;
     procedure AddDebugEventString;
 
-    function changedcontext: boolean; //for network handlers only. returns true if the context was changed from last getContext
+    function changedcontext: boolean;
 
   public
-    isHandled: boolean; //set to true if this thread is the current debug target
+    isHandled: boolean;
     needstocleanup: boolean;
     ProcessId: dword;
     ThreadId:  dword;
     handle: THandle;
 
-    DebugRegistersUsedByCE: byte; //mask containing the bits for each DR used
-    context: PContext;  //pointer to the context (can be x86, arm, of arm64, or whatever I add later)
+    DebugRegistersUsedByCE: byte;
+    context: PContext;
     contexthandler: TContextInfo;
     context_dr6: PContextElement_register;
     {$ifdef windows}
-    _contextsize: integer; //debug
+    _contextsize: integer;
     {$endif}
 
     fissuspended: boolean;
@@ -235,16 +234,16 @@ begin
       if f.addresslist.GetData(address, e) then
       begin
         inc(e.count);
-        e.changed:=true; //the gui sets this to false after reading/parsing the value
+        e.changed:=true;
         exit;
       end;
 
-      //still here so a new address
+
       s:=inttohex(address,8);
       if (f.foundcodedialog=nil) or (f.foundCount<8) then
       begin
         e:=TAddressEntry.create(f);
-        e.context:=context; //(duplicates the context so it's ok if this thread gets killed)
+        e.context:=context;
         e.address:=address;
         e.count:=1;
         e.changed:=true;
@@ -291,12 +290,12 @@ var
 
   cr: FoundcodeUnit.Tcoderecord;
 begin
-  if (((currentbp.breakpointMethod=bpmException) and not currentbp.markedfordeletion) or currentBP.active) and (currentbp.FoundcodeDialog<>nil) then  //it could have been deactivated
+  if (((currentbp.breakpointMethod=bpmException) and not currentbp.markedfordeletion) or currentBP.active) and (currentbp.FoundcodeDialog<>nil) then
   begin
     address:=contexthandler.InstructionPointerRegister^.getValue(context);
     if CurrentDebuggerInterface.watchpointsTriggerAfterExecution then
     begin
-      if currentBP.breakpointMethod in [bpmDebugRegister, bpmException, bpmGDB] then //find out the previous opcode
+      if currentBP.breakpointMethod in [bpmDebugRegister, bpmException, bpmGDB] then
       begin
         address2:=address;
         d:=TDisassembler.Create;
@@ -306,7 +305,7 @@ begin
           if copy(d.LastDisassembleData.opcode,1,3)<>'REP' then
             address:=previousopcode(address,d);
         end
-        else //todo, check other architectures that can mess up the previous opcode (ARM luckily does before)
+        else
           address:=previousopcode(address,d);
 
         freeandnil(d);
@@ -314,7 +313,6 @@ begin
     end;
 
 
-    //check if this address is in the list, and if not, add it (sync), else increase the counter
     currentBP^.FoundcodeDialog.seenAddressListCS.Enter;
 
     hasAddress:=currentBP^.FoundcodeDialog.seenAddressList.GetData(address, cr);
@@ -323,7 +321,7 @@ begin
 
     currentBP^.FoundcodeDialog.seenAddressListCS.Leave;
 
-    //not in the list, add it:
+
     if hasAddress=false then
     begin
       {$IFDEF WINDOWS}
@@ -371,8 +369,6 @@ begin
   WaitingToContinue:=true;
 
 
- // Outputdebugstring('HandleBreak()');
-
   onContinueEvent.ResetEvent;
 
   TDebuggerthread(debuggerthread).execlocation:=41;
@@ -399,7 +395,7 @@ begin
 
   TDebuggerthread(debuggerthread).execlocation:=412;
 
-  if WaitingToContinue and (TDebuggerthread(debuggerthread).CurrentThread<>nil) then //no lua script or it returned 0, or it DID continue and returned 0...
+  if WaitingToContinue and (TDebuggerthread(debuggerthread).CurrentThread<>nil) then
   begin
     if currentdebuggerinterface is TDBVMDebugInterface then
       memorybrowser.cr3:=dbvm_currentCR3;
@@ -533,7 +529,6 @@ begin
   end
   else
   begin
-    //outputdebugstring(pchar(format('setThreadContext(%x, %x, %p). dr0=%x dr1=%x dr2=%x dr3=%x dr7=%x',[threadid, handle,context, context^.dr0, context^.dr1, context^.dr2, context^.dr3, context^.dr7])));
 
 
     if (handle<>0) or ((currentdebuggerinterface.controlsTheThreadList=false) and ishandled) then
@@ -542,16 +537,11 @@ begin
       try
 
 
-
         {$ifdef windows}
-        fields:=cfall; //just for vehdebug
+        fields:=cfall;
 
-        //experiment:
-       // context.Dr7:=context.Dr7 or (1 shl 8); //DR7 LE
-        //context.Dr7:=context.Dr7 or (1 shl 9); //DR7 GE
-        //context.DebugControl:=qword($ffffffffffffffff);
+
         {$endif};
-
 
 
         case fields of
@@ -560,7 +550,7 @@ begin
           cfFloat: contexthandler.setcontextflags(context, CONTEXT_FLOATING_POINT or CONTEXT_EXTENDED_REGISTERS);
           cfRegisters: contexthandler.setcontextflags(context, CONTEXT_INTEGER or CONTEXT_CONTROL or CONTEXT_SEGMENTS);
         end;
-        //context.dr7:=context.dr7 or $300;
+
 
         if CurrentDebuggerInterface is TGDBServerDebuggerInterface then
           TGDBServerDebuggerInterface(CurrentDebuggerInterface).SetThreadContext(self.handle, pointer(context),ishandled)
@@ -663,7 +653,6 @@ begin
   TDebuggerthread(debuggerthread).execlocation:=36;
 
 
-
   if bp^.breakpointAction=bo_ChangeRegisterEx then
   begin
     contextsize:=contexthandler.ContextSize;
@@ -684,7 +673,7 @@ begin
   end
   else
   begin
-    //old method
+
     if bp.changereg.change_af then context^.EFlags:=eflags_setAF(context^.Eflags, booltoint(bp.changereg.new_af));
     if bp.changereg.change_cf then context^.EFlags:=eflags_setCF(context^.Eflags, booltoint(bp.changereg.new_cf));
     if bp.changereg.change_of then context^.EFlags:=eflags_setOF(context^.Eflags, booltoint(bp.changereg.new_of));
@@ -735,16 +724,16 @@ begin
     begin
       for i:=0 to {$ifdef cpu64}15{$else}7{$endif} do
       begin
-        //get the nibble for the xmm register
+
         b:=(bp.changereg.change_XMM shr (i*4)) and $f;
 
-        if b>0 then //bits are set
+        if b>0 then
         begin
           for j:=0 to 3 do
           begin
-            if b and (1 shl j)>0 then //bit is set
+            if b and (1 shl j)>0 then
             begin
-              //change part j of xmm register i
+
               {$ifdef cpu64}
               PXMMFIELDS(@context^.FltSave.XmmRegisters[i])^[j]:=PXMMFIELDS(ptruint(@bp.changereg.new_XMM0)+16*i)^[j];
               {$else}
@@ -800,11 +789,8 @@ begin
 end;
 
 procedure TDebugThreadHandler.ContinueFromBreakpoint(bp: PBreakpoint; continueoption: TContinueOption; isTracerStepOver: boolean=false);
-{
-Continues the current thread from a debug event. Handles int3 breakpoints as well
-BP can be nil if it's a single step breakpoint
 
-}
+
 var oldprotect: dword;
   bw: PtrUInt;
   d: TDisassembler=nil;
@@ -836,15 +822,15 @@ begin
 
       if (bp.breakpointMethod=bpmInt3) then
       begin
-        //bp is set and it's an int3 breakpoint
+
         vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(Processhandle, pointer(bp.address), 1, PAGE_EXECUTE_READWRITE, oldprotect);
         WriteProcessMemory(processhandle, pointer(bp.address), @bp.originalbyte, 1, bw);
         if vpe then
           VirtualProtectEx(Processhandle, pointer(bp.address), 1, oldprotect, oldprotect);
 
-        if (not bp.markedfordeletion) and (not bp.OneTimeOnly) then //if it's not a one time only breakpoint then set it back on next instruction
+        if (not bp.markedfordeletion) and (not bp.OneTimeOnly) then
         begin
-          context^.EFlags:=eflags_setTF(context^.EFlags,1); //set the trap flag so it'll break on next instruction
+          context^.EFlags:=eflags_setTF(context^.EFlags,1);
           setInt3Back:=true;
           Int3setbackAddress:=bp.address;
           Int3setBackbp:=bp;
@@ -856,35 +842,34 @@ begin
 
         if (CurrentDebuggerInterface is TNetworkDebuggerInterface) and (processhandler.SystemArchitecture=archarm) then
         begin
-          //if it is a network breakpoint delete it first. Not needed for x86 but arm can't continue if the breakpoint doesn't get removed (at least my transformer tablet does)
-          //it's like windows XP where the RF flag is borked, and the added fun that is also affects read/write watchpoints and arm doesn't do single stepping
+
 
           if bp.active then
-            TdebuggerThread(debuggerthread).UnsetBreakpoint(bp, nil, ThreadId); //remove the breakpoint just for this thread
+            TdebuggerThread(debuggerthread).UnsetBreakpoint(bp, nil, ThreadId);
 
           if bp.markedfordeletion=false then
           begin
             setInt1Back:=true;
             Int1SetBackBP:=bp;
-            TNetworkDebuggerInterface(CurrentDebuggerInterface).SingleStepNextContinue:=true; //if possible. Not all builds support it and it's bad...
+            TNetworkDebuggerInterface(CurrentDebuggerInterface).SingleStepNextContinue:=true;
           end;
         end;
 
 {$ifdef cpu32}
-        //----XP HACK----
+
         if (WindowsVersion=wvXP) then
         begin
           if not (CurrentDebuggerInterface is TKernelDebugInterface) then
           begin
 
-            if (bp.breakpointTrigger=bptExecute) and (not bp.markedfordeletion) then //if windows xp, and it is a hw bp, and it's an execute hw bp, and it's not marked for deletion, only THEN set the bp back
+            if (bp.breakpointTrigger=bptExecute) and (not bp.markedfordeletion) then
             begin
-              context^.Dr6:=0;  //unset breakpoint relies on this being 0 of ffff0ff0
-              setContext; //apply changes made by the user
+              context^.Dr6:=0;
+              setContext;
               TdebuggerThread(debuggerthread).UnsetBreakpoint(bp);
 
               setInt1Back:=true;
-              context^.EFlags:=eflags_setTF(context^.EFlags,1); //set the trap flag so it'll break on next instruction
+              context^.EFlags:=eflags_setTF(context^.EFlags,1);
               Int1SetBackBP:=bp;
             end;
           end;
@@ -894,11 +879,11 @@ begin
 
       if (not singlestepping) and ((bp.ThreadID<>0) and (bp.threadid<>self.ThreadId)) then
       begin
-        //not singlestepping and this breakpoint isn't set to break for this thread, so:
-        if dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities then
-          context^.EFlags:=eflags_setRF(context^.EFlags,1);//don't break on the current instruction
 
-        exit; //and exit
+        if dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities then
+          context^.EFlags:=eflags_setRF(context^.EFlags,1);
+
+        exit;
       end;
     end;
 
@@ -906,13 +891,13 @@ begin
     case continueoption of
       co_run, co_runtill:
       begin
-        //just continue
+
         singlestepping:=false;
 
 
         if (bp=nil) or (bp.breakpointMethod=bpmDebugRegister) then
         begin
-          //it's a debug register breakpoint or single step, we can continue by just setting the RF flag so it won't break on next execution
+
           if dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities then
             context^.EFlags:=eflags_setRF(context^.EFlags,1);
         end
@@ -924,10 +909,9 @@ begin
       end;
 
 
-
       co_stepinto, co_stepover:
       begin
-        //single step
+
         if (CurrentDebuggerInterface is TNetworkDebuggerInterface) and (not (dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities)) then
           TNetworkDebuggerInterface(CurrentDebuggerInterface).SingleStepNextContinue:=true;
 
@@ -937,8 +921,8 @@ begin
         begin
           if (bp=nil) or (bp.breakpointMethod=bpmDebugRegister) then
             if dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities then
-              context^.EFlags:=eflags_setRF(context^.EFlags,1);//don't break on the current instruction
-        end; //arm doesn't seem to have a RF flag, so the bp has been disabled with a singlestep next to reenable it
+              context^.EFlags:=eflags_setRF(context^.EFlags,1);
+        end;
 
         if continueoption=co_stepinto then
         begin
@@ -951,19 +935,19 @@ begin
           else
           {$endif}
           if dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities then
-            context^.EFlags:=eflags_setTF(context^.EFlags,1) //set the trap flag
+            context^.EFlags:=eflags_setTF(context^.EFlags,1)
         end
         else
         begin
-          //step over
-          //check if the current instruction is a call, if not, single step, else set a "run till" breakpoint (that doesn't cancel the stepping)
+
+
           d:=TDisassembler.Create;
 
           nexteip:=contexthandler.InstructionPointerRegister^.getValue(context);
           d.disassemble(nexteip, t);
           if d.LastDisassembleData.iscall or d.LastDisassembleData.isrep then
           begin
-            //set an execute breakpoint for this thread only at the next instruction and run till there
+
             if CurrentDebuggerInterface.usesDebugRegisters then
               setContext;
 
@@ -975,13 +959,13 @@ begin
             end;
 
             if (CurrentDebuggerInterface is TDBVMDebugInterface) or (CurrentDebuggerInterface is TGDBServerDebuggerInterface) then
-              singlestepping:=false; //dbvm and gdbserver interface check this var if it should be a single step or not
+              singlestepping:=false;
 
             if (CurrentDebuggerInterface is TNetworkDebuggerInterface) and (ProcessHandler.SystemArchitecture=archX86) then
               singlestepping:=false;
 
           end
-          else  //if not, single step
+          else
           begin
             {$ifdef darwin}
             if (processhandler.SystemArchitecture=archArm) and processhandler.is64Bit then
@@ -997,7 +981,6 @@ begin
         end;
       end;
 
-      //the other event types are just setting of one time breakpoints
 
     end;
   finally
@@ -1014,12 +997,12 @@ begin
 
     if (bp<>nil) and (not bp.active) then
     begin
-      //disable the breakpoint in the current context (in case it got disabled while the breakpoint was being handled)
+
       if bp.breakpointMethod=bpmDebugRegister then
       begin
         if processhandler.SystemArchitecture=archX86 then
         begin
-          context^.Dr6:=0;  //unset breakpoint relies on this being 0 of ffff0ff0 is handled
+          context^.Dr6:=0;
           setContext(cfDebug);
           TdebuggerThread(debuggerthread).UnsetBreakpoint(bp, context, threadid);
         end;
@@ -1042,7 +1025,6 @@ begin
 
     if branchMappingDisabled=0 then
       context^.EFlags:=eflags_setTF(context^.EFlags,1);
-
 
 
     if hasid then exit;
@@ -1084,7 +1066,7 @@ begin
     setContext;
     branchMappingDisabled:=getTickCount64;
     resume;
-  end; //fail silently
+  end;
 end;
 
 procedure TDebugThreadHandler.TracerQuit;
@@ -1095,7 +1077,7 @@ begin
   begin
     fillContext;
     if dbcCanUseInt1BasedBreakpoints in CurrentDebuggerInterface.DebuggerCapabilities then
-      context^.EFlags:=eflags_setTF(context^.EFlags,0); //unset TF
+      context^.EFlags:=eflags_setTF(context^.EFlags,0);
   end;
 
   TDebuggerthread(debuggerthread).execlocation:=45;
@@ -1173,7 +1155,7 @@ begin
       if CheckIfConditionIsMet(nil, 'return '+traceQuitCondition) then
       begin
         TDebuggerthread(debuggerthread).execlocation:=373;
-        //quit condition is met
+
         if tracewindow<>nil then
           TDebuggerthread(debuggerthread).Synchronize(TDebuggerthread(debuggerthread), tracewindow.Finish);
 
@@ -1208,7 +1190,7 @@ begin
       end
       else
       begin
-        //error reading
+
         OutputDebugString('Trace read stack error');
         isTracing:=false;
         TDebuggerthread(debuggerthread).Synchronize(TDebuggerthread(debuggerthread), tracewindow.Finish);
@@ -1253,17 +1235,15 @@ begin
     handledByOnHandleBreakAsync:=fOnHandleBreakAsync(self, bp);
 
 
-  //synchronize(VisualizeBreak);
-  //go to sleep and wait for an event that wakes it up. No need to worry about deleted breakpoints, since the cleanup will not be called until this routine exits
   if handledByOnHandleBreakAsync=false then
   begin
     TDebuggerthread(debuggerthread).synchronize(TDebuggerthread(debuggerthread), VisualizeBreak);
 
     if WaitingToContinue then
     begin
-      //Outputdebugstring('updated gui');
+
       onContinueEvent.WaitFor(infinite);
-      //Outputdebugstring('returned from gui');
+
     end;
   end;
 
@@ -1318,7 +1298,7 @@ begin
 
     if setint1back {$ifdef darwin}and (processhandler.SystemArchitecture=archArm){$endif} then
     begin
-      //set the breakpoint back
+
       TdebuggerThread(debuggerthread).SetBreakpoint(Int1SetBackBP, self);
       setInt1Back:=false;
       hasSetInt1Back:=true;
@@ -1326,7 +1306,6 @@ begin
     end;
   end;
   {$endif}
-
 
 
   if setInt3Back then
@@ -1366,12 +1345,12 @@ begin
   end
   else
   begin
-    //no known single step happening
+
 
     {$ifdef windows}
     if (CurrentDebuggerInterface is TKernelDebugInterface) then
     begin
-      //could be dbvm
+
       if TKernelDebugInterface(CurrentDebuggerInterface).EventCausedByDBVM then
       begin
         handlebreak(nil, dwContinueStatus);
@@ -1383,7 +1362,7 @@ begin
     if (not (hasSetInt3Back {$if defined(cpu32) or defined(darwin)} or hasSetInt1Back{$endif})) then
     begin
       OutputDebugString('Not handled');
-      dwContinuestatus:=DBG_EXCEPTION_NOT_HANDLED; //if it wasn't a int3 set back or not expected single step, then raise an error
+      dwContinuestatus:=DBG_EXCEPTION_NOT_HANDLED;
     end;
   end;
 end;
@@ -1398,7 +1377,6 @@ var
   i:integer;
 begin
   TDebuggerthread(debuggerthread).execlocation:=14;
-
 
 
   result:=true;
@@ -1439,15 +1417,13 @@ begin
   outputdebugstring(format('DispatchBreakpoint(%x)',[address]));
   found := False;
 
-  //check if it's an expected breakpoint
-  //if not, DBG_EXCEPTION_NOT_HANDLED
 
   active:=false;
   bpp2:=nil;
   bpp:=nil;
 
-  //
-  if (debugreg<0) and (frmCodeFilter<>nil) and frmCodeFilter.handleBreakpoint(address) then  //callfilter
+
+  if (debugreg<0) and (frmCodeFilter<>nil) and frmCodeFilter.handleBreakpoint(address) then
   begin
     dwContinueStatus:=DBG_CONTINUE;
     exit(true);
@@ -1482,20 +1458,20 @@ begin
         OutputDebugString('Checking breakpoint '+i.ToString+'Address='+bpp^.address.ToHexString(16)+' Active=false');
       {$endif}
       if (CurrentDebuggerInterface.canReportExactDebugRegisterTrigger) and (debugreg in [0..4]) and (bpp.breakpointMethod=bpmDebugRegister) and (bpp.debugRegister<>debugreg) then
-        continue; //this is not the correct breakpoint. Skip it
+        continue;
 
 
       found:=true;
       bpp2:=bpp;
       active:=bpp^.active;
 
-      if active and bpp^.OneTimeOnly then //mark for deletion
+      if active and bpp^.OneTimeOnly then
         TdebuggerThread(debuggerthread).RemoveBreakpoint(bpp);
 
       if ((bpp.breakpointMethod=bpmException) and (not bpp.markedfordeletion)) or active then
         break;
 
-      //else continue looking for one that IS active and not deleted
+
     end;
   end;
 
@@ -1510,13 +1486,13 @@ begin
     if bpp^.owner<>nil then
       currentbp:=bpp^.owner
     else
-      currentbp:=bpp;   //always use the main, the children may get screwed over
+      currentbp:=bpp;
 
     bpp:=bpp2;
     outputdebugstring('Handling breakpoint');
 
-    //to handle a debug register being handled before the single step (since xp sucks and doesn't do rf)
-    if setInt3Back then //on a fault this will set the state to as it was expected, on a trap this will set the breakpoint back. Both valid
+
+    if setInt3Back then
     begin
       vpe:=(SkipVirtualProtectEx=false) and VirtualProtectEx(Processhandle, pointer(Int3setbackAddress), 1, PAGE_EXECUTE_READWRITE, oldprotect);
       WriteProcessMemory(processhandle, pointer(Int3setbackAddress), @int3byte, 1, bw);
@@ -1542,18 +1518,16 @@ begin
       exit;
     end;
 
-    //outputdebugstring('not tracing');
 
     if currentBP.isTracerStepOver then
     begin
       outputdebugstring('dangling stepover BP detected');
-      TdebuggerThread(debuggerthread).RemoveBreakpoint(bpp); //just being sure
+      TdebuggerThread(debuggerthread).RemoveBreakpoint(bpp);
 
       dwContinueStatus:=DBG_CONTINUE;
       Result:=true;
       exit;
     end;
-
 
 
     if (InNoBreakList) or ((bpp^.OneTimeOnly=false) and (((bpp^.breakpointMethod<>bpmException) and (not active)) or (not CheckIfConditionIsMet(bpp) or (bpp.markedfordeletion) ))) then
@@ -1564,13 +1538,13 @@ begin
 
       if bpp.markedfordeletion then
       begin
-        bpp.deletecountdown:=10; //reset
-        bpp.active:=false; //this should NEVER be needed, but just to be sure...
+        bpp.deletecountdown:=10;
+        bpp.active:=false;
       end;
 
       if bpp.active=false then
       begin
-        TdebuggerThread(debuggerthread).UnsetBreakpoint(bpp, context);  //make sure it's disabled
+        TdebuggerThread(debuggerthread).UnsetBreakpoint(bpp, context);
         setcontext(cfDebug);
       end;
 
@@ -1592,8 +1566,8 @@ begin
       else
         parm64context(context)^.debugstate.wcr[bpp^.debugRegister].bits.enabled:=0;
 
-      //TdebuggerThread(debuggerthread).UnsetBreakpoint(bpp, nil, ThreadId);
-      parm64context(context)^.debugstate.mdscr_el1:=parm64context(context)^.debugstate.mdscr_el1 or 1;   //single step
+
+      parm64context(context)^.debugstate.mdscr_el1:=parm64context(context)^.debugstate.mdscr_el1 or 1;
       setcontext(cfDebug);
       setInt1Back:=true;
       Int1SetBackBP:=bpp;
@@ -1607,7 +1581,7 @@ begin
       bo_Break:
       begin
         TDebuggerthread(debuggerthread).execlocation:=29;
-        //check if there is a step over breakpoint and remove it
+
         debuggercs.enter;
         for i:=0 to breakpointlist.count-1 do
         begin
@@ -1618,15 +1592,15 @@ begin
 
         debuggercs.leave;
 
-        HandleBreak(bpp, dwContinueStatus); //cause break in memory browser at address
+        HandleBreak(bpp, dwContinueStatus);
       end;
 
       bo_BreakAndTrace:
       begin
         TDebuggerthread(debuggerthread).execlocation:=30;
 
-        //remove the breakpoint and start tracing this thread X times
-        if not isTracing then //don't handle it if already tracing
+
+        if not isTracing then
         begin
           debuggercs.enter;
 
@@ -1651,7 +1625,7 @@ begin
           debuggercs.leave;
         end;
 
-        TdebuggerThread(debuggerthread).RemoveBreakpoint(bpp); //there can be only one
+        TdebuggerThread(debuggerthread).RemoveBreakpoint(bpp);
 
         if istracing then
           handleTrace;
@@ -1661,8 +1635,7 @@ begin
       bo_ChangeRegister,bo_ChangeRegisterEx:
       begin
         TDebuggerthread(debuggerthread).execlocation:=31;
-        //modify accordingly
-        //outputdebugstring('Handling bo_ChangeRegister breakpoint');
+
 
         ModifyRegisters(bpp);
 
@@ -1670,24 +1643,23 @@ begin
           setContext;
 
 
-        //and
-        continueFromBreakpoint(bpp, co_run); //just continue running
+        continueFromBreakpoint(bpp, co_run);
       end;
 
       bo_FindCode:
       begin
         TDebuggerthread(debuggerthread).execlocation:=32;
-        //outputdebugstring('Save registers and continue');
+
 
         if ((bpp.breakpointMethod=bpmException) and (not bpp.markedfordeletion)) or bpp.active then
         begin
 
           foundCodeDialog_AddRecord;
           if CurrentDebuggerInterface is TNetworkDebuggerInterface then
-            continueFromBreakpoint(bpp, co_run);  //explicitly continue from this breakpoint
+            continueFromBreakpoint(bpp, co_run);
         end;
 
-        //nothing special is needed to continue
+
       end;
 
       bo_FindWhatCodeAccesses:
@@ -1695,11 +1667,8 @@ begin
         TDebuggerthread(debuggerthread).execlocation:=33;
         frmchangedaddresses_AddRecord;
 
-        {TDebuggerthread(debuggerthread).execlocation:=33;
-        TDebuggerthread(debuggerthread).Synchronize(TDebuggerthread(debuggerthread), frmchangedaddresses_AddRecord);
-        TDebuggerthread(debuggerthread).guiupdate:=true;  }
 
-        continueFromBreakpoint(bpp, co_run); //just continue running
+        continueFromBreakpoint(bpp, co_run);
       end;
 
 
@@ -1767,7 +1736,7 @@ begin
 
     end
     {$ifdef windows}
-    else dwContinueStatus:=DBG_EXCEPTION_NOT_HANDLED; //not an expected breakpoint
+    else dwContinueStatus:=DBG_EXCEPTION_NOT_HANDLED;
     {$endif}
   end;
 
@@ -1782,38 +1751,20 @@ var address: ptruint;
   i: integer;
 begin
   TDebuggerthread(debuggerthread).execlocation:=15;
-  //check if the address that triggered it is in one of the active exception breakpoints and if so make the protection what it should be
 
-  //thing to note:
-  //if 0x2000 and 0x3000 are set to readonly, and 0x2fff is written to using a 4 byte write  accesses, then first unrptorect 0x2000 and execute.
-  //that will cause the next exception at 0x3000 to trigger
-
-  //solution: Disable ALL protections arround the given address
-
-  //p2:
-  //t1 writes address1
-  //t1 gets an exception
-  //t1 goes in the exception handler, makes it writable and continues with a single step
-  //t2 runs and writes to the address
-  //t1 runs and triggers the single step bp
-  //s: freeze ALL other threads
-
-
-  //s2:
-  //freeze t2 and set it to continue normally, after t1 has been handled, resume t2, causing it to retrigger
 
   result:=true;
   dwContinueStatus:=DBG_EXCEPTION_NOT_HANDLED;
 
   if debugevent.Exception.ExceptionRecord.NumberParameters>=2 then
   begin
-    //get the address
+
     address:=debugevent.Exception.ExceptionRecord.ExceptionInformation[1];
 
-    //check if this thread was waiting for an int1 but got a pagefault instead
+
     if temporaryDisabledExceptionBreakpoints<>nil then
     begin
-      //pagefault while waiting for single step
+
       {$ifdef DEBUG}
       Messagebox(0,rsDebugHandleAccessViolationDebugEventNow,rsSpecialCase,0);
       {$endif}
@@ -1824,24 +1775,23 @@ begin
         if not bp^.markedfordeletion then
           TdebuggerThread(debuggerthread).setBreakpoint(bp);
 
-        dec(bp^.referencecount); //decrease referencecount so they can be deleted
+        dec(bp^.referencecount);
       end;
 
       freeandnil(temporaryDisabledExceptionBreakpoints);
-      exit;   //raise the exception in the game and let it crash
+      exit;
     end
     else
       temporaryDisabledExceptionBreakpoints:=Tlist.create;
 
-    //now remove the protections
 
     debuggercs.enter;
     for i:=0 to breakpointlist.count-1 do
     begin
       bp:=breakpointList[i];
-      if (bp.breakpointMethod=bpmException) then  //don't check for active, as some breakpoint events might be stacked
+      if (bp.breakpointMethod=bpmException) then
       begin
-        //check if the address is in this breakpoint range
+
         if inrangex(address, GetPageBase(bp.address), GetPageBase(bp.address+bp.size)+$fff) or
            inrangex(address+$1000, GetPageBase(bp.address), GetPageBase(bp.address+bp.size)+$fff)
         then
@@ -1858,16 +1808,15 @@ begin
 
     if temporaryDisabledExceptionBreakpoints.count=0 then
     begin
-      //not caused by my pagechanges
-      freeandnil(temporaryDisabledExceptionBreakpoints);
-      exit; //continue unhandled
-    end;
 
+      freeandnil(temporaryDisabledExceptionBreakpoints);
+      exit;
+    end;
 
 
     breakAddress:=address;
 
-    //freeze all threads except this one and do a single step
+
     context^.EFlags:=eflags_setTF(context^.EFlags,1);
     setContext;
 
@@ -1882,16 +1831,12 @@ begin
     ResumeThread(self.Handle);
 
 
-   // suspendthread(self.Handle);
-
-    //handled, continue till the next int1
     dwContinueStatus:=DBG_CONTINUE;
 
   end
   else
     dwContinueStatus:=DBG_EXCEPTION_NOT_HANDLED;
 end;
-
 
 
 function TDebugThreadHandler.HandleExceptionDebugEvent(debugEvent: TDEBUGEVENT; var dwContinueStatus: dword): boolean;
@@ -1909,11 +1854,10 @@ begin
   exceptionAddress := ptrUint(debugEvent.Exception.ExceptionRecord.ExceptionAddress);
 
 
-
   case debugEvent.Exception.ExceptionRecord.ExceptionCode of
     EXCEPTION_GDB_BREAKPOINT:
     begin
-      outputdebugstring('EXCEPTION_GDB_BREAKPOINT'); //pretty much the same as a dbvm bp
+      outputdebugstring('EXCEPTION_GDB_BREAKPOINT');
 
       if debugEvent.Exception.ExceptionRecord.ExceptionFlags=dword(-1) then
         result:= singleStep(dwContinueStatus)
@@ -1942,7 +1886,7 @@ begin
         end
         else
         begin
-          dwContinueStatus:=DBG_CONTINUE; //unknown bp (shouldn't happen), just continue
+          dwContinueStatus:=DBG_CONTINUE;
           exit(true);
         end;
       end;
@@ -1966,7 +1910,6 @@ begin
         dbvm_currentCR3:=0;
 
 
-      //dwContinueStatus supports DBG_CONTINUE_SINGLESTEP
       if debugEvent.Exception.ExceptionRecord.ExceptionFlags=dword(-1) then
         result:= singleStep(dwContinueStatus)
       else
@@ -2001,14 +1944,12 @@ begin
       setcontext;
     end;
 
-    EXCEPTION_BREAKPOINT, STATUS_WX86_BREAKPOINT: //SW bp
+    EXCEPTION_BREAKPOINT, STATUS_WX86_BREAKPOINT:
     begin
       if processhandler.SystemArchitecture=archX86 then
       begin
         OutputDebugString('EXCEPTION_BREAKPOINT:'+inttohex(context^.{$ifdef cpu64}rip{$else}eip{$endif},8));
 
-
-        //if this is the first breakpoint exception check if it needs to set the entry point bp
 
         if TDebuggerThread(debuggerthread).NeedsToSetEntryPointBreakpoint then
         begin
@@ -2017,7 +1958,7 @@ begin
           OutputDebugString('After synchronize for SetEntryPointBreakpoint');
         end;
 
-        //it's a software breakpoint, adjust eip to go back by 1
+
         dec(context^.{$ifdef cpu64}rip{$else}eip{$endif});
         setContext;
 
@@ -2028,34 +1969,26 @@ begin
         begin
           if result=false then
           begin
-            //initial breakpoint
+
             inc(context^.{$ifdef cpu64}rip{$else}eip{$endif});
             result:=true;
           end;
-          context^.dr6:=0; //handled
+          context^.dr6:=0;
           setContext;
-
 
 
         end
         else
         begin
-          {if CurrentDebuggerInterface.name='Windows Debugger' then
-          begin
-            //emulate a call to the unhandled exception handler
 
 
-          end;  }
-
-
-         // context.dr6:=0; //unhandled
-          inc(context^.{$ifdef cpu64}rip{$else}eip{$endif}); //undo the -1
+          inc(context^.{$ifdef cpu64}rip{$else}eip{$endif});
           setContext;
         end;
       end
       else
       begin
-        //debuggerinterface.handleswbp
+
         Result := DispatchBreakpoint(exceptionAddress, -1, dwContinueStatus);
       end;
     end;
@@ -2080,9 +2013,9 @@ begin
 
       if temporaryDisabledExceptionBreakpoints<>nil then
       begin
-        //OutputDebugString('After the single step of an exception caused by my page');
 
-        context^.EFlags:=eflags_setTF(context^.EFlags,0); //not needed in windows, but let's clear it anyhow
+
+        context^.EFlags:=eflags_setTF(context^.EFlags,0);
         setContext;
 
         if singlestepping then
@@ -2090,7 +2023,6 @@ begin
         else
           result:=DispatchBreakpoint(breakAddress, -1, dwContinueStatus);
 
-        //reprotect the memory
 
         for i:=0 to temporaryDisabledExceptionBreakpoints.Count-1 do
         begin
@@ -2099,7 +2031,7 @@ begin
           if not bp^.markedfordeletion then
             TdebuggerThread(debuggerthread).setBreakpoint(bp);
 
-          dec(bp^.referencecount); //decrease referencecount so they can be deleted
+          dec(bp^.referencecount);
         end;
 
         context^.EFlags:=eflags_setRF(context^.EFlags,0);
@@ -2121,19 +2053,19 @@ begin
 
       if (CurrentDebuggerInterface is TNetworkDebuggerInterface) then
       begin
-        //the address that caused the break is stored in ExceptionRecord.exceptionaddress
+
         if (singlestepping or (uint_ptr(debugEvent.Exception.ExceptionRecord.ExceptionAddress)=1)) then
-          Result := SingleStep(dwContinueStatus) //only x86 returns this (on a rare occasion)
+          Result := SingleStep(dwContinueStatus)
         else
           DispatchBreakpoint(uint_ptr(debugEvent.Exception.ExceptionRecord.ExceptionAddress), -1, dwContinueStatus);
 
 
-        if changedcontext then //(check the context for changes first before sending it to the server for no reason)
+        if changedcontext then
           setContext;
       end
       else
       begin
-        //find out what caused the breakpoint.
+
 
         if processhandler.SystemArchitecture=archArm then
         begin
@@ -2143,10 +2075,9 @@ begin
             Result := DispatchBreakpoint(exceptionAddress, -1, dwContinueStatus) ;
         end
         else
-        begin //x86
-          //inspect DR6
-          //Problem: if the last breakpoint was unset dr7 is 0. Meaning that DR6 will read out 0 as well...
-          //Solution: DeleteBreakpoint must NOT call unsetBreakpoint. Only call it from the breakpoint handler and the breakpoint cleanup
+        begin
+
+
           if (context^.Dr6 and 1) = 1 then
           begin
             log('caused by DR0: Context.DR0='+inttohex(context^.DR0,8));
@@ -2178,7 +2109,7 @@ begin
 
           if dwContinueStatus=DBG_CONTINUE then
           begin
-            context^.dr6:=0; //handled
+            context^.dr6:=0;
             setContext;
           end;
         end;
@@ -2187,7 +2118,7 @@ begin
 
     EXCEPTION_ACCESS_VIOLATION:
     begin
-      //exception
+
       result:=HandleAccessViolationDebugEvent(debugEvent, dwContinueStatus);
 
     end
@@ -2265,7 +2196,6 @@ begin
     threadid  := debugevent.dwThreadId;
 
 
-
     if ProcessHandler.processid<>debugevent.dwProcessId then
     begin
       ProcessHandler.ProcessHandle := debugEvent.CreateProcessInfo.hProcess;
@@ -2276,14 +2206,13 @@ begin
     end;
 
 
-
     if {$ifdef windows} (CurrentDebuggerInterface is TKernelDebugInterface) or {$endif}
-       (CurrentDebuggerInterface is TNetworkDebuggerInterface) then //the kerneldebuginterface and networkdebuginterface do not give a breakpoint as init so use create as attachevent
+       (CurrentDebuggerInterface is TNetworkDebuggerInterface) then
       onAttachEvent.SetEvent;
 
     {$ifdef windows}
     if (CurrentDebuggerInterface is TWindowsDebuggerInterface) and (debugEvent.CreateProcessInfo.hFile<>0) then
-      closeHandle(debugEvent.CreateProcessInfo.hFile); //we don't need this
+      closeHandle(debugEvent.CreateProcessInfo.hFile);
     {$endif}
 
 
@@ -2349,7 +2278,7 @@ begin
 
       if LUA_functioncall('debugger_onModuleLoad',[m, ptruint(debugevent.LoadDll.lpBaseOfDll)])=1 then
       begin
-        //do a break
+
         HandleBreak(nil, dwContinueStatus);
 
       end;
@@ -2442,8 +2371,6 @@ destructor TDebugThreadHandler.destroy;
 begin
   freememandnil(realcontextpointer);
 
-  {if (handle<>0) and (getConnection=nil) then
-    closehandle(handle);} //do not close, handle is owned by the debuggerinterface
 
   if lastiptlog<>nil then
     freememandnil(lastiptlog);
@@ -2461,7 +2388,7 @@ var
   e: integer;
   es: string;
 begin
-  //because fpc's structure is not alligned on a 16 byte base I have to allocate more memory and byteshift the structure if needed
+
   contexthandler:=getBestContextHandler;
   contextsize:=contexthandler.ContextSize+4096;
 
@@ -2523,10 +2450,10 @@ var
   i: integer;
   ActiveBPList: TList;
 
-  //hasDebugEvent: boolean;
+
 begin
-  //OutputDebugString('HandleDebugEvent:'+inttostr(debugEvent.dwDebugEventCode));
-  //find the TDebugThreadHandler class that belongs to this thread
+
+
   debuggercs.enter;
   try
     TDebuggerthread(debuggerthread).execlocation:=10;
@@ -2545,7 +2472,7 @@ begin
 
     if debugEvent.dwDebugEventCode=EXIT_THREAD_DEBUG_EVENT then
     begin
-      //don't touch anything
+
 
       if currentThread<>nil then
       begin
@@ -2561,9 +2488,9 @@ begin
     end;
 
 
-    if currentThread = nil then //not found
+    if currentThread = nil then
     begin
-      //so create and add it
+
       newthread:=true;
       currentThread := TDebugThreadHandler.Create(debuggerthread, fonattachEvent, fOnContinueEvent, breakpointlist, threadlist, debuggerCS);
       currentThread.processid := debugevent.dwProcessId;
@@ -2583,7 +2510,6 @@ begin
     currentthread.FillContext;
     TDebuggerthread(debuggerthread).currentThread:=currentThread;
 
-    //hasDebugEvent:=not ((currentthread.context^.Dr6=0) or (word(urrentthread.context^.Dr6)=$0ff0));
 
     if currentthread.context_dr6<>nil then
     begin
@@ -2595,7 +2521,7 @@ begin
     debuggercs.leave;
   end;
 
-  //The most important data has been gathered (DR6 of the thread). it's safe from this point to occasionally release the lock
+
   currentdebugEvent:=debugEvent;
 
   if newthread and (frmthreadlist<>nil) then
@@ -2611,7 +2537,7 @@ begin
     EXCEPTION_DEBUG_EVENT:      Result := currentThread.HandleExceptionDebugEvent(debugevent, dwContinueStatus);
     CREATE_THREAD_DEBUG_EVENT:  Result := currentThread.CreateThreadDebugEvent(debugEvent, dwContinueStatus);
     CREATE_PROCESS_DEBUG_EVENT: Result := currentThread.CreateProcessDebugEvent(debugEvent, dwContinueStatus);
-    //EXIT_THREAD_DEBUG_EVENT: ;//don't handle here
+
     EXIT_PROCESS_DEBUG_EVENT:   Result := currentThread.ExitProcessDebugEvent(debugEvent, dwContinueStatus);
     LOAD_DLL_DEBUG_EVENT:       Result := currentThread.LoadDLLDebugEvent(debugEvent, dwContinueStatus);
     UNLOAD_DLL_DEBUG_EVENT:     Result := currentThread.UnloadDLLDebugEvent(debugEvent, dwContinueStatus);
@@ -2625,43 +2551,39 @@ begin
   TDebuggerthread(debuggerthread).execlocation:=12;
 
 
-  //cleanup time for this thread
-
-  if (currentthread<>nil) and CurrentDebuggerInterface.usesDebugRegisters then //if it wasn't a thread destruction tell this thread it isn't being handled anymore
+  if (currentthread<>nil) and CurrentDebuggerInterface.usesDebugRegisters then
   begin
-    debuggercs.enter; //wait till other threads are done with this
+    debuggercs.enter;
     try
 
-      //if this was a thread that caused a breakpoint unset problem last time call the breakpoint cleanup routine now
-      //if currentthread.needstocleanup then
+
       currentthread.fillContext;
 
       if (not TDebuggerthread(debuggerthread).usesGlobalDebug) and (processhandler.SystemArchitecture=archX86) and ((dwContinueStatus=DBG_CONTINUE) or (currentThread.context^.Dr6=0) or (word(currentThread.context^.dr6)=$0ff0)) then
       begin
-        //continued or not an unhandled debug register exception
+
         if (processhandler.SystemArchitecture=archX86) and (currentthread.context_dr6<>nil) then
           currentthread.context_dr6^.setValue(currentthread.context,0);
 
-        //get the active bp list for this thread  (unsetting the breakpoint in safe mode sets active to false, which would break setting them again otherwise)
+
         ActiveBPList:=TList.create;
         for i:=0 to breakpointlist.count-1 do
         begin
-          if PBreakpoint(breakpointlist[i])^.active and          //active
-             (PBreakpoint(breakpointlist[i])^.breakpointMethod=bpmDebugRegister) and //it's a debug register bp
-             ((PBreakpoint(breakpointlist[i])^.ThreadID=0) or (PBreakpoint(breakpointlist[i])^.ThreadID=currentthread.ThreadId)) and //this isn't a thread specific breakpoint, or this breakpoint affects this thread
-             (not (currentthread.setInt1Back and (currentthread.Int1SetBackBP=PBreakpoint(breakpointlist[i])))) //this isn't an XP/Network hack that just disabled the bp for this thread so it can do a single step and re-enable next step
+          if PBreakpoint(breakpointlist[i])^.active and
+             (PBreakpoint(breakpointlist[i])^.breakpointMethod=bpmDebugRegister) and
+             ((PBreakpoint(breakpointlist[i])^.ThreadID=0) or (PBreakpoint(breakpointlist[i])^.ThreadID=currentthread.ThreadId)) and
+             (not (currentthread.setInt1Back and (currentthread.Int1SetBackBP=PBreakpoint(breakpointlist[i]))))
           then
             ActiveBPList.add(breakpointlist[i]);
 
         end;
 
 
-        //remove all current breakpoints
         if BPOverride then
         begin
           if processhandler.SystemArchitecture=archX86 then
           begin
-            //override, the debugregs are mine
+
             currentthread.context^.dr0:=0;
             currentthread.context^.dr1:=0;
             currentthread.context^.dr2:=0;
@@ -2673,7 +2595,7 @@ begin
         end
         else
         begin
-          //no override, let's be kind and only unset those that are actually used
+
           for i:=0 to ActiveBPList.count-1 do
             TDebuggerthread(debuggerthread).UnsetBreakpoint(ActiveBPList[i], currentthread.context);
 
@@ -2684,7 +2606,6 @@ begin
           TDebuggerthread(debuggerthread).SetBreakpoint(ActiveBPList[i], currentthread);
 
         ActiveBPList.free;
-
 
 
         currentthread.needstocleanup:=false;
@@ -2706,7 +2627,7 @@ begin
 end;
 
 procedure TDebugEventHandler.updatethreadlist;
-{synchronize routine that updates the threadlist when a change has happened}
+
 begin
 
   if frmthreadlist<>nil then
@@ -2714,12 +2635,12 @@ begin
 end;
 
 procedure TDebugEventHandler.UpdateDebugEventWindow;
-{synchronize routine that updates the debug event window}
+
 var eventtext: string;
 
   eventdata: PDebugEventData;
 begin
-  if frmDebugEvents<>nil then //check if it's still here
+  if frmDebugEvents<>nil then
   begin
     eventtext:=inttohex(currentdebugevent.dwDebugEventCode,1);
     case currentdebugevent.dwDebugEventCode of

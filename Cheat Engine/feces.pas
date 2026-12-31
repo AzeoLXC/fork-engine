@@ -1,5 +1,5 @@
 unit feces;
-//friends endorsing cheat engine system
+
 
 {$mode objfpc}{$H+}
 
@@ -76,7 +76,6 @@ threadvar passwordhash: pbyte;
 
 var passwordhashlength: integer;
 
-//useless protection but hey, why not
 
 type TCanSign=(csUnknown, csYes, csNo);
 
@@ -87,7 +86,7 @@ var
   _cansignstate: TCanSign=csUnknown;
 
 var rv: dword=0;
-function EncodePointerNI(p: pointer):pointer; stdcall; //not implemented (unpatched XP)
+function EncodePointerNI(p: pointer):pointer; stdcall;
 begin
   if rv=0 then
     rv:=1+random($fffffffd);
@@ -101,7 +100,6 @@ begin
 
   result:=pointer(ptruint(p) xor rv);
 end;
-
 
 
 procedure getXmlfileWithoutSignature(cheattable: TDOMElement; output: tstream);
@@ -118,9 +116,9 @@ begin
 
   if cheattable<>nil then
   begin
-    //showmessage(cheattable.TextContent);
+
     WriteXML(cheattable,output);
-//    output.WriteAnsiString(cheattable.TextContent);
+
   end;
 end;
 
@@ -192,7 +190,7 @@ begin
     if x<>tablesignaturesize then
       raise exception.create('a thing happened');
 
-    //get the public key from the signature
+
     publicKey:=signature.FindNode('PublicKey');
     if publickey=nil then
       raise exception.create(rsNoPublicKey);
@@ -242,7 +240,7 @@ begin
           rsFailedToLoadCheatEnginePublicKey);
       end;
 
-      //load the public key of this table while we're at it
+
       s:=BCryptImportKeyPair(hAlgoritm, 0, BCRYPT_ECCPUBLIC_BLOB, tablepublickey, pointer(ptruint(publicdata.Memory)+publicdata.position), keysize, 0);
       if not succeeded(s) then raise exception.create(
         rsFailedToLoadTheTablePublicKey);
@@ -259,7 +257,7 @@ begin
       imagepos:=publicdata.ReadByte;
       if imagepos<>0 then
       begin
-        x:=publicdata.readdword; //image size
+        x:=publicdata.readdword;
 
         imagestream:=tmemorystream.create;
         getmem(imagebuf, x);
@@ -281,14 +279,13 @@ begin
     if validalg then
     begin
 
-      publickeysize:=publicdata.position; //reuse this
+      publickeysize:=publicdata.position;
 
 
       signaturesize:=publicdata.ReadDWord;
       sig:=pointer(ptruint(publicdata.memory)+publicdata.position);
 
-      //check the signature of the public key with publictablekey
-      //create a hash of the data in publicdata.memory to publicdata.memory+publickeysize
+
       s:=BCryptOpenAlgorithmProvider(hashAlgoritm, 'SHA512', nil, 0);
       if not succeeded(s) then raise exception.create(rsFailedCreatingHasAlgorithmProvider2);
 
@@ -314,19 +311,15 @@ begin
       if not succeeded(s) then raise exception.create(rsFailedToFinishTheHash);
 
 
-      //now verify this hash with the signature and the ce public key
-
       s:=BCryptVerifySignature(cheatenginepublictablekey,nil,hashbuffer,hashlength,sig, signaturesize,0);
       if not succeeded(s) then raise exception.create(rsInvalidPublicKey);
 
-      //still here so the public key is valid
 
       BCryptDestroyHash(hHash);
       hHash:=0;
       FreeMemAndNil(hashbuffer);
       hashbuffer:=nil;
 
-      //now hash the table(without signature section) and verify that with the 'SignedHash'
 
       cheattablecontents:=TMemoryStream.create;
       getXmlfileWithoutSignature(cheattable, cheattablecontents);
@@ -381,8 +374,6 @@ begin
   end;
 
 
-
-  //check the signatureless version of the cheat table with this public key
 end;
 
 
@@ -482,7 +473,6 @@ begin
   setlength(hash,wantedsize);
 
 
-  //generate hashes until it's the size of the buffer
   hashpos:=0;
 
   generateHash(@password[1],length(password),initialhash,initialhashsize);
@@ -575,7 +565,7 @@ begin
 
   doc:=cheattable.OwnerDocument;
 
-  //get the private key from the signature file
+
   if FileExists(GetCEDir+'mysignature.cesig') then
     pathtosigfile:=encodepointer(strnew(pchar(GetCEDir+'mysignature.cesig')));
 
@@ -602,10 +592,10 @@ begin
     m:=tmemorystream.create();
     m.LoadFromFile(pchar(decodepointer(pathtosigfile)));
 
-    x:=m.ReadDWord; //customstring length
-    m.position:=m.position+x; //string
-    x:=m.ReadWord; //public key size (140)
-    sigversion:=m.ReadWord; //version
+    x:=m.ReadDWord;
+    m.position:=m.position+x;
+    x:=m.ReadWord;
+    sigversion:=m.ReadWord;
 
     password:='';
     pwhash:=nil;
@@ -627,29 +617,29 @@ begin
         pwhash:=decodepointer(passwordhash);
         pwhashlength:=passwordhashlength;
       end;
-      passwordhash:=nil; //in case it's wrong/changed
+      passwordhash:=nil;
 
       if pwhash<>nil then
         passwordDecode(pointer(ptruint(m.memory)+m.position), m.size-m.position, pwhash);
     end;
 
     try
-      m.position:=m.position+x; //public key
+      m.position:=m.position+x;
       if sigversion>=1 then
       begin
         x:=m.ReadByte;
         if x<>0 then
         begin
-          x:=m.readdword; //image size
-          m.position:=m.position+x //skip the image
+          x:=m.readdword;
+          m.position:=m.position+x
         end;
       end;
-      x:=m.ReadDWord; //signature size
-      m.position:=m.position+x; //signature describing the custom string+image and public key
+      x:=m.ReadDWord;
+      m.position:=m.position+x;
 
       publicsectionsize:=m.position;
 
-      x:=m.readdword; //private key size
+      x:=m.readdword;
 
       s:=BCryptImportKeyPair(hAlgoritm, 0, BCRYPT_ECCPRIVATE_BLOB, hKey, pointer(ptruint(m.memory)+m.position), x, 0);
       if not succeeded(s) then raise exception.create(rsFailedToLoadPrivateKey);
@@ -661,13 +651,11 @@ begin
       FillMemory(m.memory,m.size,$ce);
       freeandnil(m);
 
-      //get the hashless version of this table
+
       cheattablecontents:=TMemoryStream.create;
       getXmlfileWithoutSignature(cheattable, cheattablecontents);
 
-      //showmessage(pchar(cheattablecontents.Memory));
 
-      //generate a hash based on it
       s:=BCryptOpenAlgorithmProvider(hashAlgoritm, 'SHA512', nil, 0);
       if not succeeded(s) then raise exception.create(rsFailedCreatingHasAlgorithmProvider);
 
@@ -694,7 +682,7 @@ begin
       s:=BCryptFinishHash(hHash, hashbuffer, hashlength, 0);
       if not succeeded(s) then raise exception.create(rsFailedToFinishTheHash);
 
-      //sign that hash with hKey and add it to the table
+
       signsize:=0;
       s:=BCryptSignHash(hKey, nil, hashbuffer, hashlength, nil, 0, @signsize, 0);
       if not succeeded(s) then raise exception.create(rsFailedToGetSignatureSize);
@@ -704,7 +692,6 @@ begin
       ZeroMemory(signedbuffer, signsize);
       s:=BCryptSignHash(hKey, nil, hashbuffer, hashlength, signedbuffer, signsize, @signsize2, 0);
       if not succeeded(s) then raise exception.create('Failed to sign the hash');
-
 
 
       signature:=CheatTable.AppendChild(doc.CreateElement('Signature'));
@@ -718,7 +705,6 @@ begin
       FreeMemAndNil(tempstr);
 
 
-      //and add the public key to the table as well
       publickey:=Signature.AppendChild(doc.CreateElement('PublicKey'));
       getmem(tempstr, (publicdata.Size div 4) * 5 + 5 );
       BinToBase85(publicdata.Memory, tempstr,publicdata.Size);
@@ -732,7 +718,7 @@ begin
       begin
         if not formsettings.cbAlwaysAskForPassword.checked then
         begin
-          passwordhash:=encodepointer(pwhash); //so it's not needed to ask again
+          passwordhash:=encodepointer(pwhash);
           passwordhashlength:=pwhashlength;
         end
         else

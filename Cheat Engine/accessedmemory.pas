@@ -15,7 +15,6 @@ resourcestring
 
 type
 
-  { TfrmAccessedMemory }
 
   TfrmAccessedMemory = class(TForm)
     btnClearSmallSnapshot: TButton;
@@ -60,7 +59,7 @@ type
       Column: TColumnIndex; TextType: TVSTTextType; var CellText: String);
 
   private
-    { private declarations }
+
     startk, stopk: TKeyCombo;
 
     hkStart: TGenericHotkey;
@@ -76,7 +75,6 @@ type
     procedure setLost(count: integer);
     property lost: integer read flost write setLost;
   public
-    { public declarations }
 
 
   end;
@@ -90,7 +88,6 @@ implementation
 
 uses ProcessHandlerUnit, CEFuncProc, math, symbolhandler, MemoryBrowserFormUnit;
 
-{ TfrmAccessedMemory }
 
 type
   TPListDescriptor=record

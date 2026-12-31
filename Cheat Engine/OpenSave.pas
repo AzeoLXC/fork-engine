@@ -2,7 +2,6 @@ unit OpenSave;
 
 {$MODE Delphi}
 
-          //should be called loadsave but oh well...
 
 interface
 
@@ -15,8 +14,8 @@ uses
      windows,
      {$endif}
      forms, LCLIntf,registry, SysUtils,AdvancedOptionsUnit,CommentsUnit,
-     CEFuncProc,classes,{formmemorymodifier,formMemoryTrainerUnit,}{$ifdef windows}shellapi,{$endif}
-     {MemoryTrainerDesignUnit,}StdCtrls,{ExtraTrainerComponents,}Graphics,Controls,
+     CEFuncProc,classes,{$ifdef windows}shellapi,{$endif}
+     StdCtrls,Graphics,Controls,
      tableconverter, ExtCtrls,Dialogs,NewKernelHandler, hotkeyhandler, structuresfrm,
      StructuresFrm2, comctrls,dom, xmlread,xmlwrite, FileUtil, ceguicomponents,
      zstream, luafile, disassemblerComments, commonTypeDefs, lazutf8, betterControls, forktablecore;
@@ -37,18 +36,6 @@ procedure SaveXML(doc: TXMLDocument; dontDeactivateDesignerForms: boolean=false;
 procedure SaveXML(filename: string; dontDeactivateDesignerForms: boolean=false; skipsign: boolean=false); overload;
 
 
-
-{procedure LoadExe(filename: string);}
-
-
-//procedure SaveCTEntryToXMLNode(i: integer; Entries: TDOMNode);
-
-
-{type TCEPointer=record
-  Address: Dword;  //only used when last pointer in list
-  offset: dword;
-end;}
-
 type
   MemoryRecordV10 = record
         Description : string;
@@ -62,8 +49,8 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        OldValue: string;   //not saved
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        OldValue: string;
+        Frozendirection: integer;
         Group:  Byte;
         ShowAsHex: boolean;
         autoassemblescript: string;
@@ -83,8 +70,8 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        OldValue: string;   //not saved
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        OldValue: string;
+        Frozendirection: integer;
         Group:  Byte;
         ShowAsHex: boolean;
         autoassemblescript: string;
@@ -102,7 +89,7 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        Frozendirection: integer;
         Group:  Byte;
         ShowAsHex: boolean;
   end;
@@ -117,7 +104,7 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        Frozendirection: integer;
         Group:  Byte;
         ShowAsHex: boolean;
   end;
@@ -133,7 +120,7 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        Frozendirection: integer;
         Group:  Byte;
   end;
 
@@ -145,7 +132,7 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        Frozendirection: integer;
         Group:  Byte;
   end;
 
@@ -181,11 +168,6 @@ type
         FrozenValue : Dword;
   end;
 
-  {
-procedure LoadStructFromXMLNode(var struct: TbaseStructure; Structure: TDOMNode); //obsolete
-
-procedure SaveStructToXMLNode(struct: TbaseStructure; Structures: TDOMNode);   //obsolete
-     }
 
 {$ifdef net}
 var processhandle: thandle;
@@ -200,7 +182,6 @@ implementation
 uses MainUnit, mainunit2, symbolhandler, symbolhandlerstructs, LuaHandler,
      formsettingsunit {$ifdef windows},frmExeTrainerGeneratorUnit, trainergenerator{$endif},
      ProcessHandlerUnit, parsers{$ifdef windows},feces{$endif} ,asktorunluascript;
-
 
 
 resourcestring
@@ -283,10 +264,10 @@ var imagehint: TImageHint;
 
 procedure AtomicReplaceFile(tempfilename, filename: string);
 begin
-  //same-directory temp file + replace, so a crash or write error
-  //never leaves a truncated table behind
+
+
   {$ifdef windows}
-  if not MoveFileEx(pchar(tempfilename), pchar(filename), MOVEFILE_REPLACE_EXISTING or $00000008 {MOVEFILE_WRITE_THROUGH}) then
+  if not MoveFileEx(pchar(tempfilename), pchar(filename), MOVEFILE_REPLACE_EXISTING or $00000008 ) then
     raise exception.Create('Could not replace '+filename+' (error '+inttostr(GetLastError)+')');
   {$else}
   if not RenameFile(tempfilename, filename) then
@@ -370,7 +351,7 @@ begin
       i:=0;
       while i<mainform.LuaForms.count do
       begin
-        //only delete if it's a table form
+
         if TCEForm(mainform.Luaforms[i]).DoNotSaveInTable=false then
         begin
           TCEForm(mainform.Luaforms[i]).free;
@@ -385,7 +366,7 @@ begin
 
       mainform.LuaFiles.clear;
 
-      //cleanup structures
+
       while frmStructures2.Count>0 do
         TfrmStructures2(frmStructures2[0]).Free;
 
@@ -397,9 +378,6 @@ begin
       Commentsunit.Comments.Memo1.Text:='';
     end;
 
-
-    //first load the form. If the lua functions are not loaded it's no biggy, the events just don't do anything then
-    //and just assume that the loading of the lua script initializes the objects accordingly
 
     if CheatTable<>nil then
     begin
@@ -484,7 +462,6 @@ begin
         CodeEntry:=codes.ChildNodes[i];
 
 
-
         if CodeEntry.NodeName='CodeEntry' then
         begin
           isCodeListGroupHeader:=false;
@@ -497,11 +474,9 @@ begin
 
             if (entrycolor=graphics.clWindowText) or
                (entrycolor=graphics.clDefault)
-            then //default color (wasn't supposed to be saved)
+            then
               entrycolor:=clWindowtext;
           end;
-
-
 
 
           tempnode:=CodeEntry.FindNode('Description');
@@ -637,7 +612,6 @@ begin
     end;
 
 
-
     if symbols<>nil then
     begin
       for i:=0 to symbols.ChildNodes.Count-1 do
@@ -682,21 +656,18 @@ begin
         Structure:=Structures.ChildNodes[i];
         if sv>=2 then
           tempstruct:=TDissectedStruct.createFromXMLNode(structure)
-        else  //v1 structure(pre 6.2). Needs conversion
+        else
           tempstruct:=TDissectedStruct.createFromOutdatedXMLNode(structure);
 
         tempstruct.addToGlobalStructList;
       end;
 
 
-      //fill in the structure references
       for i:=0 to DissectedStructs.count-1 do
         TDissectedStruct(DissectedStructs[i]).fillDelayLoadedChildstructs;
     end;
 
 
-
-    //disassemblercomments
     if DComments<>nil then
       dassemblercomments.loadFromXMLNode(dcomments);
 
@@ -713,7 +684,7 @@ begin
         begin
           if s<>'' then
           begin
-            //new line
+
             Commentsunit.Comments.Memo1.Lines.add(s);
             s:='';
           end;
@@ -775,7 +746,6 @@ begin
     end;
 
 
-
     if hasluascript then
     begin
       if (not isTrainer) and (iscetrainer=0) then
@@ -784,7 +754,7 @@ begin
         try
           Reg.RootKey := HKEY_CURRENT_USER;
 
-          if Reg.OpenKey('\Software\'+strCheatEngine,false) then   //fill it from the registry (in case it's loaded before the settings are loaded)
+          if Reg.OpenKey('\Software\'+strCheatEngine,false) then
           begin
             if reg.ValueExists('LuaScriptAction') then
               i:=reg.ReadInteger('LuaScriptAction')
@@ -820,7 +790,7 @@ begin
 
       end
       else
-        r:=mryes; //cetrainers always execute the script
+        r:=mryes;
 
       if r=mryes then
       begin
@@ -835,14 +805,14 @@ begin
         except
           on e: exception do
           begin
-              //raise Exception.create(Format(rsErrorExecutingThisTableSLuaScript, [e.message]))
+
 
             if isTrainer then
             begin
               MessageDlg(rsInvalidLuaForTrainer,mtError,[mbok],0);
               Application.Terminate;
               exit;
-              //ExitProcess(123);
+
             end
             else
             begin
@@ -861,7 +831,7 @@ begin
 
     combinedLuaScript.free;
 
-    //default view
+
     mainform.lblSigned.Anchors:=[];
     mainform.lblSigned.AnchorSideTop.control:=mainform.Panel4;
     mainform.lblSigned.AnchorSideTop.side:=asrCenter;
@@ -886,11 +856,10 @@ begin
         MainForm.imgSignature.Parent:=MainForm.panel4;
 
 
-
         case imagepos of
           1:
           begin
-            //behind it (centered)
+
             MainForm.imgSignature.AnchorSideTop.Control:=mainform.panel4;
             MainForm.imgSignature.AnchorSideTop.Side:=asrCenter;
             MainForm.imgSignature.AnchorSideLeft.Control:=mainform.panel4;
@@ -900,7 +869,7 @@ begin
 
           2:
           begin
-            //above it
+
             MainForm.imgSignature.AnchorSideTop.Control:=mainform.panel4;
             MainForm.imgSignature.AnchorSideTop.Side:=asrTop;
             MainForm.imgSignature.AnchorSideLeft.Control:=mainform.panel4;
@@ -915,7 +884,7 @@ begin
 
           3:
           begin
-            //below it
+
 
             mainform.lblSigned.Anchors:=[];
             mainform.lblSigned.AnchorSideTop.control:=MainForm.panel4;
@@ -931,7 +900,7 @@ begin
 
           4:
           begin
-            //left of the label
+
             MainForm.imgSignature.AnchorSideTop.Control:=mainform.panel4;
             MainForm.imgSignature.AnchorSideTop.Side:=asrCenter;
             MainForm.imgSignature.AnchorSideRight.Control:=mainform.lblSigned;
@@ -941,7 +910,7 @@ begin
 
           5:
           begin
-            //right of the label
+
             MainForm.imgSignature.AnchorSideTop.Control:=mainform.panel4;
             MainForm.imgSignature.AnchorSideTop.Side:=asrCenter;
             MainForm.imgSignature.AnchorSideLeft.Control:=mainform.lblSigned;
@@ -951,7 +920,7 @@ begin
 
           6:
           begin
-            //no text, image only (hint shows text)
+
             MainForm.imgSignature.AnchorSideTop.Control:=mainform.panel4;
             MainForm.imgSignature.AnchorSideTop.Side:=asrTop;
             MainForm.imgSignature.AnchorSideLeft.Control:=mainform.panel4;
@@ -966,7 +935,7 @@ begin
 
           7:
           begin
-            //no image, text only (mouseenter pops up image, mouseleave hides it)
+
             MainForm.imgSignature.visible:=false;
 
             if imagehint=nil then
@@ -1009,7 +978,6 @@ begin
     end;
 
 
-
   finally
     LUA_DoScript('tableIsLoading=false');
 
@@ -1035,7 +1003,7 @@ begin
     if readprocessmemory(processhandle,pointer(address),buf,size,temp) then
     begin
       memfile.WriteBuffer(pchar('CHEATENGINE')^,11);
-      temp:=2; //version
+      temp:=2;
       memfile.WriteBuffer(temp,4);
       a:=address;
       memfile.WriteBuffer(a,8);
@@ -1065,7 +1033,7 @@ begin
       memfile.ReadBuffer(temp,4);
       if temp<>1 then raise exception.Create(Format(rsTheVersionOfIsIncompatibleWithThisCEVersion, [filename]));
       memfile.ReadBuffer(temp,4);
-      //temp=startaddress
+
 
       size:=memfile.Size-memfile.Position;
       getmem(mem,size);
@@ -1080,7 +1048,6 @@ begin
 
   end;
 end;
-
 
 
 procedure LoadCT(filename: string; merge: boolean);
@@ -1102,13 +1069,13 @@ begin
   try
     getmem(x,12);
     ctfile.ReadBuffer(x^,11);
-    x[11]:=#0;  //write a 0 terminator
+    x[11]:=#0;
     freeandnil(ctfile);
 
 
     if uppercase(copy(x, 1,5))<>'<?XML' then
     begin
-      //not xml
+
 
       if X='CHEATENGINE' then
       begin
@@ -1116,7 +1083,7 @@ begin
       end
       else
       begin
-        //protected
+
         iscetrainer:=1;
         isProtected:=true;
         unprotectedstream:=tmemorystream.create;
@@ -1134,7 +1101,7 @@ begin
         ReadXMLFile(doc, filename);
 
       LoadXML(doc, merge, uppercase(extractfileext(utf8tosys(filename)))='.CETRAINER');
-      if isProtected then //I know, this protection is pathetic for anyone that can compile ce. But as I said, this is just to stop the ultimate lazy guy from just editing the .CETRAINER file and changing the name
+      if isProtected then
         mainform.isProtected:=true;
     except
       on e: exception do
@@ -1172,20 +1139,13 @@ begin
   if mainform.addresslist=nil then exit;
 
   if fileexists(filename)=false then
-    filename:=UTF8ToSys(filename); //fix chinese problems I hope
+    filename:=UTF8ToSys(filename);
 
 
-  SetCurrentDir(ExtractFilePath(filename)); //in case it's a table with 'external' files
+  SetCurrentDir(ExtractFilePath(filename));
   Extension:=uppercase(extractfileext(filename));
 
-  //existing entries are cleared by LoadXML only after the file has
-  //been parsed and validated, so a corrupt table changes nothing
 
-  {if Extension='.AMT' then LoadAMT(filename,merge) else
-  if Extension='.GH' then LoadGH(filename,merge) else
-  if Extension='.CET' then LoadCET(filename,merge) else
-  if Extension='.CT2' then LoadCT2(filename,merge) else
-  if Extension='.CT3' then LoadCT3(filename,merge) else}
   if Extension='.CETRAINER' then LoadCT(filename, false) else
   if Extension='.CT' then LoadCT(filename,merge) else
   if Extension='.XML' then
@@ -1208,7 +1168,7 @@ begin
     mainform.Commentbutton.font.style:=mainform.Commentbutton.font.style-[fsBold];
 
   try
-    mainform.autoattachcheck; //check if it added an auto attach check and see if it's currently running
+    mainform.autoattachcheck;
   except
   end;
 end;
@@ -1234,7 +1194,7 @@ begin
   begin
     Forms:=CheatTable.AppendChild(doc.CreateElement('Forms'));
     for i:=0 to mainform.LuaForms.count-1 do
-      if TCEForm(mainform.LuaForms[i]).DoNotSaveInTable=false then //only save forms that belong to the table
+      if TCEForm(mainform.LuaForms[i]).DoNotSaveInTable=false then
         TCEForm(mainform.LuaForms[i]).savetoxml(forms, dontDeactivateDesignerForms);
   end;
 
@@ -1260,7 +1220,7 @@ begin
 
       if (TCodeListEntry(advancedoptions.lvCodelist.Items[i].data).color<>clWindowtext) and
          (TCodeListEntry(advancedoptions.lvCodelist.Items[i].data).color<>graphics.clDefault)
-      then //don't save the color if it's the default color
+      then
       begin
         a:=doc.CreateAttribute('Color');
         a.TextContent:=inttohex(TCodeListEntry(advancedoptions.lvCodelist.Items[i].data).color,8);
@@ -1273,7 +1233,7 @@ begin
         a.TextContent:='1';
         CodeRecord.Attributes.SetNamedItem(a);
 
-//        CodeRecord.Attributes.SetNamedItem(doc.CreateAttribute('GroupHeader')).TextContent:='1';
+
         CodeRecord.AppendChild(doc.CreateElement('Description')).TextContent:=advancedoptions.lvCodelist.Items[i].Caption;
       end
       else
@@ -1281,17 +1241,17 @@ begin
         CodeRecord.AppendChild(doc.CreateElement('Description')).TextContent:=advancedoptions.lvCodelist.Items[i].SubItems[0];
         CodeRecord.AppendChild(doc.CreateElement('AddressString')).TextContent:=advancedoptions.code[i].symbolname;
 
-        //before
+
         CodeBytes:=CodeRecord.AppendChild(doc.CreateElement('Before'));
         for j:=0 to length(advancedoptions.code[i].before)-1 do
           CodeBytes.AppendChild(doc.CreateElement('Byte')).TextContent:=inttohex(advancedoptions.code[i].before[j],2);
 
-        //actual
+
         CodeBytes:=CodeRecord.AppendChild(doc.CreateElement('Actual'));
         for j:=0 to length(advancedoptions.code[i].actualopcode)-1 do
           CodeBytes.AppendChild(doc.CreateElement('Byte')).TextContent:=inttohex(advancedoptions.code[i].actualopcode[j],2);
 
-        //after
+
         CodeBytes:=CodeRecord.AppendChild(doc.CreateElement('After'));
         for j:=0 to length(advancedoptions.code[i].after)-1 do
           CodeBytes.AppendChild(doc.CreateElement('Byte')).TextContent:=inttohex(advancedoptions.code[i].after[j],2);
@@ -1320,15 +1280,7 @@ begin
     sl.free;
   end;
 
-  {
-  //old pre 6.2
-  if length(definedstructures)>0 then
-  begin
-    Structures:=CheatTable.AppendChild(doc.CreateElement('Structures'));
-    for i:=0 to length(definedstructures)-1 do
-      SaveStructToXMLNode(definedstructures[i],Structures);
-  end;
-  }
+
   if DissectedStructs.Count>0 then
   begin
     Structures:=CheatTable.AppendChild(doc.CreateElement('Structures'));
@@ -1352,7 +1304,7 @@ begin
       luascript.TextContent:=Utf8ToAnsi(mainform.frmLuaTableScript.assemblescreen.text)
     else
     begin
-      //multiple lua scripts
+
       for i:=0 to mainform.frmLuaTableScript.TabCount-1 do
       begin
         luascriptentry:=luascript.AppendChild(doc.CreateElement('LuaScriptEntry'));
@@ -1365,7 +1317,7 @@ begin
     mainform.frmLuaTableScript.assemblescreen.MarkTextAsSaved;
   end;
 
-  //disassemblercomments
+
   if dassemblercomments.count>0 then
   begin
     dcomments:=CheatTable.AppendChild(doc.CreateElement('DisassemblerComments'));
@@ -1417,8 +1369,8 @@ begin
     end
     else
     begin
-      //trainer maker
-      //show the trainer exegenerator form
+
+
       {$ifdef windows}
 
       if (MainForm.LuaForms.Count=0) and (mainform.frmLuaTableScript.assemblescreen.Text='') then
@@ -1475,16 +1427,14 @@ begin
   end;
 
 
-
-
   getmem(p,6);
   copymemory(p,m,5);
   p[5]:=#0;
   if p='CHEAT' then
   begin
-    //new storage method
 
-    f.Position:=5;  //skip "CHEAT" header
+
+    f.Position:=5;
 
     d:=Tdecompressionstream.create(f,true);
 
@@ -1506,7 +1456,7 @@ begin
   end
   else
   begin
-    //no CHEAT header, so old bad storage method
+
 
     d:=Tdecompressionstream.create(f,true);
 
@@ -1536,11 +1486,8 @@ begin
 end;
 
 procedure protecttrainer(filename: string);
-{
-this is the super mega protector routine for the trainer
-Yeah, it's pathetic, but it keeps the retarded noobs out that don't know how to
-read code and only know how to copy/paste
-}
+
+
 var f,f2: tmemorystream;
   m: PByteArray;
   i: integer;
@@ -1597,6 +1544,4 @@ end;
 
 
 end.
-
-
 

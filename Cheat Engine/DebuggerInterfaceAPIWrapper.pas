@@ -1,7 +1,5 @@
 unit DebuggerInterfaceAPIWrapper;
-{
-This unit hold the DebuggerInterface currently used, and overrides the default windows debug api's so they make use of the DebuggerInterface's version
-}
+
 
 {$mode delphi}
 
@@ -51,7 +49,6 @@ begin
 end;
 
 
-
 function SetThreadContext(hThread: THandle; const lpContext: TContext; isFrozenThread: Boolean=false): BOOL;
 begin
   if CurrentDebuggerInterface<>nil then
@@ -80,8 +77,6 @@ begin
 end;
 
 
-
-
 function GetThreadContextArm(hThread: THandle; var lpContext: TARMCONTEXT; isFrozenThread: Boolean=false): BOOL;
 begin
   if CurrentDebuggerInterface<>nil then
@@ -95,7 +90,7 @@ begin
   if CurrentDebuggerInterface<>nil then
     result:=CurrentDebuggerInterface.SetThreadContextArm(hThread, lpContext, isFrozenThread)
   else
-    result:=false; //not yet implemented.  ceserver uses it's own setbreakpoint, for now , and I do not support arm32 for darwin(macos)
+    result:=false;
 end;
 
 function GetThreadContextArm64(hThread: THandle; var lpContext: TARM64CONTEXT; isFrozenThread: Boolean=false): BOOL;
@@ -152,7 +147,6 @@ function GetThreadContext(hThread: THandle; var lpContext: TARM64CONTEXT; isFroz
 begin
   result:=GetThreadContextArm64(hThread, lpContext, isFrozenThread);
 end;
-
 
 
 function DebugActiveProcess(dwProcessId: DWORD): WINBOOL;

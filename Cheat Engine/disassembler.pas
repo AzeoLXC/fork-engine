@@ -23,8 +23,6 @@ uses LCLIntf, LCLType, macport, macportdefines, classes,sysutils,byteinterpreter
   commonTypeDefs, maps, math,vextypedef, syncobjs, NewKernelHandler;
 {$endif}
 
-//translation: There is no fucking way I change the descriptions to resource strings
-//if you're bored, go do this
 
 type Tprefix = set of byte;
 type TMemory = array [0..64] of byte;
@@ -33,8 +31,7 @@ type TIntToHexS=function(address:ptrUInt;chars: integer; signed: boolean=false; 
 type TMRPos=(mLeft,mRight, mNone);
 
 
-
-const BIT_REX_W=8; //1000
+const BIT_REX_W=8;
 const BIT_REX_R=4;
 const BIT_REX_X=2;
 const BIT_REX_B=1;
@@ -80,7 +77,6 @@ type
     end;
 
 
-
     inttohexs: TIntToHexS;
     RexPrefix: byte;
     riprelative: boolean;
@@ -104,11 +100,9 @@ type
 
     modrmposition: TMRPos;
 
-   // cs: TCriticalSection;
 
     ArmDisassembler: TArmDisassembler;
 
-   // firstThread: dword;
 
     function SIB(memory:PByteArray; sibbyte: integer; var last: dword; addresssize: integer=0): string;
     function MODRM(memory:PByteArray; prefix: TPrefix; modrmbyte: integer; inst: integer; out last: dword; position: TMRPos=mLeft): string; overload;
@@ -139,7 +133,7 @@ type
     function r8(bt:byte): string;
     function r16(bt:byte): string;
     function r32(bt:byte): string;
-    function r64(bt:byte): string;  //for a few specific ones
+    function r64(bt:byte): string;
     function xmm(bt:byte): string;
     function xmm_ignoreL(bt:byte): string;
     function mm(bt:byte): string;
@@ -177,12 +171,12 @@ type
 
     context: PCONTEXT;
 
-//    showvalues: boolean;
+
     function disassemble(var offset: ptrUint; var description: string): string; overload;
     function disassemble(var offset: ptrUint): string; overload;
     procedure splitDisassembledString(disassembled: string; showvalues: boolean; var address: string; var bytes: string; var opcode: string; var special:string; context: PContext=nil);
 
-    function DecodeLastParametersToString: string; //returns the special line splitDisassemblerstring used to return
+    function DecodeLastParametersToString: string;
 
     function getLastBytestring: string;
 
@@ -211,29 +205,6 @@ type
   {$endif}
 
 
-
-
-//function rd(bt: byte): string;
-//function rd8(bt:byte): string;
-//function rd16(bt:byte): string;
-
-//function r8(bt:byte): string;
-//function r16(bt:byte): string;
-//function r32(bt:byte): string;
-//function mm(bt:byte): string;
-//function xmm(bt:byte): string;
-//function sreg(bt:byte): string;
-//function CR(bt:byte):string;
-//function DR(bt:byte):string;
-
-
-
-//function GetBitOf(Bt: qword; bit: integer): byte;
-//function getsegmentoverride(prefix: TPrefix): string;
-//function getmod(bt: byte): byte;
-//function getRM(bt: byte): byte;
-//function getREG(bt: byte): byte;
-
 function disassemble(var offset: ptrUint): string; overload;
 function disassemble(var offset: ptrUint; var description: string): string; overload;
 
@@ -242,14 +213,13 @@ function previousopcode(address: ptrUint; d: Tdisassembler=nil):ptrUint;
 function has4ByteHexString(d: string; var hexstring: string): boolean;
 function hasAddress(d: string; var address: ptrUint; context: PContext=nil):boolean;
 
-//function translatestring(disassembled: string; numberofbytes: integer; showvalues: boolean):string;
-//function translatestring(disassembled: string; numberofbytes: integer; showvalues: boolean; var address: string; var bytes: string; var opcode: string; var special:string):string;
+
 procedure splitDisassembledString(disassembled: string; showvalues: boolean; var address: string; var bytes: string; var opcode: string; var special:string; context: PContext=nil);
 
 function registerGlobalDisassembleOverride(m: TDisassembleEvent): integer;
 procedure unregisterGlobalDisassembleOverride(id: integer);
 
-var visibleDisassembler: TDisassembler; //this disassembler is used to render the disassembly output. Each update it gets synced with the default
+var visibleDisassembler: TDisassembler;
     defaultDisassembler: TDisassembler;
     GlobalDisassembleOverrides: array of TDisassembleEvent;
 
@@ -267,10 +237,9 @@ uses Assemblerunit,CEDebugger, debughelper, StrUtils, debuggertypedefinitions,
 
 {$ifdef darwin}
 uses Assemblerunit,CEDebugger, debughelper, StrUtils, debuggertypedefinitions,
-  Parsers, memoryQuery, (*binutils,*) LuaCaller, (*vmxfunctions, frmcodefilterunit, *)
+  Parsers, memoryQuery,  LuaCaller,
   BreakpointTypeDef, frmEditHistoryUnit, dialogs;
 {$endif}
-
 
 
 function registerGlobalDisassembleOverride(m: TDisassembleEvent): integer;
@@ -406,7 +375,7 @@ begin
         5: result:='dr5';
         6: result:='dr6';
         7: result:='dr7';
-        8: result:='dr8';//Do not exist, but let's implement the encoding
+        8: result:='dr8';
         9: result:='dr9';
         10: result:='dr10';
         11: result:='dr11';
@@ -447,7 +416,7 @@ begin
         3: result:='ds';
         4: result:='fs';
         5: result:='gs';
-        6: result:='hs';  //as if...
+        6: result:='hs';
         7: result:='is';
         8: result:='js';
         9: result:='ks';
@@ -529,7 +498,6 @@ begin
 end;
 
 
-
 function TDisassembler.rd(bt:byte):string;
 begin
   if rex_B then bt:=bt or 8;
@@ -555,15 +523,15 @@ begin
 
   if not rex_w then
   begin
-    //not a rex_w field
-    if bt>=8 then //but the bt field is higher than 8 (so 32-bit addressing, increased register)
+
+    if bt>=8 then
     begin
-      result:=result+'d'; //32-bit variant
+      result:=result+'d';
     end;
   end
   else
   begin
-    result[1]:='r' //replace eax,ebx with rax,rbx...
+    result[1]:='r'
   end;
 
   result:=colorreg+result+endcolor;
@@ -735,8 +703,7 @@ function TDisassembler.getRM(bt: byte): byte;
 begin
   result:=bt and 7;
 
-  //if this instruction does NOT have a SIB byte, only then apply the rex_B bit
-  //It has an SIB byte if RM==4 and mod!=3
+
   if rex_b and (not ((result=4) and (getmod(bt)<>3))) then
     result:=result or 8;
 end;
@@ -745,9 +712,8 @@ function TDisassembler.getREG(bt: byte): byte;
 begin
   result:=(bt shr 3) and 7;
   if Rex_r then
-    result:=result or 8; //extend the reg field
+    result:=result or 8;
 end;
-
 
 
 function TDisassembler.Rex_B: boolean; inline;
@@ -826,7 +792,6 @@ begin
   end;
 
 
-
   LastDisassembleData.Seperators[LastDisassembleData.SeperatorCount]:=modrmbyte;
   inc(LastDisassembleData.SeperatorCount);
 
@@ -839,8 +804,7 @@ begin
 
   if (not processhandler.is64Bit) and ($67 in prefix) then
   begin
-    // put some 16-bit stuff in here
-    // but since this is a 32-bit debugger only ,forget it...
+
 
   end
   else
@@ -857,13 +821,13 @@ begin
             3:  result:=getsegmentoverride(prefix)+'['+colorreg+regprefix+'bx'+endcolor+']';
             4:
             begin
-              //has an sib
+
               result:=getsegmentoverride(prefix)+'['+sib(memory,modrmbyte+1,last, addresssize)+']';
             end;
 
             5:
             begin
-              //followed by a disp32
+
               if is64bit then
               begin
                 riprelative:=true;
@@ -943,12 +907,6 @@ begin
                 result:=getsegmentoverride(prefix)+'['+sib(memory,modrmbyte+1,last, addressSize)+']';
                 dec(last);
 
-                {
-                if shortint(memory[last])>=0 then
-                  result:=result+'+'+inttohexs(memory[last],2)+'],'
-                else
-                  result:=result+'-'+inttohexs(-shortint(memory[last]),2)+'],';
-                                               }
 
               end;
 
@@ -1277,7 +1235,7 @@ begin
     result:=prestr+result+poststr;
   end;
 
-  if last<>(modrmbyte+1) then //add an extra seperator since some bytes have been added, usually the last one, except when the opcode has a immeadiate value followed, which this seperator will then separate
+  if last<>(modrmbyte+1) then
   begin
     LastDisassembleData.Seperators[LastDisassembleData.SeperatorCount]:=last;
     inc(LastDisassembleData.SeperatorCount);
@@ -1318,7 +1276,7 @@ begin
   if is64bit then pref:='r' else pref:='e';
 
   dwordptr:=@memory[sibbyte+1];
-  inc(last);  //sib byte
+  inc(last);
 
   LastDisassembleData.Seperators[LastDisassembleData.SeperatorCount]:=last;
   inc(LastDisassembleData.SeperatorCount);
@@ -1332,8 +1290,7 @@ begin
   _rm:=getrm(memory[sibbyte-1]);
 
   base:=memory[sibbyte] and 7;
-  if Rex_B {and (_mod<>0)} then base:=base or 8;
-
+  if Rex_B  then base:=base or 8;
 
 
   offset:='';
@@ -1361,7 +1318,7 @@ begin
   end;
   if is64bit then
   begin
-    if result<>'' then result[1]:='r'; //quick replace
+    if result<>'' then result[1]:='r';
 
 
   end;
@@ -1376,7 +1333,7 @@ begin
       1: indexstring:='ecx';
       2: indexstring:='edx';
       3: indexstring:='ebx';
-      4: indexstring:='';//'esp';
+      4: indexstring:='';
       5: indexstring:='ebp';
       6: indexstring:='esi';
       7: indexstring:='edi';
@@ -1393,7 +1350,7 @@ begin
     end;
 
     if is64bit and (addresssize<>32) and (indexstring<>'') then
-      indexstring[1]:='r'; //quick replace
+      indexstring[1]:='r';
   end
   else
   begin
@@ -1404,15 +1361,13 @@ begin
   end;
 
 
-
-
   if indexstring<>'' then
     indexstring:=colorreg+indexstring+endcolor;
 
-  if (is64bit) and ((base and 7)=5) and (index=4) and (_mod=0) then //disp32
+  if (is64bit) and ((base and 7)=5) and (index=4) and (_mod=0) then
   begin
-    //special case for 64-bit
-    //sib has a 32-bit displacement value (starting at 0000000000000000)
+
+
     LastDisassembleData.modrmValueType:=dvtAddress;
     LastDisassembleData.modrmValue:=dwordptr^;
 
@@ -1442,17 +1397,15 @@ begin
     end;
   end;
 
- //
+
   begin
-    //mod 0 : [scaled index]+disp32
-    //mod 1 : [scaled index]+disp8+ebp
-    //mod 2 : [scaled index]+disp32+ebp
+
 
     displacementstring:='';
     case _mod of
-      0: //sib with a mod of 0. scaled index + disp32
+      0:
       begin
-        //
+
         if base=5 then
         begin
           LastDisassembleData.modrmValueType:=dvtValue;
@@ -1467,9 +1420,9 @@ begin
         end;
       end;
 
-      1: //scaled index + ebp+ disp 8
+      1:
       begin
-        //displacementstring:=colorreg+'EBP'+endcolor;
+
 
         LastDisassembleData.modrmValueType:=dvtValue;
         LastDisassembleData.modrmValue:=ptruint(pshortint(dwordptr)^);
@@ -1483,9 +1436,9 @@ begin
         last:=last+1;
       end;
 
-      2: //scaled index + ebp+disp 32
+      2:
       begin
-        //displacementstring:=colorreg+'EBP'+endcolor;
+
         LastDisassembleData.modrmValueType:=dvtValue;
         LastDisassembleData.modrmValue:=ptruint(pinteger(dwordptr)^);
 
@@ -1506,7 +1459,7 @@ begin
       if (displacementstring<>'') then
       begin
         if (displacementstring[1] = '-') then
-          result:=result+displacementstring //already starts with a sign
+          result:=result+displacementstring
         else
           result:=result+'+'+displacementstring;
       end;
@@ -1528,8 +1481,8 @@ end;
 
 {$ifndef jni}
 procedure repairbreakbyte(address: ptruint; var b: byte);
-{changes the given byte to the original byte if it is in fact a int3 breakpoint}
-//pre: debuggerthread is valid
+
+
 var
   bp: pbreakpoint;
   PA: qword;
@@ -1577,8 +1530,8 @@ end;
  {$endif}
 
 function TDisassembler.readMemory(address: ptruint; destination: pointer; size: integer): integer;
-//reads the bytes at the given address and returns the number of bytes read
-//in regards to the cloaked memory support, this is ONLY for the disassembler, to show the fuckery that's going on
+
+
 var
   actualread: ptruint;
 
@@ -1591,7 +1544,7 @@ begin
   {$else}
   ReadProcessMemory(processhandle,pointer(address),destination,size,actualread);
   {$endif}
-  if (actualread=0) and ((address+size and qword($fffffffffffff000))>(address and qword($fffffffffffff000))) then //did not read a single byte and overlaps a pageboundary
+  if (actualread=0) and ((address+size and qword($fffffffffffff000))>(address and qword($fffffffffffff000))) then
   begin
     p1:=0;
     repeat
@@ -1667,28 +1620,10 @@ begin
     exit('Visible disassembler used in an external thread');
   end;
 
- {
-  if firstthread=0 then
-    firstthread:=GetCurrentThreadId;
-
-  if firstthread<>GetCurrentThreadId then
-  asm
-  nop
-  end;  }
 
   try
-    {if cs.TryEnter=false then
-    begin
-      if GetCurrentThreadId=MainThreadID then
-        MessageDlg('Multiple threads have accessed the same disassembler object at the same time. Do not do this', mtError,[mbok],0);
 
-      OutputDebugString('Multiple threads are using the disassembler');
-      cs.enter;
-    end; }
 
-   // cs.enter;
-
-    //try
       debugpart:=0;
 
       LastDisassembleData.isfloat:=false;
@@ -1698,7 +1633,7 @@ begin
       {$ifdef windows}
       if defaultBinutils<>nil then
       begin
-        //use this
+
         LastDisassembleData.address:=offset;
         LastDisassembleData.SeperatorCount:=0;
         defaultBinutils.disassemble(LastDisassembleData);
@@ -1753,7 +1688,7 @@ begin
       end;
 
 
-      if  (architecture=darchARM) or ((processhandler.SystemArchitecture=archarm) and (architecture=darchAutoDetect) ) then  //todo: look at the module info
+      if  (architecture=darchARM) or ((processhandler.SystemArchitecture=archarm) and (architecture=darchAutoDetect) ) then
       begin
 
 
@@ -1786,12 +1721,12 @@ begin
       LastDisassembleData.datasize:=0;
       LastDisassembleData.riprelative:=0;
 
-      if assigned(OnDisassembleOverride) then //check if the user has defined it's own disassembler
+      if assigned(OnDisassembleOverride) then
       begin
-        //if so, call the OnDisassemble propery, and if it returns true don't handle the original
+
         if OnDisassembleOverride(self, offset, LastDisassembleData, result, description) then
         begin
-          if length(lastdisassembledata.Bytes)=0 then //BAD!
+          if length(lastdisassembledata.Bytes)=0 then
             setlength(lastdisassembledata.Bytes,1);
 
           inc(offset, length(lastdisassembledata.Bytes));
@@ -1799,14 +1734,14 @@ begin
         end;
       end;
 
-      //also check global overrides
+
       for i:=0 to length(GlobalDisassembleOverrides)-1 do
       begin
         if assigned(GlobalDisassembleOverrides[i]) then
         begin
           if GlobalDisassembleOverrides[i](self, offset, LastDisassembleData, result, description) then
           begin
-            if length(lastdisassembledata.Bytes)=0 then //BAD!
+            if length(lastdisassembledata.Bytes)=0 then
               setlength(lastdisassembledata.Bytes,1);
 
             inc(offset, length(lastdisassembledata.Bytes));
@@ -1815,7 +1750,6 @@ begin
         end;
       end;
       debugpart:=2;
-
 
 
       if isdefault then
@@ -1845,7 +1779,7 @@ begin
       startoffset:=offset;
       initialoffset:=offset;
 
-      for i:=32 to 63 do //debug code
+      for i:=32 to 63 do
         _memory[i]:=$ce;
 
       actualRead:=readMemory(offset, @_memory[0], 32);
@@ -1867,12 +1801,12 @@ begin
 
         while isprefix do
         begin
-          inc(offset); //offset will always inc by 1
+          inc(offset);
           if memory[0] in prefix then
           begin
             if length(LastDisassembleData.bytes)>10 then
             begin
-              //prevent a too long prefix from crashing the disassembler (e.g 12GB filled with one prefix....)
+
               isprefix:=false;
               break;
             end;
@@ -1888,7 +1822,7 @@ begin
             prefix2:=prefix2+[memory[0]];
 
             memory:=@memory[1];
-            if offset>initialoffset+24 then //too long
+            if offset>initialoffset+24 then
             begin
               description:='';
               LastDisassembleData.opcode:='??';
@@ -1924,11 +1858,10 @@ begin
         debugpart:=5;
 
 
-
         RexPrefix:=0;
         if is64bit then
         begin
-          if memory[0] in [$40..$4f] then //does it start with a rex prefix ?
+          if memory[0] in [$40..$4f] then
           begin
             debugpart:=6;
             setlength(LastDisassembleData.bytes,length(LastDisassembleData.bytes)+1);
@@ -1964,8 +1897,6 @@ begin
         end;
 
 
-
-
         prefixsize:=length(LastDisassembleData.bytes);
         LastDisassembleData.prefixsize:=prefixsize;
 
@@ -1977,7 +1908,7 @@ begin
 
           if memory[0]=$c5 then
           begin
-            //2 byte VEX
+
             inc(prefixsize,2);
             opcodeflags.pp:=PVex2Byte(@memory[1])^.pp;
             opcodeflags.L:=PVex2Byte(@memory[1])^.L=1;
@@ -1999,12 +1930,12 @@ begin
           end
           else
           begin
-            //3 byte vex
+
             inc(prefixsize,3);
             opcodeflags.pp:=PVex3Byte(@memory[1])^.pp;
             opcodeflags.L:=PVex3Byte(@memory[1])^.L=1;
             opcodeflags.vvvv:=PVex3Byte(@memory[1])^.vvvv;
-            opcodeflags.W:=PVex3Byte(@memory[1])^.W=1; //this one is NOT inverted
+            opcodeflags.W:=PVex3Byte(@memory[1])^.W=1;
             opcodeflags.mmmmm:=PVex3Byte(@memory[1])^.mmmmm;
             opcodeflags.B:=PVex3Byte(@memory[1])^.B=0;
             opcodeflags.X:=PVex3Byte(@memory[1])^.X=0;
@@ -2016,15 +1947,8 @@ begin
             LastDisassembleData.bytes[i+1]:=memory[1];
             LastDisassembleData.bytes[i+2]:=memory[2];
 
-            { mmmmm:
-            00000: Reserved for future use (will #UD)
-            00001: implied 0F leading opcode byte
-            00010: implied 0F 38 leading opcode bytes
-            00011: implied 0F 3A leading opcode bytes
-            00100-11111: Reserved for future use (will #UD)
-            }
 
-            bytestomove:=3; //number of bytes to shift
+            bytestomove:=3;
             case opcodeflags.mmmmm of
               1:
               begin
@@ -2044,7 +1968,7 @@ begin
                 bytestomove:=1;
                 memory[1]:=$0f;
                 memory[2]:=$3a;
-              end; //else invalid
+              end;
             end;
 
             memory:=@memory[bytestomove];
@@ -2060,14 +1984,14 @@ begin
 
         debugpart:=10;
 
-        //compatibility fix for code that still checks for rex.* or sets it as a temporary flag replacement
+
         RexPrefix:=ifthen(opcodeflags.B, rexprefix or BIT_REX_B, rexprefix);
         RexPrefix:=ifthen(opcodeflags.X, rexprefix or BIT_REX_X, rexprefix);
         RexPrefix:=ifthen(opcodeflags.R, rexprefix or BIT_REX_R, rexprefix);
         RexPrefix:=ifthen(opcodeflags.W, rexprefix or BIT_REX_W, rexprefix);
 
         debugpart:=11;
-        case memory[0] of  //opcode
+        case memory[0] of
           $00 : begin
 
 
@@ -2119,7 +2043,6 @@ begin
                 end;
 
 
-
           $04 : begin
                   description:='Add '+inttohex(memory[1],2)+' to AL';
                   LastDisassembleData.opcode:='add';
@@ -2147,7 +2070,6 @@ begin
                     lastdisassembledata.parameters:=colorreg+'ax'+endcolor+','+inttohexs(wordptr^,4);
 
                     description:='add '+inttohex(wordptr^,4)+' to ax';
-
 
 
                     inc(offset,2);
@@ -2272,11 +2194,11 @@ begin
                   lastdisassembledata.parameters:=colorreg+'cs'+endcolor;
                 end;
 
-          $0f : begin  //simd extensions
+          $0f : begin
                   if $f0 in prefix2 then
                     lastdisassembledata.prefix:='lock '
                   else
-                    lastdisassembledata.prefix:=''; //these usually treat the f2/f3 prefix differently
+                    lastdisassembledata.prefix:='';
 
                   case memory[1] of
                     $00 : begin
@@ -2502,7 +2424,7 @@ begin
                             inc(offset,last-1);
                           end;
 
-                {0f}$03 : begin
+                $03 : begin
                             description:='load segment limit';
                             lastdisassembledata.opcode:='lsl';
                             if $66 in prefix2 then lastdisassembledata.parameters:=r16(memory[2])+modrm(memory,prefix2,2,1,last, mRight) else
@@ -2572,7 +2494,7 @@ begin
                             if $f2 in prefix2 then
                             begin
                               description:='move scalar double-fp';
-                              opcodeflags.L:=false; //LIG
+                              opcodeflags.L:=false;
                               opcodeflags.skipExtraRegOnMemoryAccess:=true;
                               lastdisassembledata.isfloat64:=true;
 
@@ -2686,7 +2608,7 @@ begin
 
                           end;
 
-                {0f}$12 : begin
+                $12 : begin
                             if $f2 in prefix2 then
                             begin
                               description:='move one double-fp and duplicate';
@@ -2770,7 +2692,7 @@ begin
                             end;
                           end;
 
-                {0f}$14 : begin
+                $14 : begin
                             lastdisassembledata.isfloat:=true;
                             if $66 in prefix2 then
                             begin
@@ -2943,7 +2865,6 @@ begin
                                   end;
                             end;
                           end;
-
 
 
                     $20 : begin
@@ -3298,7 +3219,7 @@ begin
                             inc(offset);
                           end;
 
-               {0f} $38:  begin
+                $38:  begin
                             case memory[2] of
                               $00: begin
                                      description:='Packed shuffle bytes';
@@ -3332,7 +3253,7 @@ begin
                                      inc(offset,last-1);
                                    end;
 
-            {0f}{38}          $02: begin
+                      $02: begin
                                      description:='Packed horizontal add';
                                      LastDisassembleData.opcode:='phaddd';
 
@@ -3380,7 +3301,7 @@ begin
                                      inc(offset,last-1);
                                    end;
 
-                {0f}{38}      $05: begin
+                      $05: begin
                                      description:='Packed horizontal subtract';
                                      LastDisassembleData.opcode:='phsubw';
 
@@ -3476,7 +3397,7 @@ begin
                                      inc(offset,last-1);
                                    end;
 
-              {0f}{38}        $0b: begin
+                      $0b: begin
                                      description:='Packed multiply high with round and scale';
                                      LastDisassembleData.opcode:='phmulhrsw';
 
@@ -3492,7 +3413,7 @@ begin
                                      inc(offset,last-1);
                                    end;
 
-              {0f}{38}        $0c: begin
+                      $0c: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3507,7 +3428,7 @@ begin
 
                                    end;
 
-              {0f}{38}        $0d: begin
+                      $0d: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3522,7 +3443,7 @@ begin
 
                                    end;
 
-              {0f}{38}        $0e: begin
+                      $0e: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3537,7 +3458,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $0f: begin
+                      $0f: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3572,7 +3493,7 @@ begin
                                      end;
                                    end;
 
-                    {0f}{38}  $13: begin
+                      $13: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Convert 16-bit FP values to single-precision FP values';
@@ -3694,7 +3615,7 @@ begin
                                      end
                                    end;
 
-              {0f}{38}        $1c: begin
+                      $1c: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed absolute value';
@@ -3716,7 +3637,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $1d: begin
+                      $1d: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed absolute value';
@@ -3738,7 +3659,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $1e: begin
+                      $1e: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed absolute value';
@@ -3760,7 +3681,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $20: begin
+                      $20: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with sign extend';
@@ -3774,7 +3695,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $21: begin
+                      $21: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with sign extend';
@@ -3788,7 +3709,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $22: begin
+                      $22: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with sign extend';
@@ -3802,7 +3723,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $23: begin
+                      $23: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with sign extend';
@@ -3816,7 +3737,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $24: begin
+                      $24: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with sign extend';
@@ -3830,7 +3751,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $25: begin
+                      $25: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with sign extend';
@@ -3844,7 +3765,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $28: begin
+                      $28: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Multiple packed signed dword integers';
@@ -3858,7 +3779,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $29: begin
+                      $29: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Compare packed qword data for equal';
@@ -3872,7 +3793,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $2a: begin
+                      $2a: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Load double quadword non-temporal aligned hint';
@@ -3887,7 +3808,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $2b: begin
+                      $2b: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Pack with unsigned saturation';
@@ -3901,7 +3822,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $2c: begin
+                      $2c: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3914,7 +3835,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $2d: begin
+                      $2d: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3927,7 +3848,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $2e: begin
+                      $2e: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3940,7 +3861,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $2f: begin
+                      $2f: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -3953,7 +3874,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $30: begin
+                      $30: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with zero extend';
@@ -3967,7 +3888,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $31: begin
+                      $31: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with zero extend';
@@ -3981,7 +3902,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $32: begin
+                      $32: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with zero extend';
@@ -3995,7 +3916,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $33: begin
+                      $33: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with zero extend';
@@ -4009,7 +3930,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $34: begin
+                      $34: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with zero extend';
@@ -4023,7 +3944,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $35: begin
+                      $35: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed move with zero extend';
@@ -4037,7 +3958,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $36: begin
+                      $36: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4051,7 +3972,7 @@ begin
                                    end;
 
 
-              {0f}{38}        $37: begin
+                      $37: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Compare packed data for greater than';
@@ -4065,7 +3986,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $38: begin
+                      $38: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Minimum of packed signed byte integers';
@@ -4079,7 +4000,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $39: begin
+                      $39: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Minimum of packed dword integers';
@@ -4093,7 +4014,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $3a: begin
+                      $3a: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Minimum of packed word integers';
@@ -4107,7 +4028,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $3b: begin
+                      $3b: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Minimum of packed dword integers';
@@ -4121,7 +4042,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $3c: begin
+                      $3c: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Maximum of packed signed byte integers';
@@ -4135,7 +4056,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $3d: begin
+                      $3d: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Maximum of packed signed dword integers';
@@ -4149,7 +4070,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $3e: begin
+                      $3e: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Maximum of packed word integers';
@@ -4163,7 +4084,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $3f: begin
+                      $3f: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Maximum of packed unsigned dword integers';
@@ -4177,7 +4098,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $40: begin
+                      $40: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Multiply Packed Signed Dword Integers and Store Low Result';
@@ -4191,7 +4112,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $41: begin
+                      $41: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed horitontal word minimum';
@@ -4224,7 +4145,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $46: begin
+                      $46: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4256,7 +4177,7 @@ begin
                                    end;
 
 
-               {0f}{38}       $58: begin
+                      $58: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4270,7 +4191,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $59: begin
+                      $59: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4284,7 +4205,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $5a: begin
+                      $5a: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4298,7 +4219,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $78: begin
+                      $78: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4312,7 +4233,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $79: begin
+                      $79: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4435,7 +4356,6 @@ begin
                                        end;
                                      end;
                                    end;
-
 
 
                               $96: begin
@@ -4576,7 +4496,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $9c: begin
+                      $9c: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4737,7 +4657,7 @@ begin
                                      end;
                                    end;
 
-               {0f}{38}       $a9: begin
+                      $a9: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -4853,7 +4773,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{38}   $ae: begin
+                      $ae: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -5037,7 +4957,7 @@ begin
                                      end;
                                    end;
 
-                {0f}{38}      $bc: begin
+                      $bc: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -5173,7 +5093,7 @@ begin
                                      end;
                                    end;
 
-                    {0f}{38}  $de: begin
+                      $de: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Perform one round of an AES decryption flow';
@@ -5201,7 +5121,7 @@ begin
                                      end;
                                    end;
 
-                {0f}{38}     $f0: begin
+                     $f0: begin
                                      if $f2 in prefix2 then
                                      begin
                                        description:='Accumulate CRC32 value';
@@ -5248,7 +5168,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $f3: begin
+                      $f3: begin
                                      case getreg(memory[3]) of
                                        1:
                                        begin
@@ -5322,7 +5242,7 @@ begin
                                      end;
                                    end;
 
-              {0f}{38}        $f7: begin
+                      $f7: begin
                                      if hasvex then
                                      begin
                                        if $f3 in prefix2 then
@@ -5456,7 +5376,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $06: begin
+                      $06: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -5473,7 +5393,7 @@ begin
                                    end;
 
 
-               {0f}{3a}       $08: begin
+                      $08: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Round scalar single precision floating-point values';
@@ -5534,7 +5454,6 @@ begin
                                          LastDisassembleData.opcode:='roundsd';
 
 
-
                                        lastdisassembledata.parameters:=xmm(memory[3])+modrm(memory,prefix2,3,4,last,mRight)+',';
                                        lastdisassembledata.parameters:=lastdisassembledata.parameters+inttohex(memory[last],2);
                                        inc(last);
@@ -5542,7 +5461,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $0c: begin
+                      $0c: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Blend packed single precision floating-point values';
@@ -5558,7 +5477,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $0d: begin
+                      $0d: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Blend packed double precision floating-point values';
@@ -5574,7 +5493,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $0e: begin
+                      $0e: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Blend packed words';
@@ -5590,7 +5509,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $0f: begin
+                      $0f: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Packed align right';
@@ -5614,7 +5533,7 @@ begin
                                      end;
                                    end;
 
-                     {0f}{3a} $14: begin
+                      $14: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Extract byte';
@@ -5630,7 +5549,7 @@ begin
                                      end;
                                    end;
 
-                     {0f}{3a} $15: begin
+                      $15: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Extract word';
@@ -5646,7 +5565,7 @@ begin
                                      end;
                                    end;
 
-                     {0f}{3a} $16: begin
+                      $16: begin
                                      if $66 in prefix2 then
                                      begin
                                        if Rex_W then
@@ -5718,7 +5637,7 @@ begin
                                    end;
 
 
-                    {0f}{3a}  $1d: begin
+                      $1d: begin
                                      if $66 in prefix2 then
                                      begin
                                        if hasvex then
@@ -5733,7 +5652,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $20: begin
+                      $20: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Insert Byte';
@@ -5749,7 +5668,7 @@ begin
                                      end;
                                    end;
 
-                   {0f}{3a}   $21: begin    //C4 E3 79 21 80 B8 00 00 00 20
+                      $21: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Insert Scalar Single-Precision Floating-Point Value';
@@ -5851,7 +5770,7 @@ begin
                                      end;
                                    end;
 
-                  {0f}{3a}    $42: begin
+                      $42: begin
                                      if $66 in prefix2 then
                                      begin
                                        description:='Compute multiple packed sums of absolute difference';
@@ -5867,7 +5786,7 @@ begin
                                      end;
                                    end;
 
-                  {0f}{3a}   $44: begin
+                     $44: begin
                                     if $66 in prefix2 then
                                     begin
                                       description:='Carry-less multiplication quadword';
@@ -5883,7 +5802,7 @@ begin
                                     end;
                                   end;
 
-                  {0f}{3a}   $46: begin
+                     $46: begin
                                     if $66 in prefix2 then
                                     begin
                                       if hasvex then
@@ -5899,7 +5818,7 @@ begin
                                     end;
                                   end;
 
-                  {0f}{3a}   $4a: begin
+                     $4a: begin
                                     if $66 in prefix2 then
                                     begin
                                       if hasvex then
@@ -5919,7 +5838,7 @@ begin
                                     end;
                                   end;
 
-                  {0f}{3a}   $4b: begin
+                     $4b: begin
                                     if $66 in prefix2 then
                                     begin
                                       if hasvex then
@@ -5940,7 +5859,7 @@ begin
                                   end;
 
 
-                  {0f}{3a}   $60: begin
+                     $60: begin
                                     if $66 in prefix2 then
                                     begin
                                       description:='Packed compare explicit length string, return mask';
@@ -5957,7 +5876,7 @@ begin
                                     end;
                                   end;
 
-                  {0f}{3a}   $61: begin
+                     $61: begin
                                     if $66 in prefix2 then
                                     begin
                                       description:='Packed compare explicit length string, return index';
@@ -5974,7 +5893,7 @@ begin
                                     end;
                                   end;
 
-                  {0f}{3a}   $62: begin
+                     $62: begin
                                     if $66 in prefix2 then
                                     begin
                                       description:='Packed compare implicit length string, return mask';
@@ -5991,7 +5910,7 @@ begin
                                     end;
                                   end;
 
-                  {0f}{3a}   $63: begin
+                     $63: begin
                                     if $66 in prefix2 then
                                     begin
                                       description:='Packed compare implicit length string, return index';
@@ -6039,7 +5958,6 @@ begin
                                       end;
                                     end;
                                   end;
-
 
 
                               else
@@ -6472,7 +6390,7 @@ begin
                             lastdisassembledata.isfloat:=true;
                             if $f2 in prefix2 then
                             begin
-                              //delete the repne from the tempresult
+
                               if hasvex then
                                 lastdisassembledata.opcode:='vaddsd'
                               else
@@ -6485,7 +6403,7 @@ begin
                             else
                             if $f3 in prefix2 then
                             begin
-                              //delete the repe from the tempresult
+
 
                               if hasvex then
                                 lastdisassembledata.opcode:='vaddss'
@@ -6731,7 +6649,7 @@ begin
                               else
                                 lastdisassembledata.opcode:='subps';
                               lastdisassembledata.parameters:=xmm(memory[2])+modrm(memory,prefix2,2,4,last,mRight);
-                              lastdisassembledata.datasize:=4; //4*4 actually
+                              lastdisassembledata.datasize:=4;
 
                               description:='packed single-fp subtract';
                               inc(offset,last-1);
@@ -7194,7 +7112,7 @@ begin
 
 
                     $6e : begin
-                            //lastdisassembledata.isfloat:=true; //not sure
+
                             if rex_w then
                             begin
                               description:='move quadword';
@@ -7567,7 +7485,6 @@ begin
                           end;
 
 
-
                     $74 : begin
                             if $66 in prefix2 then
                             begin
@@ -7765,7 +7682,7 @@ begin
 
                               opcodeflags.skipExtraReg:=true;
 
-                              lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last)+xmm(memory[2]);  //r32/rm32,xmm
+                              lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last)+xmm(memory[2]);
                               inc(offset,last-1);
                             end
                             else
@@ -7782,7 +7699,7 @@ begin
                               end;
 
 
-                              lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last)+mm(memory[2]); //r32/rm32,mm
+                              lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last)+mm(memory[2]);
                               inc(offset,last-1);
                             end;
                           end;
@@ -7848,7 +7765,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -7875,7 +7791,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -7909,7 +7824,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
 
                           end;
@@ -7937,7 +7851,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -7969,7 +7882,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -7997,7 +7909,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -8030,7 +7941,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -8058,7 +7968,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -8089,7 +7998,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -8116,7 +8024,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -8147,7 +8054,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -8174,7 +8080,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -8205,7 +8110,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -8232,7 +8136,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -8264,7 +8167,6 @@ begin
                             inc(lastdisassembledata.seperatorcount);
 
 
-
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
                           end;
 
@@ -8292,7 +8194,6 @@ begin
 
                             lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=2;
                             inc(lastdisassembledata.seperatorcount);
-
 
 
                             lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -8673,7 +8574,6 @@ begin
                             end;
 
 
-
                           end;
 
                     $af : begin
@@ -8784,12 +8684,12 @@ begin
 
                             case getreg(memory[2]) of
                               4:  begin
-                                    //bt
+
                                     description:='bit test';
                                     lastdisassembledata.opcode:='bt';
                                     if $66 in prefix2 then
                                       lastdisassembledata.parameters:=modrm(memory,prefix2,2,1,last) else
-                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);     //notice the difference in the modrm 4th parameter
+                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);
 
                                     lastdisassembledata.parametervalue:=memory[last];
                                     lastdisassembledata.parameters:=lastdisassembledata.parameters+inttohexs(memory[last],2);
@@ -8798,12 +8698,12 @@ begin
                                   end;
 
                               5:  begin
-                                    //bts
+
                                     description:='bit test and set';
                                     lastdisassembledata.opcode:='bts';
                                     if $66 in prefix2 then
                                       lastdisassembledata.parameters:=modrm(memory,prefix2,2,1,last) else
-                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);     //notice the difference in the modrm 4th parameter
+                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);
 
                                     lastdisassembledata.parametervalue:=memory[last];
                                     lastdisassembledata.parameters:=lastdisassembledata.parameters+inttohexs(memory[last],2);
@@ -8811,12 +8711,12 @@ begin
                                   end;
 
                               6:  begin
-                                    //btr
+
                                     description:='bit test and reset';
                                     lastdisassembledata.opcode:='btr';
                                     if $66 in prefix2 then
                                       lastdisassembledata.parameters:=modrm(memory,prefix2,2,1,last) else
-                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);     //notice the difference in the modrm 4th parameter
+                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);
 
                                     lastdisassembledata.parametervalue:=memory[last];
                                     lastdisassembledata.parameters:=lastdisassembledata.parameters+inttohexs(memory[last],2);
@@ -8825,12 +8725,12 @@ begin
                                   end;
 
                               7:  begin
-                                    //btc
+
                                     description:='bit test and complement';
                                     lastdisassembledata.opcode:='btc';
                                     if $66 in prefix2 then
                                       lastdisassembledata.parameters:=modrm(memory,prefix2,2,1,last) else
-                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);     //notice the difference in the modrm 4th parameter
+                                      lastdisassembledata.parameters:=modrm(memory,prefix2,2,0,last);
 
                                     lastdisassembledata.parametervalue:=memory[last];
                                     lastdisassembledata.parameters:=lastdisassembledata.parameters+inttohexs(memory[last],2);
@@ -8866,7 +8766,7 @@ begin
                             end
                             else
                             begin
-                              //bsf
+
                               description:='bit scan forward';
                               lastdisassembledata.opcode:='bsf';
                               if $66 in prefix2 then
@@ -8891,7 +8791,7 @@ begin
                             end
                             else
                             begin
-                              //bsf
+
                               description:='bit scan reverse';
                               lastdisassembledata.opcode:='bsr';
                               if $66 in prefix2 then
@@ -8909,7 +8809,6 @@ begin
                             if $66 in prefix2 then
                               lastdisassembledata.parameters:=r16(memory[2])+modrm(memory,prefix2,2,2,last,8,0,mRight) else
                               lastdisassembledata.parameters:=r32(memory[2])+modrm(memory,prefix2,2,2,last,8,0,mRight);
-
 
 
                             inc(offset,last-1);
@@ -9169,7 +9068,7 @@ begin
                               6:  begin
                                     if $66 in prefix2 then
                                     begin
-                                      if getmod(memory[2])=3 then //reg
+                                      if getmod(memory[2])=3 then
                                       begin
                                         description:='read random numer';
                                         lastdisassembledata.opcode:='rdrand';
@@ -9196,9 +9095,9 @@ begin
                                     end
                                     else
                                     begin
-                                      //check if it's a memory or register access
-                                      //if register it's rdrand else vmptrld
-                                      if getmod(memory[2])=3 then //reg
+
+
+                                      if getmod(memory[2])=3 then
                                       begin
                                         description:='read random numer';
                                         lastdisassembledata.opcode:='rdrand';
@@ -9219,7 +9118,7 @@ begin
                                   end;
 
                               7:  begin
-                                    if getmod(memory[2])=3 then //reg
+                                    if getmod(memory[2])=3 then
                                     begin
                                       description:='read random SEED';
                                       lastdisassembledata.opcode:='rdseed';
@@ -9244,7 +9143,7 @@ begin
                           end;
 
                     $c8..$cf : begin
-                            //bswap
+
                             description:='byte swap';
                             lastdisassembledata.opcode:='bswap';
                             if $66 in prefix2 then
@@ -10321,12 +10220,8 @@ begin
                     end;
 
 
-
                 end;
 
-    //
-
-    //
 
           $10 : begin
                   description:='add with carry';
@@ -10641,7 +10536,6 @@ begin
                   lastdisassembledata.parameters:=colorreg+'al'+endcolor+','+inttohexs(memory[1],2);
 
 
-
                   inc(offset);
                 end;
 
@@ -10762,13 +10656,13 @@ begin
                 end;
 
 
-          $37 : begin  //aaa
+          $37 : begin
                   lastdisassembledata.opcode:='aaa';
                   description:='ascii adjust al after addition'
                 end;
 
-    //---------
-          $38 : begin//cmp
+
+          $38 : begin
                   description:='compare two operands';
                   lastdisassembledata.opcode:='cmp';
                   lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last)+r8(memory[1]);
@@ -10804,7 +10698,6 @@ begin
                   inc(offset,last-1);
                 end;
 
-    //---------
 
           $3c : begin
                   description:='compare two operands';
@@ -10850,8 +10743,8 @@ begin
                   end;
                 end;
 
-                //prefix bytes need fixing
-          $3f : begin  //aas
+
+          $3f : begin
                   if processhandler.is64bit then
                   begin
                     lastdisassembledata.opcode:='db';
@@ -10897,7 +10790,7 @@ begin
           $58..$5f :
                 begin
                   description:='pop a value from the stack';
-                  if is64bit then opcodeflags.w:=true; //so rd will pick the 64-bit version
+                  if is64bit then opcodeflags.w:=true;
                   lastdisassembledata.opcode:='pop';
                   if $66 in prefix2 then
                     lastdisassembledata.parameters:=rd16(memory[0]-$58) else
@@ -10931,7 +10824,7 @@ begin
                 end;
 
           $62 : begin
-                  //bound
+
                   description:='check array index against bounds';
                   lastdisassembledata.opcode:='bound';
                   if $66 in prefix2 then
@@ -10943,7 +10836,7 @@ begin
                 end;
 
           $63 : begin
-                  //arpl or movsxd
+
                   if is64bit then
                   begin
                     lastdisassembledata.opcode:='movsxd';
@@ -11052,26 +10945,26 @@ begin
                 end;
 
           $6c : begin
-                  //m8, dx
+
                   description:='input from port to string';
                   lastdisassembledata.opcode:='insb';
                 end;
 
           $6d : begin
-                  //m8, dx
+
                   description:='input from port to string';
                   if $66 in prefix2 then lastdisassembledata.opcode:='insw' else
                                          lastdisassembledata.opcode:='insd';
                 end;
 
           $6e : begin
-                  //m8, dx
+
                   description:='output string to port';
                   lastdisassembledata.opcode:='outsb';
                 end;
 
           $6f : begin
-                  //m8, dx
+
                   description:='output string to port';
                   if $66 in prefix2 then lastdisassembledata.opcode:='outsw' else
                                          lastdisassembledata.opcode:='outsd';
@@ -11099,7 +10992,6 @@ begin
                     lastdisassembledata.parametervalue:=dword(offset+qword(shortint(memory[1])));
 
                   lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
-
 
 
                 end;
@@ -11194,7 +11086,6 @@ begin
                     lastdisassembledata.parametervalue:=qword(offset+qword(shortint(memory[1])))
                   else
                     lastdisassembledata.parametervalue:=dword(offset+qword(shortint(memory[1])));
-
 
 
                   lastdisassembledata.parameters:=inttohexs(lastdisassembledata.parametervalue,8);
@@ -11372,7 +11263,7 @@ begin
 
           $7c : begin
                   description:='jump short if not greater or equal (SF~=OF)';
-                  lastdisassembledata.opcode:='jl'; //jnge
+                  lastdisassembledata.opcode:='jl';
                   lastdisassembledata.isjump:=true;
                   lastdisassembledata.isconditionaljump:=true;
                   if context<>nil then
@@ -11469,7 +11360,7 @@ begin
           $80,$82 : begin
                   case getreg(memory[1]) of
                     0:  begin
-                          //add
+
                           lastdisassembledata.opcode:='add';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8);
                           lastdisassembledata.parametervaluetype:=dvtvalue;
@@ -11480,7 +11371,7 @@ begin
                         end;
 
                     1:  begin
-                          //adc
+
                           lastdisassembledata.opcode:='or';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8);
                           lastdisassembledata.parametervaluetype:=dvtvalue;
@@ -11492,7 +11383,7 @@ begin
 
 
                     2:  begin
-                          //adc
+
                           lastdisassembledata.opcode:='adc';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8);
                           lastdisassembledata.parametervaluetype:=dvtvalue;
@@ -11503,7 +11394,7 @@ begin
                         end;
 
                     3:  begin
-                          //sbb
+
                           lastdisassembledata.opcode:='sbb';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8);
                           lastdisassembledata.parametervaluetype:=dvtvalue;
@@ -11514,7 +11405,7 @@ begin
                         end;
 
                     4:  begin
-                          //and
+
                           lastdisassembledata.opcode:='and';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8);
                           lastdisassembledata.parametervaluetype:=dvtvalue;
@@ -11560,7 +11451,7 @@ begin
           $81 : begin
                   case getreg(memory[1]) of
                     0:  begin
-                          //add
+
                           if $66 in prefix2 then
                           begin
                             lastdisassembledata.opcode:='add';
@@ -11589,7 +11480,7 @@ begin
                             inc(offset,last-1+4);
                           end;
 
-    //                      offset:=offset+last;
+
                           description:='add x to y';
                         end;
 
@@ -11628,7 +11519,7 @@ begin
                         end;
 
                     2:  begin
-                          //adc
+
                           if $66 in prefix2 then
                           begin
                             lastdisassembledata.opcode:='adc';
@@ -11696,7 +11587,7 @@ begin
 
 
                     4:  begin
-                          //and
+
                           if $66 in prefix2 then
                           begin
                             lastdisassembledata.opcode:='and';
@@ -11794,7 +11685,7 @@ begin
                         end;
 
                     7:  begin
-                          //cmp
+
                           if $66 in prefix2 then
                           begin
                             lastdisassembledata.opcode:='cmp';
@@ -11968,7 +11859,7 @@ begin
                         end;
 
                     4:  begin
-                          //and
+
                           if $66 in prefix2 then
                           begin
                             lastdisassembledata.opcode:='and';
@@ -12063,7 +11954,7 @@ begin
                         end;
 
                     7:  begin
-                          //cmp
+
                           if $66 in prefix2 then
                           begin
                             lastdisassembledata.opcode:='cmp';
@@ -12260,7 +12151,7 @@ begin
 
 
           $98 : begin
-                  //cbw/cwde
+
                   if $66 in prefix2 then
                   begin
                     lastdisassembledata.opcode:='cbw';
@@ -12311,7 +12202,6 @@ begin
 
                   lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=5;
                   inc(lastdisassembledata.seperatorcount);
-
 
 
                   if is64bit then
@@ -12709,7 +12599,6 @@ begin
                   lastdisassembledata.seperators[lastdisassembledata.seperatorcount]:=1;
                   inc(lastdisassembledata.seperatorcount);
 
-    //              if Rex_B
 
                   lastdisassembledata.parameters:=rd8(memory[0]-$b0)+','+inttohexs(memory[1],2);
                   inc(offset);
@@ -12821,7 +12710,7 @@ begin
                           inc(offset,last);
                         end;
 
-    {not in intel spec}
+
                     6:  begin
                           lastdisassembledata.opcode:='rol';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8);
@@ -12831,7 +12720,7 @@ begin
                           description:='rotate eight bits left '+inttostr(memory[last])+' times';
                           inc(offset,last);
                         end;
-    {^^^^^^^^^^^^^^^^^^}
+
 
                     7:  begin
                           lastdisassembledata.opcode:='sar';
@@ -12987,7 +12876,7 @@ begin
                           end;
                         end;
 
-{not in intel spec}
+
                     6:  begin
                           if $66 in prefix2 then
                           begin
@@ -13010,7 +12899,7 @@ begin
                             inc(offset,last);
                           end;
                         end;
-{^^^^^^^^^^^^^^^^^^}
+
                     7:  begin
                           if $66 in prefix2 then
                           begin
@@ -13137,7 +13026,6 @@ begin
                     lastdisassembledata.parametervaluetype:=dvtaddress;
 
 
-
                     if is64bit then
                       lastdisassembledata.parametervalue:=qword(offset+pinteger(@memory[2])^)
                     else
@@ -13240,7 +13128,7 @@ begin
                 end;
 
           $cc : begin
-                  //should not be shown if its being debugged using int 3'
+
                   description:='call to interrupt procedure-3:trap to debugger';
                   lastdisassembledata.opcode:='int 3';
 
@@ -13332,12 +13220,12 @@ begin
                         end;
 
                     6:  begin
-{undefined by intel}
+
                           description:='signed multiply by 2, once';
                           lastdisassembledata.opcode:='sal';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,2,last,8)+'1';
                           inc(offset,last-1);
-{^^^^^^^^^^^^^^^^^}
+
                         end;
 
                     7:  begin
@@ -13455,7 +13343,7 @@ begin
                         end;
 
                     6:  begin
-{undefined by intel}
+
                           if $66 in prefix2 then
                           begin
                             description:='signed multiply by 2, once';
@@ -13470,7 +13358,7 @@ begin
                             lastdisassembledata.parameters:=modrm(memory,prefix2,1,0,last, ifthen(rex_w,64,0))+'1';
                             inc(offset,last-1);
                           end;
-{^^^^^^^^^^^^^^^^^}
+
                         end;
 
                     7:  begin
@@ -13698,7 +13586,7 @@ begin
                 end;
 
 
-          $d4 : begin  // aam
+          $d4 : begin
                   inc(offset);
                   lastdisassembledata.opcode:='aam';
                   description:='ascii adjust ax after multiply';
@@ -13712,7 +13600,7 @@ begin
                     lastdisassembledata.parameters:=inttohexs(memory[1],2);
                 end;
 
-          $d5 : begin  // aad
+          $d5 : begin
                   inc(offset);
                   lastdisassembledata.opcode:='aad';
                   description:='ascii adjust ax before division';
@@ -13732,7 +13620,7 @@ begin
           $d8 : begin
                   case getreg(memory[1]) of
                     0:  begin
-                          //fadd
+
                           description:='add';
                           lastdisassembledata.opcode:='fadd';
                           last:=2;
@@ -13984,7 +13872,6 @@ begin
                           lastdisassembledata.opcode:='fxam';
                           inc(offset);
                         end;
-
 
 
                   $e8 : begin
@@ -14362,7 +14249,7 @@ begin
                   lastdisassembledata.isfloat:=true;
                   case getreg(memory[1]) of
                     0:  begin
-                          //fadd
+
                           description:='add';
                           last:=2;
                           if memory[1]>=$c0 then
@@ -14600,7 +14487,7 @@ begin
           $de : begin
                   case getreg(memory[1]) of
                     0:  begin
-                          //faddp
+
                           description:='add and pop';
                           last:=2;
                           if (memory[1]=$c1) then lastdisassembledata.opcode:='faddp'
@@ -14945,7 +14832,6 @@ begin
                   lastdisassembledata.parametervaluetype:=dvtaddress;
 
 
-
                   if is64bit then
                     lastdisassembledata.parametervalue:=qword(offset+qword(pshortint(@memory[1])^))
                   else
@@ -15014,8 +14900,8 @@ begin
                 end;
 
           $e8 : begin
-                  //call
-                  //this time no $66 prefix because it will only run in win32
+
+
                   description:='call procedure';
                   lastdisassembledata.opcode:='call';
                   lastdisassembledata.isjump:=true;
@@ -15425,7 +15311,7 @@ begin
                         end;
 
                     2:  begin
-                          //call
+
                           description:='call procedure';
                           lastdisassembledata.opcode:='call';
                           lastdisassembledata.isjump:=true;
@@ -15443,7 +15329,7 @@ begin
                             if is64bit then
                             begin
 
-                              if (memory[1]=$15) and (pdword(@memory[2])^=2) and (pword(@memory[6])^=$8eb) then //special 16 byte call
+                              if (memory[1]=$15) and (pdword(@memory[2])^=2) and (pword(@memory[6])^=$8eb) then
                               begin
                                 lastdisassembledata.parameters:=inttohexs(pqword(@memory[8])^,8);
                                 LastDisassembleData.parameterValue:=pqword(@memory[8])^;
@@ -15468,7 +15354,7 @@ begin
                         end;
 
                     3:  begin
-                          //call
+
                           description:='call procedure';
                           lastdisassembledata.opcode:='call';
                           lastdisassembledata.isjump:=true;
@@ -15483,7 +15369,7 @@ begin
                         end;
 
                     4:  begin
-                          //jmp
+
                           description:='jump near';
                           lastdisassembledata.opcode:='jmp';
                           lastdisassembledata.isjump:=true;
@@ -15491,7 +15377,7 @@ begin
 
                           if is64bit then
                           begin
-                            if (memory[1]=$25) and (pdword(@memory[2])^=0) then //special 14 byte jmp
+                            if (memory[1]=$25) and (pdword(@memory[2])^=0) then
                             begin
                               LastDisassembleData.parameterValue:=pqword(@memory[6])^;
                               LastDisassembleData.parameterValueType:=dvtAddress;
@@ -15515,7 +15401,7 @@ begin
                         end;
 
                     5:  begin
-                          //jmp
+
                           description:='jump far';
                           lastdisassembledata.opcode:='jmp far';
                           lastdisassembledata.parameters:=modrm(memory,prefix2,1,0,last);
@@ -15553,17 +15439,15 @@ begin
 
 
         debugpart:=12;
-        // if dataonly then exit;     //no need to handle the other stuff, dataonly means I'm only interested in the addresses, not bytes or extra parameters
+
 
         if (lastdisassembledata.parameters<>'') and (lastdisassembledata.parameters[length(lastdisassembledata.parameters)]=',') then
           setlength(lastdisassembledata.parameters, length(lastdisassembledata.parameters)-1);
 
 
-       // tempresult:=tempresult+LastDisassembleData.opcode+' '+LastDisassembleData.parameters;
-
         LastDisassembleData.description:=description;
 
-        //copy the remaining bytes
+
         k:=length(LastDisassembleData.Bytes);
 
         if int64(offset-initialoffset)<k then
@@ -15609,7 +15493,6 @@ begin
         debugpart:=15;
 
 
-        //adjust for the prefix.
         if k<>0 then
         begin
           for i:=0 to LastDisassembleData.SeperatorCount-1 do
@@ -15620,24 +15503,16 @@ begin
         end;
 
 
-
-
-        //todo: Next time the disassembler is getting an averhaul, do something about the prefix counting and the unnecessary readprocessmemorys associated with it
-
-
-      //  result:=result+'- '+tempresult;
-
         debugpart:=16;
 
         if riprelative then
         begin
           debugpart:=17;
-          //add the current offset to the code between []
-          LastDisassembleData.modrmValue:=offset+ptrint(integer(LastDisassembleData.modrmValue)); //sign extended increase
+
+          LastDisassembleData.modrmValue:=offset+ptrint(integer(LastDisassembleData.modrmValue));
 
           i:=pos('[',LastDisassembleData.parameters);
           j:=PosEx(']',LastDisassembleData.parameters,i);
-         // tempresult:=copy(LastDisassembleData.parameters,i+1,j-i-1);
 
 
           tempaddress:=LastDisassembleData.modrmValue;
@@ -15648,9 +15523,6 @@ begin
         end;
 
         debugpart:=18;
-
-
-
 
 
       end
@@ -15694,12 +15566,8 @@ begin
       end;
 
       debugpart:=22;
-    //finally
-    //  cs.Leave;
-    //end
-  {  for i:=32 to 63 do
-      if _memory[i]<>$ce then
-        raise exception.create('Memory corruption in the disassembler'); }
+
+
   except
     on e:exception do
     begin
@@ -15734,15 +15602,15 @@ begin
     begin
       if LastDisassembleData.iscloaked then
       begin
-        //check if this byte is cloaked (due to pageboundaries)
+
         {$ifdef windows}
         cloaked:=hasCloakedRegionInRange(LastDisassembleData.address+i, 1, VA, PA);
-        if (cloaked) then result:=result+'{C00FF00}'; //green
+        if (cloaked) then result:=result+'{C00FF00}';
         {$endif}
       end;
 
       changed:=hasAddressBeenChanged(LastDisassembleData.address+i);
-      if (changed) then result:=result+'{C0000FF}'; //red
+      if (changed) then result:=result+'{C0000FF}';
     end;
 
     result:=result+inttohex(LastDisassembleData.Bytes[i],2);
@@ -15751,12 +15619,12 @@ begin
       result:=result+' '
     else
       for j:=0 to LastDisassembleData.SeperatorCount-1 do
-        if (LastDisassembleData.Seperators[j]=i+1) then  //followed by a seperator
+        if (LastDisassembleData.Seperators[j]=i+1) then
           result:=result+' ';
 
     if syntaxhighlighting and ((LastDisassembleData.iscloaked and cloaked) or changed ) then
     begin
-      result:=result+'{N}'; //back to default
+      result:=result+'{N}';
       cloaked:=false;
       changed:=false;
     end;
@@ -15805,21 +15673,21 @@ begin
   x:=previousOpcodeHelp(d, address,80, result);
   if x<>address then
   begin
-    //no match found 80 bytes from the start
-    //try 40
+
+
     x:=previousOpcodeHelp(d, address,40, result);
 
     if x<>address then
     begin
-      //nothing with 40, try 20
+
       x:=previousOpcodeHelp(d, address,20,result);
       if x<>address then
       begin
-        //no 20, try 10
+
         x:=previousOpcodeHelp(d, address,10,result);
         if x<>address then
         begin
-          //and if all else fails try to find the closest one
+
           result:=address-1;
           for i:=1 to 20 do
           begin
@@ -15839,8 +15707,6 @@ begin
 
   d.aggressivealignment:=aggressive;
 end;
-
-
 
 
 function has4ByteHexString(d: string; var hexstring: string): boolean;
@@ -15874,16 +15740,15 @@ begin
 
   if lasthexcount>=8 then
   begin
-    //it has at least a 4 byte hexadecimal value, so an address specifier
+
     hexstring:='$'+copy(d,lastmatch,lasthexcount);
     result:=true;
   end;
 end;
 
 function hasAddress(d: string; var address: ptrUint; context: PContext=nil):boolean;
-{
-returns if the opcode has an accessible address specifier or not, and the address
-}
+
+
 var
   s: string;
   i,j: integer;
@@ -15896,7 +15761,7 @@ begin
   if d='' then exit;
   if pos(' ',d)=0 then exit;
 
-  //if the opcode has a , then get the last part
+
   i:=pos(',',d);
   if i>0 then
   begin
@@ -15905,23 +15770,22 @@ begin
 
   if (context=nil) then
   begin
-    if pos('+',d)>0 then exit; //it has an offset, so also a register. without a context, this is impossible
+    if pos('+',d)>0 then exit;
 
-    //check O for a hexadecimal value of 8 bytes and longer.
+
     if has4ByteHexString(d,s) then
     begin
-      address:=StrToQWordEx(s); //s already has the $ in front
+      address:=StrToQWordEx(s);
 
       result:=isAddress(address);
 
     end;
   end else
   begin
-    //a slower but more effective address detector
-    //strip of everything before the space, and if there's a [ ] get what's inbetween
-    //then use the symbolhandler to find out what it is
+
+
     i:=pos(' ',d);
-    if i>0 then //it has a space , so a instruction is still present, strip it
+    if i>0 then
       d:=copy(d,i+1,length(d));
 
     i:=pos('[',d);
@@ -15936,12 +15800,11 @@ begin
   end;
 
 
-
 end;
 
 function TDisassembler.opcode4FST(opcode: string): integer;
 begin
-  result:=3; //float
+  result:=3;
   if length(opcode)>=4 then
   begin
     case opcode[4] of
@@ -15952,22 +15815,22 @@ end;
 
 function TDisassembler.opcode3FN(opcode: string): integer;
 begin
-  result:=3; //float
+  result:=3;
   if length(opcode)>=3 then
   begin
     case opcode[3] of
-      's' : result:=2; //fnst
+      's' : result:=2;
     end;
   end;
 end;
 
 function TDisassembler.opcode3FS(opcode: string): integer;
 begin
-  result:=3; //float
+  result:=3;
   if length(opcode)>=3 then
   begin
     case opcode[3] of
-      't' : result:=opcode4FST(opcode); //fstxxx  (fst, fstp, fstcw, fstenv, fstsw)
+      't' : result:=opcode4FST(opcode);
     end;
   end;
 end;
@@ -15978,7 +15841,7 @@ begin
   if length(opcode)>=2 then
   begin
     case opcode[2] of
-      'i' : result:=2; //fixxxxx
+      'i' : result:=2;
       'n' : result:=opcode3FN(opcode);
       's' : result:=opcode3FS(opcode);
     end;
@@ -15986,10 +15849,8 @@ begin
 end;
 
 function tdisassembler.opcodeToValueType(opcode: string): integer;
-{
-figures out what type of memory access this opcode does
-returns 2 if unsure
-}
+
+
 begin
   result:=2;
   if length(opcode)>=1 then
@@ -16006,9 +15867,8 @@ begin
 end;
 
 function tdisassembler.DecodeLastParametersToString: string;
-{
-use the last disassembled data to show some detailed data
-}
+
+
 var
   jumpAddress: ptrUint;
   buffer: array [0..63] of byte;
@@ -16020,8 +15880,8 @@ var
     isAddress: boolean;
     s: string;
   end;
-  //value: ptrUint;
-  //vtype: TVariableType;
+
+
   a: boolean;
   s: string;
 
@@ -16047,33 +15907,32 @@ begin
     else
     begin
       if LastDisassembleData.parameterValueType=dvtNone then
-        exit; //jump with no address (e.g reg)
+        exit;
 
       jumpAddress:=LastDisassembleData.parameterValue;
     end;
 
-    //check if the bytes at jumpAddress is ff 25 (jmp [xxxxxxxx])
+
     if ReadProcessMemory(processhandle, pointer(jumpAddress), @buffer[0], 6,x) then
     begin
 
       if (buffer[0]=$ff) and (buffer[1]=$25) then
       begin
-        result:=result+'->';  //double, so ->->
+        result:=result+'->';
 
 
         if is64bit then
-          jumpAddress:=jumpaddress+6+pinteger(@buffer[2])^ //jumpaddress+6 because of relative addressing
+          jumpAddress:=jumpaddress+6+pinteger(@buffer[2])^
         else
           jumpAddress:=pdword(@buffer[2])^;
 
-        //jumpaddress now contains the address of the address to jump to
-        //so, get the address it actually jumps to
+
         if not ReadProcessMemory(processhandle, pointer(jumpAddress), @jumpAddress, processhandler.pointersize,x) then exit;
       end;
 
 
       s:=symhandler.getNameFromAddress(jumpAddress, symhandler.showsymbols, symhandler.showmodules, symhandler.showsections, nil,nil,8,false);
-      if pos(s, LastDisassembleData.parameters)=0 then //no need to show a comment if it's exactly the same
+      if pos(s, LastDisassembleData.parameters)=0 then
         result:=result+'->'+s;
     end;
 
@@ -16118,7 +15977,7 @@ begin
               case LastDisassembleData.datasize of
                 4: values[i].vtype:=vtSingle;
                 8: values[i].vtype:=vtDouble;
-                10: values[i].vtype:=vtQword; //('ext>'); //exit(format('%.2f',[pextended(@buffer[0])^]);
+                10: values[i].vtype:=vtQword;
               end;
             end
             else
@@ -16135,11 +15994,10 @@ begin
         else
         begin
           x:=sizeof(values[i].value);
-          pptruint(@buffer[0])^:=values[i].value; //assign it so I don't have to make two compare routines
+          pptruint(@buffer[0])^:=values[i].value;
           values[i].vtype:=FindTypeOfData(0, @buffer[0], x);
           values[i].IsAddress:=false;
         end;
-
 
 
         case values[i].vtype of
@@ -16174,7 +16032,7 @@ begin
 
           end;
         end;
-       // result:=VariableTypeToString(vtype);
+
 
         if values[i].isAddress and (values[i].s<>'') then
           values[i].s:='('+values[i].s+')';
@@ -16186,9 +16044,7 @@ begin
       end;
 
 
-
     end;
-
 
 
   end;
@@ -16196,7 +16052,7 @@ end;
 
 
 procedure tdisassembler.splitDisassembledString(disassembled: string; showvalues: boolean; var address: string; var bytes: string; var opcode: string; var special:string; context: PContext=nil);
-//obsolete
+
 var offset,value:ptrUint;
     e: integer;
     i,j,j2,k,l: integer;
@@ -16204,7 +16060,7 @@ var offset,value:ptrUint;
     actualread: PtrUInt;
     valuetype: integer;
 
-//    tokens: ttokens;
+
     fvalue: single;
     fvalue2: double;
     tempbuf: array [0..127] of byte;
@@ -16239,13 +16095,13 @@ begin
     ts:='';
     special:='';
 
-    try  //could cause a parser exception if a weird symbol is used
+    try
       if (hasAddress(opcode, tempaddress, context)) or ((length(opcode)>3) and (opcode[1]='l') and (opcode[2]='e') and (opcode[3]='a')) then
       begin
         if isaddress(tempaddress) then
         begin
           try
-            if (opcode[1]='l') and (opcode[2]='e') and (opcode[3]='a') then //lea
+            if (opcode[1]='l') and (opcode[2]='e') and (opcode[3]='a') then
             begin
               j:=pos('[',opcode);
               j2:=pos(']',opcode);
@@ -16253,7 +16109,7 @@ begin
 
 
               tempaddress:=symhandler.getAddressFromName(ts2,false,err);
-              if err then exit; //error
+              if err then exit;
 
             end;
           except
@@ -16261,38 +16117,27 @@ begin
           end;
 
           isjumper:=false;
-          if opcode[1]='j' then isjumper:=true; //jmp, jx
-          if (opcode[1]='l') and (opcode[2]='o') and (opcode[3]='o') then isjumper:=true; //loop
-          if (opcode[1]='c') and (opcode[2]='a') then isjumper:=true; //call
+          if opcode[1]='j' then isjumper:=true;
+          if (opcode[1]='l') and (opcode[2]='o') and (opcode[3]='o') then isjumper:=true;
+          if (opcode[1]='c') and (opcode[2]='a') then isjumper:=true;
 
 
           valuetype:=opcodeToValueType(opcode);
-          {
-          //tip: Replace with a function that checks for each opcode what value type it handles
-          if (opcode[1]='f') then //fxxx
-          begin
-            valuetype:=3;
-            if length(opcode)>3 then
-            begin
-              if opcode[2]='i' then valuetype:=2;  //fixxxx
-              if (opcode[2]='n') and (opcode[3]='s') then valuetype:=2;   //fns
-            end;
-          end else valuetype:=2;
-          }
+
 
           i:=pos('[',disassembled);
           if i>0 then
           begin
-            //it might have an override
-            if pos('qword ptr',opcode)>0 then valuetype:=4 else //usually a double
+
+            if pos('qword ptr',opcode)>0 then valuetype:=4 else
             if pos('dword ptr',opcode)>0 then valuetype:=2 else
             if pos('word ptr',opcode)>0 then valuetype:=1 else
             if pos('byte ptr',opcode)>0 then valuetype:=0 else
             begin
-              //check the register used
+
               j2:=pos(',[',opcode);
               k:=pos('],',opcode);
-              if j2>0 then //register in front
+              if j2>0 then
               begin
                 l:=pos(' ',opcode);
                 ts3:=copy(opcode,l+1,j2-l-1);
@@ -16305,7 +16150,7 @@ begin
                 end;
               end
               else
-              if k>0 then  //register after ],
+              if k>0 then
               begin
                 l:=pos('],',opcode);
                 ts3:=copy(opcode,l+2,length(opcode)-l-1);
@@ -16316,9 +16161,9 @@ begin
                   ttRegister32Bit: valuetype:=2;
                   else valuetype:=2;
                 end;
-              end; //else no idea, check var
+              end;
             end;
-          end; //not an address specifier
+          end;
 
           if valuetype=2 then
           begin
@@ -16339,7 +16184,7 @@ begin
 
 
           if isjumper then
-            valuetype:=2; //handle it as a dword
+            valuetype:=2;
 
           value:=0;
           fvalue:=0;
@@ -16350,7 +16195,7 @@ begin
             2: if readprocessmemory(processhandle,pointer(tempaddress),@value,4,actualread) then
             begin
 
-              if isjumper and ((value and $ffff)=$25ff) then //it's a jmp [xxxxxxxx]    / call [xxxxxx] ...
+              if isjumper and ((value and $ffff)=$25ff) then
               begin
                 value:=0;
                 if readprocessmemory(processhandle,pointer(tempaddress+2),@value,4,actualread) then
@@ -16372,11 +16217,11 @@ begin
 
               if isjumper then
               begin
-                //check if ts is a name or a hexadecimal value
-                //if hex, don't use it
+
+
                 val('$'+ts,j, i);
                 if i=0 then
-                  ts:=''; //zero the string, it's a hexadecimal string
+                  ts:='';
               end;
 
             end;
@@ -16430,7 +16275,7 @@ begin
         end
         else
         begin
-          //tempaddress doesn't seem to be an address
+
           variableType:=FindTypeOfData(0, @tempaddress,processhandler.pointersize);
           if variableType=vtsingle then
             ts:=format('(float)%.4f',[psingle(@tempaddress)^]);
@@ -16498,7 +16343,6 @@ begin
     found:=false;
     result:=symhandler.getNameFromAddress(value,showsymbols, showmodules, showsections, nil, @found,chars, false);
 
-    //when found, and the symbol contains a space or comma, put the symbolname in quotes
 
     if found and ((pos(' ', result)>0) or (pos(',', result)>0)) then
     begin
@@ -16541,7 +16385,7 @@ begin
   end
   else
   begin
-    //no color codes
+
     endcolor:='';
     colorhex:='';
     colorreg:='';
@@ -16552,12 +16396,12 @@ end;
 
 constructor TDisassembler.create;
 begin
- // cs:=TCriticalSection.Create;
+
 end;
 
 destructor TDisassembler.destroy;
 begin
- // freeandnil(cs);
+
   if self=visibleDisassembler then
     visibleDisassembler:=nil;
 
@@ -16585,6 +16429,4 @@ finalization
     freeandnil(defaultDisassembler);
 
 end.
-
-
 

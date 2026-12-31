@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmDebuggerAttachTimeout }
 
   TfrmDebuggerAttachTimeout = class(TForm)
     Button1: TButton;
@@ -26,12 +25,10 @@ type
   end;
 
 
-
 implementation
 
 uses DebuggerInterfaceAPIWrapper;
 
-{ TfrmDebuggerAttachTimeout }
 
 procedure TfrmDebuggerAttachTimeout.FormShow(Sender: TObject);
 begin

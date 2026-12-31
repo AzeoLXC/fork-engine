@@ -53,7 +53,7 @@ end;
 
 constructor TGenericHotkey.create(routine: TNotifyEvent; keys: TKeycombo);
 begin
-  //register hotkey
+
   onNotify:=routine;
   self.keys:=keys;
   RegisterHotKey2(mainform.handle, -1, keys, nil,self);
@@ -61,7 +61,7 @@ end;
 
 destructor TGenericHotkey.destroy;
 begin
-  //unregister hotkey
+
   UnregisterGenericHotkey(self);
 
   CleanupLuaCall(tmethod(onNotify));

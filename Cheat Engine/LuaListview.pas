@@ -66,7 +66,7 @@ var
   c: TListColumns;
   x: TCustomListView;
 begin
-  //Columns is a protected property, but defined in both celistview and standard listview
+
   o:=luaclass_getClassObject(L);
   c:=nil;
   if (o is TListview) then
@@ -190,8 +190,6 @@ begin
   lua_pushinteger(L, Listview.VisibleRowCount);
   result:=1;
 end;
-
-
 
 
 procedure listview_addMetaData(L: PLua_state; metatable: integer; userdata: integer );

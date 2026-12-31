@@ -1,5 +1,5 @@
 unit scrollTreeView;
-{Helper class for treeviews that need more control over the horizontal scroll}
+
 
 {$mode delphi}
 
@@ -9,9 +9,6 @@ uses
   Classes, SysUtils, controls, StdCtrls, ExtCtrls, comctrls, lmessages,betterControls;
 
 type
-
-
-  //-----old imp-----------
 
 
   THScrollEvent=procedure (sender: TObject; scrolledleft, maxscrolledleft: integer) of object;
@@ -27,8 +24,6 @@ type
     procedure ForceScrollbarChange;
 
 
-
-   // procedure resize;
   published
     property ScrolledLeft;
     property onHScroll: THScrollEvent read fOnHScroll write fOnHScroll;
@@ -37,7 +32,7 @@ type
     property Anchors;
     property AutoExpand;
     property BorderSpacing;
-    //property BiDiMode;
+
     property BackgroundColor;
     property BorderStyle;
     property BorderWidth;
@@ -54,7 +49,7 @@ type
     property HotTrack;
     property Images;
     property Indent;
-    //property ParentBiDiMode;
+
     property ParentColor default False;
     property ParentFont;
     property ParentShowHint;
@@ -95,7 +90,7 @@ type
     property OnDragOver;
     property OnEdited;
     property OnEditing;
-    //property OnEndDock;
+
     property OnEndDrag;
     property OnEnter;
     property OnExit;
@@ -113,7 +108,7 @@ type
     property OnMouseUp;
     property OnSelectionChanged;
     property OnShowHint;
-    //property OnStartDock;
+
     property OnStartDrag;
     property OnUTF8KeyPress;
     property Options;

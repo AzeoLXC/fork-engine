@@ -1,6 +1,5 @@
 unit unrandomizer;
 
-//Todo, update with new tech
 
 {$MODE Delphi}
 
@@ -85,9 +84,9 @@ var i: integer;
     l: dword;
 begin
   if (processhandle<>processhandlerunit.ProcessHandle) and (processid=processhandlerunit.ProcessID) then
-    processhandle:=processhandlerunit.ProcessHandle; //e.g debugger
+    processhandle:=processhandlerunit.ProcessHandle;
 
-  //restore the replaced code with the original
+
   for i:=length(originalcode)-1 downto 0 do
   begin
     l:=length(originalcode[i].code);
@@ -144,7 +143,7 @@ begin
 
   setlength(genericreplace,10);
 
-    //mov eax,defaultvalue
+
   genericreplace[0]:=$a1;
   pqword(@genericreplace[1])^:=symhandler.getAddressFromName('randomvalue');
   genericreplace[9]:=$c3;
@@ -180,38 +179,6 @@ begin
   end;
 
 
-
-      {
-  c.clear;
-  c.Add('msvr120.rand:');
-  c.add('mov rax,[randomvalue]');
-  c.add('ret');
-  try
-    autoassemble(c,false);
-  except
-  end;
-
-  c.clear;
-  c.Add('ntdll.rtlrandom:');
-  c.add('mov rax,[randomvalue]');
-  c.add('ret');
-  try
-    autoassemble(c,false);
-  except
-  end;
-
-
-  c.clear;
-  c.Add('rand:');
-  c.add('mov rax,[randomvalue]');
-  c.add('ret');
-  try
-    autoassemble(c,false);
-  except
-  end;
-          }
-
-
   totalmemory:=0;
   ar:=0;
   getexecutablememoryregionsfromregion(0,qword($7fffffffffffffff),memoryregion);
@@ -238,7 +205,7 @@ begin
     begin
       for j:=0 to ar-1 do
       begin
-        //vc
+
         if (j<ar-21) and
            (buffer[j]=$48) and
            (buffer[j+1]=$83) and
@@ -259,8 +226,6 @@ begin
           rewritecode(processhandle,memoryregion[i].BaseAddress+j,@genericreplace[0],l);
         end;
 
-        //fpc
-        //48 8d * * * 8b * * * * * 3b * * * * * 74 * c7 * * * * * 71 02 00 00 81 * * * * * 70 02 00 00
 
         if (j<ar-39) and
            (buffer[j]=$48) and
@@ -283,7 +248,6 @@ begin
           save(memoryregion[i].BaseAddress+j,@buffer[j],l);
           rewritecode(processhandle,memoryregion[i].BaseAddress+j,@genericreplace[0],l);
         end;
-
 
 
       end;
@@ -313,7 +277,7 @@ var memoryregion: tmemoryregions;
     totalread: dword;
 
     vcreplace: tcodereplace;
-    delphireplace: tcodereplace; //also code2
+    delphireplace: tcodereplace;
     msvcrtreplace: tcodereplace;
     ibasicreplace: tcodereplace;
 
@@ -325,7 +289,7 @@ var memoryregion: tmemoryregions;
 begin
   if processhandler.is64bit then
   begin
-    unrandomize64bit; //raise exception.create(rsTheUnrandomizerWillCurrentlyNotWorkOn64BitApplicat);
+    unrandomize64bit;
     exit;
   end;
 
@@ -334,7 +298,6 @@ begin
   incremental:=formsettings.unrandomizersettings.incremental;
 
 
-  //scan the memory of the current process
   processid:=processhandlerunit.ProcessID;
   processhandle:=processhandlerunit.ProcessHandle;
 
@@ -354,230 +317,186 @@ begin
 
   setlength(buffer,ar);
 
-  //todo: Replace this with AA scripts
 
-
-  //non inremental
   if not incremental then
   begin
-    {
-    -------------------------------------------------
-                           VC++
-    -------------------------------------------------
-    }
+
+
     setlength(vcreplace,6);
 
-    //mov eax,defaultvalue
+
     vcreplace[0]:=$b8;
     pdword(@vcreplace[1])^:=defaultreturn;
-    //ret
+
     vcreplace[5]:=$c3;
 
-    {
-    -------------------------------------------------
-                           DELPHI
-    -------------------------------------------------
-    }
 
     setlength(delphireplace,8);
-    //mov edx,counter
+
     delphireplace[0]:=$ba;
     pdword(@delphireplace[1])^:=defaultreturn;
 
-    //and eax,edx
+
     delphireplace[5]:=$21;
     delphireplace[6]:=$d0;
 
-    //ret
+
     delphireplace[7]:=$c3;
 
-    {
-    -------------------------------------------------
-                           IBASIC
-    -------------------------------------------------
-    }
 
     setlength(ibasicreplace,8);
 
-    //mov eax,defaultvalue
+
     ibasicreplace[0]:=$b8;
-//    pdword(@ibasicreplace[1])^:=dword(defaultreturnf);
-    //ret   8
+
+
     ibasicreplace[5]:=$c2;
     ibasicreplace[6]:=$08;
     ibasicreplace[7]:=$00;
 
 
-    //mov eax,defaultvaluef
-    //ret 8
-
   end
   else
   begin
-    //allocate 4 bytes to store the current value
+
     counter:=virtualallocex(processhandle,nil,8,MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     writeprocessmemory(processhandle,counter,@defaultreturn,4,aw);
 
 
-    {
-    -------------------------------------------------
-                           VC++
-    -------------------------------------------------
-    }
     setlength(vcreplace,23);
-    //mov eax,[counter]
+
     vcreplace[0]:=$8b;
     vcreplace[1]:=$05;
     pdword(@vcreplace[2])^:=ptrUint(counter);
 
-    //inc eax
+
     vcreplace[6]:=$40;
 
-    //cmp eax,8000
+
     vcreplace[7]:=$3d;
     pdword(@vcreplace[8])^:=$8000;
 
-    //jb +2
+
     vcreplace[12]:=$72;
     vcreplace[13]:=$02;
 
-    //xor eax,eax
+
     vcreplace[14]:=$31;
     vcreplace[15]:=$c0;
 
-    //mov [counter],eax
+
     vcreplace[16]:=$89;
     vcreplace[17]:=$05;
     pdword(@vcreplace[18])^:=ptrUint(counter);
 
-    //ret
+
     vcreplace[22]:=$c3;
 
 
-    {
-    -------------------------------------------------
-                           DELPHI
-    -------------------------------------------------
-    }
     setlength(delphireplace,23);
 
-    //push ebx
+
     delphireplace[0]:=$53;
 
-    //push edx
+
     delphireplace[1]:=$52;
 
-    //xchg ebx,eax
+
     delphireplace[2]:=$93;
 
 
-    //mov eax,[counter]
     delphireplace[3]:=$8b;
     delphireplace[4]:=$05;
     pdword(@delphireplace[5])^:=ptrUint(counter);
 
 
-    //xor edx,edx
     delphireplace[9]:=$31;
     delphireplace[10]:=$d2;
 
 
-    //div ebx
     delphireplace[11]:=$f7;
     delphireplace[12]:=$fb;
 
-    //xchg eax,edx
+
     delphireplace[13]:=$92;
 
-    //inc [counter]
+
     delphireplace[14]:=$ff;
     delphireplace[15]:=$05;
     pdword(@delphireplace[16])^:=ptrUint(counter);
 
-    //pop edx
+
     delphireplace[20]:=$5a;
 
-    //pop ebx
+
     delphireplace[21]:=$5b;
 
 
-    //ret
     delphireplace[22]:=$c3;
-
-
-    {
-    -------------------------------------------------
-                           IBASIC
-    -------------------------------------------------
-    }
 
 
     setlength(ibasicreplace,52);
 
-    //push ebx
+
     ibasicreplace[0]:=$53;
 
-    //push edx
+
     ibasicreplace[1]:=$52;
 
-    //mov ebx,[esp+4]
+
     ibasicreplace[2]:=$8b;
     ibasicreplace[3]:=$5c;
     ibasicreplace[4]:=$24;
     ibasicreplace[5]:=$04;
 
 
-    //mov eax,[counter]
     ibasicreplace[6]:=$8b;
     ibasicreplace[7]:=$05;
     pdword(@ibasicreplace[8])^:=ptrUint(counter);
 
 
-    //xor edx,edx
     ibasicreplace[12]:=$31;
     ibasicreplace[13]:=$d2;
 
 
-    //div ebx
     ibasicreplace[14]:=$f7;
     ibasicreplace[15]:=$fb;
 
-    //xchg eax,edx
+
     ibasicreplace[16]:=$92;
 
-    //inc [counter]
+
     ibasicreplace[17]:=$ff;
     ibasicreplace[18]:=$05;
     pdword(@ibasicreplace[19])^:=ptrUint(counter);
 
-    //mov [counter+4],eax
+
     ibasicreplace[23]:=$89;
     ibasicreplace[24]:=$05;
     pdword(@ibasicreplace[25])^:=ptrUint(counter)+4;
 
-    //fild [counter+4]
+
     ibasicreplace[29]:=$db;
     ibasicreplace[30]:=$05;
     pdword(@ibasicreplace[31])^:=ptrUint(counter)+4;
 
-    //fstp [counter+4]
+
     ibasicreplace[35]:=$d9;
     ibasicreplace[36]:=$1d;
     pdword(@ibasicreplace[37])^:=ptrUint(counter)+4;
 
-    //mov eax,[counter+4]
+
     ibasicreplace[41]:=$8b;
     ibasicreplace[42]:=$05;
     pdword(@ibasicreplace[43])^:=ptrUint(counter)+4;
 
-    //pop edx
+
     ibasicreplace[47]:=$5a;
 
-    //pop ebx
+
     ibasicreplace[48]:=$5b;
 
 
-    //ret   8
     ibasicreplace[49]:=$c2;
     ibasicreplace[50]:=$08;
     ibasicreplace[51]:=$00;
@@ -585,8 +504,7 @@ begin
   end;
 
 
-  msvcrtreplace:=vcreplace; //can use the same code as the vc code
-
+  msvcrtreplace:=vcreplace;
 
 
   for i:=0 to length(memoryregion)-1 do
@@ -599,11 +517,8 @@ begin
     begin
       for j:=0 to ar-1 do
       begin
-        {
-        -------------------------------------------------
-                               DELPHI
-        -------------------------------------------------
-        }
+
+
         if (j<ar-13) and
            (buffer[j]=$53) and
            (buffer[j+1]=$31) and
@@ -615,17 +530,13 @@ begin
            (buffer[j+11]=$08) and
            (buffer[j+12]=$08) then
         begin
-          //save this code and replace
+
           save(memoryregion[i].BaseAddress+j,@buffer[j],22);
           l:=length(delphireplace);
           rewritecode(processhandle,memoryregion[i].BaseAddress+j,@delphireplace[0],l);
         end;
 
-        {
-        -------------------------------------------------
-                               VC++
-        -------------------------------------------------
-        }
+
         if (j<ar-39) and
            (buffer[j]=$55) and
            (buffer[j+1]=$8b) and
@@ -655,17 +566,13 @@ begin
            (buffer[j+37]=$5d) and
            (buffer[j+38]=$c3) then
         begin
-          //save this code and replace
+
           save(memoryregion[i].BaseAddress+j,@buffer[j],26);
           l:=length(vcreplace);
-          rewritecode(processhandle,memoryregion[i].BaseAddress+j,@vcreplace[0],l); //size is always 12
+          rewritecode(processhandle,memoryregion[i].BaseAddress+j,@vcreplace[0],l);
         end;
 
-        {
-        -------------------------------------------------
-                               msvcrt.rand
-        -------------------------------------------------
-        }
+
         if (j<ar-34) and
            (buffer[j]=$e8) and
            (buffer[j+5]=$8b) and
@@ -696,18 +603,13 @@ begin
            (buffer[j+32]=$00) and
            (buffer[j+33]=$c3) then
         begin
-          //save this code and replace
+
           l:=length(msvcrtreplace);
           save(memoryregion[i].BaseAddress+j,@buffer[j],length(msvcrtreplace));
-          rewritecode(processhandle,memoryregion[i].BaseAddress+j,@msvcrtreplace[0],l); //size is always 12
+          rewritecode(processhandle,memoryregion[i].BaseAddress+j,@msvcrtreplace[0],l);
         end;
 
 
-        {
-        -------------------------------------------------
-                            ibasic random
-        -------------------------------------------------
-        }
         if (j<ar-112) and
            (buffer[j]=$55) and
            (buffer[j+1]=$89) and
@@ -748,7 +650,7 @@ begin
            (buffer[j+116]=$00) and
            (buffer[j+117]=$b9) then
         begin
-          //save this code and replace
+
           l:=length(ibasicreplace);
           save(memoryregion[i].BaseAddress+j,@buffer[j],length(ibasicreplace));
           rewritecode(processhandle,memoryregion[i].BaseAddress+j,@ibasicreplace[0],l);

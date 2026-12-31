@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmReferencedFunctions }
 
   TfrmReferencedFunctions = class(TForm)
     FindDialog1: TFindDialog;
@@ -40,7 +39,7 @@ type
     procedure miFilterClick(Sender: TObject);
     procedure miSortClick(Sender: TObject);
   private
-    { private declarations }
+
     origCallList: Tlist;
 
     currentfilter: string;
@@ -49,7 +48,7 @@ type
     function getList: TList;
     property callList: Tlist read getList;
   public
-    { public declarations }
+
   end;
 
 var
@@ -72,7 +71,7 @@ end;
 
 procedure TfrmReferencedFunctions.FormShow(Sender: TObject);
 begin
-  //cleanup the stringlist
+
   lbRefList.items.clear;
   lvCallList.Items.Clear;
   lvCallList.Items.Count:=0;
@@ -121,8 +120,6 @@ begin
 end;
 
 
-
-
 function SortByAddress(Item1, Item2: pointer): Integer;
 begin
   result:=TDissectReference(item1).address-TDissectReference(item2).address;
@@ -140,7 +137,7 @@ procedure TfrmReferencedFunctions.lvCallListColumnClick(Sender: TObject;
 var
   i,j: integer;
 begin
-  //sort the callList
+
   if Column.Index=0 then
     callList.Sort(SortByAddress)
   else
@@ -313,7 +310,7 @@ begin
 
   if origCallList<>nil then
   begin
-    //cleanup
+
     for i:=0 to origCallList.count-1 do
       TDissectReference(origCallList[i]).free;
 

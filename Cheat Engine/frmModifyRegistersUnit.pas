@@ -18,7 +18,7 @@ uses
 
 type
 
-  { TfrmModifyRegisters }
+
   TChangeRegFloatPanel=class(TPanel)
   private
     id: integer;
@@ -130,7 +130,7 @@ type
     procedure FormShow(Sender: TObject);
     procedure ScrollBox1Click(Sender: TObject);
   private
-    { Private declarations }
+
     address:ptrUint;
     contextinfo: TContextInfo;
     ExtScrollbox: TScrollbox;
@@ -146,7 +146,7 @@ type
     hasExistingBP: boolean;
     currentbp: TBreakpoint;
   public
-    { Public declarations }
+
     constructor create(AOwner:tcomponent;address:ptrUint); overload;
   end;
 
@@ -179,7 +179,7 @@ begin
 
     if (x<>nil) and (x.breakpointAction=bo_ChangeRegister) then
     begin
-      hasExistingBP:=true; //so onshow can create the fpu screen
+      hasExistingBP:=true;
       currentbp:=x^;
 
       if x.changereg.change_eax then
@@ -374,7 +374,6 @@ begin
   lblstop.parent:=self;
   edt.parent:=self;
 
-  //color:=clblue;
 
   BevelOuter:=bvnone;
 
@@ -525,7 +524,7 @@ begin
 
   pnl:=tpanel.Create(tc);
   pnl.parent:=tc;
-  //pnl.color:=clAqua;
+
   pnl.align:=alClient;
 
   if reg<>nil then
@@ -588,12 +587,11 @@ begin
     FloatPanel.AnchorSideLeft.Control:=ExtScrollbox;
     FloatPanel.AnchorSideLeft.Side:=asrLeft;
     FloatPanel.BevelOuter:=bvNone;
-    //FloatPanel.color:=clred;
 
 
     XMMPanel:=TPanel.create(ExtScrollbox);
     XMMPanel.parent:=ExtScrollBox;
-    //XMMPanel.color:=clgreen;
+
     XMMPanel.BevelOuter:=bvNone;
 
 
@@ -609,7 +607,7 @@ begin
     else
     {$endif}
     begin
-      //secondary fpu registers, if they exist, else hide floatpanel
+
       afr:=contextinfo.getAlternateFloatingPointRegisters;
       if afr<>nil then
       begin
@@ -676,7 +674,7 @@ begin
     ExtScrollbox.ClientWidth:=max(FloatPanel.Width, xmmpanel.width);
 
     ExtScrollbox.VertScrollBar.Tracking:=true;
-    //ExtScrollbox.AutoSize:=true;
+
 
     width:=width+ExtScrollbox.Width;
   end;
@@ -711,9 +709,7 @@ begin
   OnResize(self);
 
 
-  //DoAutoSize;
 end;
-
 
 
 procedure TfrmModifyRegisters.Button1Click(Sender: TObject);
@@ -743,7 +739,7 @@ var
 begin
   if debuggerthread<>nil then
   begin
-    //remove the old one
+
     debuggerthread.lockbplist;
 
     bp:=debuggerthread.isBreakpoint(address);
@@ -863,9 +859,6 @@ begin
       end;
 
 
-
-
-
       {$ifdef windows}
       if cbUseDBVM.checked then
       begin
@@ -877,7 +870,6 @@ begin
           pa:=strtoint64('$'+edtPA.text);
 
 
-          //convert to a changereginfo
           changereginfo.Flags.changeRAX:=ifthen(tempregedit.change_eax,1,0);
           changereginfo.Flags.changeRBX:=ifthen(tempregedit.change_ebx,1,0);
           changereginfo.Flags.changeRCX:=ifthen(tempregedit.change_ecx,1,0);
@@ -940,7 +932,7 @@ begin
           changereginfo.newR15:=tempregedit.new_r15;
     {$endif}
 
-          changereginfo.changeXMM:=tempregedit.change_XMM; //16 nibbles, each bit is one dword
+          changereginfo.changeXMM:=tempregedit.change_XMM;
           changereginfo.changeFP:=tempregedit.change_FP;
 
 
@@ -982,12 +974,12 @@ begin
           exit;
         end;
       end;
-      {$endif} //windows
-    end //if x86
+      {$endif}
+    end
     else
   {$endif}
     begin
-      //using the new method
+
 
       regeditinfo.address:=address;
       getmem(regeditinfo.context, contextinfo.ContextSize);
@@ -1009,7 +1001,6 @@ begin
           reg^.setValue(regeditinfo.context, v);
         end;
       end;
-
 
 
       for i:=0 to pnlFlags.ControlCount-1 do
@@ -1039,7 +1030,7 @@ begin
       begin
         if FloatPanel.Visible then
         begin
-          //alt fpu
+
           for i:=0 to floatpanel.ControlCount-1 do
           begin
             if (floatpanel.Controls[i] is TChangeRegFloatPanel) and
@@ -1099,11 +1090,9 @@ begin
       end;
 
 
-
     end;
 
 
-    //set a breakpoint at this spot
     if startdebuggerifneeded then
     begin
       if debuggerthread<>nil then
@@ -1172,12 +1161,11 @@ begin
   else
   {$endif}
   begin
-    //cleanup the old stuff first
+
 
     contextinfo:=getBestContextHandler;
     gpr:=contextinfo.getGeneralPurposeRegisters;
     gpf:=contextinfo.getGeneralPurposeFlags;
-
 
 
     for i:=pnlRegisters.ControlCount-1 downto 0 do
@@ -1186,7 +1174,7 @@ begin
       if pnlRegisters.Controls[i]=edtPA then continue;
       if pnlRegisters.Controls[i]=Label10 then continue;
 
-      //still here, delete that old relic
+
       pnlRegisters.Controls[i].Free;
     end;
 
@@ -1321,7 +1309,7 @@ begin
 
   cbChangeExt.left:=edtPA.left;
 
- 
+
   Constraints.MinHeight:=cbChangeExt.top+cbChangeExt.height+panel1.height+6;
 
 
@@ -1358,7 +1346,7 @@ begin
             xmms[i].Double:=currentbp.changereg.usesDouble and (1 shl i)>0;
             if xmms[i].Double then
             begin
-              //double
+
               for j:=0 to 1 do
               begin
                 if (n and (1 shl (j*2)))>0 then
@@ -1370,7 +1358,7 @@ begin
             end
             else
             begin
-              //float
+
               for j:=0 to 3 do
                 if (n and (1 shl j))>0 then
                   xmms[i].Edits[j].edt.text:=floattostr(psingle(@xmmp[j])^);
@@ -1383,7 +1371,7 @@ begin
     else
     {$endif}
     begin
-      //new method
+
 
     end;
   end;
@@ -1398,8 +1386,4 @@ initialization
   {$i frmModifyRegistersUnit.lrs}
 
 end.
-
-
-
-
 

@@ -23,7 +23,7 @@ type
   private
     foundaddress: ptruint;
     foundline: string;
-    disassembler: TDisassembler; //this thread specific disassembler
+    disassembler: TDisassembler;
     function checkAddress(x: ptruint): ptruint;
   public
     currentaddress:ptrUint;
@@ -37,7 +37,6 @@ type
     destructor destroy; override;
   end;
 
-  { TfrmDisassemblyscan }
 
   TfrmDisassemblyscan = class(TForm)
     btnCancel: TButton;
@@ -60,15 +59,15 @@ type
     procedure btnCancelClick(Sender: TObject);
     procedure ListBox1DblClick(Sender: TObject);
   private
-    { Private declarations }
+
     Disassemblerthread: TDisassemblerthread;
-    fStringsToFind: Tstrings; //actually a tstringlist
+    fStringsToFind: Tstrings;
     fOnResultFound: TAssemblyScanResultFoundEvent;
     fOnScanDone: TNotifyEvent;
     procedure setStringsToFind(s: tstrings);
     procedure ResultFound(address: ptruint; s: string);
   public
-    { Public declarations }
+
     startaddress: ptrUint;
     stopaddress: ptruint;
     property stringstofind: tstrings read fStringsToFind write setStringsToFind;
@@ -115,9 +114,8 @@ end;
 
 
 function TDisassemblerthread.checkAddress(x: ptruint): PtrUInt;
-//check this address if it's the correct address.
-//if so, add to the list
-//Return the address of the next instruction
+
+
 var ok: boolean;
    d: string;
    y: string;
@@ -133,35 +131,34 @@ begin
   address:=x;
   for i:=0 to length(regexpressions)-1 do
   begin
-    //check if it confirms to the search querry
 
-    //disassemble
+
     d:=uppercase(disassembler.disassemble(x,y));
 
-    //make sure to isolate the opcodes for the scan
+
     splitDisassembledString(d,false,ignore,ignore,opcode,ignore);
 
 
     if i=0 then
     begin
       foundline:=d;
-      result:=x; //if it's the first line return this address
+      result:=x;
     end;
 
 
-    d:=d+'  ';   //why???? WHY???????
+    d:=d+'  ';
     matchpos:=0;
     offset:=1;
 
-    //ok:=regexpressions[i].Exec(d); //address + bytes + opcodes + special
-    ok:=regexpressions[i].Exec(opcode); //opcodes only
+
+    ok:=regexpressions[i].Exec(opcode);
 
     if (not ok) or (regexpressions[i].MatchPos[0]=0) then exit;
 
-    //if RegExprPos(regexpressions[i],pchar(d),index,len)=false then exit; //if not a match then exit
+
   end;
 
-  //still here so a match
+
   foundaddress:=address;
   synchronize(foundone);
 end;
@@ -264,21 +261,21 @@ var i,j: integer;
     s: string;
 begin
 
-  //split up into different strings when wildcards are used
+
   disassemblerthread:=Tdisassemblerthread.Create(true);
 
   i:=0;
-  while i<stringstofind.count do //cleanup the userinput
+  while i<stringstofind.count do
   begin
     if trim(stringstofind[i])='' then
       stringstofind.Delete(i)
     else
     begin
       s:=EscapeStringForRegEx(stringstofind[i]);
-      s:=StringReplace(s, '\*','.*',[rfReplaceAll]); //zero or more chars
-      s:=StringReplace(s, '\^','^',[rfReplaceAll]);  //start of line
-      s:=StringReplace(s, '\$','$',[rfReplaceAll]);  //end of line
-      s:=StringReplace(s, '\?','.',[rfReplaceAll]);  //exactly one char
+      s:=StringReplace(s, '\*','.*',[rfReplaceAll]);
+      s:=StringReplace(s, '\^','^',[rfReplaceAll]);
+      s:=StringReplace(s, '\$','$',[rfReplaceAll]);
+      s:=StringReplace(s, '\?','.',[rfReplaceAll]);
       stringstofind[i]:=s;
       inc(i);
     end;
@@ -286,10 +283,10 @@ begin
 
   setlength(disassemblerthread.regexpressions,stringstofind.count);
   for i:=0 to length(Disassemblerthread.regexpressions)-1 do
-    Disassemblerthread.regexpressions[i]:=nil;//init to nil
+    Disassemblerthread.regexpressions[i]:=nil;
 
   try
-    for i:=0 to length(disassemblerthread.regexpressions)-1 do //create a regular expression for each entry
+    for i:=0 to length(disassemblerthread.regexpressions)-1 do
     begin
       s:=stringstofind[i];
       disassemblerthread.regexpressions[i]:=TRegExpr.Create;

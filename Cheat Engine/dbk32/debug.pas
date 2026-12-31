@@ -49,7 +49,7 @@ end;
 type PDebuggerstate=^TDebuggerstate;
 
 type TBreakType=(bt_OnInstruction=0,bt_OnWrites=1, bt_OnIOAccess=2, bt_OnReadsAndWrites=3);
-type TBreakLength=(bl_1byte=0, bl_2byte=1, bl_8byte=2{Only when in 64-bit}, bl_4byte=3);
+type TBreakLength=(bl_1byte=0, bl_2byte=1, bl_8byte=2, bl_4byte=3);
 
 function DBKDebug_ContinueDebugEvent(handled: BOOL): boolean; stdcall;
 function DBKDebug_WaitForDebugEvent(timeout: dword): boolean; stdcall;
@@ -70,7 +70,6 @@ implementation
 {$ifdef windows}
 
 
-
 function hookints: BOOL; stdcall;
 var cc,br: dword;
 begin
@@ -79,7 +78,7 @@ begin
     cc:=IOCTL_CE_HOOKINTS;
     result:=deviceiocontrol(hdevice,cc,nil,0,nil,0,br,nil);
   end else result:=false;
-  
+
 end;
 
 var KernelDebugStarted: boolean;
@@ -126,10 +125,8 @@ begin
 end;
 
 procedure DBKDebug_TouchDebugRegister;
-//this routine touches the debug registers on each cpu
-//when global debug is enabled this facilitates in setting or unsetting changes in the breakpoint list
-//this way when a breakpoint is set, it actually gets set, or unset the same
-//just make sure to disable the breakpoint before removing the handler
+
+
 begin
   OutputDebugString('DBKDebug_TouchDebugRegister');
   foreachcpu(internal_touchdebugregister,nil);
@@ -163,7 +160,7 @@ begin
 
     cc:=IOCTL_CE_GD_SETBREAKPOINT;
     result:=result and deviceiocontrol(hdevice,cc,@input,sizeof(input),@input,0,br,nil);
-    DBKDebug_TouchDebugRegister; //update the system state
+    DBKDebug_TouchDebugRegister;
   end else result:=false;
 end;
 
@@ -183,9 +180,6 @@ begin
     result:=result and deviceiocontrol(hdevice,cc,@input,sizeof(input),@input,0,br,nil);
   end else result:=false;
 end;
-
-
-
 
 
 function DBKDebug_StartDebugging(processid:dword):BOOL; stdcall;
@@ -216,7 +210,7 @@ var
   cc: dword;
 begin
   FillMemory(state,sizeof(TDebuggerState),1);
-  
+
   OutputDebugString('DBKDebug_GetDebuggerState');
   result:=false;
   if (hdevice<>INVALID_HANDLE_VALUE) then
@@ -229,7 +223,7 @@ begin
       state^:=output;
     end;
 
-//    state.fxstate
+
   end;
 end;
 

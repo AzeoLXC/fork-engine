@@ -44,8 +44,6 @@ type
   PEXPLICIC_ACCESS_W=^EXPLICIT_ACCESS_W;
 
 
-
-
 var SetNamedSecurityInfo: function(pObjectName: PWideChar; ObjectType: SE_OBJECT_TYPE; SecurityInfo: SECURITY_INFORMATION; ppsidOwner, ppsidGroup: PSID; ppDacl, ppSacl: PACL): DWORD; stdcall;
 var GetNamedSecurityInfo: function(pObjectName: PWidechar; ObjectType: SE_OBJECT_TYPE; SecurityInfo: SECURITY_INFORMATION; ppsidOwner, ppsidGroup: PPSID; ppDacl, ppSacl: PPACL; var ppSecurityDescriptor: PSECURITY_DESCRIPTOR): DWORD; stdcall;
 var GetSecurityInfo: function(handle: HANDLE; ObjectType: SE_OBJECT_TYPE; SecurityInfo: SECURITY_INFORMATION; ppsidOwner: PPSID; ppsidGroup: PPSID; ppDacl, ppSacl: PPACL; var ppSecurityDescriptor: PSECURITY_DESCRIPTOR): DWORD; stdcall;
@@ -70,7 +68,6 @@ var l: tstringlist;
   ea: EXPLICIT_ACCESS_W;
 
 
-
   cbName,cbDomain : Cardinal;
   advapi: thandle;
 begin
@@ -83,16 +80,12 @@ begin
   if not assigned(GetSecurityInfo) then raise exception.create(rsNoGetSecurityInfo);
   if not assigned(SetEntriesInAcl) then raise exception.create(rsNoSetEntriesInAcl);
   if not assigned(SetNamedSecurityInfo) then raise exception.create(rsNoSetNamedSecurityInfo);
-  //  showmessage(advancedoptionsunit.strcouldntrestorecode);
-    //function CreateFile(lpFileName:LPCSTR; dwDesiredAccess:DWORD; dwShareMode:DWORD; lpSecurityAttributes:LPSECURITY_ATTRIBUTES; dwCreationDisposition:DWORD;dwFlagsAndAttributes:DWORD; hTemplateFile:HANDLE):HANDLE; external 'kernel32' name 'CreateFileA';
-   // z:=0;
-   //f:=CreateFile('C:\temp',0,0, nil, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS,0);
-   //if f=INVALID_HANDLE_VALUE then raise exception.create('failed to open dir');
+
 
   z:=SECURITY_WORLD_SID_AUTHORITY;
   sid:=nil;
 
-  if AllocateAndInitializeSid(SECURITY_WORLD_SID_AUTHORITY,1,SECURITY_WORLD_RID,0,0,0,0,0,0,0,sid) then //the everyone group
+  if AllocateAndInitializeSid(SECURITY_WORLD_SID_AUTHORITY,1,SECURITY_WORLD_RID,0,0,0,0,0,0,0,sid) then
   begin
     sec:=nil;
     dacl:=nil;
@@ -113,13 +106,13 @@ begin
       if i=ERROR_SUCCESS then
       begin
         i:=SetNamedSecurityInfo(pwidechar(path), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nil,nil, newdacl, nil);
-        //if i<>error_success then
-        //  raise exception.create('SetNamedSecurityInfo failed: '+inttostr(i));
+
+
       end;
-      //else raise exception.create('SetEntriesInAcl failed: '+inttostr(i));
-    end;// else raise exception.create('GetNamedSecurityInfo failed: '+inttostr(i));
+
+    end;
   end;
-  //else raise exception.create('AllocateAndInitializeSid failed');
+
 end;
 {$ENDIF}
 

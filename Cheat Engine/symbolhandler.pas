@@ -48,7 +48,6 @@ type TMemoryregions = array of tmemoryregion;
 {$endif}
 
 
-
 type
   TUserdefinedSymbolCallbackPart=(suUserdefinedSymbol, suSymbolList);
   TUserdefinedSymbolCallback=procedure(item: TUserdefinedSymbolCallbackPart=suUserdefinedSymbol);
@@ -78,7 +77,7 @@ type
   TGetSymbolFromAddressThreadEvent=class(TSymbolLoaderThreadEvent);
   TGetStructureFromNameThreadEvent=class(TSymbolLoaderThreadEvent)
   public
-    //symbolname is structname in this case
+
     structure: TStringList;
   end;
 
@@ -105,8 +104,7 @@ type
     currentModuleIsNotStandard: boolean;
 
     extraSymbolData: TExtraSymbolData;
-    //highestsymboladdress: ptruint;
-//    highestsymbol: string;
+
 
     fprogress: integer;
     modulecount: integer;
@@ -127,7 +125,7 @@ type
     {$endif}
 
     symbolscleaned: boolean;
-    pdbonly: boolean; //tells enummodules to skip modules without pdb info
+    pdbonly: boolean;
     searchpdb: boolean;
 
     loadingExtendedDebugSymbols: boolean;
@@ -143,9 +141,9 @@ type
     function loadSymbolsWithSymbolicator: boolean;
     {$endif}
 
-    procedure teGetStructureList(list: Tstringlist); //handles TGetStructureListThreadEvent
+    procedure teGetStructureList(list: Tstringlist);
     procedure teGetStructureFromName(name: string; structure: TStringList);
-    procedure processThreadEvents; //in case another thread is in a hurry and doesn't want to wait
+    procedure processThreadEvents;
 
     {$IFDEF windows}
     procedure EnumerateStructures;
@@ -202,14 +200,13 @@ type
   end;
 
 
-
   TTokens=array of string;
 
   PBoolean=^boolean;
 
   TDotNetModuleSymbols=record
-    modulename: string; //for debugging
-    modulebase: qword;  //unique identifier
+    modulename: string;
+    modulebase: qword;
     symbollist: TSymbolListHandler;
   end;
 
@@ -226,18 +223,18 @@ type
 
     userdefinedsymbolspos: integer;
     userdefinedsymbols: array of TUserdefinedsymbol;
-    userdefinedsymbolsCS: TCriticalSection; //not actively used and needs reentry which isn't implemented in the MREW
+    userdefinedsymbolsCS: TCriticalSection;
 
-    fshowmodules: boolean;   //--determines what is returned by getnamefromaddress
-    fshowsymbols: boolean;   ///
-    fshowsections: boolean;   ///
+    fshowmodules: boolean;
+    fshowsymbols: boolean;
+    fshowsections: boolean;
 
-    UserdefinedSymbolCallback: TUserdefinedSymbolCallback; //warning: called from other threads
+    UserdefinedSymbolCallback: TUserdefinedSymbolCallback;
     searchpath: string;
 
-    globalalloc: pointer; //if set it hold a pointer to the last free memory that was allocated.
-    globalallocsizeleft: integer; //defines how much memory was left
-    globalallocpid: integer; //the processid this alloc belongs to
+    globalalloc: pointer;
+    globalallocsizeleft: integer;
+    globalallocpid: integer;
 
     commonModuleList: tstringlist;
     symbollist: TSymbolListHandler;
@@ -250,14 +247,14 @@ type
     {$ifdef windows}
     dotNetDataCollector: TDotNetPipe;
     dotnetModuleSymbolList: array of TDotNetModuleSymbols;
-    dotnetModuleSymbolListMREW: TMultiReadExclusiveWriteSynchronizer; //MREW for adding/removing modules to the list
+    dotnetModuleSymbolListMREW: TMultiReadExclusiveWriteSynchronizer;
 
     symbolDataBase: TSQLite3Connection;
     {$endif}
 
     fetchingModuleList: boolean;
     ModuleListChangedNotificationListCS: TCriticalSection;
-    ModuleListChangedNotificationList: array of TNotifyEvent; //called async, so synchronize if needed
+    ModuleListChangedNotificationList: array of TNotifyEvent;
 
 
     function OpenDatabaseIfNeeded:boolean;
@@ -273,9 +270,9 @@ type
     function GetUserdefinedSymbolByAddressIndex(address: ptruint):integer;
 
     function areSymbolsLoadedForModule(symbolname: string): boolean;
-    procedure markModuleAsLoaded(address: ptruint); //called by the symbolhandlerthread
+    procedure markModuleAsLoaded(address: ptruint);
 
-    procedure setshowmodules(x: boolean); //todo: Move this to the disassembler and let that decide
+    procedure setshowmodules(x: boolean);
     procedure setshowsections(x: boolean);
     procedure setshowsymbols(x: boolean);
     procedure tokenize(s: string; var tokens: TTokens);
@@ -327,7 +324,7 @@ type
     procedure EnumDotNetModule(m: TdotNetmodule; symbolhandler: TSymbolListHandler);
     procedure reinitializeDotNetSymbols(modulename: string='');
     procedure reinitialize(force: boolean=false);
-    function loadmodulelist(async:boolean=false): boolean; //returns true if a change was detected from the previous list(if async, always false)
+    function loadmodulelist(async:boolean=false): boolean;
     procedure ReinitializeUserdefinedSymbolList;
     procedure fillMemoryRegionsWithModuleData(var mr: TMemoryregions; startaddress: ptruint; size: dword);
     procedure getModuleList(list: tstrings);
@@ -335,14 +332,14 @@ type
 
     function getmodulebyaddress(address: ptrUint; var mi: TModuleInfo):BOOLEAN;
     function getmodulebyname(modulename: string; var mi: TModuleInfo):BOOLEAN;
-    function inModule(address: ptrUint): BOOLEAN; //returns true if the given address is part of a module
+    function inModule(address: ptrUint): BOOLEAN;
     function inSystemModule(address: ptrUint): BOOLEAN;
     function getNameFromAddress(address:ptrUint):string; overload;
     function getNameFromAddress(address:ptrUint; var found: boolean; hexcharsize: integer=8):string; overload;
     function getNameFromAddress(address:ptrUint;symbols,modules, sections: boolean; baseaddress: PUINT64=nil; found: PBoolean=nil; hexcharsize: integer=8; important: boolean=true):string; overload;
     function getExtraDataFromSymbolAtAddress(address: ptruint): TExtraSymbolData;
 
-    function getAddressFromNameL(name: string; waitforsymbols: boolean=true):ptrUint; //Called by lua. Looks at ExceptionOnLookup
+    function getAddressFromNameL(name: string; waitforsymbols: boolean=true):ptrUint;
     function getAddressFromName(name: string):ptrUint; overload;
     function getAddressFromName(name: string; waitforsymbols: boolean):ptrUint; overload;
     function getAddressFromName(name: string; waitforsymbols: boolean; out haserror: boolean):ptrUint; overload;
@@ -360,11 +357,10 @@ type
     procedure getStructureElementsFromName(name: string; list: TStringList);
     function hasDefinedStructures:boolean;
 
-    function GetLayoutFromAddress(address: ptruint; var addressdata: TAddressData): boolean; //for .net only
+    function GetLayoutFromAddress(address: ptruint; var addressdata: TAddressData): boolean;
     function getsearchpath:string;
     procedure setsearchpath(path:string);
 
-    //userdefined symbols
 
     function SyncSymbols(var symbols: TUserdefinedSymbolsList; var newsymbollists: TSymbolListHandlerArray; dontdelete: boolean; applychanges: boolean): boolean;
 
@@ -400,10 +396,10 @@ type
     procedure RemoveSymbolList(sl: TSymbolListHandler);
     procedure GetSymbolLists(list: TList);
 
-    procedure NotifyFinishedLoadingSymbols; //go through the list of functions to call when the symbollist has finished loading
+    procedure NotifyFinishedLoadingSymbols;
     function getMainSymbolList: TSymbolListHandler;
 
-    function getLastModuleListUpdateTime: qword; //poll this when using async modulelist updates if you do wish to know when it finishes
+    function getLastModuleListUpdateTime: qword;
 
 
     procedure refreshGUI;
@@ -417,22 +413,21 @@ type
 end;
 
 var symhandler: TSymhandler=nil;
-    selfsymhandler: TSymhandler=nil;  //symhandler object for CE itself
+    selfsymhandler: TSymhandler=nil;
 
 type TSymbolLookupCallbackPoint=(
-        slStart=0, //The very start of a symbol lookup. Before tokenization
-        slNotInt=1, //Called when it has been determined it's not a hexadecimal only string. Before tokenization
-        slNotModule=2, //Called when it has been determined the current token is not a modulename
-        slNotUserdefinedSymbol=3, //Called when it has been determined it's not a userdefined symbol
-        slNotSymbol=4, //: Called when it has been determined it's not a symbol in the symbollist
-        slFailure=5 //: Called when it has no clue what the given string is
+        slStart=0,
+        slNotInt=1,
+        slNotModule=2,
+        slNotUserdefinedSymbol=3,
+        slNotSymbol=4,
+        slFailure=5
         );
 
 type TSymbolLookupCallback=function(s: string): PtrUInt of object;
 type TAddressLookupCallback=function(address: ptruint): string of object;
 type TStructureListCallback=function(callback: integer; list: tstringlist; max: integer=-1):boolean of object;
 type TElementListCallback=function(moduleid: integer; typeid: integer; list: TStringlist): boolean of object;
-
 
 
 function registerSymbolLookupCallback(callback: TSymbolLookupCallback;  cbp: TSymbolLookupCallbackPoint): integer;
@@ -502,8 +497,6 @@ var SymFromName: TSymFromName;
     SymInitialize:function(hProcess:THANDLE; UserSearchPath:PSTR; fInvadeProcess:BOOL):BOOL;stdcall;
 
 
-
-
     {$endif}
 
 procedure symhandlerInitialize;
@@ -521,8 +514,6 @@ uses Assemblerunit, DriverList, LuaHandler, lualib, lua, lauxlib,
   MemoryRecordUnit, mainunit2, BetterDLLSearchPath, DebuggerInterfaceAPIWrapper,
   GDBServerDebuggerInterface;
 {$endif}
-
-
 
 
 resourcestring
@@ -575,14 +566,14 @@ var
 function registerSymbolLookupCallback(callback: TSymbolLookupCallback;  cbp: TSymbolLookupCallbackPoint): integer;
 var i: integer;
 begin
-  //first check if there is an unassigned entry to use
+
   for i:=0 to length(SymbolLookupCallbacks[cbp])-1 do
     if not assigned(SymbolLookupCallbacks[cbp][i]) then
     begin
       result:=i;
       SymbolLookupCallbacks[cbp][i]:=callback;
 
-      result:=result or (integer(cbp) shl 29); //last 3 bits of the ID specify the callbackpoint. sure, it limits the number of callbacks per point to only 536870911 but I don't care
+      result:=result or (integer(cbp) shl 29);
       exit;
     end;
 
@@ -610,7 +601,7 @@ end;
 function registerAddressLookupCallback(callback: TAddressLookupCallback): integer;
 var i: integer;
 begin
-  //first check if there is an unassigned entry to use
+
   for i:=0 to length(AddressLookupCallbacks)-1 do
     if not assigned(AddressLookupCallbacks[i]) then
     begin
@@ -638,7 +629,7 @@ end;
 function registerStructureAndElementListCallback(scallback: TStructureListCallback; ecallback: TElementListCallback): integer;
 var i: integer;
 begin
-  //first check if there is an unassigned entry to use
+
   for i:=0 to length(StructureElementListCallbacks)-1 do
     if (not assigned(StructureElementListCallbacks[i].ElementListCallback)) and (not assigned(StructureElementListCallbacks[i].ElementListCallback)) then
     begin
@@ -672,8 +663,7 @@ var
   waitingtime: dword;
 begin
   waitingtime:=0;
-  if waitingfrm<>nil then exit; //don't bother
-
+  if waitingfrm<>nil then exit;
 
 
   while (ownersymhandler.symbolloaderthread<>nil) and (done.WaitFor(100)=wrTimeout) do
@@ -689,7 +679,7 @@ begin
 
       if waitingtime>2000 then
       begin
-        //spawn a TfrmSymboleventtakinglong form that uses a timer to check the TSymbolLoaderThreadEvent event
+
 
         waitingfrm:=TfrmSymbolEventTakingLong.Create(application);
         waitingfrm.slevent:=self;
@@ -865,7 +855,6 @@ begin
   end;
 
 
-
   {$endif}
 end;
 
@@ -877,7 +866,7 @@ var need:dword;
     count: integer;
     drivername: pchar;
     driverpath: string;
-   // r: dword;
+
     base: dword64;
 
     modulename: pchar;
@@ -906,7 +895,7 @@ begin
           begin
             drivername[c]:=#0;
             driverpath:=drivername;
-            //add drive letter
+
             driverpath:=StringReplace(driverpath,'\??\','',[]);
             driverpath:=StringReplace(driverpath,'\SystemRoot\',systemroot,[rfIgnoreCase]);
 
@@ -948,8 +937,6 @@ begin
               driverlistMREW.Endwrite;
 
 
-
-              //srv*c:\DownstreamStore*https://msdl.microsoft.com/download/symbols
               if (mi.SymType in [SymExport, SymNone]) then
               begin
                 setlength(modulelist.withoutdebuginfo,length(modulelist.withoutdebuginfo)+1);
@@ -978,9 +965,9 @@ end;
 
 procedure TSymbolloaderthread.finishedLoadingSymbols;
 begin
-  //OutputDebugString('finishedLoadingSymbols called');
+
   if (not targetself) and (symhandler<>nil) then symhandler.NotifyFinishedLoadingSymbols;
- // OutputDebugString('exit finishedLoadingSymbols()');
+
 end;
 
 type
@@ -999,7 +986,6 @@ TIMAGEHLP_STACK_FRAME = record
      end;
 IMAGEHLP_STACK_FRAME = TIMAGEHLP_STACK_FRAME;
 LPIMAGEHLP_STACK_FRAME = PIMAGEHLP_STACK_FRAME;
-
 
 
 function symflagsToString(symflags: dword): string;
@@ -1080,14 +1066,13 @@ begin
           end;
 
 
-
         end;
       end;
 
       SymTagPointerType:
       begin
-       // if SymGetTypeInfo(h, ModBase, index, TI_GET_TYPEID, @x) then
-       //   result:=GetTypeName(h, modbase, x, infinitycheck-1)
+
+
       end;
 
       SymTagUDT:
@@ -1131,7 +1116,7 @@ begin
 
       else
       begin
-        //something else
+
 
       end;
 
@@ -1224,7 +1209,6 @@ begin
   end;
 
 
-
 end;
 
 function getPositionFromSymInfo(pSymInfo:PSYMBOL_INFO): string;
@@ -1234,7 +1218,7 @@ begin
 
 
   {$IFDEF windows}
-  //try to figure out whee it is stored (register/ offset, etc...)
+
   result:=RegToString(pSymInfo.reg);
   if (pSymInfo.Address<>0) then
   begin
@@ -1242,11 +1226,11 @@ begin
 
     if (result<>'') then
     begin
-      //it's a reg+address notation
+
       if LONG64(pSymInfo.Address)>0 then
         result:=result+'+'+addressString
       else
-        result:=result+addressString; //already has a - sign
+        result:=result+addressString;
 
 
     end
@@ -1281,33 +1265,15 @@ begin
   isparam:=(pSymInfo.Flags and SYMFLAG_PARAMETER)>0;
 
 
-
   try
-   // OutputDebugString(format('name=%s modbase=%p typeindex=%d',[pchar(@pSymInfo.Name), pointer(psyminfo.ModBase), pSymInfo.TypeIndex]));
+
     s:=GetTypeName(slt.thisprocesshandle, pSymInfo.ModBase, pSymInfo.TypeIndex);
-   // OutputDebugString('done:'+s);
+
   except
-    //error?
+
     OutputDebugString('GetTypeName failure');
   end;
 
-  //add an extra symboldataentry
-  {
-  esde:=TExtraSymbolDataEntry.create;
-  esde.name:=pchar(@pSymInfo.Name);
-  esde.vtype:=s;
-
-  esde.position:=getPositionFromSymInfo(pSymInfo);
-  esde.syminfo:=pSymInfo^; //the name is known, so no need to do any fancy allocating
-
-  if isparam then
-    slt.extraSymbolData.parameters.Add(esde)
-  else
-    slt.extraSymbolData.locals.Add(esde);
-
-
-  //slt.processThreadEvents;
-                         }
 
   result:=(slt.terminated=false);
 
@@ -1317,10 +1283,9 @@ end;
 
 var es2address: pointer=@es2;
 
-//var SES:function;
 
 {$IFDEF windows}
-var SES:function(hProcess:THANDLE; BaseOfDll:ULONG64; Mask:LPCSTR; EnumSymbolsCallback:pointer; UserContext:pointer):BOOL;stdcall; //external External_library name 'SymEnumSymbols';
+var SES:function(hProcess:THANDLE; BaseOfDll:ULONG64; Mask:LPCSTR; EnumSymbolsCallback:pointer; UserContext:pointer):BOOL;stdcall;
 
 
 {$ENDIF}
@@ -1357,12 +1322,10 @@ begin
 
       esd:=TExtraSymbolData(self.symbollist.ExtraSymbolDataList[i]);
 
-      //outputdebugstring('i='+inttostr(i)+#13#10);
-
 
       if (not esd.forwarder) and (not esd.filledin) and (esd.symboladdress<>0) then
       begin
-        //get the data
+
         if terminated then exit;
 
         self.extraSymbolData:=esd;
@@ -1417,13 +1380,8 @@ begin
 
     s:=pchar(@pSymInfo.Name);
 
-  {  if uppercase(s).StartsWith('GETTICK') then
-      OutputDebugString('ES: symbol:'+s);  }
 
     self.processThreadEvents;
-
-
-
 
 
     if self.currentModuleIsNotStandard then
@@ -1431,13 +1389,13 @@ begin
 
     if (TSymTagEnum(pSymInfo.Tag)=SymTagFunction) then
     begin
-      if self.pdbonly=false then exit(true); //hello wine, no thank you
+      if self.pdbonly=false then exit(true);
 
       extraSymbolData:=TExtraSymbolData.create;
       self.symbollist.AddExtraSymbolData(extraSymbolData);
 
       extraSymbolData.symboladdress:=pSymInfo.Address;
-      //fill the rest in later
+
     end
     else
       extraSymbolData:=nil;
@@ -1457,7 +1415,7 @@ begin
 
 
     sym:=self.symbollist.AddSymbol(self.currentModuleName, self.currentModuleName+'.'+s, pSymInfo.Address, symbolsize,false, extraSymbolData);
-    sym:=self.symbollist.AddSymbol(self.currentModuleName, s, pSymInfo.Address, symbolsize,true, extraSymbolData); //don't add it as a address->string lookup  , (this way it always shows modulename+symbol)
+    sym:=self.symbollist.AddSymbol(self.currentModuleName, s, pSymInfo.Address, symbolsize,true, extraSymbolData);
 
 
     result:=not self.terminated;
@@ -1502,7 +1460,7 @@ var s: string;
   end;
 
 begin
-  //todo: Add to structure dissect
+
   self:=TSymbolloaderthread(UserContext);
   if self.terminated then exit(false);
 
@@ -1516,13 +1474,13 @@ begin
   begin
 
     case typesymtag of
-      symtagenum: exit(true);//todo: save the enum values. could be useful for something
-      symtagudt,SymTagBaseClass,SymTagFriend: ; //this is what we ar elooking for
+      symtagenum: exit(true);
+      symtagudt,SymTagBaseClass,SymTagFriend: ;
       else
         exit(true);
     end;
 
-    //save this all to a database file
+
     childrencount:=0;
     SymGetTypeInfo(self.thisprocesshandle, pSymInfo.ModBase, pSymInfo.TypeIndex, TI_GET_CHILDRENCOUNT, @childrencount);
     if childrencount>0 then
@@ -1531,7 +1489,7 @@ begin
       SymGetTypeInfo(self.thisprocesshandle, pSymInfo.ModBase, pSymInfo.TypeIndex, TI_GET_LENGTH, @size);
       if size>0 then
       begin
-        //children and size. it's a structure
+
 
         q.sql.text:='select * from structures where moduleid=:moduleid and typeid=:typeid';
         q.ParamByName('moduleid').AsInteger:=self.currentmoduleid;
@@ -1540,7 +1498,7 @@ begin
         i:=q.RecordCount;
         q.Active:=false;
 
-        if i>0 then exit(true); //it's possible the same object comes by more than once
+        if i>0 then exit(true);
 
 
         q.SQL.Text:='insert into structures(moduleid, typeid, tablename, length) values(:moduleid, :typeid, :tablename, :length)';
@@ -1577,8 +1535,6 @@ begin
 
               element.tag:=SymTagNull;
               SymGetTypeInfo(self.thisprocesshandle, pSymInfo.ModBase, element.typeid, TI_GET_SYMTAG, @element.tag);
-
-
 
 
               q.SQL.Text:='insert into elements(moduleid, typeid, elementnr, elementname, offset, basetype, type, tag) values(:moduleid, :typeid, :elementnr, :elementname, :offset, :basetype, :type, :tag)';
@@ -1634,12 +1590,12 @@ var
 
   hasStructInfo: boolean;
 begin
-  if istrainer then exit;  //waste of time
+  if istrainer then exit;
   if terminated then exit;
 
 
   try
-    //structures are not accessed constantly, so instead of storing them in memory, store them in a file instead
+
     symhandler.modulelistMREW.BeginRead;
     setlength(list,symhandler.modulelistpos);
     for i:=0 to symhandler.modulelistpos-1 do
@@ -1698,14 +1654,14 @@ begin
         currentSymbolDataBase.GetTableNames(l);
         if (l.IndexOf('modules')=-1) then
         begin
-          //create the modules table
+
           q.SQL.Text:='create table modules(moduleid INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, modulename varchar(255) NOT NULL, timestamp int NOT NULL, UNIQUE (modulename, timestamp))';
           q.ExecSQL;
         end;
 
         if (l.IndexOf('structures')=-1) then
         begin
-          //create the structures table
+
           q.SQL.Text:='create table structures(moduleid INTEGER NOT NULL, typeid INTEGER NOT NULL, tablename varchar(255) NOT NULL, length INTEGER NOT NULL, PRIMARY KEY (moduleid, typeid))';
           q.ExecSQL;
 
@@ -1715,7 +1671,7 @@ begin
 
         if (l.IndexOf('elements')=-1) then
         begin
-          //create the structures table
+
           q.SQL.Text:='create table elements(moduleid INTEGER NOT NULL, typeid INTEGER NOT NULL, elementnr INTEGER NOT NULL, elementname varchar(255) NOT NULL, offset INTEGER, basetype INTEGER, type INTEGER, tag INTEGER, PRIMARY KEY (moduleid, typeid, elementnr))';
           q.ExecSQL;
         end;
@@ -1726,7 +1682,6 @@ begin
         if l<>nil then
           freeandnil(l);
       end;
-
 
 
       currentSymbolDataBaseTransaction:=t;
@@ -1742,7 +1697,7 @@ begin
         t.action:=caRollback;
         t.StartTransaction;
 
-        //check if this module is in
+
         ts:=FileAgeUTF8(list[i].modulepath);
 
         q.SQL.Text:='select moduleid from modules where modulename=:modulename and timestamp=:ts';
@@ -1754,7 +1709,7 @@ begin
         q.Active:=true;
         if q.RecordCount=0 then
         begin
-          //add it to the list (if nothing, the rollback will undo this add)
+
           q.Active:=false;
           q.SQL.Clear;
           q.SQL.text:='INSERT INTO modules (modulename, timestamp) VALUES (:modulename, :ts)';
@@ -1773,7 +1728,7 @@ begin
         end
         else
         begin
-          r:=false; //already in the list
+          r:=false;
           hasStructInfo:=true;
           currentmoduleid:=q.FieldByName('moduleid').AsInteger;
         end;
@@ -1858,14 +1813,13 @@ begin
   if symhandler.getmodulebyaddress(baseofdll, mi) then
     self.currentModuleIsNotStandard:=ProcessHandler.is64Bit<>mi.is64bitmodule
   else
-    self.currentModuleIsNotStandard:=false; //whatever...
+    self.currentModuleIsNotStandard:=false;
 
- //
 
   self.processThreadEvents;
 
 
-  if self.pdbonly then  //only files with a PDB
+  if self.pdbonly then
   begin
     for i:=0 to length(self.modulelist.withdebuginfo)-1 do
       if self.ModuleList.withdebuginfo[i].BaseOfImage=baseofdll then
@@ -1879,7 +1833,7 @@ begin
   else
     result:=(self.terminated=false) and (SymEnumSymbols(self.thisprocesshandle, baseofdll, nil, @ES, self));
 
-  //mark this module as loaded
+
   self.processThreadEvents;
 
   if self.terminated then exit;
@@ -1900,14 +1854,7 @@ end;
 function TSymbolloaderthread.NetworkES(modulename: string; symbolname: string; address: ptruint; size: integer; secondary: boolean): boolean;
 begin
 
-  //if highestsymboladdress<address then
-  {
-  if symbolname='_end' then
-  begin
-    highestsymboladdress:=address;
-    highestsymbol:=symbolname;
-  end;
-  }
+
   if (GetCurrentThreadID=MainThreadID) and (waitingfrm<>nil) then exit(false);
 
   symbollist.AddSymbol(modulename, modulename+'.'+symbolname, Address, size, secondary);
@@ -1916,10 +1863,8 @@ begin
 end;
 
 
-
-
 function TSymbolloaderthread.getAddressFromSymbol(symbol: string): ptruint;
-//called from other threads, NOT the symbolloader thread
+
 var afste: TGetAddressFromSymbolThreadEvent;
 begin
   if GetCurrentThreadId=self.ThreadID then raise exception.create('Do not call getAddressFromSymbol from inside the symbolloaderthread');
@@ -1934,7 +1879,6 @@ begin
   if (symbol='DWORD') or (symbol='PTR') then exit(0);
 
 
-  //queue an getAddressFromSymbol event and wait for the result
   afste:=TGetAddressFromSymbolThreadEvent.create(owner);
   afste.symbolname:=symbol;
 
@@ -1956,7 +1900,7 @@ begin
 end;
 
 function TSymbolloaderthread.getSymbolFromAddress(address: ptruint): string;
-//called from other threads, NOT the symbolloader thread
+
 var sfate: TGetSymbolFromAddressThreadEvent;
 begin
   if GetCurrentThreadId=self.ThreadID then raise exception.create('Do not call getAddressFromSymbol from inside the symbolloaderthread');
@@ -1965,7 +1909,6 @@ begin
   if address<$10000 then exit('');
 
 
-  //queue an GetSymbolFromAddress event and wait for the result
   sfate:=TGetSymbolFromAddressThreadEvent.create(owner);
   sfate.address:=address;
 
@@ -2066,17 +2009,17 @@ end;
 procedure TSymbolloaderthread.teGetStructureList(list: tstringlist);
 var i: integer;
 begin
-  //faster than waiting for all structures to get fully dissected
+
 
   {$ifdef windows}
   if structureList=nil then
   begin
-    //get the list
+
     structurelist:=tstringlist.create;
 
     for i:=0 to length(modulelist.withdebuginfo)-1 do
     begin
-      if SymEnumTypes(self.thisprocesshandle, modulelist.withdebuginfo[i].BaseOfImage, @GSLET, list) then //makes counting possible
+      if SymEnumTypes(self.thisprocesshandle, modulelist.withdebuginfo[i].BaseOfImage, @GSLET, list) then
       asm
       nop
       end;
@@ -2122,7 +2065,6 @@ begin
   modulename:='';
 
 
-
   for i:=1 to length(name)-1 do
   begin
     if name[i]='.' then
@@ -2132,7 +2074,7 @@ begin
     end;
   end;
 
-  //exact name
+
   if hasmodulespecifier then
   begin
     i:=pos('!',name);
@@ -2226,7 +2168,6 @@ begin
         end;
 
 
-
         break;
       end
       else
@@ -2269,7 +2210,7 @@ var
   range: csRange;
   {$endif}
 begin
-//  sleep(5000);
+
 
   if GetCurrentThreadId<>self.ThreadID then
   begin
@@ -2323,11 +2264,9 @@ begin
       symbol^.SizeOfStruct:=sizeof(TSYMBOL_INFO);
 
 
-
-      //handle it based on the type
       if te is TGetAddressFromSymbolThreadEvent then
       begin
-        //address from symbol
+
         skip:=length(te.symbolname)<=1;
         hasmodulespecifier:=false;
 
@@ -2339,7 +2278,7 @@ begin
             hasModuleSpecifier:=true;
           end;
 
-          if te.symbolname[i]=' ' then //invalid
+          if te.symbolname[i]=' ' then
             skip:=true;
         end;
 
@@ -2371,7 +2310,7 @@ begin
               symsearch(thisprocesshandle,0,0,0,pchar(te.symbolname),0,SymbolSearch,@searchresult,0)
             else
             begin
-              //scan modules without PDB's first
+
 
               for i:=0 to length(modulelist.withoutdebuginfo)-1 do
               begin
@@ -2381,7 +2320,7 @@ begin
                 if te.abandoned then break;
               end;
 
-              if (searchresult=0) and (searchpdb) then //try the ones with debug info
+              if (searchresult=0) and (searchpdb) then
               begin
                 for i:=0 to length(modulelist.withdebuginfo)-1 do
                 begin
@@ -2419,7 +2358,7 @@ begin
       else
       if te is TGetSymbolFromAddressThreadEvent then
       begin
-        //symbol from address
+
         {$ifdef darwin}
 
         if not CSIsNull(cs) then
@@ -2490,7 +2429,6 @@ begin
 end;
 
 
-
 {$ifdef darwin}
 var count: integer;
 
@@ -2515,7 +2453,7 @@ begin
   if self.terminated then exit;
 
   self.symbollist.AddSymbol(self.currentModuleName, self.currentModuleName+'.'+symname, range.location, range.length);
-  self.symbollist.AddSymbol(self.currentModuleName, symname, range.location, range.length,true); //don't add it as a address->string lookup  , (this way it always shows modulename.symbol)
+  self.symbollist.AddSymbol(self.currentModuleName, symname, range.location, range.length,true);
   result:=0;
 
   self.processThreadEvents;
@@ -2609,7 +2547,7 @@ begin
       SymbolsLoaded:=false;
       symbollist.clear;
 
-      //add the sections of modules to the symbollist as string to address lookup only
+
       owner.modulelistMREW.Beginread;
       for i:=0 to owner.modulelistpos-1 do
       begin
@@ -2627,7 +2565,7 @@ begin
       sectionsLoaded:=true;
 
       {$IFDEF windows}
-      owner.dotnetModuleSymbolListMREW.Beginwrite;   //lock the list
+      owner.dotnetModuleSymbolListMREW.Beginwrite;
       try
         for i:=0 to length(owner.dotnetModuleSymbolList)-1 do
           owner.dotnetModuleSymbolList[i].symbollist.Free;
@@ -2661,18 +2599,17 @@ begin
 
       sp:=pchar(s);
 
-      if c=nil then //local
+      if c=nil then
       begin
 
         {$IFDEF windows}
-        if thisprocessid<>GetCurrentProcessId then //I'm quite sure ce isn't written in .net
+        if thisprocessid<>GetCurrentProcessId then
         begin
 
           if owner.dotNetDataCollector.Attached then
           begin
 
 
-            //enum the modulelist
             setlength(dotNetdomains,0);
 
 
@@ -2680,7 +2617,7 @@ begin
             for i:=0 to length(dotNetdomains)-1 do
             begin
 
-              if (i=0) and (not terminated) then //get more info
+              if (i=0) and (not terminated) then
               begin
                 setlength(dotNetmodules,0);
 
@@ -2688,7 +2625,7 @@ begin
                 begin
                   owner.dotNetDataCollector.EnumModuleList(dotNetdomains[i].hDomain, dotNetmodules);
 
-                  //still here, add the modules
+
                   owner.dotnetModuleSymbolListMREW.Beginwrite;
 
                   setlength(owner.dotnetModuleSymbolList, length(dotNetmodules));
@@ -2703,15 +2640,15 @@ begin
                 owner.dotnetModuleSymbolListMREW.Endwrite;
               end;
 
-              //cleanup
+
               owner.dotNetDataCollector.ReleaseObject(dotNetdomains[i].hDomain);
             end;
 
-            //enumerate the first module
+
             if (not terminated) and (length(dotNetmodules)>0) then
             begin
               owner.EnumDotNetModule(dotNetmodules[0], owner.dotnetModuleSymbolList[0].symbollist);
-              owner.dotNetDataCollector.ReleaseObject(dotNetmodules[0].hModule); //free this one already
+              owner.dotNetDataCollector.ReleaseObject(dotNetmodules[0].hModule);
             end;
 
           end;
@@ -2726,22 +2663,20 @@ begin
         debugpart:=1;
 
 
-
         if thisprocesshandle<>0 then
         begin
-          symbolloaderthreadcs.Enter;  //needed so selfsymbolhandler doesn't cause issues
+          symbolloaderthreadcs.Enter;
           try
-            //get the export symbols first
+
 
             d:=symgetoptions;
             d:=d or SYMOPT_CASE_INSENSITIVE or SYMOPT_INCLUDE_32BIT_MODULES;
             d:=d and not SYMOPT_DEFERRED_LOADS;
 
 
-
             symsetoptions(d);
 
-            SymbolsLoaded:=false; //SymInitialize(thisprocesshandle, pchar(''), true);
+            SymbolsLoaded:=false;
 
             if symbolsloaded=false then
             begin
@@ -2783,15 +2718,13 @@ begin
             end;
 
 
-
-
             if terminated then exit;
 
             if owner.dotNetDataCollector.Attached then
             begin
               fprogress:=50;
 
-              //Enumerate the other .net module methods
+
               for i:=1 to length(dotNetmodules)-1 do
               begin
                 if not terminated then
@@ -2803,7 +2736,7 @@ begin
             end;
             dotnetsymbolsloaded:=true;
 
-            //enumerate the extended debug symbols
+
             setlength(modulelist.withdebuginfo,0);
             setlength(modulelist.withoutdebuginfo,0);
 
@@ -2817,7 +2750,7 @@ begin
               symsetoptions(d);
 
 
-              SymbolsLoaded:=false; //SymInitialize(thisprocesshandle, sp, true);
+              SymbolsLoaded:=false;
               if symbolsloaded=false then
               begin
                 SymbolsLoaded:=SymInitialize(thisprocesshandle, sp, false);
@@ -2832,22 +2765,20 @@ begin
               begin
                 symbolscleaned:=false;
 
-               // NameThreadForDebugging('Symbolhandler');
-
 
                 debugpart:=2;
-                //symsetoptions(symgetoptions or SYMOPT_CASE_INSENSITIVE);
+
 
                 if kernelsymbols then LoadDriverSymbols(true);
                 LoadDLLSymbols(true, needstoenumodules);
-                //debugpart:=20001;
+
 
                 processThreadEvents;
 
                 if (skippdb=false) and (not targetself) then
                 begin
-                  //enumerate the basic data from the symbols
-                  //enumeratedModules:=0;
+
+
                   pdbonly:=true;
 
                   if assigned(SymEnumerateModules64) then
@@ -2895,13 +2826,13 @@ begin
                       while symbolloaderthreadeventqueue.Count>0 do
                         processThreadEvents;
 
-                      if ReadProcessMemory(processhandle, amodulebase, @b,1,ar)=false then       //release the debug symbols when the process terminates
+                      if ReadProcessMemory(processhandle, amodulebase, @b,1,ar)=false then
                       begin
                         break;
                       end;
                     end;
                   end;
-                end; //skippdb=false
+                end;
                 debugpart:=7;
                 Symcleanup(thisprocesshandle);
                 symbolscleaned:=true;
@@ -2928,7 +2859,7 @@ begin
 
         if loadsymbolswithsymbolicator=false then
         begin
-          //do it manually
+
         end;
 
         symbolscleaned:=true;
@@ -2945,8 +2876,7 @@ begin
       end
       else
       begin
-        //networked
-        //get a list of module paths ,fetch the symbols from those modules (if they are indeed modules) and then store them
+
 
         mpl:=tstringlist.create;
         self.owner.modulelistMREW.Beginread;
@@ -2972,7 +2902,7 @@ begin
         begin
           modinfo:=pmodinfo(mpl.Objects[i]);
 
-          //if self.owner.modulelist[i].elfpart=0 then
+
           if string(modinfo^.path).EndsWith('.apk') then
           asm
           nop
@@ -3018,17 +2948,17 @@ begin
 
       if not terminated then
       begin
-        //OutputDebugString('Symbolhandler: sync: Calling finishedloadingsymbols');
+
         Queue(finishedloadingsymbols);
-        //synchronize(finishedloadingsymbols);
-        //OutputDebugString('after finishedloadingsymbols');
+
+
       end
       else
         OutputDebugString('Symbolhandler was terminated. Not going to sync');
 
     end;
 
-    //OutputDebugString('Symbol loader thread has finished without errors');
+
   except
     outputdebugstring(rsSymbolloaderthreadHasCrashed);
     OutputDebugString('at part '+inttostr(debugpart));
@@ -3040,7 +2970,7 @@ end;
 
 destructor TSymbolloaderthread.destroy;
 begin
-  //close the symbol handler for this processhandle
+
   terminate;
   waitfor;
 
@@ -3103,12 +3033,10 @@ begin
   inherited create(CreateSuspended);
 end;
 
-//-------------------Symhandler-----------------------
 
 procedure TSymhandler.tokenize(s: string; var tokens: TTokens);
-{
-Just a tokenizer for simple address specifiers
-}
+
+
 var
   i,j: integer;
   last: integer;
@@ -3146,7 +3074,7 @@ begin
             tokens[length(tokens)-1]:=t;
           end;
 
-          //store seperator char as well, unless it's "
+
           if not (s[i] = '"') then
           begin
             setlength(tokens,length(tokens)+1);
@@ -3165,7 +3093,7 @@ begin
 
   end;
 
-  //last part
+
   t:=trim(copy(s, last,length(s)));
   if t<>'' then
   begin
@@ -3181,7 +3109,7 @@ begin
   token:=uppercase(token);
   if length(token)>0 then
   begin
-    //(BYTE), (WORD), (DWORD), (QWORD)/(UINT64), (CHAR), (SHORT),(LONG),(LONGLONG),(INT64)
+
     case token[1] of
       'B' : if token='BYTE' then begin nextTokenType:=ttByte; exit(true); end;
       'C' : if token='CHAR' then begin nextTokenType:=ttShortInt; exit(true); end;
@@ -3288,7 +3216,7 @@ begin
   if symbolloaderthread<>nil then
     result:=symbolloaderthread.error
   else
-    result:=false; //no error
+    result:=false;
 
   symbolloadervalid.endread;
 end;
@@ -3386,10 +3314,8 @@ end;
 
 
 procedure TSymhandler.EnumDotNetModule(m: TdotNetmodule; symbolhandler: TSymbolListHandler);
-{
-Enumerates the methods of the given module.
-pre: owner must have already set a valid dotNetDataCollector and not about to get destroyed
-}
+
+
 var
   dotNetTypedefs: TDotNetTypeDefArray;
   dotnetmethods: TDotNetMethodArray;
@@ -3422,7 +3348,7 @@ begin
             begin
               address:=dotnetmethods[dotnetmethodsIterator].SecondaryNativeCode[i].address;
               size:=dotnetmethods[dotnetmethodsIterator].SecondaryNativeCode[i].size;
-              if i=0 then //first one
+              if i=0 then
                 name:=dotnettypedefs[dotnettypedefsIterator].name+'::'+dotnetmethods[dotnetmethodsIterator].name
               else
                 name:=dotnettypedefs[dotnettypedefsIterator].name+'::'+dotnetmethods[dotnetmethodsIterator].name+'_'+inttostr(i+1);
@@ -3437,9 +3363,8 @@ begin
 
         end;
 
-        if dotnetmethods[dotnetmethodsIterator].ILCODE<>0 then //this can happen for PINVOKE's methods
+        if dotnetmethods[dotnetmethodsIterator].ILCODE<>0 then
           symbolhandler.AddSymbol(m.name, dotnettypedefs[dotnettypedefsIterator].name+'::'+dotnetmethods[dotnetmethodsIterator].name+'_IL', dotnetmethods[dotnetmethodsIterator].ILCODE,1);
-
 
 
       end;
@@ -3451,9 +3376,8 @@ begin
 end;
 
 procedure TSymhandler.reinitializeDotNetSymbols(modulename: string='');
-{
-Called by user. This indicates that the user wants to wait till it's fully loaded
-}
+
+
 var
   domainIterator, moduleIterator: integer;
 
@@ -3478,7 +3402,7 @@ begin
       begin
         if (modulename='') or (lowercase(ExtractFileName(modules[moduleIterator].name))=lowercase(modulename)) then
         begin
-          //add/update the symbols
+
           sh:=nil;
           dotnetModuleSymbolListMREW.Beginwrite;
           try
@@ -3486,9 +3410,9 @@ begin
               if modules[moduleIterator].baseaddress=dotnetModuleSymbolList[i].modulebase then
                 sh:=dotnetModuleSymbolList[i].symbollist;
 
-            if sh=nil then //not found
+            if sh=nil then
             begin
-              //add it
+
               sh:=TSymbolListHandler.create;
               setlength(dotnetModuleSymbolList, length(dotnetModuleSymbolList)+1);
               dotnetModuleSymbolList[length(dotnetModuleSymbolList)-1].modulebase:=modules[moduleIterator].baseaddress;
@@ -3520,9 +3444,8 @@ var i,j: integer;
 begin
   Log('TSymhandler.reinitialize');
 
-  //if (CurrentDebuggerInterface is TGDBServerDebuggerInterface) and GDBReadProcessMemory and GDBWriteProcessMemory then exit; //not supported atm
 
-  if loadmodulelist or force then //if loadmodulelist returns true it has detected a change in the previous modulelist (baseaddresschange or new/deleted module)
+  if loadmodulelist or force then
   begin
     if force then
     begin
@@ -3543,11 +3466,11 @@ begin
 
     if fetchSymbols then
     begin
-      //Log('loadmodulelist or force was true');
+
       symbolloadervalid.Beginread;
       try
         if symbolloaderthread<>nil then
-          symbolloaderthread.Terminate; //let's get this started
+          symbolloaderthread.Terminate;
       finally
         symbolloadervalid.Endread;
       end;
@@ -3563,11 +3486,9 @@ begin
       begin
         symbolloaderthread.Terminate;
 
-        //OutputDebugString(pchar(inttostr(GetCurrentThreadId)+':Waiting'));
-        if symbolloaderthread.Finished=false then
-          symbolloaderthread.WaitFor; //wait till it's done
 
-        //OutputDebugString(pchar(inttostr(GetCurrentThreadId)+':Returned'));
+        if symbolloaderthread.Finished=false then
+          symbolloaderthread.WaitFor;
 
 
         symbolloadervalid.BeginWrite;
@@ -3577,7 +3498,6 @@ begin
           symbolloadervalid.Endwrite;
         end;
       end;
-
 
 
       symbolloadervalid.BeginWrite;
@@ -3665,7 +3585,7 @@ begin
 end;
 
 procedure TSymhandler.Waitforsymbolsloaded(apisymbolsonly: boolean=false; specificmodule: string='');
-//6.8.3+:Just make it till the dll list enum and load is done
+
 begin
 
   if (MainThreadID=GetCurrentThreadId) and (self<>selfsymhandler) then
@@ -3683,19 +3603,7 @@ begin
         CheckSynchronize;
     end;
 
-    {
-    while (not symbolloaderthread.Finished) and (symbolloaderthread.isloading) and
-          not
-          (
-            (apisymbolsonly and symbolloaderthread.apisymbolsloaded) or  //true if all the symbols are loaded
-            ((specificmodule<>'') and areSymbolsLoadedForModule(specificModule)) //true if the module's symbols are loaded
-          )
-    do
-    begin
-      sleep(25);
-      if GetCurrentThreadID = MainThreadID then
-        CheckSynchronize;
-    end; }
+
   end;
 
   symbolloadervalid.endread;
@@ -3712,7 +3620,7 @@ begin
   for i:=0 to userdefinedsymbolspos-1 do
   begin
     val('$'+userdefinedsymbols[i].addressstring, x, err);
-    if err>0 then //it's not a hexadecimal value
+    if err>0 then
     begin
       x:=getAddressFromName(userdefinedsymbols[i].addressstring, false,haserror);
       if not haserror then
@@ -3758,12 +3666,11 @@ var
 begin
   result:=false;
 
-  //first userdefined symbols
 
   userdefinedsymbolsCS.enter;
   try
 
-    //add the missing entries to the symbols list (can also be used to just get the symbols themselves)
+
     i:=0;
     for i:=0 to userdefinedsymbolspos-1 do
     begin
@@ -3773,7 +3680,7 @@ begin
         if symbols[j].symbolname=userdefinedsymbols[i].symbolname then
         begin
           found:=true;
-          if symbols[j].address<>userdefinedsymbols[j].address then result:=true; //address changes
+          if symbols[j].address<>userdefinedsymbols[j].address then result:=true;
           break;
         end;
       end;
@@ -3782,11 +3689,11 @@ begin
       begin
         setlength(symbols, length(symbols)+1);
         symbols[length(symbols)-1]:=userdefinedsymbols[i];
-        result:=true;  //added a new entry to the xml file
+        result:=true;
       end;
     end;
 
-    //check for newly added symbols (just to notify the ui for changes)
+
     for i:=0 to length(symbols)-1 do
     begin
       found:=false;
@@ -3820,7 +3727,7 @@ begin
     userdefinedsymbolsCS.Leave;
   end;
 
-  //now the symbollists
+
   if applychanges then
   begin
     deleteSymbollists:=tlist.Create;
@@ -3834,7 +3741,7 @@ begin
   try
     i:=0;
 
-    //first check for entries that are not in the new list
+
     for i:=0 to length(symbollists)-1 do
     begin
       found:=false;
@@ -3853,18 +3760,18 @@ begin
 
         if dontdelete then
         begin
-          //copy the contents to newsl
+
           newsl:=TSymbolListHandler.create(symbollists[i].name, symbollists[i].internalname);
           newsl.PID:=symbollists[i].pid;
           newsl.SyncSymbols(symbollists[i], false, true);
 
-          //and add it to the newsymbollists list (so it gets into the xml file)
+
           setlength(newsymbollists, length(newsymbollists)+1);
           newsymbollists[length(newsymbollists)-1]:=newsl;
         end
         else
         begin
-          //delete it
+
           if applychanges then
             deleteSymbollists.Add(symbollists[i]);
 
@@ -3873,16 +3780,15 @@ begin
     end;
 
 
-    //create new entries in the symbollists list that matches newsymbollists if needed, and update existing ones
     for i:=0 to length(newsymbollists)-1 do
     begin
       found:=false;
       for j:=0 to length(symbollists)-1 do
       begin
-        if symbollists[j].internalname=newsymbollists[i].internalname then  //found a match
+        if symbollists[j].internalname=newsymbollists[i].internalname then
         begin
           found:=true;
-          if symbollists[j].SyncSymbols(newsymbollists[i], dontdelete, applychanges) then //sync the list itself
+          if symbollists[j].SyncSymbols(newsymbollists[i], dontdelete, applychanges) then
             result:=true;
           break;
         end;
@@ -3890,11 +3796,11 @@ begin
 
       if not found then
       begin
-        result:=true;  //change happened
+        result:=true;
 
-        if applychanges then //not yet in the list
+        if applychanges then
         begin
-          //create a new list owned by the symhandler (so refcount=0)
+
           newsl:=TSymbolListHandler.create(newsymbollists[i].name, newsymbollists[i].internalname);
           newsl.PID:=newsymbollists[i].pid;
           newsl.SyncSymbols(newsymbollists[i], false, true);
@@ -3903,7 +3809,6 @@ begin
         end;
       end;
     end;
-
 
 
   finally
@@ -3941,8 +3846,8 @@ begin
     for i:=0 to userdefinedsymbolspos-1 do
       if uppercase(userdefinedsymbols[i].symbolname)=uppercase(symbolname) then
       begin
-        //found it
-        //now move up all the others and decrease the list
+
+
         for j:=i to userdefinedsymbolspos-2 do
           userdefinedsymbols[j]:=userdefinedsymbols[j+1];
 
@@ -3959,10 +3864,8 @@ begin
 end;
 
 function TSymhandler.SetUserdefinedSymbolAllocSize(symbolname:string; size: dword; preferedaddress: ptruint=0): boolean;
-{
-This function will find the userdefined symbol, and when found checks if it already
-allocated memory. If not allocate memory, else check if the size matches
-}
+
+
 var i:integer;
  base: pointer;
 begin
@@ -3975,10 +3878,8 @@ begin
     if i=-1 then
     begin
 
-      {userdefinedalloc: pointer; //if set it hold a pointer to the last free memory that was allocated.
-      userdefinedallocsizeleft: integer; //defines how much memory was left
-      }
-      if (globalallocpid<>processid) or (globalalloc=nil) or (globalallocsizeleft<size) then //new alloc
+
+      if (globalallocpid<>processid) or (globalalloc=nil) or (globalallocsizeleft<size) then
       begin
         {$ifdef windows}
         base:=FindFreeBlockForRegion(preferedaddress,max(65536,size));
@@ -4009,17 +3910,17 @@ begin
     end
     else
     begin
-      //it exists, check first
+
       if (userdefinedsymbols[i].allocsize>0) and (userdefinedsymbols[i].processid=processid) then
       begin
-        //already allocated and processid is the same
+
         if size<>userdefinedsymbols[i].allocsize then
           raise exception.Create(Format(rsTheSymbolNamedWasPreviouslyDeclared, [userdefinedsymbols[i].symbolname, inttostr(userdefinedsymbols[i].allocsize), inttostr(size)]));
       end;
 
       if userdefinedsymbols[i].processid<>processid then
       begin
-        if (globalallocpid<>processid) or (globalalloc=nil) or (globalallocsizeleft<size) then //new alloc
+        if (globalallocpid<>processid) or (globalalloc=nil) or (globalallocsizeleft<size) then
         begin
           globalallocpid:=processid;
           globalalloc:=virtualallocex(processhandle,{$ifdef windows}FindFreeBlockForRegion(preferedaddress,max(65536,size)){$else}0{$endif},max(65536,size),MEM_COMMIT or MEM_RESERVE , PAGE_EXECUTE_READWRITE);
@@ -4047,7 +3948,7 @@ begin
     userdefinedsymbolsCS.leave;
   end;
 
-  result:=true; //managed to get here without crashing...
+  result:=true;
   if assigned(UserdefinedSymbolCallback) then
      UserdefinedSymbolCallback();
 
@@ -4121,9 +4022,8 @@ end;
 
 
 procedure TSymhandler.AddUserdefinedSymbol(addressstring: string; symbolname: string; DoNotSave: Boolean=false);
-{
-This routine will add the symbolname+address combination to the symbollist
-}
+
+
 var
   address: ptruint;
 begin
@@ -4168,10 +4068,7 @@ begin
 end;
 
 procedure TSymhandler.EnumerateUserdefinedSymbols(list:tstrings);
-{
-Enumerates all userdefined symbols and stores them in a list
-NOTE: The caller must free the object info added
-}
+
 
 var i: integer;
     extradata: ^TUDSEnum;
@@ -4187,15 +4084,14 @@ begin
     extradata.doNotSave:=userdefinedsymbols[i].doNotSave;
 
     list.Addobject(userdefinedsymbols[i].symbolname,pointer(extradata));
-    //just don't forget to free it at the caller's end
+
   end;
   userdefinedsymbolsCS.leave;
 end;
 
 procedure TSymhandler.fillMemoryRegionsWithModuleData(var mr: TMemoryregions; startaddress: ptruint; size: dword);
-{
-This routine will fill in a TMemoryRegions array with the base and startaddress of the modules it found
-}
+
+
 var currentaddress: ptruint;
     mi: tmoduleinfo;
     sizeleft: dword;
@@ -4211,7 +4107,7 @@ begin
 
     while sizeleft>0 do
     begin
-      //find a module with currentaddress if nothing found, find the one with the lowest base address after it
+
       if getmodulebyaddress(currentaddress,mi) then
       begin
         setlength(mr,length(mr)+1);
@@ -4227,7 +4123,7 @@ begin
       end
       else
       begin
-        //move the currentaddress to the next module
+
         closest:=-1;
         for i:=0 to modulelistpos-1 do
         begin
@@ -4238,14 +4134,12 @@ begin
           end;
         end;
 
-        //first make sure there is a bigger module
-
 
         for i:=0 to modulelistpos-1 do
           if (modulelist[i].baseaddress>currentaddress) and (modulelist[i].baseaddress<modulelist[closest].baseaddress) then
             closest:=i;
 
-        if modulelist[closest].baseaddress<currentaddress then exit; //nothing found
+        if modulelist[closest].baseaddress<currentaddress then exit;
 
         mi:=modulelist[closest];
         inc(sizeleft,mi.baseaddress-currentaddress);
@@ -4267,7 +4161,7 @@ begin
     begin
       symbolDataBase:=TSQLite3Connection.Create(nil);
       symbolDataBase.DatabaseName:=databasepath;
-      symbolDataBase.Transaction:=TSQLTransaction.Create(symbolDataBase); //not really needed as the symhandler uses it for reads only
+      symbolDataBase.Transaction:=TSQLTransaction.Create(symbolDataBase);
       symbolDataBase.Connected:=true;
     end;
   except
@@ -4301,7 +4195,7 @@ begin
     q.DataBase:=symbolDataBase;
     try
 
-  //    elements(moduleid, typeid, elementnr, elementname, offset, basetype, type)
+
       q.sql.text:='select elementname, offset, basetype, type, tag from elements where moduleid=:moduleid and typeid=:typeid';
       q.ParamByName('moduleid').AsInteger:=moduleid;
       q.ParamByName('typeid').AsInteger:=typeid;
@@ -4410,7 +4304,7 @@ begin
       modulelistMREW.endread;
     end;
 
-    //if moduleidstring='' then
+
     begin
       symbolloadervalid.Beginread;
       try
@@ -4444,14 +4338,14 @@ begin
     {$IFDEF windows}
     q:=TSQLQuery.Create(nil);
     try
-      //        q.SQL.Text:='create table structures(moduleid INTEGER NOT NULL, typeid INTEGER NOT NULL, tablename varchar(255) NOT NULL, length INTEGER NOT NULL, PRIMARY KEY (moduleid, typeid))';
+
 
       q.sql.text:='select * from structures where moduleid in ('+moduleidstring+')';
       q.DataBase:=symbolDataBase;
       q.Active:=true;
 
       q.First;
-      while (not q.EOF){ and ((max=-1) or (list.count<max) ) }do
+      while (not q.EOF)do
       begin
         structinfo:=TDBStructInfo.Create;
         structinfo.moduleid:=q.FieldByName('moduleid').AsInteger;
@@ -4473,13 +4367,13 @@ begin
     if list.count=0 then
     begin
       symbolloaderthread.getStructureList(list);
-      result:=1; //not a structinfo
+      result:=1;
     end;
   end
   else
   begin
     symbolloaderthread.getStructureList(list);
-    result:=1; //not a structinfo
+    result:=1;
   end;
 end;
 
@@ -4514,7 +4408,7 @@ begin
         symbolloaderthread.driverlistMREW.endread;
       end;
 
-      if symbolloaderthread.hasEnumeratedAllStructures then exit(false);//symbolloader is done and found no structures
+      if symbolloaderthread.hasEnumeratedAllStructures then exit(false);
     end;
 
   finally
@@ -4528,10 +4422,10 @@ function TSymhandler.getSymbolInfo(name: string; var syminfo: TCESymbolInfo): bo
 var s: PCESymbolInfo;
     i: integer;
 begin
-  //find the symbol
+
   result:=false;
 
-  //first check .net
+
   {$IFDEF windows}
   if dotNetDataCollector.Attached then
   begin
@@ -4555,7 +4449,7 @@ begin
   end;
   {$ENDIF}
 
-  //then check secondary symbollists
+
   symbollistsMREW.Beginread;
   try
     for i:=length(symbollists)-1 downto 0 do
@@ -4573,7 +4467,7 @@ begin
     symbollistsMREW.Endread;
   end;
 
-  //and finally check the default symbol list
+
   s:=symbollist.FindSymbol(name);
   if s<>nil then
   begin
@@ -4599,7 +4493,7 @@ begin
     {$IFDEF windows}
     if dotNetDataCollector.Attached then
     begin
-      //get the .net list if symbols for this module
+
       dotnetModuleSymbolListMREW.beginread;
       for i:=0 to length(dotnetModuleSymbolList)-1 do
       begin
@@ -4622,7 +4516,6 @@ begin
     {$ENDIF}
 
 
-
     symbollistsMREW.Beginread;
     for i:=length(symbollists)-1 downto 0 do
     begin
@@ -4643,7 +4536,7 @@ begin
       symbolname:=si.originalstring;
       if si.extra<>nil then
       begin
-        //add the parameters if there are any
+
         if si.extra.forwarder then
           symbolname:=symbolname+' --> '+si.extra.forwardsToString
         else
@@ -4716,7 +4609,7 @@ begin
     result:=mi.isSystemModule;
 end;
 
-function TSymhandler.inModule(address: ptrUint): BOOLEAN; //returns true if the given address is part of a module
+function TSymhandler.inModule(address: ptrUint): BOOLEAN;
 var mi: TModuleInfo;
 begin
   result:=getmodulebyaddress(address,mi);
@@ -4811,9 +4704,9 @@ var
   moduleNameToFind: string;
   currentModuleName: string;
 begin
- // OutputDebugString('TSymhandler.getmodulebyname('+modulename+')');
+
   result:=false;
-  //try
+
     moduleNameToFind:=uppercase(modulename);
 
     if (length(moduleNameToFind)>0) and (moduleNameToFind[1]='"') then
@@ -4869,12 +4762,7 @@ begin
       symbolloadervalid.Endread;
     end;
 
-  {finally
-    if result then
-      outputdebugstring(modulename+' was found')
-    else
-      outputdebugstring(modulename+' was not found');
-  end; }
+
 end;
 
 function TSymHandler.getsearchpath:string;
@@ -4888,7 +4776,7 @@ begin
 end;
 
 function TSymhandler.getExtraDataFromSymbolAtAddress(address: ptruint): TExtraSymbolData;
-//returns the extra data for a symbol (can be nil)
+
 var si: PCESymbolInfo;
 begin
   result:=nil;
@@ -4899,12 +4787,12 @@ begin
     result:=si.extra;
   symbolloadervalid.Endread;
 
-  if (result<>nil) and ((not result.filledin) and (not result.forwarder)) then //Not yet loaded /not a forwarder
+  if (result<>nil) and ((not result.filledin) and (not result.forwarder)) then
     result:=nil;
 end;
 
 function TSymhandler.getNameFromAddress(address:ptrUint;symbols, modules, sections: boolean; baseaddress: PUINT64=nil; found: PBoolean=nil; hexcharsize: integer=8; important: boolean=true):string;
-var //symbol :PSYMBOL_INFO;
+var
     offset: qword;
     offsetstring: string;
     mi: tmoduleinfo;
@@ -4916,11 +4804,11 @@ begin
 
   if symbols then
   begin
-    //check the userdefined symbols
+
     result:=self.GetUserdefinedSymbolByAddress(address);
     if result<>'' then exit;
 
-    //check callbacks
+
     for i:=0 to length(AddressLookupCallbacks)-1 do
     begin
       if assigned(AddressLookupCallbacks[i]) then
@@ -4932,12 +4820,11 @@ begin
     end;
 
 
-    //first see if it is a symbol
     symbolloadervalid.beginread;
     try
       if (symbolloaderthread<>nil) then
       begin
-        //if isloaded then
+
         begin
           si:=nil;
           {$IFDEF windows}
@@ -4956,7 +4843,7 @@ begin
 
           if si=nil then
           begin
-            //check the symbollists registered by the user
+
             symbollistsMREW.Beginread;
             for i:=length(symbollists)-1 downto 0 do
             begin
@@ -4977,7 +4864,7 @@ begin
 
             result:=si.originalstring;
 
-            if offset>0 then  //unsigned, always bigger
+            if offset>0 then
               result:=result+'+'+inttohex(offset,1);
 
             if baseaddress<>nil then
@@ -4994,7 +4881,7 @@ begin
             begin
               result:=symbolloaderthread.getSymbolFromAddress(address);
 
-              if (result='') and (symbolloaderthread.isloading=false) then   //try again
+              if (result='') and (symbolloaderthread.isloading=false) then
                 result:=getNameFromAddress(address, symbols, modules, sections, baseaddress, found, hexcharsize);
 
               if result<>'' then exit;
@@ -5036,15 +4923,13 @@ begin
   if modules then
   begin
 
-    //get the dllname+offset
-    if (mi.baseaddress<>0) or getmodulebyaddress(address,mi) then //don't look up again if sections already did so
+
+    if (mi.baseaddress<>0) or getmodulebyaddress(address,mi) then
     begin
       if address-mi.baseaddress=0 then
         result:=mi.modulename
       else
         result:=mi.modulename+'+'+inttohex(address-mi.baseaddress,1);
-
-
 
 
       if baseaddress<>nil then
@@ -5056,7 +4941,7 @@ begin
     end;
   end;
 
-  result:=inttohex(address,hexcharsize);  //default
+  result:=inttohex(address,hexcharsize);
 
 end;
 
@@ -5071,9 +4956,7 @@ begin
 end;
 
 
-
-
-function TSymhandler.getAddressFromNameL(name: string; waitforsymbols: boolean=true):ptrUint;  //Lua
+function TSymhandler.getAddressFromNameL(name: string; waitforsymbols: boolean=true):ptrUint;
 var e: boolean;
 begin
   result:=getAddressFromName(name, waitforsymbols, e);
@@ -5095,14 +4978,7 @@ function TSymhandler.getAddressFromName(name: string; waitforsymbols: boolean): 
 var x: boolean;
 begin
   result:=getAddressFromName(name,true,x,nil);
-  {
-  debugger hell:
-  tools->debugger options->Language Exceptions
-  click add...
-  type in "symexception" without the quotes
 
-  this will cause you to still break on normal exception like memory access violations, but not on these
-  }
 
   if x then
     raise symexception.Create(Format(rsFailureDeterminingWhatMeans, [name]));
@@ -5120,7 +4996,7 @@ begin
 end;
 
 function TSymhandler.getAddressFromName(name: string; waitforsymbols: boolean; out haserror: boolean; context: PContext; shallow: boolean=false):ptrUint;
-//shallow will still lookup symbols when explicitly asked for like $luasymbol, but won't dig deeper or use callbacks
+
 
   function callbackCheck(s: string; cbType: TSymbolLookupCallbackPoint): ptruint;
   var slcindex: integer;
@@ -5154,7 +5030,7 @@ var mi: tmoduleinfo;
     nextoperation: TCalculation;
     regnr: integer;
 
-    //symbol: PSYMBOL_INFO;
+
     s: string;
     a,br: ptruint;
 
@@ -5186,10 +5062,10 @@ var mi: tmoduleinfo;
         ttLongint: result:=LongInt(value);
         ttInt64: result:=Int64(value);
         else
-          result:=value; //never...
+          result:=value;
       end;
 
-      nextTokenType:=ttQword; //reset to default
+      nextTokenType:=ttQword;
     end;
 
 
@@ -5212,18 +5088,18 @@ begin
     if result<>0 then exit;
   end;
 
-  //check if it's a lua symbol notation ('$')
+
   if length(name)>=2 then
   begin
     if name[1]='$' then
     begin
       val(name,result,i);
-      if i=0 then exit; //it's a hexadecimal string starting with a $
+      if i=0 then exit;
     end;
   end;
 
   val('$'+name,result,i);
-  if i=0 then exit; //it's a valid hexadecimal string
+  if i=0 then exit;
 
   if lowercase(copy(name,1,2))='0x' then
   begin
@@ -5232,7 +5108,6 @@ begin
   end;
 
 
-  //not a hexadecimal string
   if not shallow then
   begin
     result:=callbackCheck(name, slNotInt);
@@ -5241,23 +5116,20 @@ begin
 
   tokenize(name, tokens);
 
-  //first check the most basic thing
+
   if length(tokens)=0 then
   begin
     haserror:=true;
     exit;
   end;
 
-  //if it starts with a * or ends with *, - or +, then it's a bad formula
+
   if (tokens[0][1] ='*') or (tokens[length(tokens)-1][1] in ['*','+','-']) then
   begin
     haserror:=true;
     exit;
   end;
 
-
-
-  //convert the tokens into hexadecimal values
 
   symbolloadervalid.beginread;
   try
@@ -5270,7 +5142,7 @@ begin
 
         if j>0 then
         begin
-          //not a hexadecimal value
+
 
           if getmodulebyname(tokens[i],mi) then
           begin
@@ -5279,8 +5151,7 @@ begin
           end
           else
           begin
-            //on first glance not a modulename , check some other possiblities first:
-            //outputdebugstring(tokens[i]+' is not a module');
+
 
             if ((i+1)<length(tokens)) and ((tokens[i+1]='-') or (tokens[i+1]='+')) then
             begin
@@ -5288,12 +5159,12 @@ begin
               found:=false;
               for j:=i+1 to length(tokens)-1 do
               begin
-                if (tokens[j]='*') then break; //impossible for filenames
+                if (tokens[j]='*') then break;
                 s:=s+tokens[j];
                 if getmodulebyname(s,mi) then
                 begin
                   found:=true;
-                //  outputdebugstring(s+' is a module');
+
                   tokens[i]:=inttohex(ApplyTokenType(mi.baseaddress),8);
                   for k:=i+1 to j do
                     tokens[k]:='';
@@ -5305,9 +5176,6 @@ begin
               end;
               if found then continue;
             end;
-
-           // outputdebugstring('so yeah, '+name+' is not a module');
-
 
 
             if not shallow then
@@ -5340,105 +5208,12 @@ begin
             end;
 
 
-
             {$IFDEF windows}
-            (*
-            if not shallow then
-              regnr:=getreg(uppercase(tokens[i]),false)
-            else
-              regnr:=-1;
 
 
-            if regnr<>-1 then
-            begin
-              if (context<>nil) then
-              begin
-                if processhandler.SystemArchitecture=archX86 then
-                begin
-                  if (context^.{$ifdef cpu64}Rip{$else}Eip{$endif}<>0) then
-                  begin
-                    //get the register value, and because this is an address specifier, use the full 32-bits
-                    if tokens[i][1] in ['x','X','y','Y'] then //xmm/ymm
-                    begin
-                      tokens[i]:=inttohex(ApplyTokenType(pptruint(@context^.{$ifdef cpu64}FltSave.XmmRegisters[regnr]{$else}ext.XMMRegisters[regnr]{$endif})^),8);
-                      continue;
-                    end;
-
-                    case regnr of
-                      0: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rax{$else}eax{$endif}),8);
-                      1: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rcx{$else}ecx{$endif}),8);
-                      2: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rdx{$else}edx{$endif}),8);
-                      3: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rbx{$else}ebx{$endif}),8);
-                      4: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rsp{$else}esp{$endif}),8);
-                      5: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rbp{$else}ebp{$endif}),8);
-                      6: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rsi{$else}esi{$endif}),8);
-                      7: tokens[i]:=inttohex(ApplyTokenType(context^.{$ifdef cpu64}rdi{$else}edi{$endif}),8);
-                      {$ifdef cpu64}
-                      8: tokens[i]:=inttohex(ApplyTokenType(context^.r8),8);
-                      9: tokens[i]:=inttohex(ApplyTokenType(context^.r9),8);
-                      10: tokens[i]:=inttohex(ApplyTokenType(context^.r10),8);
-                      11: tokens[i]:=inttohex(ApplyTokenType(context^.r11),8);
-                      12: tokens[i]:=inttohex(ApplyTokenType(context^.r12),8);
-                      13: tokens[i]:=inttohex(ApplyTokenType(context^.r13),8);
-                      14: tokens[i]:=inttohex(ApplyTokenType(context^.r14),8);
-                      15: tokens[i]:=inttohex(ApplyTokenType(context^.r15),8);
-                      {$endif}
-                    end;
-
-                    continue; //handled
-                  end;
-                end
-                else
-                begin
-                  if processhandler.is64Bit then
-                  begin
-                    if (PARM64CONTEXT(context)^.PC<>0) then
-                    begin
-                      if regnr=32 then
-                        tokens[i]:=inttohex(ApplyTokenType(PARM64CONTEXT(context)^.PC),8)
-                      else
-                        tokens[i]:=inttohex(ApplyTokenType(PARM64CONTEXT(context)^.regs.X[regnr]),8);
-
-                      continue;
-                    end;
-                  end
-                  else
-                  begin
-                    if (PARMCONTEXT(context)^.PC<>0) then
-                    begin
-                      case regnr of
-                        0:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R0 ),8);
-                        1:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R1 ),8);
-                        2:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R2 ),8);
-                        3:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R3 ),8);
-                        4:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R4 ),8);
-                        5:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R5 ),8);
-                        6:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R6 ),8);
-                        7:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R7 ),8);
-                        8:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R8 ),8);
-                        9:  tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R9 ),8);
-                        10: tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.R10),8);
-                        11: tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.FP ),8);
-                        12: tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.IP ),8);
-                        13: tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.SP ),8);
-                        14: tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.LR ),8);
-                        15: tokens[i]:=inttohex(ApplyTokenType(PARMCONTEXT(context)^.PC ),8);
-                      end;
-                      continue;
-                    end;
-                  end;
-
-                end;
-              end;
-
-              //not handled, but since it's a register, quit now
-              hasError:=true;
-              exit(0);
-            end
-            else      *)
             {$ENDIF}
             begin
-              //no context or not a register
+
               result:=GetUserdefinedSymbolByName(tokens[i]);
               if result>0 then
               begin
@@ -5446,7 +5221,7 @@ begin
                 continue;
               end;
 
-              //not a userdefined symbol
+
               if not shallow then
               begin
                 result:=callbackCheck(tokens[i], slNotUserdefinedSymbol);
@@ -5470,26 +5245,21 @@ begin
                   continue;
                 end;
               end;
-              //not a kernel symbol
+
               {$endif}
 
-              //check the symbols
-//              if (symbolloaderthread<>nil) then
 
               if (symbolloaderthread<>nil) then
               begin
 
-                //it's not a valid address, it's not a calculation, it's not a modulename+offset, so lets see if it's a symbol
 
-
-                //check if it's in
                 tokens[i]:=StringReplace(tokens[i],'!','.',[]);
 
                 si:=nil;
                 {$IFDEF windows}
                 if dotNetDataCollector.Attached then
                 begin
-                  //check the dotnet list first. (if it's a .net process it's more likely the user wants .net stuff)
+
                   dotnetModuleSymbolListMREW.beginread;
                   for j:=0 to length(dotnetModuleSymbolList)-1 do
                   begin
@@ -5518,7 +5288,7 @@ begin
                     si:=symbollist.FindSymbol(tokens[i]);
                 end;
 
-                if si=nil then //not found
+                if si=nil then
                 begin
                   {$ifdef windows}
                   if uppercase(copy(tokens[i],1,11))='THREADSTACK' then
@@ -5538,14 +5308,13 @@ begin
                   end;
                   {$endif}
 
-                  //if si=nil then //STILL not found. Check if it's a structure.element notation
-                 // begin
+
                     if LookupStructureOffset(tokens[i], offset) then
                     begin
                       tokens[i]:=inttohex(ApplyTokenType(offset),8);
                       continue;
                     end;
-                 // end;
+
 
                   if symbolloaderthread.isloading and (waitforsymbols) then
                   begin
@@ -5559,7 +5328,7 @@ begin
                     if symbolloaderthread.isloading and (waitingfrm<>nil) then
                     begin
                       haserror:=true;
-                      exit; //the user canceled it
+                      exit;
                     end;
                   end;
 
@@ -5569,7 +5338,7 @@ begin
                     if not shallow then outputdebugstring('shallow=false');
 
                     waitforsymbolsloaded;
-                    //check again now that the symbols are loaded
+
                     si:=symbollist.FindSymbol(tokens[i]);
                   end;
                 end;
@@ -5581,7 +5350,7 @@ begin
                   begin
                     if (si.extra.forwardsTo=0) then
                     begin
-                      //parse the string at this address
+
                       if si.extra.forwardsToString='' then
                       begin
                         getmem(p,128);
@@ -5605,12 +5374,12 @@ begin
                       begin
                         if si.alternative<>nil then
                         begin
-                          si:=si.alternative; //try this alternative
+                          si:=si.alternative;
                           hasError:=false;
                           continue;
                         end
                         else
-                          break;//not found
+                          break;
                       end;
 
                     end;
@@ -5633,20 +5402,18 @@ begin
               end;
             end;
 
-            //check if it's lua (old style)
-
 
             if tokens[i][1]='$' then
             begin
-              //try lua
-              j:=lua_gettop(luavm); //make sure the stack ends here when done
+
+              j:=lua_gettop(luavm);
               try
                 s:=copy(tokens[i], 2, length(tokens[i]));
                 lua_getglobal(LuaVM,pchar(s));
-                if lua_isnil(luavm,-1) then //not found as a single global var
+                if lua_isnil(luavm,-1) then
                 begin
                   lua_settop(luavm,j);
-                  //try lua function call method
+
 
                   if lua_dostring(Luavm,pchar('return '+s))<>0 then
                   begin
@@ -5655,7 +5422,7 @@ begin
                   end;
                 end;
 
-                //convert the result to a hexstring
+
                 k:=lua_type(LuaVM, j+1);
 
                 if lua_isuserdata(LuaVM, j+1) then
@@ -5674,11 +5441,11 @@ begin
                 begin
                   s:=lua_tostring(LuaVM, j+1);
 
-                  if pos('$',s)=0 then //prevent inf lua loops
+                  if pos('$',s)=0 then
                   begin
                     e:=false;
                     tokens[i]:=inttohex(ApplyTokenType(getAddressFromName(s,true,e)),8);
-                    if e then //fail, try one more time with quotes
+                    if e then
                       tokens[i]:=inttohex(ApplyTokenType(getAddressFromName('"'+s+'"',true,e)),8);
 
                     if e then
@@ -5698,7 +5465,6 @@ begin
             end;
 
 
-            //not a register or symbol
             if not shallow then
             begin
               result:=callbackCheck(tokens[i], slNotSymbol);
@@ -5710,15 +5476,14 @@ begin
             end;
 
 
-            //One last attempt to fix it, check if it is the last symbol, if not add it. (perhaps the symbol got split into tokens)
             if i<length(tokens)-1 then
             begin
-              tokens[i+1]:=tokens[i]+tokens[i+1]; //(if not, it will error out eventually anyhow)
-              tokens[i]:=''; //empty
+              tokens[i+1]:=tokens[i]+tokens[i+1];
+              tokens[i]:='';
             end
             else
             begin
-              //failure
+
               if not shallow then
               begin
                 result:=callbackCheck(tokens[i], slFailure);
@@ -5740,19 +5505,19 @@ begin
       end
       else
       begin
-        //it's not a real token
+
         if (length(tokens[i])>0) then
         case tokens[i][1] of
           '*' : hasMultiplication:=true;
 
           '(':
           begin
-            //could be a typecast
-            if (length(tokens)>i+2) and (tokens[i+2]=')') then //(something)
+
+            if (length(tokens)>i+2) and (tokens[i+2]=')') then
             begin
-              if isTypeToken(tokens[i+1], nextTokenType) then //is something one of the types
+              if isTypeToken(tokens[i+1], nextTokenType) then
               begin
-                //it's a typecast, not part of the symbol
+
                 tokens[i]:='';
                 tokens[i+1]:='';
                 tokens[i+2]:='';
@@ -5807,7 +5572,7 @@ begin
           begin
             if haspointer then
             begin
-              //parse since the last pointerstart
+
               s:='';
               if pointerstartpos=0 then
               begin
@@ -5858,20 +5623,9 @@ begin
   end;
 
 
-{  mathstring:='';
-  for i:=0 to length(tokens)-1 do
-    mathstring:=mathstring+tokens[i];
-    }
-     {
-  if haspointer then
-  begin
-    result:=GetAddressFromPointer(mathstring,haserror);
-    exit;
-  end;  }
-
   if hasmultiplication then
   begin
-    //remove the empty tokens
+
     i:=0;
     while i<length(tokens)-1 do
     begin
@@ -5890,16 +5644,15 @@ begin
   end;
 
 
-  //handle the mathstring
   try
     if hasmultiplication then
     begin
-      //first do the multiplications
+
       for i:=0 to length(tokens)-1 do
       begin
         if tokens[i]='*' then
         begin
-          //multiply the left and right
+
           tokens[i-1]:=inttohex(StrToQWordEx('$'+tokens[i-1])*strtoint64('$'+tokens[i+1]),8);
           tokens[i]:='';
           tokens[i+1]:='';
@@ -5909,7 +5662,7 @@ begin
     end;
 
     result:=0;
-    //handle addition and subtraction
+
     nextoperation:=calcAddition;
     for i:=0 to length(tokens)-1 do
     begin
@@ -5920,13 +5673,13 @@ begin
           '-' :
           begin
             if nextoperation=calcSubstraction then
-              nextoperation:=calcAddition else //--=+
+              nextoperation:=calcAddition else
               nextoperation:=calcSubstraction;
           end;
 
           else
           begin
-            //do the calculation
+
             case nextoperation of
               calcAddition:
                 result:=result+StrToQWordEx('$'+tokens[i]);
@@ -5982,7 +5735,6 @@ var
 
   alreadyInTheList: boolean;
 
- // oldmodulelist: array of qword;
 
   is64bitprocess: boolean;
 
@@ -6007,21 +5759,7 @@ begin
 
     if processid=0 then exit;
 
-    {
-    modulelistMREW.beginread;
 
-    //make a copy of the old list addresses to compare against
-    setlength(oldmodulelist, modulelistpos);
-    for i:=0 to modulelistpos-1 do
-      oldmodulelist[i]:=modulelist[i].baseaddress;
-
-    modulelistMREW.Endread;  }
-
-
-    //Note: Just TH32CS_SNAPMODULE32 will result in an empty list
-    //Just TH32CS_SNAPMODULE only returns the 64-bit modules
-    //There doesn't seem to be a way to make two lists, 32-bit, then 64-bit, and combine them afterwards
-    //So for now I just check if it's a system dll, and if so, if it's in the wow64 folder or not
     ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32 {$ifdef darwin}or ifthen(targetself, TH32CS_SNAPMODULENOSYM,0){$endif},processid);
 
     modulelistMREW.BeginRead;
@@ -6039,20 +5777,20 @@ begin
             repeat
               s:=WinCPToUTF8(pchar(@me32.szModule[0]));
               x:=WinCPToUTF8(pchar(@me32.szExePath[0]));
-              if (s[1]<>'[') then //do not extract the filename if it's a 'special' marker
+              if (s[1]<>'[') then
                 modulename:=extractfilename(s)
               else
                 modulename:=s;
 
 
               alreadyInTheList:=false;
-              //check if this modulename is already in the list, and if so check if it's the same base, else add it
+
               for i:=0 to newmodulelistpos-1 do
               begin
                 if (newmodulelist[i].baseaddress=ptrUint(me32.modBaseAddr)) then
                 begin
                   alreadyInTheList:=true;
-                  break; //it's in the list, no need to continue looking, break out of the for loop
+                  break;
                 end;
 
               end;
@@ -6065,7 +5803,7 @@ begin
                 newmodulelist[newmodulelistpos].modulename:=modulename;
                 newmodulelist[newmodulelistpos].modulepath:=x;
 
-                //all windows folder files are system modules, except when it is an .exe (minesweeper in xp)
+
                 newmodulelist[newmodulelistpos].isSystemModule:=(pos(lowercase(windowsdir),lowercase(x))>0) and (ExtractFileExt(lowercase(x))<>'.exe');
 
                 newmodulelist[newmodulelistpos].baseaddress:=ptrUint(me32.modBaseAddr);
@@ -6074,16 +5812,13 @@ begin
                 if not processhandler.isNetwork then
                 begin
                   {$ifdef darwin}
-                  //if me32.is64bit then
-                 //   outputdebugstring(modulename+' is 64-bit')
-                  //else
-                  //  outputdebugstring(modulename+' is NOT 64-bit');
 
-                  newmodulelist[newmodulelistpos].is64bitmodule:=me32.is64bit; //I own this struct now so yes...
+
+                  newmodulelist[newmodulelistpos].is64bitmodule:=me32.is64bit;
                   {$endif}
 
                   {$ifdef windows}
-                  if targetself=false then  //not useful for CE
+                  if targetself=false then
                   begin
                     sectionlist:=tstringlist.create;
                     if peinfo_getSectionList(newmodulelist[newmodulelistpos].baseaddress,sectionlist) then
@@ -6104,7 +5839,7 @@ begin
 
                   if peinfo_is64bitfile(x, newmodulelist[newmodulelistpos].is64bitmodule)=false then
                   begin
-                    //fallback
+
                     {$ifdef cpu64}
                     if is64bitprocess then
                       newmodulelist[newmodulelistpos].is64bitmodule:=true
@@ -6112,7 +5847,7 @@ begin
                     begin
                       if newmodulelist[newmodulelistpos].isSystemModule then
                       begin
-                        if pos('wow64', lowercase(ExtractFilePath(x)))>0 then  //todo: Open the file and check if it's 64-bit or not
+                        if pos('wow64', lowercase(ExtractFilePath(x)))>0 then
                           newmodulelist[newmodulelistpos].is64bitmodule:=false
                         else
                           newmodulelist[newmodulelistpos].is64bitmodule:=true;
@@ -6125,7 +5860,7 @@ begin
 
                   if processhandler.is64Bit<>newmodulelist[newmodulelistpos].is64bitmodule then
                   begin
-                   // outputdebugstring(newmodulelist[newmodulelistpos].modulename+' does not match process');
+
                     newmodulelist[newmodulelistpos].modulename:='_'+newmodulelist[newmodulelistpos].modulename;
                   end;
 
@@ -6139,20 +5874,20 @@ begin
                   nop
                   end;
 
-                  if pos('/system/',lowercase(x))=1 then //android thingy
+                  if pos('/system/',lowercase(x))=1 then
                     newmodulelist[newmodulelistpos].isSystemModule:=true;
 
                   newmodulelist[newmodulelistpos].elfpart:=me32.GlblcntUsage;
                   newmodulelist[newmodulelistpos].elffileoffset:=me32.ProccntUsage;
                 end;
 
-                if (not newmodulelist[newmodulelistpos].isSystemModule) and (commonModuleList<>nil) then //check if it's a common module (e.g nvidia physx dll's)
+                if (not newmodulelist[newmodulelistpos].isSystemModule) and (commonModuleList<>nil) then
                   newmodulelist[newmodulelistpos].isSystemModule:=commonModuleList.IndexOf(lowercase(newmodulelist[newmodulelistpos].modulename))<>-1;
 
                 inc(newmodulelistpos);
 
-                if (modulelistpos=0) or (newmodulelistpos>modulelistpos) or (modulelist[newmodulelistpos-1].baseaddress<>newmodulelist[newmodulelistpos-1].baseaddress) then //different size or different order, return true
-                  result:=true; //different
+                if (modulelistpos=0) or (newmodulelistpos>modulelistpos) or (modulelist[newmodulelistpos-1].baseaddress<>newmodulelist[newmodulelistpos-1].baseaddress) then
+                  result:=true;
               end;
 
             until not module32next(ths,me32);
@@ -6161,7 +5896,6 @@ begin
           end;
         end;
       end;
-
 
 
     finally
@@ -6184,7 +5918,7 @@ begin
 
     modulelistLastUpdate:=GetTickCount64;
   except
-    //MessageBox(0,'procedure TSymhandler.loadmodulelist','procedure TSymhandler.loadmodulelist',0);
+
     on e:exception do
       OutputDebugString('TSymhandler.loadmodulelist exception:'+e.message);
   end;
@@ -6200,7 +5934,7 @@ begin
 
     ModuleListChangedNotificationListCS.Leave;
 
-    reinitializeDisassemblerComments; //the comments list is depending on the modulelist since it is written using modulename+offset
+    reinitializeDisassemblerComments;
   end;
 {$endif}
 
@@ -6232,8 +5966,8 @@ begin
 end;
 
 function TSymhandler.LookupStructureOffset(s: string; out offset: integer): boolean;
-//will search all defines structures and when found return the offset in "offset"
-//if found, return true, else false
+
+
 var
   i,j: integer;
   structurename: string;
@@ -6242,12 +5976,12 @@ begin
   result:=false;
 
   {$IFNDEF jni}
-  i:=pos('.', s); //check for the .
+  i:=pos('.', s);
   if i>0 then
   begin
-    //it has one
+
     structurename:=copy(s, 1, i-1);
-    elementname:=copy(s, i+1, length(s)); //just the rest
+    elementname:=copy(s, i+1, length(s));
 
     if (trim(structurename)<>'') and (trim(elementname)<>'') then
     begin
@@ -6258,12 +5992,12 @@ begin
       begin
         if uppercase(TDissectedStruct(DissectedStructs[i]).name)=structurename then
         begin
-          //found the structure
+
           for j:=0 to TDissectedStruct(DissectedStructs[i]).count-1 do
           begin
             if uppercase(TDissectedStruct(DissectedStructs[i]).element[j].Name)=elementname then
             begin
-              //found the element
+
               offset:=TDissectedStruct(DissectedStructs[i]).element[j].Offset;
               result:=true;
               break;
@@ -6278,10 +6012,8 @@ begin
 end;
 
 function TSymhandler.GetAddressFromPointer(s: string; var error: boolean):ptrUint;
-{
-Will return the address of a pointer noted as [[[xxx+xx]+xx]+xx]+xx
-If it is a invalid pointer, or can not be resolved, the result is NULL
-}
+
+
 var i, pointersize: integer;
     list: tstringlist;
     offsets: array of integer;
@@ -6317,7 +6049,7 @@ begin
     end;
 
     setlength(offsets,list.count-1);
-    for i:=1 to list.Count-1 do //start from the first offset
+    for i:=1 to list.Count-1 do
     begin
       off:=copy(list[i],2,length(list[i]));
       try
@@ -6329,8 +6061,7 @@ begin
         offsets[i-1]:=-offsets[i-1];
     end;
 
-    //still here so notation was correct and baseaddress+offsets are filled in
-    //now read
+
     realaddress2:=baseaddress;
     for i:=0 to length(offsets)-1 do
     begin
@@ -6362,7 +6093,7 @@ begin
 
   if length(tokens)=0 then exit;
 
-  //first find the first part
+
   s1:='';
   for i:=0 to length(tokens)-2 do
   begin
@@ -6394,7 +6125,7 @@ var i: integer;
     temps: string;
     ispointer: boolean;
 begin
-  //parse the string
+
   result:=false;
   currentlevel:=0;
   prolog:=true;
@@ -6411,20 +6142,20 @@ begin
         ispointer:=true;
       end
       else
-        exit; //bracket open after the prolog is not allowed
+        exit;
     end
     else
     begin
       if prolog then
       begin
-        if not (s[i] in [#8,' ']) then  //no space or tab
+        if not (s[i] in [#8,' ']) then
           prolog:=false;
       end;
 
       if not prolog then
       begin
-        //definition, currentlevel is set, now parse till last ] (currentlevel=0)
-        if s[i]=']' then //end of a level
+
+        if s[i]=']' then
         begin
           dec(currentlevel);
           if temps='' then temps:='+0';
@@ -6455,15 +6186,14 @@ begin
 end;
 
 procedure TSymhandler.loadCommonModuleList;
-{
-Loads the commonmodules list which is used by the module enumaration to flag modules as a system dll's
-}
+
+
 var
   s: string;
   i,j: integer;
 begin
   s:=cheatenginedir+'commonmodulelist.txt';
-  if FileExists(s) then //if the list exists
+  if FileExists(s) then
   begin
     if commonModuleList=nil then
       commonModuleList:=tstringlist.create;
@@ -6483,7 +6213,7 @@ begin
         if commonModuleList[i]='' then commonModuleList.Delete(i);
       end;
     except
-      //don't care if file can't be loaded anyhow
+
     end;
   end;
 end;
@@ -6522,7 +6252,7 @@ end;
 procedure TSymhandler.RemoveFinishedLoadingSymbolsNotification(n: TNotifyEvent);
 var i,j: integer;
 begin
-  //search and destroy
+
   for i:=0 to length(SymbolsLoadedNotification)-1 do
     if (TMethod(SymbolsLoadedNotification[i]).Data = TMethod(n).Data) and (TMethod(SymbolsLoadedNotification[i]).Code = TMethod(n).Code) then
     begin
@@ -6540,7 +6270,7 @@ begin
   symbollistsMREW.beginwrite;
   try
     for i:=0 to length(symbollists)-1 do
-      if symbollists[i]=sl then exit; //already in the list
+      if symbollists[i]=sl then exit;
 
     setlength(symbollists, length(symbollists)+1);
     symbollists[length(symbollists)-1]:=sl;
@@ -6585,7 +6315,7 @@ begin
     list.add(symbollists[i]);
 end;
 
-procedure TSymhandler.AddFinishedLoadingSymbolsNotification(n: TNotifyEvent); //there is no remove
+procedure TSymhandler.AddFinishedLoadingSymbolsNotification(n: TNotifyEvent);
 begin
   setlength(SymbolsLoadedNotification, length(SymbolsLoadedNotification)+1);
   SymbolsLoadedNotification[length(SymbolsLoadedNotification)-1]:=n;
@@ -6594,7 +6324,7 @@ end;
 procedure TSymhandler.NotifyFinishedLoadingSymbols;
 var i: integer;
 begin
-  //tell all notification routines that the symbollist has been updated and is ready for use
+
   for i:=0 to length(SymbolsLoadedNotification)-1 do
     if assigned(SymbolsLoadedNotification[i]) then
       SymbolsLoadedNotification[i](self);
@@ -6654,7 +6384,6 @@ begin
   setlength(modulelist,0);
 
 
-
   {$IFDEF windows}
   if symbolDataBase<>nil then
     freeandnil(symbolDataBase);
@@ -6665,7 +6394,7 @@ end;
 
 constructor TSymhandler.create;
 begin
-  //log('TSymhandler.create');
+
   symbolloadervalid:=TMultiReadExclusiveWriteSynchronizer.create;
   modulelistMREW:=TMultiReadExclusiveWriteSynchronizer.create;
   userdefinedsymbolsCS:=TCriticalSection.create;
@@ -6674,12 +6403,11 @@ begin
   {$IFDEF windows}
   dotnetModuleSymbolListMREW:=TMultiReadExclusiveWriteSynchronizer.create;
 
- // log('TSymhandler.create 1');
+
   dotNetDataCollector:=TDotNetPipe.create;
   {$ENDIF}
 
-  //log('TSymhandler.create 2');
-  //setlength(internalsymbols,4);
+
   setlength(userdefinedsymbols,32);
   setlength(modulelist,32);
 
@@ -6687,12 +6415,12 @@ begin
   showsymbols:=true;
   ExceptionOnLuaLookup:=FALSE;
 
- // log('TSymhandler.create 3');
+
   symbollist:=TSymbolListHandler.create;
 
   ModuleListChangedNotificationListCS:=TCriticalSection.Create;
 
- // log('TSymhandler.create exit');
+
 end;
 
 
@@ -6704,17 +6432,15 @@ begin
   symbolloaderthreadcs:=TCriticalSection.Create;
 
 
-
-
 {$ifdef windows}
-  //first load the latest version
+
   {$ifdef cpu32}
   dbghlp:=LoadLibrary(pchar(CheatEngineDir+'\win32\dbghelp.dll'));
   {$else}
   dbghlp:=LoadLibrary(pchar(CheatEngineDir+'\win64\dbghelp.dll'));
   {$endif}
 
-  if dbghlp=0 then //if that fails, try the old one with the same searchpath
+  if dbghlp=0 then
   begin
     {$ifdef cpu32}
     dbghlp:=LoadLibrary(pchar(CheatEngineDir+'\win32\old\dbghelp.dll'));
@@ -6723,12 +6449,12 @@ begin
     {$endif}
   end;
 
-  if dbghlp=0 then //fallback to the search path (will be the same as above on windows 8+ so likely fails if the above fails)
+  if dbghlp=0 then
     dbghlp:=loadlibrary('Dbghelp.dll');
 
   if dbghlp=0 then
   begin
-    //change the searchpath to the old version that works on most systems
+
     if DLLDirectoryCookie<>nil then
     begin
       RemoveDllDirectory(DLLDirectoryCookie);
@@ -6740,7 +6466,7 @@ begin
     {$else}
     p:=CheatEngineDir+'\win64\old';
     {$endif}
-    DLLDirectoryCookie:=AddDllDirectory(@p[1]);  //external dll's now use the old path
+    DLLDirectoryCookie:=AddDllDirectory(@p[1]);
 
     {$ifdef cpu32}
     dbghlp:=LoadLibrary(pchar(CheatEngineDir+'\win32\old\dbghelp.dll'));
@@ -6756,8 +6482,6 @@ begin
 
     dbghlp:=loadlibrary('Dbghelp.dll');
   end;
-
-
 
 
   SymFromName:=GetProcAddress(dbghlp,'SymFromName');
@@ -6788,13 +6512,6 @@ begin
   SymInitialize:=GetProcAddress(dbghlp,'SymInitialize');
 
 
-{  if not assigned(SymSetContext) then
-    MessageBox(0,'No SymSetContext','SymSetContext Missing',MB_OK);
-
-  if not assigned(SymEnumerateModules64) then
-    MessageBox(0,'No SymEnumerateModules64','SymEnumerateModules64 Missing',MB_OK);
-     }
-
   UnDecorateSymbolName:=GetProcAddress(dbghlp,'UnDecorateSymbolName');
 
 
@@ -6818,7 +6535,7 @@ begin
 
 end;
 
-procedure initDatabasePath;  //just sets up the variable. Path creation will happen when needed (so trainers don't make it)
+procedure initDatabasePath;
 var
   reg: Tregistry;
   dontusetempdir: boolean=false;
@@ -6827,7 +6544,7 @@ var
   usedtempdir: string;
 begin
   databasepath:='';
-  reg:=Tregistry.Create; //do this as the settings may not have been loaded yet
+  reg:=Tregistry.Create;
   try
     Reg.RootKey := HKEY_CURRENT_USER;
     if Reg.OpenKey('\Software\'+strCheatEngine,false) then
@@ -6857,16 +6574,16 @@ begin
 
   if DirectoryExistsUTF8(usedtempdir)=false then
   begin
-    usedtempdir:=WinCPToUTF8(usedtempdir); //perhaps it was in CP
+    usedtempdir:=WinCPToUTF8(usedtempdir);
 
     if DirectoryExistsUTF8(usedtempdir)=false then
-    begin //not UTF8 or CP, get the CE folder
+    begin
       usedtempdir:=GetCEdir;
-      if DirectoryExistsUTF8(usedtempdir)=false then //perhaps the ce folder was in CP ???
+      if DirectoryExistsUTF8(usedtempdir)=false then
       begin
         usedtempdir:=WinCPToUTF8(usedtempdir);
         if DirectoryExistsUTF8(usedtempdir)=false then
-          exit; //fuck it , this user doesn't even DESERVE structures now...
+          exit;
       end;
     end;
   end;
@@ -6893,12 +6610,4 @@ finalization
     freeandnil(symbolloaderthreadcs);
 
 end.
-
-
-
-
-
-
-
-
 

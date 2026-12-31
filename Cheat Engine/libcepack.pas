@@ -2,7 +2,6 @@ unit libcepack;
 
 {$mode ObjFPC}{$H+}
 
-//library to pack/unpack files in the CE install distribution
 
 interface
 
@@ -23,7 +22,7 @@ resourcestring
 function askPermissionToUnpack(source, destination: string): boolean;
 begin
   result:=false;
-  if MainThreadID=MainThreadID then //make sure it's not a new thread
+  if MainThreadID=MainThreadID then
     result:=MessageDlg(format(askpermission, [ExtractFileName(source), ExtractFileName(destination)]), mtWarning, [mbyes,mbno],0)=mryes;
 end;
 {$endif}

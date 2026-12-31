@@ -58,7 +58,7 @@ var
   gamepos: TPointF;
   r: TRectF;
 begin
-  //convert mx,my to coordinates
+
   gamepos:=TGamePanel(sender).PixelPosToGamePos(mx,my);
 
   if meventtype=0 then
@@ -90,7 +90,7 @@ var
 begin
   inherited create(owner, zpos);
 
-  rotationpoint.x:=-1; //top left
+  rotationpoint.x:=-1;
   rotationpoint.y:=-1;
 
   if instances=0 then

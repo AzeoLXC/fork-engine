@@ -12,12 +12,10 @@ uses
 procedure initializeLuaVirtualStringTree;
 
 
-
 implementation
 
 uses LuaHandler, lauxlib, ceguicomponents, TypInfo, LuaByteTable, LuaCollection,
      LuaObject;
-
 
 
 function createVirtualStringTree(L: Plua_State): integer; cdecl;
@@ -32,7 +30,7 @@ begin
 
   tv:=TLazVirtualStringTree.Create(owner);
 
-  tv.Header.Options:=tv.Header.Options-[hoDrag]; //too confusing for new users. Add it if you need it
+  tv.Header.Options:=tv.Header.Options-[hoDrag];
   if owner<>nil then
     tv.Parent:=owner;
 
@@ -833,8 +831,6 @@ begin
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'absoluteIndex', VirtualStringTree_absoluteIndex);
 
 
-
-
   luaclass_addPropertyToTable(L, metatable, userdata,'FullRowSelect', virtualstringtree_getFullRowSelect, virtualstringtree_setFullRowSelect);
   luaclass_addPropertyToTable(L, metatable, userdata,'FocusedNode', virtualstringtree_getFocusedNode, virtualstringtree_setFocusedNode);
   luaclass_addPropertyToTable(L, metatable, userdata,'FocusedColumn', virtualstringtree_getFocusedColumn, virtualstringtree_setFocusedColumn);
@@ -848,7 +844,6 @@ begin
   luaclass_addArrayPropertyToTable(L, metatable, userdata,'Selected', VirtualStringTree_getSelected, VirtualStringTree_setSelected);
   luaclass_addArrayPropertyToTable(L, metatable, userdata,'Checked', VirtualStringTree_getChecked, VirtualStringTree_setChecked);
   luaclass_addArrayPropertyToTable(L, metatable, userdata,'Expanded', VirtualStringTree_getExpanded, VirtualStringTree_setExpanded);
-
 
 
 end;
@@ -945,7 +940,6 @@ procedure initializeLuaVirtualStringTree;
 begin
   lua_register(LuaVM, 'createVirtualStringTree', createVirtualStringTree);
 end;
-
 
 
 initialization

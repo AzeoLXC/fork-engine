@@ -2,7 +2,6 @@ unit formDifferentBitSizeUnit;
 
 {$MODE Delphi}
 
-//todo: this is REALLY REALLY OLD
 
 interface
 
@@ -33,10 +32,10 @@ type
     procedure Button1Click(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
 
   public
-    { Public declarations }
+
     newbit: string;
     oldbit: string;
     delta: integer;
@@ -58,7 +57,7 @@ resourcestring
 procedure TformDifferentBitSize.FormShow(Sender: TObject);
 var i: integer;
 begin
-  //convert the bits in bitscan to a string
+
   oldbit:='';
   for i:=length(bitscan)-1 downto 0 do
     oldbit:=oldbit+IntToStr(bitscan[i]);

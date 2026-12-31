@@ -2,7 +2,6 @@ unit LuaGenericHotkey;
 
 {$mode delphi}
 
-//todo: add table support
 
 interface
 
@@ -36,7 +35,7 @@ var parameters: integer;
 begin
   result:=0;
   parameters:=lua_gettop(L);
-  if parameters>=2 then //(function, key, ...)
+  if parameters>=2 then
   begin
     lc:=TLuaCaller.create;
 
@@ -48,7 +47,7 @@ begin
     else
       lc.luaroutine:=lua_tostring(L,1);
 
-    parameters:=min(parameters,6); //6 because this includes the function
+    parameters:=min(parameters,6);
 
     zeromemory(@keys,sizeof(keys));
 
@@ -58,7 +57,7 @@ begin
       begin
         lua_pushinteger(L, i+1);
         lua_gettable(L, 2);
-        if lua_isnil(L, -1) then  //end of the list
+        if lua_isnil(L, -1) then
         begin
           lua_pop(L,1);
           break;
@@ -93,7 +92,7 @@ var
   i: integer;
   paramstart, paramcount: integer;
 begin
-  //test me
+
   result:=0;
   GenericHotkey:=luaclass_getClassObject(L, @paramstart, @paramcount);
 

@@ -43,7 +43,7 @@ begin
     c.PixelFormat:=TPixelFormat(lua_tointeger(L,-1));
 end;
 
-function rasterimage_getTransparent(L: PLua_State): integer; cdecl; //obsolete
+function rasterimage_getTransparent(L: PLua_State): integer; cdecl;
 var
   rasterimage: Trasterimage;
 begin
@@ -126,7 +126,7 @@ begin
   lua_register(LuaVM, 'rasterimage_getCanvas', rasterImage_getCanvas);
   lua_register(LuaVM, 'rasterimage_getPixelFormat', rasterimage_getPixelFormat);
   lua_register(LuaVM, 'rasterimage_setPixelFormat', rasterimage_setPixelFormat);
-  lua_register(LuaVM, 'rasterimage_getTransparent', rasterimage_getTransparent);  //should be graphic_
+  lua_register(LuaVM, 'rasterimage_getTransparent', rasterimage_getTransparent);
   lua_register(LuaVM, 'rasterimage_setTransparent', rasterimage_setTransparent);
   lua_register(LuaVM, 'rasterimage_getTransparentColor', rasterimage_getTransparentColor);
   lua_register(LuaVM, 'rasterimage_setTransparentColor', rasterimage_setTransparentColor);
@@ -134,7 +134,6 @@ end;
 
 initialization
   luaclass_register(TrasterImage, rasterImage_addMetaData);
-
 
 
 end.

@@ -26,19 +26,18 @@ type
   TformAddressChange=class;
   TPointerInfo=class;
 
-  {%region TOffsetInfo}
 
   TOffsetInfo=class
   private
     fowner: TPointerInfo;
     fBaseAddress: ptruint;
-    fOffset: Integer; //signed integer
+    fOffset: Integer;
     fOffsetString: string;
     fInvalidOffset: boolean;
     fSpecial: boolean;
 
-   // give this a popupmenu
-    lblPointerAddressToValue: TLabel; //Address -> Value
+
+    lblPointerAddressToValue: TLabel;
 
     edtOffset: Tedit;
     sbDecrease, sbIncrease: TSpeedButton;
@@ -72,7 +71,7 @@ type
     procedure UpdateLabels;
     function parseOffset: boolean;
     property owner: TPointerinfo read fowner;
-    property offset: integer read foffset write setOffset;  //obsolete, use offsetString
+    property offset: integer read foffset write setOffset;
     property offsetString: string read fOffsetString write setOffsetString;
     property invalidOffset: boolean read fInvalidOffset;
     property baseAddress: ptruint read fBaseAddress write setBaseAddress;
@@ -83,21 +82,18 @@ type
     property UpdateInterval: integer read fUpdateInterval write fUpdateInterval;
   end;
 
-  {%endregion TOffsetInfo}
-
-  {%region TPointerInfo}
 
   TPointerInfo=class(TCustomPanel)
   private
     fowner: TformAddressChange;
     fBaseAddress: ptruint;
     fInvalidBaseAddress: boolean;
-    fError: boolean;  //indicator for the child offsets, accessed by Error
-    baseAddress: TEdit;  //the bottom line
+    fError: boolean;
+    baseAddress: TEdit;
     baseValue: Tlabel;
 
-    // List of Offsets. On Form Top Textbox is index=0, Bottom Textbox is index=count-1
-    offsets: Tlist; //the lines above it
+
+    offsets: Tlist;
 
     btnAddOffset: TButton;
     btnRemoveOffset: TButton;
@@ -116,13 +112,13 @@ type
     procedure DoOnResize; override;
   public
     property owner: TformAddressChange read fowner;
-    property valueLeft: integer read getValueLeft; //gets the basevalue.left
+    property valueLeft: integer read getValueLeft;
     property error: boolean read ferror;
     property invalidBaseAddress: boolean read fInvalidBaseAddress;
     property offsetcount: integer read getoffsetcount;
     property offset[Index: Integer]: TOffsetInfo read getOffset;
 
-    procedure processAddress; //reads the base address and all the offsets and shows what it all does
+    procedure processAddress;
     procedure setupPositionsAndSizes;
 
     procedure addOffsetAroundSelectedOffset(const addAbove: boolean; const selectedOffset: TOffsetInfo);
@@ -133,11 +129,6 @@ type
 
   end;
 
-  {%endregion TPointerInfo}
-
-  {%region TformAddressChange }
-
-  { TformAddressChange }
 
   TformAddressChange = class(TForm)
     cbCodePage: TCheckBox;
@@ -226,7 +217,7 @@ type
     procedure Timer1Timer(Sender: TObject);
     procedure Timer2Timer(Sender: TObject);
   private
-    { Private declarations }
+
     pointerinfo: TPointerInfo;
     fMemoryRecord: TMemoryRecord;
     delayedpointerresize: boolean;
@@ -255,7 +246,7 @@ type
     function getDescription: string;
     procedure setAddress(var address: string; var offsets: TMemrecOffsetList);
   public
-    { Public declarations }
+
     index: integer;
     index2: integer;
     focusDescription: boolean;
@@ -268,7 +259,6 @@ type
     property description: string read getDescription write setDescription;
   end;
 
-  {%endregion TformAddressChange }
 
 var
   formAddressChange: TformAddressChange;
@@ -291,8 +281,6 @@ resourcestring
   rsACRemoveOffset = 'Remove Offset';
   rsACRemoveOffsetHint = 'Click: Remove Offset. Ctrl+Click: Remove Offset from the opposite location';
 
-
-{%region TOffsetInfo }
 
 procedure TOffsetInfo.RepeatClick(sender: TObject);
 begin
@@ -317,7 +305,7 @@ begin
     stepsize:=ifthen(istop, 4, processhandler.pointersize);
 
   repeatstart:=GetTickCount;
-  repeatdirection:=0; //tell the timer to decrease
+  repeatdirection:=0;
 
   repeattimer:=TTimer.Create(self.owner.owner);
   repeattimer.Interval:=500;
@@ -339,7 +327,7 @@ begin
     stepsize:=ifthen(istop, 4, processhandler.pointersize);
 
   repeatstart:=GetTickCount;
-  repeatdirection:=1; //tell the timer to increase
+  repeatdirection:=1;
   repeattimer:=TTimer.Create(self.owner.owner);
   repeattimer.Interval:=500;
   repeattimer.OnTimer:=RepeatClick;
@@ -349,7 +337,7 @@ end;
 
 procedure TOffsetInfo.IncreaseDecreaseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  //destroy the repeat timer
+
   if repeattimer<>nil then
     freeandnil(repeattimer);
 end;
@@ -371,7 +359,7 @@ end;
 function TOffsetInfo.getAddressThisPointsTo(var address: ptruint): boolean;
 var x: ptruint;
 begin
-  //use the baseaddress and offset to get to the address
+
 
   result:=false;
   if not invalidOffset then
@@ -449,18 +437,11 @@ begin
   else
     lblPointerAddressToValue.Caption:='['+sbase+sign+soffset+'] -> '+SPointsTo;
 
-  //update positions
-  {
-  newwidth:=lblPointerAddressToValue.left+lblPointerAddressToValue.Width;
-  if newwidth>owner.ClientWidth then
-  begin
-    owner.ClientWidth:=newwidth+16;
-    owner.owner.ClientWidth:=owner.left+owner.ClientWidth;
-  end;   }
+
 end;
 
 
-procedure TOffsetInfo.setOffset(o: integer); //obsolete, use offsetstring now
+procedure TOffsetInfo.setOffset(o: integer);
 begin
   offsetString:=IntToHexSigned(o,1);
 end;
@@ -480,7 +461,7 @@ begin
 
   try
     try
-      //raise exception.create('bla');
+
       foffset:=StrToQWordEx(ConvertHexStrToRealStr(fOffsetString));
       finvalidOffset:=false;
     except
@@ -488,7 +469,7 @@ begin
       fspecial:=true;
 
       foffset:=symhandler.getAddressFromName(fOffsetString, false, e);
-      if e then //try lua
+      if e then
       begin
 
         stack:=lua_gettop(luavm);
@@ -542,7 +523,7 @@ end;
 
 procedure TOffsetInfo.offsetchange(sender: TObject);
 begin
-  offsetstring:=edtOffset.Text; //raises an exception if invalid
+  offsetstring:=edtOffset.Text;
 end;
 
 procedure TOffsetInfo.setTop;
@@ -573,7 +554,7 @@ begin
 
   if edtOffset<>nil then
   begin
-    //find myself in the list, and adjust the previous and next one to point to eachother
+
     i:=fowner.offsets.IndexOf(self);
     if i<>-1 then
     begin
@@ -619,19 +600,19 @@ begin
   stepsize:=4;
   fowner:=parentPointer;
 
-  //create a pointeraddress label (visible if not first)
+
   lblPointerAddressToValue:=TLabel.Create(parentPointer);
   lblPointerAddressToValue.parent:=parentPointer;
   lblPointerAddressToValue.Caption:=' ';
   lblPointerAddressToValue.popupmenu:=parentPointer.owner.pmPointerRow;
   lblPointerAddressToValue.Tag:=ptruint(self);
   if ShouldAppsUseDarkMode() then
-    lblPointerAddressToValue.Font.Color:=$ff7f00 //inccolor(clBlue,32)
+    lblPointerAddressToValue.Font.Color:=$ff7f00
   else
     lblPointerAddressToValue.Font.Color:=clBlue;
   lblPointerAddressToValue.Font.Underline:=true;
 
-  //an offset editbox
+
   fOffset:=0;
   fOffsetString:='0';
   edtOffset:=Tedit.create(parentPointer);
@@ -644,7 +625,6 @@ begin
   edtOffset.Tag:=ptrint(self);
 
 
-  //two buttons, one for + and one for -
   sbDecrease:=TSpeedButton.create(parentPointer);
   sbDecrease.parent:=parentPointer;
 
@@ -686,9 +666,6 @@ begin
   lblPointerAddressToValue.BorderSpacing.Left:=3;
 end;
 
-{%endregion TOffsetInfo }
-
-{%region TPointerInfo }
 
 procedure TPointerInfo.AddOffsetClick(sender: TObject);
 var
@@ -696,9 +673,8 @@ var
   insertInsteadOfAdd: boolean;
 begin
 
-  //check if ctrl is pressed, if so, insert instead of append (or the other way depending on settings)
 
-  insertInsteadOfAdd:=not formsettings.cbOldPointerAddMethod.checked; //append pointerline instead of insert
+  insertInsteadOfAdd:=not formsettings.cbOldPointerAddMethod.checked;
 
   if (((GetKeyState(VK_CONTROL) shr 15) and 1)=1) then
     insertInsteadOfAdd:=not insertInsteadOfAdd;
@@ -708,7 +684,7 @@ begin
   if insertInsteadOfAdd then
   begin
 
-    // Index from 0 to count-1 === Textboxes from Top to Bottom
+
     if offsets.Count>0 then
     begin
 
@@ -748,11 +724,11 @@ procedure TPointerInfo.RemoveOffsetClick(sender: TObject);
 var insertinsteadofadd: boolean;
   o: TOffsetInfo;
 begin
-  insertinsteadofadd:=not formsettings.cbOldPointerAddMethod.checked; //append pointerline instead of insert
+  insertinsteadofadd:=not formsettings.cbOldPointerAddMethod.checked;
   if (((GetKeyState(VK_CONTROL) shr 15) and 1)=1) then
     insertinsteadofadd:=not insertinsteadofadd;
 
-  if insertinsteadofadd then //remove the first offset in the list
+  if insertinsteadofadd then
   begin
     o:=TOffsetinfo(offsets[0]);
     baseAddress.AnchorSideRight.Control:=nil;
@@ -797,11 +773,10 @@ begin
   result:=false;
   if not InvalidBaseAddress then
   begin
-    address:=0; //clear all bits
+    address:=0;
     result:=ReadProcessMemory(processhandle, pointer(fBaseAddress), @address, processhandler.pointersize, x);
   end;
 end;
-
 
 
 procedure TPointerInfo.basechange(sender: Tobject);
@@ -842,10 +817,10 @@ begin
       offset[i].parseOffset;
 
     if not offset[i].getAddressThisPointsTo(base) then
-      ferror:=true; //signal an error to all subsequent offsets
+      ferror:=true;
   end;
 
-  //add the last offset
+
   offset[0].baseaddress:=base;
   offset[0].parseOffset;
   base:=base+offset[0].offset;
@@ -857,7 +832,7 @@ begin
 end;
 
 procedure TPointerInfo.DoOnResize;
-//resize editboxes so the full width is used
+
 var minwidth: integer;
   i: integer;
   r: integer;
@@ -878,7 +853,7 @@ begin
 
     rightmost:=rightmost+canvas.GetTextWidth('  ');
 
-    grow:=clientwidth-rightmost; //can be negative
+    grow:=clientwidth-rightmost;
 
     neweditwidth:=max(offset[0].edtOffset.Width+grow, minwidth);
 
@@ -900,17 +875,7 @@ begin
 
   processAddress;
 
-  ClientHeight:=btnAddOffset.Top+btnAddOffset.Height+3;       //triggers onresize
-  //Width will be set using the UpdateLabels method of individial offsets when the current offset is too small
-
-
-  //update buttons of the form
-  {
-  with owner do
-  begin
-    ClientHeight:=btnOk.top+btnOk.Height+3;
-    ClientWidth:=self.ClientWidth+self.Left;
-  end; }
+  ClientHeight:=btnAddOffset.Top+btnAddOffset.Height+3;
 
 
 end;
@@ -928,7 +893,7 @@ begin
 
   currentOffsetIndex:= offsets.IndexOf(selectedOffset);
 
-  // Above is smaller index
+
   if addAbove then
   begin
     offsetAfterNew:=selectedOffset;
@@ -1002,7 +967,7 @@ end;
 destructor TPointerInfo.destroy;
 begin
   if offsets<>nil then
-    while offsets.count>0 do //destruction of a offset removes it automagically from the list
+    while offsets.count>0 do
       TOffsetInfo(offsets[0]).Free;
 
   owner.ClientHeight:=owner.btnOk.top+owner.btnOk.Height+3;
@@ -1032,7 +997,7 @@ var
     m: dword;
     newOffset: TOffsetInfo;
 begin
-  //create the objects
+
   inherited create(owner);
 
 
@@ -1041,8 +1006,7 @@ begin
   parent:=owner;
 
   BevelOuter:=bvNone;
-  //left:=owner.cbPointer.Left;
-  //top:=owner.cbPointer.Top+owner.cbPointer.Height+3;
+
 
   taborder:=owner.cbPointer.TabOrder+1;
 
@@ -1051,7 +1015,7 @@ begin
 
   baseAddress.AnchorSideLeft.Control:=self;
   baseAddress.AnchorSideLeft.Side:=asrLeft;
-  //baseAddress.left:=0;
+
 
   {$ifdef windows}
   if WindowsVersion>=wvVista then
@@ -1072,9 +1036,6 @@ begin
 
   baseAddress.Text:=owner.editAddress.Text;
   baseAddress.OnChange:=basechange;
-//  baseAddress.OnResize:=baseaddressresize;;
-
-
 
 
   baseValue:=tlabel.create(self);
@@ -1087,8 +1048,6 @@ begin
   baseValue.AnchorSideTop.Control:=baseAddress;
   baseValue.AnchorSideTop.Side:=asrCenter;
 
-//  baseValue.left:=baseAddress.left+baseAddress.Width+3;
-//  baseValue.top:=baseAddress.Top+(baseAddress.Height div 2)-(baseValue.height div 2);
 
   btnAddOffset:=Tbutton.Create(self);
   btnAddOffset.caption:=rsACAddOffset;
@@ -1098,7 +1057,7 @@ begin
   btnAddOffset.AnchorSideLeft.Control:=self;
   btnAddOffset.AnchorSideLeft.Side:=asrLeft;
 
-  //btnAddOffset.Left:=0;
+
   btnAddOffset.Constraints.MinWidth:=owner.btnOk.Width;
   btnAddOffset.Constraints.MinHeight:=owner.btnOk.Height;
   btnAddOffset.OnClick:=AddOffsetClick;
@@ -1115,12 +1074,10 @@ begin
   btnRemoveOffset.BorderSpacing.Left:=owner.btnCancel.BorderSpacing.Left;
 
 
-//  btnRemoveOffset.Left:=owner.btnCancel.left-owner.btnOk.left;
   btnRemoveOffset.Constraints.MinWidth:=owner.btnOk.Width;
   btnRemoveOffset.Constraints.MinHeight:=owner.btnOk.Height;
   btnRemoveOffset.OnClick:=RemoveOffsetClick;
   btnRemoveOffset.parent:=self;
-
 
 
   btnAddOffset.AutoSize:=true;
@@ -1153,9 +1110,6 @@ begin
   setupPositionsAndSizes;
 end;
 
-{%endregion TPointerInfo }
-
-{%region Tformaddresschange }
 
 procedure Tformaddresschange.setAddress(var address: string; var offsets: TMemrecOffsetList);
 var
@@ -1164,17 +1118,17 @@ var
 begin
   if system.length(offsets)=0 then
   begin
-    //no pointer
+
     cbPointer.Checked:=false;
     editAddress.Text:=ansitoutf8(address);
   end
   else
   begin
-    //pointer
+
     cbPointer.Checked:=true;
     pointerinfo.baseAddress.Text:=ansitoutf8(address);
 
-    //create offsets
+
     for i:=pointerinfo.offsetcount to system.length(offsets)-1 do
     begin
       newOffset:=TOffsetInfo.create(pointerinfo);
@@ -1196,7 +1150,6 @@ begin
   end;
 
 end;
-
 
 
 procedure Tformaddresschange.setDescription(s: string);
@@ -1303,18 +1256,8 @@ end;
 function Tformaddresschange.getVartype: TVariableType;
 var i: integer;
 begin
-  {
-  Binary
-  Byte
-  2 Bytes
-  4 Bytes
-  8 Bytes
-  Float
-  Double
-  Text
-  Array of Bytes
-  <custom types>
-  }
+
+
   i:=cbvarType.ItemIndex;
   case i of
     0: result:=vtBinary;
@@ -1340,7 +1283,7 @@ var
   wantedsize, size: integer;
   ct: TCustomType;
 begin
-  //read the address and display the value it points to
+
 
   if (memoryrecord<>nil) then
     e:=not memoryrecord.parseAddressString(utf8toansi(editAddress.Text),a)
@@ -1349,7 +1292,7 @@ begin
 
   if (not e) and (cbvarType.ItemIndex<>-1) then
   begin
-    //get the vartype and parse it
+
 
     wantedsize:=StrToIntDef(edtSize.text,1);
     size:=max(30,wantedsize);
@@ -1375,14 +1318,12 @@ begin
     lblValue.caption:='=???';
 
 
-
 end;
 
 
 procedure Tformaddresschange.offsetKeyPress(sender: TObject; var key:char);
 begin
-{  if key<>'-' then hexadecimal(key);
-  if cbpointer.Checked then timer1.Interval:=1;   }
+
 
 end;
 
@@ -1404,7 +1345,7 @@ begin
 
   Repaint;
 
- // autosize:=true;
+
 end;
 
 procedure TformAddressChange.btnCancelClick(Sender: TObject);
@@ -1443,7 +1384,7 @@ procedure TformAddressChange.DelayedResize;
 begin
   AdjustHeight;
 
-  clientwidth:=clientwidth+1; //force an update
+  clientwidth:=clientwidth+1;
   clientwidth:=clientwidth-1;
 end;
 
@@ -1463,9 +1404,8 @@ begin
   begin
     if pointerinfo=nil then
     begin
-      pointerinfo:=TPointerInfo.create(self); //creation will do the gui update
+      pointerinfo:=TPointerInfo.create(self);
 
-     // pointerinfo.color:=clred;
 
       pointerinfo.AnchorSideLeft.Control:=LabelAddress;
       pointerinfo.AnchorSideLeft.side:=asrLeft;
@@ -1484,7 +1424,7 @@ begin
 
     end;
 
-    //editAddress.enabled:=false;
+
     editAddress.ReadOnly:=true;
     if ShouldAppsUseDarkMode() then
       editAddress.Color:=$505050
@@ -1510,7 +1450,7 @@ begin
     btnOk.AnchorSideTop.Control:=cbpointer;
     btnCancel.AnchorSideTop.Control:=cbpointer;
 
-    //editAddress.enabled:=true;
+
     editAddress.ReadOnly:=false;
     editAddress.Color:=clWindow;
 
@@ -1531,7 +1471,7 @@ begin
   constraints.MinHeight:=btncancel.top+btnCancel.height+6;
   constraints.MaxHeight:=btncancel.top+btnCancel.height+6;
   clientheight:=btncancel.top+btnCancel.height+6;
- // clientwidth:=
+
 end;
 
 procedure TFormAddressChange.ApplyMemoryRecord;
@@ -1608,7 +1548,7 @@ var bit: integer;
     err:integer;
 
     paddress: dword;
-   // offsets: TIntegerDynArray;
+
 
     i: integer;
 begin
@@ -1681,7 +1621,7 @@ end;
 procedure TformAddressChange.FormCreate(Sender: TObject);
 var i: integer;
 begin
-  //fill the varlist with custom types
+
   cbvarType.Items.Clear;
   cbvarType.items.add(rs_vtBinary);
   cbvarType.items.add(rs_vtByte);
@@ -1760,7 +1700,7 @@ begin
     editAddress.ClientWidth:=canvas.TextWidth('DDDDDDDDDDDD')+m;
   {$endif}
 
-  //calculate vartpe maxwidth (looks ugly if stretched too far)
+
   w:=editAddress.width;
   for i:=0 to cbvarType.Items.Count-1 do
     w:=max(w, canvas.TextWidth(cbvarType.Items[i]));
@@ -1768,11 +1708,7 @@ begin
   cbvarType.Constraints.MaxWidth:=2*w;
 
 
-
   lblValue.Constraints.MinWidth:=canvas.TextWidth('=XXXXX');
-
-
-
 
 
   i:=80;
@@ -1791,7 +1727,7 @@ begin
   btnok.width:=i;
   btncancel.width:=i;
 
-  if autosize=false then //form position got loaded
+  if autosize=false then
     OnResize(self);
 
   if autosize then
@@ -1815,7 +1751,7 @@ begin
   HexAndSignedPanel.AutoSize:=true;
   if loadedWidth=false then
   begin
-    //get the best width
+
     w:=max(cbvarType.left*2+cbvarType.width,pnlExtra.left*2+pnlExtra.width);
     w:=max(w,width);
     w:=max(w,HexAndSignedPanel.left*2+HexAndSignedPanel.width);
@@ -1829,7 +1765,6 @@ begin
     editDescription.SetFocus;
 
 
-   //autosize:=true;
 end;
 
 procedure TformAddressChange.miCopyFinalAddressToClipboardClick(Sender: TObject);
@@ -1877,13 +1812,13 @@ begin
 
     if oi.getAddressThisPointsTo(a) then
     begin
-      //readable
+
       a:=oi.baseAddress+oi.offset;
       mr:=MainForm.addresslist.addaddress(editDescription.text+' offset '+inttostr(index), inttohex(a,8),[],0,vartype);
 
       if ssctrl in GetKeyShiftState then
       begin
-        //the whole pointer up till this position
+
         mr.OffsetCount:=index+1;
         for i:=0 to index do
           mr.offsets[i].offsetText:=oi.owner.offset[i].edtOffset.text;
@@ -2066,7 +2001,7 @@ begin
     miUpdateOnReinterpretOnly.Checked:=oi.fReinterpretUpdateOnly;
     miUpdateAfterInterval.Checked:=oi.fOnlyUpdateAfterInterval;
 
- //   clipboard.;
+
     miCut.enabled:=oi.edtOffset.SelLength>0;
     miCopy.enabled:=miCut.enabled;
     miPaste.enabled:=Clipboard.AsText<>'';
@@ -2083,13 +2018,6 @@ end;
 
 procedure TformAddressChange.Timer1Timer(Sender: TObject);
 begin
-{  if cbvarType.DroppedDown then
-    autosize:=false
-  else
-  begin
-    if autosize=false then
-      autosize:=true;
-  end; }
 
 
   timer1.Interval:=1000;
@@ -2102,13 +2030,12 @@ end;
 
 procedure TformAddressChange.Timer2Timer(Sender: TObject);
 begin
-  //lazarus bug bypass for not setting proper width when the window is not visible, and no event to signal when it's finally visible (onshow isn't one of them)
+
   DelayedResize;
 
   timer2.enabled:=false;
 end;
 
-{%endregion Tformaddresschange }
 
 initialization
   {$i formAddressChangeUnit.lrs}

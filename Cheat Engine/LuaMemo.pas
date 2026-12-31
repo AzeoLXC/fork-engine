@@ -140,7 +140,7 @@ end;
 
 procedure memo_addMetaData(L: PLua_state; metatable: integer; userdata: integer );
 begin
-  edit_addMetaData(L, metatable, userdata);   //inherits from customedit
+  edit_addMetaData(L, metatable, userdata);
 
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'append', memo_append);
   luaclass_addClassFunctionToTable(L, metatable, userdata, 'getLines', memo_getLines);

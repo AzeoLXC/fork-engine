@@ -59,7 +59,7 @@ begin
       if o is TLuafile then
         o:=tluafile(o).stream;
 
-      if o is TMemoryStream then       //(memstream, filename, executeEntrypoint, timeout)
+      if o is TMemoryStream then
       begin
         if lua_gettop(L)>=2 then
           filename:=Lua_ToString(L,2);
@@ -101,35 +101,35 @@ begin
       end;
 
 
-      lua_pushinteger(L,0); //stdcall
+      lua_pushinteger(L,0);
       if usetimeout then
-        lua_pushinteger(L,timeout) //timeout
+        lua_pushinteger(L,timeout)
       else
-        lua_pushnil(L); //timeout:infinite
-      lua_pushinteger(L,ml.EntryPoint); //address
+        lua_pushnil(L);
+      lua_pushinteger(L,ml.EntryPoint);
 
-      lua_newtable(L); //hinstance
+      lua_newtable(L);
       lua_pushstring(L, 'type');
-      lua_pushinteger(L,0); //default int type
+      lua_pushinteger(L,0);
       lua_settable(L,-3);
       lua_pushstring(L, 'value');
-      lua_pushinteger(L,ml.BaseAddress); //hinstance
+      lua_pushinteger(L,ml.BaseAddress);
       lua_settable(L,-3);
 
-      lua_newtable(L); //dwReason
+      lua_newtable(L);
       lua_pushstring(L, 'type');
-      lua_pushinteger(L,0); //default int type
+      lua_pushinteger(L,0);
       lua_settable(L,-3);
       lua_pushstring(L, 'value');
       lua_pushinteger(L,DLL_PROCESS_ATTACH);
       lua_settable(L,-3);
 
-      lua_newtable(L); //reserved
+      lua_newtable(L);
       lua_pushstring(L, 'type');
       lua_pushinteger(L,0);
       lua_settable(L,-3);
       lua_pushstring(L, 'value');
-      lua_pushinteger(L,0); //init to 0
+      lua_pushinteger(L,0);
       lua_settable(L,-3);
 
 

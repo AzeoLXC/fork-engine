@@ -1,9 +1,5 @@
 unit LuaCaller;
-{
-The luaCaller is a class which contains often defined Events and provides an
-interface for gui objects to directly call the lua functions with proper parameters
-and results
-}
+
 
 {$mode delphi}
 
@@ -41,7 +37,7 @@ type
       procedure KeyEvent(Sender: TObject; var Key: Word; Shift: TShiftState);
       procedure TreeViewExpandOrCloseEvent(Sender: TObject; Node: TTreeNode; var Allow: Boolean);
 
-      procedure LVCheckedItemEvent(Sender: TObject; Item: TListItem); //personal request to have this one added
+      procedure LVCheckedItemEvent(Sender: TObject; Item: TListItem);
       procedure LVColumnClickEvent(Sender: TObject; c: TListColumn);
       procedure LVSelectItemEvent(Sender: TObject; Item: TListItem; Selected: Boolean);
       procedure LVCompareEvent(Sender: TObject; Item1, Item2: TListItem; Data: Integer; var Compare: Integer);
@@ -125,7 +121,7 @@ type
     property OnDestroy: TNotifyEvent read fOnDestroy write fOnDestroy;
   end;
 
-procedure CleanupLuaCall(event: TMethod);   //cleans up a luacaller class if it was assigned if it was set
+procedure CleanupLuaCall(event: TMethod);
 
 procedure setMethodProperty(O: TObject; propertyname: string; method: TMethod);
 
@@ -143,17 +139,15 @@ function LuaCaller_LVSelectItemEvent(L: PLua_state): integer; cdecl;
 
 function LuaCaller_MemoryRecordActivateEvent(L: PLua_state): integer; cdecl;
 function LuaCaller_DisassemblerSelectionChangeEvent(L: PLua_state): integer; cdecl;
-function LuaCaller_ByteSelectEvent(L: PLua_state): integer; cdecl;  //(sender: TObject; address: ptruint; address2: ptruint);
-function LuaCaller_AddressChangeEvent(L: PLua_state): integer; cdecl;  //(sender: TObject; address: ptruint);
+function LuaCaller_ByteSelectEvent(L: PLua_state): integer; cdecl;
+function LuaCaller_AddressChangeEvent(L: PLua_state): integer; cdecl;
 
-function LuaCaller_D3DClickEvent(L: PLua_state): integer; cdecl; //(renderobject: TObject; x,y: integer);
-function LuaCaller_D3DKeyDownEvent(L: PLua_state): integer; cdecl; //(VirtualKey: dword; char: pchar): boolean;
+function LuaCaller_D3DClickEvent(L: PLua_state): integer; cdecl;
+function LuaCaller_D3DKeyDownEvent(L: PLua_state): integer; cdecl;
 
 
-
-function LuaCaller_ScreenFormEvent(L: PLua_state): integer; cdecl; //(Form)
-function LuaCaller_BreakpointEvent(L: PLua_state): integer; cdecl; //():boolean;
-
+function LuaCaller_ScreenFormEvent(L: PLua_state): integer; cdecl;
+function LuaCaller_BreakpointEvent(L: PLua_state): integer; cdecl;
 
 
 procedure LuaCaller_pushMethodProperty(L: PLua_state; m: TMethod; typename: string);
@@ -177,8 +171,8 @@ resourcestring
 
 type
   TLuaCallData=class(tobject)
-    GetMethodProp: lua_CFunction; //used when lua wants a function to a class method/property  (GetMethodProp)
-    SetMethodProp: pointer; //used when we want to set a method property to a lua function (SetMethodProp)
+    GetMethodProp: lua_CFunction;
+    SetMethodProp: pointer;
     luafunctionheader: string;
   end;
 
@@ -214,7 +208,7 @@ var
   lcd: TLuaCallData;
 begin
 
-  if lua_isnil(L, luafunctiononstack) then //nil, special case, always succeed
+  if lua_isnil(L, luafunctiononstack) then
   begin
     CleanupLuaCall(m);
     m.code:=nil;
@@ -228,12 +222,11 @@ begin
 
   newcode:=lcd.SetMethodProp;
 
-  //proper type, let's clean it up
+
   CleanupLuaCall(m);
   lc:=nil;
 
 
-  //create a TLuacaller for the given function
   if lua_isfunction(L, luafunctiononstack) then
   begin
     lua_pushvalue(L, luafunctiononstack);
@@ -257,7 +250,7 @@ begin
 end;
 
 procedure LuaCaller_setMethodProperty(L: PLua_state; c: TObject; prop: string; typename: string; luafunctiononstack: integer);
-//note: This only works on published methods
+
 var m: tmethod;
 begin
   m:=GetMethodProp(c, prop);
@@ -288,9 +281,7 @@ begin
     TLuaCaller(m.data).pushFunction(L)
   else
   begin
-    //not a lua function
 
-    //this can (and often is) a class specific thing
 
     lua_pushlightuserdata(L, m.code);
     lua_pushlightuserdata(L, m.data);
@@ -327,7 +318,7 @@ begin
   if vmused=nil then
     vmused:=luavm;
 
-  if luaroutineindex<>-1 then //deref
+  if luaroutineindex<>-1 then
     luaL_unref(vmused, LUA_REGISTRYINDEX, luaroutineindex);
 end;
 
@@ -337,7 +328,7 @@ begin
   baseOwner:=Tcomponent(owner);
   if baseOwner<>nil then
   begin
-    while (not (baseOwner is TCustomForm)) and (baseowner.Owner<>nil) do //as long as the current base is not a form and it still has a owner
+    while (not (baseOwner is TCustomForm)) and (baseowner.Owner<>nil) do
       baseOwner:=baseowner.owner;
   end;
 
@@ -349,7 +340,7 @@ begin
   if L=nil then
     L:=LuaVM;
 
-  if luaroutineindex=-1 then //get the index of the given routine
+  if luaroutineindex=-1 then
     lua_getglobal(L, pchar(luaroutine))
   else
     lua_rawgeti(L, LUA_REGISTRYINDEX, luaroutineindex)
@@ -362,7 +353,7 @@ var
 begin
   selfdestructing:=true;
 
-  //no locking here (should already be obtained by the caller)
+
   PushFunction(syncvm);
   if synchronizeparam>0 then
   begin
@@ -413,7 +404,7 @@ begin
       luaclass_newClass(Luavm, sender);
       lua_pushboolean(Luavm, User);
 
-      lua_pcall(Luavm, 2,0,0); //procedure(sender)
+      lua_pcall(Luavm, 2,0,0);
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -434,7 +425,7 @@ begin
       PushFunction(L);
       luaclass_newclass(L, sender);
 
-      lua_pcall(L, 1,0,0); //procedure(sender)
+      lua_pcall(L, 1,0,0);
     end;
   finally
     lua_settop(L, oldstack);
@@ -457,7 +448,7 @@ begin
       luaclass_newClass(L, sender);
       lua_pushinteger(L, integer(closeaction));
 
-      if lua_pcall(L, 2,1,0)=0 then //procedure(sender, closeaction)  lua_pcall returns 0 if success
+      if lua_pcall(L, 2,1,0)=0 then
       begin
         if lua_gettop(L)>0 then
         begin
@@ -466,7 +457,7 @@ begin
         end;
       end
       else
-        closeAction:=caHide; //not implemented by the user
+        closeAction:=caHide;
 
       if mainform.mustclose then
         closeaction:=cahide;
@@ -520,7 +511,7 @@ begin
       lua_pushstring(L, oldvalue);
       lua_pushstring(L, newvalue);
 
-      lua_pcall(L, 3,1,0); //procedure(sender, oldvalue, newvalue)
+      lua_pcall(L, 3,1,0);
     end;
   finally
     lua_settop(L, oldstack);
@@ -545,7 +536,7 @@ begin
       lua_pushboolean(L, currentstate);
 
 
-      lua_pcall(L, 3,1,0); //function(sender, before, currentstate):boolean
+      lua_pcall(L, 3,1,0);
 
       if lua_gettop(L)>0 then
         result:=lua_toboolean(L,-1);
@@ -572,7 +563,7 @@ begin
       lua_pushboolean(luavm, AboveInstruction);
       lua_pushboolean(luavm, selected);
 
-      lua_pcall(Luavm, 4,3,0); //function(sender, Address, AboveInstruction, Selected): RasterImage OPTIONAL, x OPTIONAL, y OPTIONAL
+      lua_pcall(Luavm, 4,3,0);
 
       result:=lua_ToCEUserData(luavm, 1);
       if lua_isnil(luavm, 2)=false then
@@ -602,7 +593,7 @@ begin
       lua_pushinteger(luavm, address2);
 
 
-      lua_pcall(Luavm, 3,0,0); //procedure(sender, address, address2)
+      lua_pcall(Luavm, 3,0,0);
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -623,7 +614,7 @@ begin
       lua_pushinteger(luavm, address);
       lua_pushinteger(luavm, address2);
 
-      lua_pcall(Luavm, 3,0,0); //procedure(sender, address, address2)
+      lua_pcall(Luavm, 3,0,0);
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -684,7 +675,7 @@ begin
       luaclass_newClass(Luavm, sender);
       lua_pushinteger(luavm, address);
 
-      lua_pcall(Luavm, 2,0,0); //procedure(sender, address)
+      lua_pcall(Luavm, 2,0,0);
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -716,7 +707,7 @@ begin
         lua_settable(LuaVM, t);
       end;
 
-      lua_pcall(Luavm, 2,0,0); //procedure(sender, {filenames})
+      lua_pcall(Luavm, 2,0,0);
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -734,7 +725,7 @@ begin
     PushFunction;
     lua_pushinteger(luavm, address);
     lua_pushinteger(luavm, integer(originalVariableType));
-    if lua_pcall(LuaVM, 2, 1, 0)=0 then         // lua_pcall returns 0 if success
+    if lua_pcall(LuaVM, 2, 1, 0)=0 then
       result:=TVariableType(lua_tointeger(LuaVM,-1))
     else
       result:=originalVariableType;
@@ -808,7 +799,7 @@ begin
     pushFunction;
     luaclass_newClass(luavm, sender);
     lua_pushstring(luavm, key);
-    if lua_pcall(LuaVM, 2, 1, 0)=0 then  //lua_pcall returns 0 if success
+    if lua_pcall(LuaVM, 2, 1, 0)=0 then
     begin
       if lua_isstring(LuaVM, -1) then
       begin
@@ -816,13 +807,13 @@ begin
         if length(s)>0 then
           key:=s[1]
         else
-          key:=#0; //invalid string
+          key:=#0;
       end
       else
       if lua_isnumber(LuaVM, -1) then
         key:=chr(lua_tointeger(LuaVM, -1))
       else
-        key:=#0; //invalid type returned
+        key:=#0;
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -841,7 +832,7 @@ begin
     if lua_pcall(LuaVM, 2, 1, 0)=0 then
     begin
       if lua_isnumber(LuaVM, -1) then
-        key:=lua_tointeger(LuaVM,-1); //else ignore
+        key:=lua_tointeger(LuaVM,-1);
     end;
   finally
     lua_settop(Luavm, oldstack);
@@ -1026,8 +1017,6 @@ begin
 end;
 
 
-
-
 procedure TLuaCaller.LVCustomDrawEvent(Sender: TCustomListView; const ARect: TRect;  var DefaultDraw: Boolean);
 var
   oldstack: integer;
@@ -1150,7 +1139,7 @@ begin
 
     lua_newtable(L);
     lddentry:=lua_gettop(L);
-    LastDisassemblerDataToTable(L, lddentry, ldd); //initialize it
+    LastDisassemblerDataToTable(L, lddentry, ldd);
 
     pushFunction;
     luaclass_newClass(l, sender);
@@ -1252,7 +1241,7 @@ begin
       lua_settop(Luavm, oldstack);
     end;
   except
-    //exceptions suck here
+
   end;
 end;
 
@@ -1372,7 +1361,7 @@ begin
   if Luavm=nil then exit;
   oldstack:=lua_gettop(Luavm);
 
- // outputdebugstring('TLuaCaller.SymbolLookupCallback. oldstack='+oldstack.ToString);
+
   try
     PushFunction;
     lua_pushstring(luavm, s);
@@ -1435,7 +1424,6 @@ begin
       len:=lua_objlen(l,-1);
 
 
-
       for i:=1 to len do
       begin
         lua_pushinteger(L,i);
@@ -1468,7 +1456,7 @@ begin
           if (max<>-1) and (list.count>=max) then break;
         end else exit(false);
 
-        lua_pop(L,1); //pop the table
+        lua_pop(L,1);
       end;
 
       result:=true;
@@ -1533,7 +1521,7 @@ begin
 
         end else exit(false);
 
-        lua_pop(L,1); //pop the table
+        lua_pop(L,1);
       end;
 
       result:=true;
@@ -1851,7 +1839,7 @@ begin
   oldstack:=lua_gettop(Luavm);
   try
     pushFunction;
-    luaclass_newClass(LuaVM, sender);     //function(sender, nodeindex, columnindex, node, texttype)
+    luaclass_newClass(LuaVM, sender);
     if node<>nil then
       lua_pushinteger(LuaVM, node^.Index)
     else
@@ -1887,7 +1875,7 @@ procedure TLuaCaller.VTInitNodeEvent(Sender: TBaseVirtualTree; ParentNode, Node:
 var
   oldstack: integer;
 begin
-  //function (sender, parentnode, node, initialStates) return initialStates end
+
 
   oldstack:=lua_gettop(Luavm);
   try
@@ -1921,8 +1909,8 @@ begin
 end;
 
 procedure TLuaCaller.VTPaintText(Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode; Column: TColumnIndex;  TextType: TVSTTextType);
-//lua: function (sender, canvas, node, column, texttype)
-//pascal: procedure (Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode; Column: TColumnIndex;  TextType: TVSTTextType)
+
+
 var
   oldstack: integer;
 begin
@@ -1942,8 +1930,8 @@ begin
 end;
 
 procedure TLuaCaller.VTDrawTextEvent(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;  Column: TColumnIndex; const CellText: String; const CellRect: TRect; var DefaultDraw: Boolean);
-//lua: function %s(sender, canvas, node, column, celltext, cellrect): defaultdraw
-//pascal: procedure(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;  Column: TColumnIndex; const CellText: String; const CellRect: TRect; var DefaultDraw: Boolean)
+
+
 var
   oldstack: integer;
 begin
@@ -1963,7 +1951,7 @@ begin
   end;
 end;
 
-//----------------------------Lua implementation-----------------------------
+
 function LuaCaller_NotifyEvent(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -2180,7 +2168,7 @@ begin
 end;
 
 function LuaCaller_KeyEvent(L: PLua_state): integer; cdecl;
-//function KeyEvent(Sender, Key)
+
 var
   parameters: integer;
   m: TMethod;
@@ -2207,7 +2195,7 @@ begin
 end;
 
 function LuaCaller_TreeViewExpandOrCloseEvent(L: PLua_state): integer; cdecl;
-//function (sender, node) : boolean
+
 var
   parameters: integer;
   m: TMethod;
@@ -2234,7 +2222,6 @@ begin
   else
     lua_pop(L, lua_gettop(L));
 end;
-
 
 
 function LuaCaller_LVCheckedItemEvent(L: PLua_state): integer; cdecl;
@@ -2374,8 +2361,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-//TLVAdvancedCustomDrawItemEvent = procedure(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; Stage: TCustomDrawStage; var DefaultDraw: Boolean) of object;
-//(Sender, Item, State, Stage):DefaultDraw
+
 function LuaCaller_LVAdvancedCustomDrawItemEvent(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -2424,8 +2410,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-//TLVAdvancedCustomDrawSubItemEvent=procedure(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState; Stage: TCustomDrawStage; var DefaultDraw: Boolean) of object;
-//(Sender, Item, SubItemIndex, State, Stage):DefaultDraw'#13#10'end'#13#10);
+
 function LuaCaller_LVAdvancedCustomDrawSubItemEvent(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -2507,7 +2492,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-//(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean) of object;
+
 function LuaCaller_LVCustomDrawItemEvent(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -2552,7 +2537,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-//(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState; var DefaultDraw: Boolean) of object;
+
 function LuaCaller_LVCustomDrawSubItemEvent(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -2600,7 +2585,6 @@ begin
 end;
 
 
-
 function LuaCaller_CanResizeEvent(L: PLua_state): integer; cdecl;
 var
   parameters: integer;
@@ -2640,7 +2624,7 @@ begin
   result:=0;
   if lua_gettop(L)=3 then
   begin
-    //(sender: TObject; before, currentstate: boolean):
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     sender:=lua_toceuserdata(L, 1);
@@ -2665,7 +2649,7 @@ begin
   result:=0;
   if lua_gettop(L)=3 then
   begin
-    //(sender: TObject; before, currentstate: boolean):
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     sender:=lua_toceuserdata(L, 1);
@@ -2682,7 +2666,7 @@ begin
 end;
 
 function LuaCaller_DisassemblerExtraLineRender(L: PLua_state): integer; cdecl;
-//function(sender, Address, AboveInstruction, Selected): Bitmap OPTIONAL, x OPTIONAL, y OPTIONAL
+
 var
   m: TMethod;
   sender: TObject;
@@ -2723,7 +2707,7 @@ begin
 end;
 
 function LuaCaller_DisassemblerSelectionChangeEvent(L: PLua_state): integer; cdecl;
-//function(sender, address, address2)
+
 var
   m: TMethod;
   sender: TObject;
@@ -2745,8 +2729,8 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-//I could reuse LuaCaller_DisassemblerSelectionChangeEvent with   LuaCaller_ByteSelectEvent
-function LuaCaller_ByteSelectEvent(L: PLua_state): integer; cdecl;  //(sender: TObject; address: ptruint; address2: ptruint);
+
+function LuaCaller_ByteSelectEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   sender: TObject;
@@ -2755,7 +2739,7 @@ begin
   result:=0;
   if lua_gettop(L)=3 then
   begin
-    //(sender: TObject; before, currentstate: boolean):
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     sender:=lua_toceuserdata(L, 1);
@@ -2770,7 +2754,7 @@ begin
 
 end;
 
-function LuaCaller_AddressChangeEvent(L: PLua_state): integer; cdecl;  //(sender: TObject; address: ptruint);
+function LuaCaller_AddressChangeEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   sender: TObject;
@@ -2779,7 +2763,7 @@ begin
   result:=0;
   if lua_gettop(L)=2 then
   begin
-    //(sender: TObject; before, currentstate: boolean):
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     sender:=lua_toceuserdata(L, 1);
@@ -2793,7 +2777,7 @@ begin
 
 end;
 
-function LuaCaller_DropFilesEvent(L: PLua_state): integer; cdecl;  //(sender: TObject; filenames: array of string);
+function LuaCaller_DropFilesEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   sender: TObject;
@@ -2805,7 +2789,7 @@ begin
   result:=0;
   if lua_gettop(L)=2 then
   begin
-    //(sender: TObject; before, currentstate: boolean):
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     sender:=lua_toceuserdata(L, 1);
@@ -2849,7 +2833,7 @@ begin
   {$IFDEF windows}
   if lua_gettop(L)=3 then
   begin
-    //(renderobject: TObject; x,y: integer);
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     renderobject:=lua_toceuserdata(L, 1);
@@ -2876,7 +2860,7 @@ begin
   {$IFDEF windows}
   if lua_gettop(L)=2 then
   begin
-    //(VirtualKey: dword; char: pchar): boolean;
+
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     virtualkey:=lua_tointeger(L, 1);
@@ -2896,7 +2880,7 @@ begin
 end;
 
 function LuaCaller_DisassembleEvent(L: PLua_state): integer; cdecl;
-//function(sender: Disassembler, address: integer, LastDisassembleData: Table): boolean
+
 var
   m: TMethod;
   sender: TObject;
@@ -2912,14 +2896,14 @@ begin
     m.data:=lua_touserdata(L, lua_upvalueindex(2));
     sender:=lua_toceuserdata(L, 1);
     address:=lua_tointeger(L, 2);
-    LastDisassemblerDataFromTable(L, 3, ldd); //initialize it
+    LastDisassemblerDataFromTable(L, 3, ldd);
 
     b:=TDisassembleEvent(m)(sender, address, ldd, r, d);
-    if b then //returned true
+    if b then
     begin
       lua_pushstring(L, r);
       lua_pushstring(L, d);
-      LastDisassemblerDataToTable(L, 3, ldd); //fill in the result
+      LastDisassemblerDataToTable(L, 3, ldd);
     end
     else
     begin
@@ -2934,7 +2918,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_ScreenFormEvent(L: PLua_state): integer; cdecl;  //(form: TCustomForm);
+function LuaCaller_ScreenFormEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   sender: TObject;
@@ -2957,7 +2941,7 @@ begin
 
 end;
 
-function LuaCaller_BreakpointEvent(L: PLua_state): integer; cdecl; //():boolean;  //the state has already been set global
+function LuaCaller_BreakpointEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   sender: TObject;
@@ -2979,7 +2963,7 @@ begin
 end;
 
 
-function LuaCaller_MemRecChangeEvent(L: PLua_state): integer; cdecl;  //(al: TObject; memrec: TMemoryRecord)
+function LuaCaller_MemRecChangeEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   al: TObject;
@@ -3002,8 +2986,7 @@ begin
 end;
 
 
-
-function LuaCaller_GetDisplayValueEvent(L: PLua_state): integer; cdecl;  //(mr: TObject; value:string):true/newvalue
+function LuaCaller_GetDisplayValueEvent(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   mr: TObject;
@@ -3027,7 +3010,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_MemScanGuiUpdateRoutine(L: PLua_state): integer; cdecl; //(sender, TotalAddressesToScan, CurrentlyScanned, ResultsFound)
+function LuaCaller_MemScanGuiUpdateRoutine(L: PLua_state): integer; cdecl;
 var
   m: TMethod;
   ms: TObject;
@@ -3073,7 +3056,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_HexViewTextRenderEvent(L: PLua_state): integer; cdecl; //(sender: TObject; address: ptruint; var text: string);
+function LuaCaller_HexViewTextRenderEvent(L: PLua_state): integer; cdecl;
 var
   sender: TObject;
   address: ptruint;
@@ -3098,7 +3081,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_DrawItemEvent(L: PLua_state): integer; cdecl; //sender, index, rect, state
+function LuaCaller_DrawItemEvent(L: PLua_state): integer; cdecl;
 var
   Control: TWinControl;
   index: ptruint;
@@ -3129,7 +3112,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_MenuDrawItemEvent(L: PLua_state): integer; cdecl; //sender, canvas, rect, state
+function LuaCaller_MenuDrawItemEvent(L: PLua_state): integer; cdecl;
 var
   sender: TObject;
   canvas: TCanvas;
@@ -3156,7 +3139,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_DBCustomDrawEvent(L: PLua_state): integer; cdecl; //sender, rect, before
+function LuaCaller_DBCustomDrawEvent(L: PLua_state): integer; cdecl;
 var
   sender: TDiagramBlock;
   rect: trect;
@@ -3183,9 +3166,7 @@ begin
 end;
 
 
-
-
-function LuaCaller_ContextPopupEvent(L: PLua_state): integer; cdecl; //sender, mousepos
+function LuaCaller_ContextPopupEvent(L: PLua_state): integer; cdecl;
 var
   sender: TDiagramBlock;
   mousepos: tpoint;
@@ -3209,7 +3190,7 @@ begin
 end;
 
 
-function LuaCaller_TabGetImageEvent(L: PLua_state): integer; cdecl; //(Sender: TObject; TabIndex: Integer; var ImageIndex: Integer);
+function LuaCaller_TabGetImageEvent(L: PLua_state): integer; cdecl;
 var
   sender: TObject;
   tabindex: integer;
@@ -3233,7 +3214,7 @@ begin
 end;
 
 
-function LuaCaller_MeasureItemEvent(L: PLua_state): integer; cdecl; //control: TWinControl; Index: Integer; var AHeight: Integer);
+function LuaCaller_MeasureItemEvent(L: PLua_state): integer; cdecl;
 var
   control: TWinControl;
   index: integer;
@@ -3257,7 +3238,7 @@ begin
     lua_pop(L, lua_gettop(L));
 end;
 
-function LuaCaller_DisassemblerViewOverrideCallback(L: PLua_state): integer; cdecl; //procedure(address: ptruint; var addressstring: string; var bytestring: string; var opcodestring: string; var parameterstring: string; var specialstring: string);
+function LuaCaller_DisassemblerViewOverrideCallback(L: PLua_state): integer; cdecl;
 var
   address: ptruint;
   addressstring: string;
@@ -3293,7 +3274,7 @@ begin
 end;
 
 
-function LuaCaller_HelpEvent(L: PLua_state): integer; cdecl; // function(Command: Word; Data: PtrInt; var CallHelp: Boolean): Boolean of object;  <>  function(Command, Data, CallHelp): result, newCallHelp
+function LuaCaller_HelpEvent(L: PLua_state): integer; cdecl;
 var command: word;
   data: ptrint;
   CallHelp: Boolean;
@@ -3318,7 +3299,7 @@ begin
 end;
 
 
-function LuaCaller_VSTGetTextEvent(L: PLua_state): integer; cdecl; //procedure(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex; TextType: TVSTTextType; var CellText: String)
+function LuaCaller_VSTGetTextEvent(L: PLua_state): integer; cdecl;
 var
   sender: TBaseVirtualTree;
   columnindex: integer;
@@ -3330,8 +3311,6 @@ begin
   result:=0;
   if lua_gettop(L)=5 then
   begin
-    //passed as: function(sender, nodeindex, columnindex, node, texttype): string
-    //nodeindex is ignored (can be obtasisned from node)
 
 
     m.code:=lua_touserdata(L, lua_upvalueindex(1));
@@ -3348,7 +3327,7 @@ begin
   end;
 end;
 
-function LuaCaller_VTFreeNodeEvent(L: PLua_state): integer; cdecl; //procedure(tv,node)
+function LuaCaller_VTFreeNodeEvent(L: PLua_state): integer; cdecl;
 var
   sender: TBaseVirtualTree;
   node: PVirtualNode;
@@ -3365,7 +3344,7 @@ begin
   end;
 end;
 
-function LuaCaller_VTInitNodeEvent(L: PLua_state): integer; cdecl;   //(sender, parentnode, node, initialStates): initialStates
+function LuaCaller_VTInitNodeEvent(L: PLua_state): integer; cdecl;
 var
   sender: TBaseVirtualTree;
   parentnode: PVirtualNode;
@@ -3416,8 +3395,8 @@ begin
 end;
 
 function LuaCaller_VTPaintText(L: PLua_state): integer; cdecl;
-//lua: function (sender, canvas, node, column, texttype)
-//pascal: procedure (Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode; Column: TColumnIndex;  TextType: TVSTTextType)
+
+
 var
   sender: TBaseVirtualTree;
   canvas: TCanvas;
@@ -3442,8 +3421,8 @@ begin
 end;
 
 function LuaCaller_VTDrawTextEvent(L: PLua_state): integer; cdecl;
-//lua: function %s(sender, canvas, node, column, celltext, cellrect): defaultdraw
-//pascal: procedure(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;  Column: TColumnIndex; const CellText: String; const CellRect: TRect; var DefaultDraw: Boolean)
+
+
 var
   sender: TBaseVirtualTree;
   canvas: TCanvas;
@@ -3506,28 +3485,25 @@ initialization
   registerLuaCall('TCanResizeEvent', LuaCaller_CanResizeEvent, pointer(@TLuaCaller.CanResizeEvent),'function %s(sender, newsize)'#13#10#13#10' local accept=true'#13#10'return newsize, accept'#13#10'end'#13#10);
   registerLuaCall('TLVSelectItemEvent', LuaCaller_LVSelectItemEvent, pointer(@TLuaCaller.LVSelectItemEvent),'function %s(sender, listitem, selected)'#13#10#13#10'end'#13#10);
 
-  //(Sender: TCustomListView; const ARect: TRect;  var DefaultDraw: Boolean
+
   registerLuaCall('TLVCustomDrawEvent', LuaCaller_LVCustomDrawEvent, pointer(@TLuaCaller.LVCustomDrawEvent),'function %s(Sender, Rect)'#13#10#13#10'  return true --return true for DefaultDraw'#13#10'end'#13#10);
 
-  //(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean) of object;
+
   registerLuaCall('TLVCustomDrawItemEvent', LuaCaller_LVCustomDrawItemEvent, pointer(@TLuaCaller.LVCustomDrawItemEvent),'function %s(Sender, Item, State)'#13#10#13#10'  return true --return true for DefaultDraw'#13#10'end'#13#10);
 
-  //(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState; var DefaultDraw: Boolean) of object;
+
   registerLuaCall('TLVCustomDrawSubItemEvent', LuaCaller_LVCustomDrawSubItemEvent, pointer(@TLuaCaller.LVCustomDrawSubItemEvent),'function %s(Sender, Item, SubItem, State)'#13#10#13#10'  return true --return true for DefaultDraw'#13#10'end'#13#10);
 
 
-  //TLVAdvancedCustomDrawEvent = procedure(Sender: TCustomListView; const ARect: TRect; Stage: TCustomDrawStage; var DefaultDraw: Boolean) of object;
   registerLuaCall('TLVAdvancedCustomDrawEvent', LuaCaller_LVAdvancedCustomDrawEvent, pointer(@TLuaCaller.LVAdvancedCustomDrawEvent),'function %s(Sender, Rect, Stage)'#13#10#13#10'  return true --returen true for DefaultDraw'#13#10'end'#13#10);
-  //TLVAdvancedCustomDrawItemEvent = procedure(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; Stage: TCustomDrawStage; var DefaultDraw: Boolean) of object;
-  registerLuaCall('TLVAdvancedCustomDrawItemEvent', LuaCaller_LVAdvancedCustomDrawItemEvent, pointer(@TLuaCaller.LVAdvancedCustomDrawItemEvent),'function %s(Sender, Item, State, Stage)'#13#10#13#10'  return true --returen true for DefaultDraw'#13#10'end'#13#10);
-  //TLVAdvancedCustomDrawSubItemEvent=procedure(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState; Stage: TCustomDrawStage; var DefaultDraw: Boolean) of object;
-  registerLuaCall('TLVAdvancedCustomDrawSubItemEvent', LuaCaller_LVAdvancedCustomDrawSubItemEvent, pointer(@TLuaCaller.LVAdvancedCustomDrawSubItemEvent),'function %s(Sender, Item, SubItemIndex, State, Stage)'#13#10#13#10'  return true --returen true for DefaultDraw'#13#10'end'#13#10);
 
+  registerLuaCall('TLVAdvancedCustomDrawItemEvent', LuaCaller_LVAdvancedCustomDrawItemEvent, pointer(@TLuaCaller.LVAdvancedCustomDrawItemEvent),'function %s(Sender, Item, State, Stage)'#13#10#13#10'  return true --returen true for DefaultDraw'#13#10'end'#13#10);
+
+  registerLuaCall('TLVAdvancedCustomDrawSubItemEvent', LuaCaller_LVAdvancedCustomDrawSubItemEvent, pointer(@TLuaCaller.LVAdvancedCustomDrawSubItemEvent),'function %s(Sender, Item, SubItemIndex, State, Stage)'#13#10#13#10'  return true --returen true for DefaultDraw'#13#10'end'#13#10);
 
 
   registerLuaCall('TMemoryRecordActivateEvent',     LuaCaller_MemoryRecordActivateEvent,     pointer(@TLuaCaller.MemoryRecordActivateEvent),'function %s(sender, before, current)'#13#10#13#10'end'#13#10);
   registerLuaCall('TMemoryRecordChangedValueEvent', LuaCaller_MemoryRecordChangedValueEvent, pointer(@TLuaCaller.MemoryRecordChangedValueEvent),'function %s(sender, oldvalue, newvalue)'#13#10#13#10'end'#13#10);
-
 
 
   registerLuaCall('TDisassemblerSelectionChangeEvent', LuaCaller_DisassemblerSelectionChangeEvent, pointer(@TLuaCaller.DisassemblerSelectionChangeEvent),'function %s(sender, address, address2)'#13#10#13#10'end'#13#10);

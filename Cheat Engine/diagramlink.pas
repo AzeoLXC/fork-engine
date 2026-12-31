@@ -20,7 +20,7 @@ type
     config: TDiagramConfig;
     origin: TDiagramBlockSideDescriptor;
     destination: TDiagramBlockSideDescriptor;
-    points: array of tpoint; //list of coordinates where to go first before going to the toblock
+    points: array of tpoint;
 
     useCustomColor: boolean;
     fCustomColor: TColor;
@@ -36,13 +36,12 @@ type
 
     fName: string;
 
-    fmaxx: integer; //set after render
+    fmaxx: integer;
     fmaxy: integer;
 
     fOnDblClick: TNotifyEvent;
     fOnDestroy: TNotifyEvent;
     ftag: qword;
-
 
 
     function getYPosFromX(x: single; linestart: tpoint; lineend: tpoint): double;
@@ -216,12 +215,10 @@ begin
   end;
 
 
-
-  // config.canvas.Pixels[trunc(result),y]:=$00ff00;
 end;
 
 function TDiagramLink.getCenterPoint(linestart: tpoint; lineend: tpoint): tpoint;
-//calculate the center between two points and return the x,y position
+
 var x1,x2,y1,y2: integer;
   _x: single;
   _y: single;
@@ -284,8 +281,6 @@ begin
 
   result:=arctan2(dy,dx);
 end;
-
-
 
 
 procedure TDiagramLink.DrawPlotPoint(point: TPoint);
@@ -371,22 +366,21 @@ const arrow:array [0..2] of TPoint =(
 procedure TDiagramLink.DrawArrow(originpoint: TPoint; rot: single; centerAdjust: TPoint);
 var
   c: tcanvas;
- // rot: float;
+
 
   r: float;
   p: float;
 
   arr: array [0..2] of tpoint;
 
- // oldp,oldb: tcolor;
+
   i: integer;
 
   _r,_g,_b: byte;
 
   sizescale: single;
 begin
-  //calculate the angle to point at based from original to destination
-  //originpoint.
+
 
   sizescale:=1;
 
@@ -396,7 +390,7 @@ begin
   {$ifdef windows}
   if config.UseOpenGL then
   begin
-    //glTranslatef(centeradjust.x,centeradjust.y,0);
+
 
     glLoadIdentity;
 
@@ -413,10 +407,8 @@ begin
     glVertex2f(arrow[0].x, arrow[0].y);
     glVertex2f(arrow[1].x, arrow[1].y);
     glVertex2f(arrow[2].x, arrow[2].y);
-    //glVertex2f(arrow[0].x, arrow[0].y);
-    glEnd;
 
-    //glcolor3d(1,0,0);
+    glEnd;
 
 
     glBegin(GL_LINE_STRIP);
@@ -453,14 +445,8 @@ begin
 end;
 
 procedure TDiagramLink.drawArrowInCenter;
-{
-get the full distance of the all lines between origin and destination
-get the half of this
 
-find out which line this belongs to
-then calculate the x position where this is in the line
-calculate the y coordinate, and draw the arrow there
-}
+
 var
   linelist: array of record
     p1,p2: tpoint;
@@ -508,7 +494,7 @@ begin
   for i:=0 to length(linelist)-1 do
   begin
     temp:=temp+linelist[i].p1.Distance(linelist[i].p2);
-    if temp>halflength then //found it
+    if temp>halflength then
     begin
       distancetogoback:=temp-halflength;
 
@@ -518,7 +504,7 @@ begin
       if deltax=0 then exit;
       if deltay=0 then exit;
 
-      angle:=arctan(deltay/deltax); //works
+      angle:=arctan(deltay/deltax);
 
       if deltax<0 then
         xpos:=cos(angle)*distancetogoback
@@ -659,7 +645,7 @@ begin
     else
       directionpoint:=originpoint;
 
-    drawArrow(zoompoint(destinationpoint-adjust), getAngle(zoompoint(directionpoint-adjust),zoompoint(destinationpoint-adjust)),point(-5,0)); //getCenterAdjustForBorderSide(destination.side));
+    drawArrow(zoompoint(destinationpoint-adjust), getAngle(zoompoint(directionpoint-adjust),zoompoint(destinationpoint-adjust)),point(-5,0));
   end;
 
   if asPoints in arrowstyles then
@@ -695,7 +681,7 @@ begin
 
   if asCenter in arrowstyles then
   begin
-    //this is more an excercise in geometry for me than anything useful but hey...
+
     drawArrowInCenter;
   end;
 
@@ -723,7 +709,7 @@ begin
     start:=dest;
   end;
 
-  //still here
+
   dest:=destination.block.getConnectPosition(destination.side, destination.sideposition);
   result:=ptInLine(point(x,y),start,dest);
 end;
@@ -766,7 +752,6 @@ begin
 end;
 
 
-
 procedure TDiagramLink.createPoint(p: tpoint; insertAt: integer=-1);
 var
   i: integer;
@@ -776,13 +761,11 @@ var
 begin
   if insertat=-1 then
   begin
-    //figure out where in the line this is, or if it's already a point
+
     for i:=0 to length(points)-1 do
-      if points[i].Distance(p)<(config.LineThickness*2) then exit; //already a point here
+      if points[i].Distance(p)<(config.LineThickness*2) then exit;
 
 
-
-    //no point here yet, find where in the line this is (assuming it is)
     index:=-1;
     start:=origin.block.getConnectPosition(origin.side, origin.sideposition);
     for i:=0 to length(points)-1 do
@@ -803,7 +786,7 @@ begin
         index:=length(points);
     end;
 
-    if index=-1 then exit; //something went wrong
+    if index=-1 then exit;
 
 
   end
@@ -814,7 +797,7 @@ begin
       index:=length(points);
   end;
 
-  //add it after the current index
+
   setlength(points, length(points)+1);
   for i:=length(points)-1 downto index+1 do
     points[i]:=points[i-1];
@@ -938,7 +921,6 @@ procedure TDiagramLink.loadFromStream(f: tstream; blocks: tlist);
 
     if (id<blocks.count) and (TDiagramBlock(blocks[id]).BlockID=id) then exit(TDiagramBlock(blocks[id]));
 
-    //unexpected blockorder
 
     for i:=0 to blocks.count-1 do
     begin

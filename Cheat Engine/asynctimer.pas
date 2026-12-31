@@ -1,7 +1,5 @@
 unit AsyncTimer;
-{
-Timer like thread that will call a specific notifyevent routiner every specified interval
-}
+
 
 {$mode delphi}
 
@@ -27,7 +25,7 @@ type
   public
     procedure Terminate;
     procedure execute; override;
-    procedure TriggerNow; //triggers the event
+    procedure TriggerNow;
     constructor create(suspended: boolean);
     destructor destroy; override;
 
@@ -51,7 +49,7 @@ end;
 procedure TAsyncTimer.setInterval(interval: integer);
 begin
   finterval:=interval;
-  timerevent.SetEvent; //if the timer was sleeping
+  timerevent.SetEvent;
 end;
 
 procedure TAsyncTimer.setOnTimer(f: TNotifyEvent);
@@ -70,7 +68,7 @@ begin
   Enabled:=true;
 end;
 
-procedure TAsyncTimer.TriggerNow; //triggers the event as soon as possible
+procedure TAsyncTimer.TriggerNow;
 begin
   triggeronce:=true;
   timerevent.SetEvent;
@@ -83,7 +81,7 @@ begin
   begin
     while (not terminated) and (eenabled.WaitFor(INFINITE)=wrTimeout) do ;
 
-    while (not terminated) and (timerevent.WaitFor(fInterval)=wrSignaled) and (not triggeronce) do //each time the interval changes this will get signaled. When that happens, wait again
+    while (not terminated) and (timerevent.WaitFor(fInterval)=wrSignaled) and (not triggeronce) do
       timerevent.ResetEvent;
 
     triggeronce:=false;
@@ -102,7 +100,7 @@ begin
         if enabled and assigned(f) then
           f(self);
       except
-        //on unexpected exceptions don't destroy the timer
+
       end;
     end;
 

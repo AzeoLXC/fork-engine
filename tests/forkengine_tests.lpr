@@ -2,10 +2,6 @@ program forkengine_tests;
 
 {$MODE Delphi}
 
-// FPCUnit suite for the GUI-free core units (forkscancore, forktablecore).
-// Build and run via CI, or locally with:
-//   fpc -Mdelphi -Cr -Co -gh -Fu"../Cheat Engine" forkengine_tests.lpr
-//   ./forkengine_tests --all --format=plain
 
 uses
   Classes, SysUtils, DOM, XMLRead, XMLWrite,
@@ -45,13 +41,13 @@ type
 
   THitCollector = class
     offsets: TOffsetArray;
-    stopAfter: integer; //0 = never stop
+    stopAfter: integer;
     function Hit(offset: PtrInt): boolean;
   end;
 
 procedure TScanCoreTests.SignedByteRangeIncludesNegatives;
 begin
-  // -10..-1 as raw bytes is $F6..$FF.
+
   AssertTrue(ByteInRange($FB, $F6, $FF, true));
   AssertTrue(ByteInRange($F6, $F6, $FF, true));
   AssertTrue(ByteInRange($FF, $F6, $FF, true));
@@ -61,7 +57,7 @@ procedure TScanCoreTests.SignedByteRangeExcludesPositives;
 begin
   AssertFalse(ByteInRange(5, $F6, $FF, true));
   AssertFalse(ByteInRange(0, $F6, $FF, true));
-  // -5..5 crosses zero; both sides must match, 100 must not.
+
   AssertTrue(ByteInRange($FB, $FB, 5, true));
   AssertTrue(ByteInRange(5, $FB, 5, true));
   AssertFalse(ByteInRange(100, $FB, 5, true));
@@ -75,7 +71,7 @@ end;
 
 procedure TScanCoreTests.SignedWordRangeIncludesNegatives;
 begin
-  // -1000..-1 as raw words is $FC18..$FFFF.
+
   AssertTrue(WordInRange($FC18, $FC18, $FFFF, true));
   AssertTrue(WordInRange($FFFF, $FC18, $FFFF, true));
   AssertFalse(WordInRange(1000, $FC18, $FFFF, true));
@@ -83,8 +79,8 @@ end;
 
 procedure TScanCoreTests.SignedWordRangeRejectsLowByteOnlyMatch;
 begin
-  // Regression: the group word scan once compared only the low byte as
-  // ShortInt, so $01FB (507) matched a -10..-1 range via its low byte.
+
+
   AssertFalse(WordInRange($01FB, $FFF6, $FFFF, true));
   AssertTrue(WordInRange($FFFB, $FFF6, $FFFF, true));
 end;
@@ -149,16 +145,16 @@ procedure TScanCoreTests.AnchoredStringScanEdgeCases;
 var
   buf: string;
 begin
-  // Overlapping hits and mixed case, hit ending exactly at buffer end.
+
   buf := 'aAaA';
   AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), 'AA', 2) = 3);
   buf := 'xxFoRk';
   AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), 'FORK', 4) = 1);
-  AssertEquals('xxFoRk', buf); // buffer never mutated
-  // First character not a letter: anchor must stay exact, NUL is no space.
+  AssertEquals('xxFoRk', buf);
+
   buf := ' a b';
   AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), ' A', 2) = 1);
-  // Pattern longer than buffer and empty pattern find nothing.
+
   AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), 'TOOLONGPATTERN', 14) = 0);
   AssertTrue(ScanAnsiStringCI(PByte(PChar(buf)), length(buf), '', 0) = 0);
 end;
@@ -169,11 +165,11 @@ var
 begin
   buf[0] := $48; buf[1] := $48; buf[2] := $48; buf[3] := $8B;
   buf[4] := $00; buf[5] := $48; buf[6] := $8B; buf[7] := $05;
-  // Overlapping anchor candidates, only true matches count.
+
   AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [$48, $8B]) = 2);
-  // Wildcard first: anchor is the second byte, hit at buffer end.
+
   AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [-1, $05]) = 1);
-  // Wildcard last and all-wildcard patterns.
+
   AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [$48, -1]) = 4);
   AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), [-1, -1]) = 7);
   AssertTrue(ScanAOBWildcard(@buf[0], SizeOf(buf), []) = 0);
@@ -184,7 +180,7 @@ var
   buf: array[0..11] of byte;
 begin
   FillChar(buf, SizeOf(buf), $78);
-  // First-byte prefilter candidates everywhere, full value only at end.
+
   PCardinal(@buf[8])^ := $12345678;
   AssertTrue(ScanExactDword(@buf[0], SizeOf(buf), $12345678) = 1);
   AssertTrue(ScanExactDword(@buf[0], SizeOf(buf), $78787878) = 6);
@@ -223,7 +219,7 @@ begin
     result[i] := values[i];
 end;
 
-// Legacy per-position predicates, mirroring memscan check routines.
+
 function LegacyStringHits(const buf, pattern: string;
   caseSensitive: boolean): TOffsetArray;
 var
@@ -322,7 +318,7 @@ procedure TScanCoreTests.AnchoredIteratorMatchesLegacyString;
 var
   buf: string;
 begin
-  // Overlap and mixed case; expected is uppercase for insensitive.
+
   buf := 'aAaA';
   AssertTrue(SameOffsets(AnchoredStringHits(buf, 'AA', false),
     LegacyStringHits(buf, 'AA', false)));
@@ -334,7 +330,7 @@ begin
     OffsetsOf([1])));
   AssertTrue(SameOffsets(AnchoredStringHits('aaaa', 'aa', true),
     OffsetsOf([0, 1, 2])));
-  // Hit ending exactly at the buffer end, buffer never mutated.
+
   buf := 'xxFoRk';
   AssertTrue(SameOffsets(AnchoredStringHits(buf, 'FORK', false),
     LegacyStringHits(buf, 'FORK', false)));
@@ -345,13 +341,13 @@ begin
     OffsetsOf([2])));
   AssertTrue(SameOffsets(AnchoredStringHits(buf, 'FORK', true),
     OffsetsOf([])));
-  // First character not a letter: anchor stays exact in both cases.
+
   AssertTrue(SameOffsets(AnchoredStringHits(' a b', ' A', false),
     LegacyStringHits(' a b', ' A', false)));
   AssertTrue(SameOffsets(AnchoredStringHits('1a1A', '1A', false),
     OffsetsOf([0, 2])));
-  // Pattern longer than the buffer finds nothing. An empty pattern
-  // also emits nothing here; memscan keeps its legacy loop for it.
+
+
   AssertTrue(SameOffsets(AnchoredStringHits(buf, 'TOOLONGPATTERN', false),
     OffsetsOf([])));
   AssertTrue(SameOffsets(AnchoredStringHits(buf, '', false),
@@ -369,15 +365,15 @@ begin
     LegacyAOBHits(@buf[0], SizeOf(buf), [$48, $8B])));
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), [$48, $8B]),
     OffsetsOf([2, 5])));
-  // Overlapping hits.
+
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), [$48, $48]),
     OffsetsOf([0, 1])));
-  // Wildcard first, hit ending at the buffer end.
+
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), [-1, $05]),
     LegacyAOBHits(@buf[0], SizeOf(buf), [-1, $05])));
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), [-1, $05]),
     OffsetsOf([6])));
-  // Wildcard last, wildcard at both ends, and all wildcards.
+
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), [$48, -1]),
     OffsetsOf([0, 1, 2, 5])));
   AssertTrue(SameOffsets(
@@ -388,7 +384,7 @@ begin
     OffsetsOf([0, 1, 4])));
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), [-1, -1]),
     OffsetsOf([0, 1, 2, 3, 4, 5, 6])));
-  // Pattern longer than the buffer and empty pattern find nothing.
+
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], 3, [$48, $48, $48, $8B]),
     OffsetsOf([])));
   AssertTrue(SameOffsets(AnchoredAOBHits(@buf[0], SizeOf(buf), []),
@@ -403,13 +399,13 @@ begin
   FillChar(buf, SizeOf(buf), $78);
   PCardinal(@buf[8])^ := $12345678;
   before := buf;
-  // Only hit ends exactly at the buffer end.
+
   AssertTrue(SameOffsets(
     AnchoredExactHits(@buf[0], SizeOf(buf), $12345678),
     LegacyExactHits(@buf[0], SizeOf(buf), $12345678)));
   AssertTrue(SameOffsets(
     AnchoredExactHits(@buf[0], SizeOf(buf), $12345678), OffsetsOf([8])));
-  // Overlapping hits where the first byte matches everywhere.
+
   AssertTrue(SameOffsets(
     AnchoredExactHits(@buf[0], SizeOf(buf), $78787878),
     LegacyExactHits(@buf[0], SizeOf(buf), $78787878)));

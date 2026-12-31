@@ -5,8 +5,6 @@ unit CEFuncProc;
 
 {$MODE Delphi}
 
-//This version of CEFuncProc has been COPIED to the server dir
-//Cheat Engine regular WONT look at this
 
 interface
 
@@ -17,10 +15,10 @@ uses
   {$ifdef windows}
    jwawindows, windows, WinUtils,
   {$endif}
-  zstream, LazUTF8, LCLIntf,StdCtrls,Classes,SysUtils,dialogs,{tlhelp32,}forms,messages,
+  zstream, LazUTF8, LCLIntf,StdCtrls,Classes,SysUtils,dialogs,forms,messages,
 Graphics,
 ComCtrls,
-{reinit, }
+
 Assemblerunit,
   {$ifdef windows}imagehlp,{$endif}
 registry,
@@ -58,27 +56,22 @@ const
   EFLAGS_ID=(1 shl 21);
 
 
-
-
-//function NewVarTypeToOldVarType(i: TVariableType):integer;
 function VariableTypeToTranslatedString(variableType: TVariableType): string;
 function OldVarTypeToNewVarType(i: integer):TVariableType;
 function VariableTypeToString(variableType: TVariableType): string;
 function StringToVariableType(s: string): TVariableType;
 
 function isjumporcall(address: ptrUint; var addresstojumpto: ptrUint): boolean;
-{
-procedure quicksortmemoryregions(lo,hi: integer);     //obsolete
-}
+
 
 function rewritecode(processhandle: thandle; address:ptrUint; buffer: pointer; var size:dword; force: boolean=false): boolean;
 function rewritedata(processhandle: thandle; address:ptrUint; buffer: pointer; var size:dword): boolean;
 
 function GetUserNameFromPID(ProcessId: DWORD): string;
-//procedure GetProcessList(ProcessList: TListBox; NoPID: boolean=false); overload;
-//procedure GetProcessList(ProcessList: TStrings; NoPID: boolean=false; noProcessInfo: boolean=false);  overload;
+
+
 procedure GetThreadList(threadlist: TStrings);
-//procedure cleanProcessList(processlist: TStrings);
+
 procedure GetWindowList2(ProcessList: TStrings; showInvisible: boolean=true);
 procedure GetWindowList(ProcessList: TStrings; showInvisible: boolean=true); overload;
 procedure GetWindowList(ProcessListBox: TListBox; showInvisible: boolean=true); overload;
@@ -117,7 +110,7 @@ function eflags_setVIP(flagvalue: dword; value: integer): DWORD;
 function eflags_setID(flagvalue: dword; value: integer): DWORD;
 
 
-function GetPageBase(address: ptruint): ptruint; inline; //return the pageboundary this address belongs to
+function GetPageBase(address: ptruint): ptruint; inline;
 
 function ByteStringToText(s: string;hex: boolean):string;
 function ByteStringToDouble(s: string;hex: boolean):double;
@@ -154,13 +147,12 @@ function AccessRightsToAllocationProtect(ar: TAccessRights): Dword;
 function freetypetostring(freetype: dword):string;
 
 
-function MinX(a, b: ptrUint): ptrUint;inline; overload; //fpc2.4.1 has no support for unsigned
+function MinX(a, b: ptrUint): ptrUint;inline; overload;
 function MaxX(a, b: ptrUint): ptrUint;inline; overload;
 
 
 function InRangeX(const AValue, AMin, AMax: ptrUint): Boolean;inline;
 function InRangeQ(const AValue, AMin, AMax: qword): Boolean;inline;
-
 
 
 function getProcessnameFromProcessID(pid: dword): string;
@@ -207,13 +199,12 @@ const
   String_Scan = 8;
   SmallerThan = 9;
   BiggerThan = 10;
-  Userdefined = 11; //not used
+  Userdefined = 11;
   ValueBetween = 12;
   SameAsFirst = 13;
 
   splitvalue=400000;
-  number=600;      //is my using the new value on my system arround 580000
-
+  number=600;
 
 
   PAGE_WRITECOMBINE=$400;
@@ -230,7 +221,6 @@ type
   end;
 
 
-
 type
   MemoryRecord = record
         Description : string;
@@ -244,8 +234,8 @@ type
         bitlength: integer;
         Frozen : boolean;
         FrozenValue : Int64;
-        OldValue: string;   //not saved
-        Frozendirection: integer; //0=always freeze,1=only freeze when going up,2=only freeze when going down
+        OldValue: string;
+        Frozendirection: integer;
         Group:  Byte;
         ShowAsHex: boolean;
         autoassemblescript: string;
@@ -260,9 +250,6 @@ type
         Frozen : boolean;
         FrozenValue : Dword;
   end;
-
-
-
 
 
 type TScanSettings = record
@@ -313,22 +300,8 @@ type tspeedhackspeed=record
 end;
 
 
-
-
-
-
-
 function bintohexs(var buf; size: integer):string;
 function ConvertKeyComboToString(x: tkeycombo):string;
-
-{
-ProcessID and ProcessHandle as functions untill all code has been converted to
-make use of ProcessHandlerUnit
-}
-//function ProcessID: dword;
-//function ProcessHandle: THandle;
-
-//Global vars:
 
 
 type
@@ -356,7 +329,6 @@ var
 
 
 implementation
-
 
 
 uses disassembler,CEDebugger,debughelper, symbolhandler, symbolhandlerstructs,
@@ -398,7 +370,7 @@ resourcestring
   rsExecute = 'Execute';
   rsPrintScreen = 'Print Screen';
   rsInsert = 'Insert';
-  rsDeleteKey = 'Delete '; //added a space so the translator will leave it alone for th delete line
+  rsDeleteKey = 'Delete ';
   rsHelp = 'Help';
   rsLeftWindowsKey = 'Left Windows key';
   rsRightWindowsKey = 'Right Windows key';
@@ -437,8 +409,6 @@ begin
 end;
 
 
-
-
 procedure errorbeep;
 begin
   beep;
@@ -474,7 +444,7 @@ function RawToString(const buf: array of byte; vartype: integer;showashex: boole
 var x: pchar;
     i: integer;
 begin
-  //buffsize has to match the type else error
+
   if bufsize=0 then
   begin
     result:='???';
@@ -497,7 +467,7 @@ begin
       freememandnil(x);
     end;
 
-    8: //array of bytes
+    8:
     begin
       result:='';
       for i:=0 to bufsize-1 do
@@ -670,8 +640,6 @@ begin
 end;
 
 
-
-
 {$ifndef standalonetrainer}
 procedure FillMemoryProcess(start:ptrUint;count:dword;fillvalue:byte);
 var buf: array of byte;
@@ -689,7 +657,6 @@ end;
 {$endif}
 
 
-
 {$ifndef net}
 procedure SetLanguage;
 begin
@@ -699,7 +666,7 @@ begin
 end;
 {$endif}
 
-//Returns a random threadid owned by the target process
+
 function getathreadid(processid:dword):dword;
 var i: integer;
     ths: thandle;
@@ -708,7 +675,7 @@ begin
   {$ifdef windows}
   if frmProcessWatcher<>nil then
   begin
-    //first find a processid using the processwatcher
+
 
     frmProcessWatcher.processesCS.Enter;
     try
@@ -728,7 +695,6 @@ begin
   end;
   {$endif}
 
-  //no exit yet, so use a enumeration of all threads and this processid
 
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,processid);
   if ths<>0 then
@@ -776,7 +742,7 @@ begin
     lua_getglobal(Luavm, 'loadModule');
     lua_pushstring(Luavm,dllname);
     lua_pushboolean(LuaVM,true);
-    lua_pushinteger(LuaVM,10000); //timeout of 10 secs
+    lua_pushinteger(LuaVM,10000);
 
     if (lua_pcall(Luavm,3,2,0)<>0) then
       raise exception.create('didn''t even run');
@@ -814,7 +780,7 @@ end;
 Procedure InjectDll(dllname: string; functiontocall: string='');
 var s: tstringlist;
     di: TDisableInfo;
-    //allocs: TCEAllocArray;
+
     injector: qword;
     returnvalue: qword;
     i: integer;
@@ -827,7 +793,7 @@ var s: tstringlist;
 
     errorstring: string;
     tid: dword;
-    //el: TCEExceptionListArray;
+
 begin
   outputdebugstring('cefuncproc.InjectDLL('''+dllname+''','''+functiontocall+''')');
   if MacIsArm64 then
@@ -868,21 +834,21 @@ begin
     s.add('injector:');
     if processhandler.is64bit then
     begin
-      //rsp=*8
+
       s.add('mov rax,v1');
       s.add('mov [rax],rsp');
       s.add('push rbp');
 
-      //rsp=*0
+
       s.add('mov rax,v2');
       s.add('mov [rax],rsp');
     end
     else
     begin
-      //esp=*c
+
       s.add('mov [v1],esp');
       s.add('push ebp');
-      //esp=*8
+
       s.add('mov [v2],esp');
     end;
 
@@ -893,14 +859,12 @@ begin
     end
     else
     begin
-      s.add('push 1'); //rtld lazy
-      //esp=*4
+      s.add('push 1');
+
       s.add('push dllname');
-      //esp=*0
+
     end;
 
-    //64-bit: rsp=*0
-    //32-bit: esp=*0
 
     if processhandler.is64Bit then
     begin
@@ -911,7 +875,7 @@ begin
       s.add('mov [v3],esp');
 
     s.add('call dlopen');
-    //s.add('xor eax,eax');
+
 
     s.add('cmp eax,0');
     s.add('je short error');
@@ -945,7 +909,7 @@ begin
     end
     else
     begin
-      s.add('add esp,8');  //dlopen is a cdecl  (64-bit has no pushed params)
+      s.add('add esp,8');
       s.add('pop ebp');
     end;
 
@@ -962,13 +926,10 @@ begin
     s.add('dealloc(injector)');
     s.add('dealloc(returnvalue)');
   end;
-  //clipboard.AsText:=s.Text;
-
- // raise exception.create('copy to clipboard now');
 
 
   di:=TDisableInfo.create;
-  //setlength(allocs,0);
+
   if autoassemble(s,false, true, false, false, di) then
   begin
     injector:=0;
@@ -983,7 +944,6 @@ begin
       if di.allocs[i].varname='errorstr' then
         erroraddress:=di.allocs[i].address;
 
-    //showmessage('injector='+inttohex(injector,8));
 
     if (injector=0) or (returnvalue=0) then
       raise exception.create('The dllloader script didn''t properly get injected');
@@ -1002,10 +962,9 @@ begin
         raise exception.create('The process has crashed');
 
       if GetCurrentThreadID = MainThreadID then
-        CheckSynchronize; //handle sychronize calls while it's waiting
+        CheckSynchronize;
 
       if r=0 then sleep(50);
-
 
 
     end;
@@ -1013,8 +972,7 @@ begin
     outputdebugstring('library injection code executed successful');
 
 
-    //finally free the injector
-    autoassemble(s, false, false, false, false, di);   //disable
+    autoassemble(s, false, false, false, false, di);
 
     if r=2 then
     begin
@@ -1088,14 +1046,14 @@ begin
 
   try
     c:=getConnection;
-    if (c<>nil) and (c.isNetworkHandle(processhandle)) then //network loadModule
+    if (c<>nil) and (c.isNetworkHandle(processhandle)) then
     begin
       if c.loadModule(processhandle, dllname)=false then
         raise exception.create('Failed to load '+dllname);
     end
     else
     begin
-      //todo: Change this to a full AA script (but make sure not to call injectdll in there :)  )
+
       h:=LoadLibrary('Kernel32.dll');
       if h=0 then raise exception.Create(rsNoKernel32DllLoaded);
 
@@ -1119,7 +1077,7 @@ begin
         try
           LoadLibraryPtr:=pointer(symhandler.getAddressFromName('Kernel32!LoadLibraryA',true));
         except
-          //failed getting the address of LoadLibraryA, use old method
+
           {$ifdef cpu64}
             if not processhandler.is64Bit then
               raise exception.create(rsCEFPDllInjectionFailedSymbolLookupError);
@@ -1154,8 +1112,8 @@ begin
 
         if processhandler.is64bit then
         begin
-          //at entry stack is unaligned (has an 8 byte return value, so sub rsp,8 to set alignment. After that, just the usual)
-          //loadlibrary(cehook);
+
+
           assemble('SUB RSP,#40',position,outp);
           copymemory(@inject[position2],outp,length(outp));
           inc(position,length(outp));
@@ -1169,7 +1127,7 @@ begin
         end
         else
         begin
-          //loadlibrary(cehook);
+
           assemble('PUSH '+IntToHex(ptrUint(injectionlocation),8),position,outp);
           copymemory(@inject[position2],outp,length(outp));
           inc(position,length(outp));
@@ -1189,7 +1147,7 @@ begin
           inc(position2,length(outp));
         end;
 
-        //safetycode, test if the dll was actually loaded and skip if not
+
         if processhandler.is64bit then
           assemble('TEST RAX,RAX',position,outp)
         else
@@ -1198,12 +1156,12 @@ begin
         inc(position,length(outp));
         inc(position2,length(outp));
 
-        assemble('JNE '+inttohex(position+3+5,8),position,outp); //jump over the ret
+        assemble('JNE '+inttohex(position+3+5,8),position,outp);
         copymemory(@inject[position2],outp,length(outp));
         inc(position,length(outp));
         inc(position2,length(outp));
 
-        assemble('MOV EAX,2',position,outp); //exitcode=2
+        assemble('MOV EAX,2',position,outp);
         copymemory(@inject[position2],outp,length(outp));
         inc(position,length(outp));
         inc(position2,length(outp));
@@ -1216,10 +1174,10 @@ begin
 
         if functiontocall<>'' then
         begin
-          //getprocaddress
+
           if processhandler.is64bit then
           begin
-            //loadlibrary(cehook);
+
             assemble('SUB RSP,#40',position,outp);
             copymemory(@inject[position2],outp,length(outp));
             inc(position,length(outp));
@@ -1270,7 +1228,7 @@ begin
           inc(position,length(outp));
           inc(position2,length(outp));
 
-          assemble('MOV EAX,3',position,outp); //exitcode=3
+          assemble('MOV EAX,3',position,outp);
           copymemory(@inject[position2],outp,length(outp));
           inc(position,length(outp));
           inc(position2,length(outp));
@@ -1283,14 +1241,14 @@ begin
 
           if processhandler.is64bit then
           begin
-            //setup stack
+
             assemble('SUB RSP,#40',position,outp);
             copymemory(@inject[position2],outp,length(outp));
             inc(position,length(outp));
             inc(position2,length(outp));
           end;
 
-          //call function
+
           if processhandler.is64bit then
             assemble('CALL RAX',position,outp)
           else
@@ -1298,7 +1256,7 @@ begin
 
           if processhandler.is64bit then
           begin
-            //setup stack
+
             assemble('ADD RSP,#40',position,outp);
             copymemory(@inject[position2],outp,length(outp));
             inc(position,length(outp));
@@ -1311,7 +1269,7 @@ begin
         end;
 
 
-        assemble('MOV EAX,1',position,outp); //causes the exitcode of the thread be 1
+        assemble('MOV EAX,1',position,outp);
         copymemory(@inject[position2],outp,length(outp));
         inc(position,length(outp));
         inc(position2,length(outp));
@@ -1322,22 +1280,18 @@ begin
         inc(position2,length(outp));
 
 
-
-
-        //call the routine
-
         if not writeprocessmemory(processhandle, injectionlocation, @inject[0], position2, x) then raise exception.Create(rsFailedToInjectTheDllLoader);
 
 
         if useapctoinjectdll then
         begin
-          //suspend , message, resume is needed to prevent a crash when it is in a message loop
-          //ntsuspendprocess(processhandle);
+
+
           x:=getathreadid(processid);
           PostThreadMessage(x,wm_paint,0,0);
           CreateRemoteAPC(x,pointer(startaddress));
           PostThreadMessage(x,wm_paint,0,0);
-         // ntresumeprocess(processhandle);
+
 
           sleep(1000);
         end
@@ -1350,7 +1304,7 @@ begin
           while (waitforsingleobject(threadhandle,10)=WAIT_TIMEOUT) and (counter>0) do
           begin
             if GetCurrentThreadID = MainThreadID then
-              CheckSynchronize; //handle sychronize calls while it's waiting
+              CheckSynchronize;
 
             dec(counter);
           end;
@@ -1362,7 +1316,7 @@ begin
             if getexitcodethread(threadhandle,res) then
             begin
               case res of
-                1: ;//success
+                1: ;
                 2: raise EInjectError.Create(utf8toansi(rsFailedInjectingTheDLL));
                 3: raise EInjectDLLFunctionFailure.Create(utf8toansi(rsFailedExecutingTheFunctionOfTheDll));
                 else raise EInjectError.Create(utf8toansi(rsUnknownErrorDuringInjection));
@@ -1371,7 +1325,7 @@ begin
             else
             begin
               OutputDebugString('failure to get the exitcode of the thread.'+inttostr(GetLastError));
-            end; //else unsure, did it work or not , or is it crashing?
+            end;
 
 
           finally
@@ -1455,7 +1409,7 @@ begin
 
   if length(donthidelist)>0 then
   begin
-    //first get a process list
+
     SNAPHandle:=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
     If SnapHandle>0 then
     begin
@@ -1471,7 +1425,7 @@ begin
         end;
         check:=Process32Next(SnapHandle,ProcessEntry);
       end;
-    end else hideall:=true; //else sorry dude, but no exceptions for you, say goodbye to ALL your windows
+    end else hideall:=true;
   end else hideall:=true;
 
   winhandle:=getwindow(GetForegroundWindow,GW_HWNDFIRST);
@@ -1480,22 +1434,21 @@ begin
   begin
     GetWindowThreadProcessId(winhandle,addr(winprocess));
 
-    if (winprocess<>getCurrentProcessID) {and (winprocess<>3600) }then
+    if (winprocess<>getCurrentProcessID) then
     begin
       if isWindowVisible(winhandle) then
       begin
         hidethisone:=true;
         if not hideall then
         begin
-          //see if you can hide it or not
-          //check this window process with the process list
-          //and then see if the processname equals an item from the donthide list
+
+
           for i:=0 to length(processlist)-1 do
             if processlist[i].processid=winprocess then
             begin
-              //found the process id, now check if the processname of this process equals an item from the list
+
               for j:=0 to length(donthidelist)-1 do
-                if processlist[i].processname=donthidelist[j] then //it's in so do not hide
+                if processlist[i].processname=donthidelist[j] then
                 begin
                   hidethisone:=false;
                   break;
@@ -1505,15 +1458,14 @@ begin
         end;
 
 
-
         if hidethisone then
         begin
           showwindow(winhandle,SW_HIDE);
-//          setwindowpos(winhandle,0,0,0,0,0,SWP_HIDEWINDOW or SWP_NOREPOSITION or SWP_NOSIZE	or SWP_NOZORDER	or SWP_NOACTIVATE	or SWP_NOREDRAW	or SWP_NOSENDCHANGING);
+
           setlength(windowlist,length(windowlist)+1);
           windowlist[length(windowlist)-1]:=winhandle;
         end;
-     //   showwindow(winhandle,sw_show); //remove this for real version
+
       end;
     end;
 
@@ -1525,9 +1477,9 @@ begin
 end;
 
 var cachedSystemType: integer=-1;
-function GetSystemType: Integer;  //from Stuart Johnson with a little change by me
+function GetSystemType: Integer;
 const
- { operating system constants }
+
 
  cOsUnknown = 999999;
  cOsWin95 = 0;
@@ -1556,14 +1508,14 @@ begin
      exit;
    end;
 
-  { set operating system type flag }
+
    osVerInfo.dwOSVersionInfoSize := SizeOf(TOSVersionInfo);
    if GetVersionEx(osVerInfo) then
      begin
        majorVer := osVerInfo.dwMajorVersion;
        minorVer := osVerInfo.dwMinorVersion;
        case osVerInfo.dwPlatformId of
-         VER_PLATFORM_WIN32_NT : { Windows NT/2000 }
+         VER_PLATFORM_WIN32_NT :
            begin
              if majorVer <= 4 then
                result := cOsWinNT
@@ -1576,8 +1528,8 @@ begin
                else if (majorver > 5) then result:=cOsNewer
              else
              result := cOsUnknown;
-           end; {case }
-       VER_PLATFORM_WIN32_WINDOWS : { Windows 9x/ME }
+           end;
+       VER_PLATFORM_WIN32_WINDOWS :
          begin
            if (majorVer = 4) AND (minorVer = 0) then
              result := cOsWin95
@@ -1588,13 +1540,13 @@ begin
                    result := cOsWin98SE
                  else
                     result := cOsWin98;
-                 end {if Version = 'A'}
+                 end
                else
                  if (majorVer = 4) AND (minorVer = 90) then
                    result := cOsWinME
                  else
                     result := cOsUnknown;
-         end; {case VER_PLATFORM_WIN32_WINDOWS}
+         end;
        else
         result := cOsUnknown;
      end;
@@ -1610,7 +1562,6 @@ begin
  {$ENDIF}
   cachedSystemType:=result;
 end;
-
 
 
 function KeyToStr(key:word):string;
@@ -1691,28 +1642,16 @@ begin
 
 end;
 
-procedure decimal(var key: char); //removed
+procedure decimal(var key: char);
 begin
-{
-  case key of
-    chr(8)   : ;
-    chr(16)  : ;
-    '0'..'9' : ;
-    else key:=chr(0);
-  end;
-  }
+
+
 end;
 
-procedure hexadecimal(var key: char);  //removed
+procedure hexadecimal(var key: char);
 begin
-  {case key of
-    chr(8)   : ;
-    chr(16)  : ;
-    'A'..'F' : ;
-    'a'..'f' : key:=uppercase(key)[1];
-    '0'..'9' : ;
-    else key:=chr(0);
-  end; }
+
+
 end;
 
 function ByteStringToText(s: string;hex: boolean):string;
@@ -1915,7 +1854,7 @@ begin
 end;
 
 
-function GetPageBase(address: ptruint): ptruint; inline; //return the pageboundary this address belongs to
+function GetPageBase(address: ptruint): ptruint; inline;
 begin
   result:=address and qword($fffffffffffff000);
 end;
@@ -1977,7 +1916,7 @@ begin
   found:=false;
   i:=0;
 
-  if vartype=7 then  //text scan
+  if vartype=7 then
   begin
     i:=filesize(memoryfile);
 
@@ -1995,7 +1934,7 @@ begin
       while (i<check div sizeof(pointer)) do
       begin
         inc(i);
-        if addresses[i]<>address then //if it's not the selected address write it else dont write it.
+        if addresses[i]<>address then
           blockwrite(newaddressfile,addresses[i],sizeof(pointer),check2);
       end;
     end;
@@ -2022,39 +1961,38 @@ begin
       begin
         blockwrite(newaddressfile,addresses,sizeof(pointer)*number,check2);
         case vartype of
-          0:    begin //byte
+          0:    begin
                   blockread(memoryfile,memory,number,check2);
                   blockwrite(newmemoryfile,memory,check2,check2);
                 end;
 
-          1:    begin //word
+          1:    begin
                   blockread(memoryfile,memory,2*number,check2);
                   blockwrite(newmemoryfile,memory,check2,check2);
                 end;
 
-          2:    begin //dword
+          2:    begin
                   blockread(memoryfile,memory,4*number,check2);
                   blockwrite(newmemoryfile,memory,check2,check2);
                 end;
 
 
-          3:    begin //float
+          3:    begin
                   blockread(memoryfile,memory,4*number,check2);
                   blockwrite(newmemoryfile,memory,check2,check2);
                 end;
 
-          4:    begin //double
+          4:    begin
                   blockread(memoryfile,memory,8*number,check2);
                   blockwrite(newmemoryfile,memory,check2,check2);
                 end;
 
-          6:    begin //int64
+          6:    begin
                   blockread(memoryfile,memory,8*number,check2);
                   blockwrite(newmemoryfile,memory,check2,check2);
                 end;
 
 
-          //bit doesnt come here
         end;
       end;
     end;
@@ -2067,13 +2005,13 @@ begin
       blockwrite(newaddressfile,addresses,check-sizeof(pointer),check2);
 
       case vartype of
-        0:    begin //byte
+        0:    begin
                 blockread(memoryfile,memory,number,check2);
                 for j:=i to number-1 do memory[j]:=memory[j+1];
                 blockwrite(newmemoryfile,memory,check2-1,check2);
               end;
 
-        1:    begin //word
+        1:    begin
                 blockread(memoryfile,memory,2*number,check2);
                 for j:=i to number-4 do
                 begin
@@ -2083,7 +2021,7 @@ begin
                 blockwrite(newmemoryfile,memory,check2-2,check2);
               end;
 
-        2:    begin //dword
+        2:    begin
                 blockread(memoryfile,memory,4*number,check2);
                 for j:=i to number-8 do
                 begin
@@ -2097,7 +2035,7 @@ begin
               end;
 
 
-        3:    begin //float
+        3:    begin
                 blockread(memoryfile,memory,4*number,check2);
                 for j:=i to number-8 do
                 begin
@@ -2109,7 +2047,7 @@ begin
                 blockwrite(newmemoryfile,memory,check2-4,check2);
               end;
 
-        4:    begin //double
+        4:    begin
                 blockread(memoryfile,memory,8*number,check2);
                 for j:=i to number-16 do
                 begin
@@ -2125,7 +2063,7 @@ begin
                 blockwrite(newmemoryfile,memory,check2-8,check2);
               end;
 
-        6:    begin //Int64
+        6:    begin
                 blockread(memoryfile,memory,8*number,check2);
                 for j:=i to number-16 do
                 begin
@@ -2144,7 +2082,7 @@ begin
 
         end;
 
-        //and now just copy the addresses till the end
+
         check:=sizeof(pointer)*number;
         while (check=sizeof(pointer)*number) do
         begin
@@ -2152,7 +2090,7 @@ begin
           blockwrite(newaddressfile,addresses,check,check);
         end;
 
-        //and same for memory
+
         check:=sizeof(pointer)*number;
         while (check=sizeof(pointer)*number) do
         begin
@@ -2185,84 +2123,11 @@ begin
   le:=GetLastError;
   {$endif}
 end;
-          {
-function MakeAddressWritable(address: dword):boolean;
-var buf,x:dword;
-begin
-  result:=false;
-  if ReadProcessMemory(processhandle,pointeR(address),@buf,4,x) then
-  begin
-    if ReadProcessMemory(processhandle,pointer(((address div $1000)*4)+$c0000000),@buf,4,x) then
-    begin
-      if copyonwrite then
-        buf:=(buf or $200) //when you write to it it will copy the page and give that to the process in writable state
-      else
-        buf:=(buf or $2);  //just make it writable, even if it is shared
-
-      result:=WriteProcessMemory(processhandle,pointer(((address div $1000)*4)+$c0000000),@buf,4,x);
-    end;
-  end;
-end;
-           }
-
-      {
-procedure quicksortmemoryregions(lo,hi: integer);
-var i,j: integer;
-    x,h: TMemoryRegion;
-begin
-  i:=lo;
-  j:=hi;
-
-  x:=memoryregion[(lo+hi) div 2];
-
-  repeat
-    while (memoryregion[i].BaseAddress<x.BaseAddress) do inc(i);
-    while (memoryregion[j].BaseAddress>x.BaseAddress) do dec(j);
-
-    if i<=j then
-    begin
-      h:=memoryregion[i];
-      memoryregion[i]:=memoryregion[j];
-      memoryregion[j]:=h;
-      inc(i);
-      dec(j);
-    end;
-
-  until i>j;
-
-  if (lo<j) then quicksortmemoryregions(lo,j);
-  if (i<hi) then quicksortmemoryregions(i,hi);
-end;
-         }
-
-     {
-procedure GetProcessListSmall(ProcessList: TListBox);
-Var SNAPHandle: THandle;
-    ProcessEntry: ProcessEntry32;
-    Check: Boolean;
-begin
-  processlist.clear;
-
-  processlist.Sorted:=false;
-  SNAPHandle:=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
-  If SnapHandle>0 then
-  begin
-    ProcessEntry.dwSize:=SizeOf(ProcessEntry);
-    Check:=Process32First(SnapHandle,ProcessEntry);
-    while check do
-    begin
-      if processentry.th32ProcessID<>0 then
-        ProcessList.Items.Add(ExtractFilename(processentry.szExeFile));
-
-      check:=Process32Next(SnapHandle,ProcessEntry);
-    end;
-  end else raise exception.Create(rsCEFPICantGetTheProcessListYouArePropablyUseinWindowsNtEtc);
-end;   }
 
 
 function GetUserNameFromPID(ProcessId: DWORD): string;
-//credits to Alice0725
-//http://forum.cheatengine.org/viewtopic.php?t=564382
+
+
 {$IFDEF windows}
 type
   PTOKEN_USER = ^TOKEN_USER;
@@ -2390,7 +2255,6 @@ begin
 end;
 
 
-
 procedure GetThreadList(threadlist: TStrings);
 var
   ths: THandle;
@@ -2432,7 +2296,7 @@ begin
     inc(i);
   end;
 
-  result:=last; //withcaption;
+  result:=last;
   {$else}
   result:=0;
   {$ENDIF}
@@ -2470,7 +2334,6 @@ var previouswinhandle, winhandle: Hwnd;
     basehandlemapentry: TBaseHandleMapEntry;
 
 
-
     pidlist: TMap;
     arrayid: integer;
     path,s: string;
@@ -2491,7 +2354,7 @@ var previouswinhandle, winhandle: Hwnd;
 {$ENDIF}
 begin
   {$IFDEF windows}
-  //first create a processlist so I get the proper order
+
   setlength(pl,128);
   plpos:=0;
 
@@ -2504,7 +2367,6 @@ begin
     inc(plpos);
     if plpos>=length(pl) then setlength(pl,length(pl)*2);
   until process32next(snaphandle, lppe)=false;
-
 
 
   basehandlelist:=TMap.create(ituPtrSize, sizeof(TBaseHandleMapEntry));
@@ -2559,23 +2421,19 @@ begin
           wintitle:=WinCPToUTF8(temp);
 
 
-
-
           if ((not ProcessesCurrentUserOnly) or (GetUserNameFromPID(winprocess)=username)) and (length(wintitle)>0) then
           begin
             if basehandlelist.GetData(basehandle,basehandlemapentry)=false then
             begin
-              //add it
+
               getmem(ProcessListInfo,sizeof(TProcessListInfo));
               ProcessListInfo.processID:=winprocess;
               ProcessListInfo.processIcon:=0;
 
-              //path:=lowercase(getProcessPathFromProcessID(winprocess));
 
-              //ProcessListInfo.issystemprocess:=(ProcessListInfo.processID=4) or (pos(lowercase(windowsdir),path)>0) or (pos('system32',path)>0);
               ProcessListInfo.winhandle:=basehandle;
 
-              //before adding check if there is already one with Exactly the same title (e.g: origin)
+
               found:=false;
               for j:=0 to length(pl[arrayid].windowbases)-1 do
                 if pl[arrayid].windowbases[j].s=wintitle then
@@ -2586,7 +2444,7 @@ begin
 
               if not found then
               begin
-                //add it to the list
+
                 j:=length(pl[arrayid].windowbases);
                 setlength(pl[arrayid].windowbases, j+1);
 
@@ -2597,7 +2455,7 @@ begin
                 basehandlemapentry.basenr:=j;
                 basehandlelist.Add(basehandle, basehandlemapentry);
               end;
-            end; //else already in the list
+            end;
 
           end;
         end;
@@ -2729,7 +2587,7 @@ begin
   result:=CheatEngineDir;
 
   {$IFDEF windows}
-  //blatantly stolen from http://www.scalabium.com/faq/dct0106.htm
+
   Path := StrAlloc(MAX_PATH);
   SHGetSpecialFolderLocation(0, CSIDL_PERSONAL, PIDL);
   if SHGetPathFromIDList(PIDL, Path) then
@@ -2762,7 +2620,7 @@ begin
 end;
 
 Procedure Shutdown;
-//This will erase the temporary files and close the processhandle (In case it doesnt happen automatically)
+
 begin
   deletefile(CheatEngineDir+'Memory.TMP');
   deletefile(CheatEngineDir+'Addresses.TMP');
@@ -2770,12 +2628,9 @@ begin
   deletefile(CheatEngineDir+'Addresses.UNDO');
   freemem(memory);
   memory:=nil;
- // Closehandle(processhandle);
+
 
 end;
-
-
-
 
 
 function rewritedata(processhandle: thandle; address:ptrUint; buffer: pointer; var size:dword): boolean;
@@ -2784,7 +2639,7 @@ var original,a: dword;
     v: boolean;
 begin
   result:=false;
-  //make writable, write, restore, flush
+
   if SystemSupportsWritableExecutableMemory or SkipVirtualProtectEx then
   begin
     v:=(SkipVirtualProtectEx=false) and VirtualProtectEx(processhandle,  pointer(address),size,PAGE_EXECUTE_READWRITE,original);
@@ -2830,7 +2685,7 @@ begin
 
     bytesleft:=size;
     size:=0;
-    init:=4096-(address and $fff); //init now contains the number of bytes needed to write to get to the first boundary
+    init:=4096-(address and $fff);
     init:=min(init, bytesleft);
     chunk:=init;
     if rewritedata(processhandle, address, buffer, init)=false then
@@ -2842,7 +2697,7 @@ begin
     ptruint(buffer):=ptruint(buffer)+chunk;
 
     dec(bytesleft, chunk);
-    //address now contains the base address of a page so go from here
+
     while (bytesleft>0) do
     begin
       chunk:=4096;
@@ -2853,7 +2708,6 @@ begin
       address:=address+4096;
       ptruint(buffer):=ptruint(buffer)+4096;
     end;
-
 
 
   end
@@ -2869,7 +2723,6 @@ begin
 end;
 
 
-
 function HasHyperthreading: boolean;
 {$IFDEF windows}
 type PSystemLogicalProcessorInformationArray=array [0..0] of TSystemLogicalProcessorInformation;
@@ -2877,7 +2730,7 @@ type PSystemLogicalProcessorInformationArray=array [0..0] of TSystemLogicalProce
 var a,b,c,d: dword;
 
   {$IFDEF windows}
-  l: PSystemLogicalProcessorInformation; //8/13/2011: this structure is bugged because it's not propery aligned, but usefull enough for the first one
+  l: PSystemLogicalProcessorInformation;
   la: PSystemLogicalProcessorInformationArray absolute l;
   {$ENDIF}
   needed: dword;
@@ -2902,8 +2755,8 @@ begin
       ZeroMemory(l, needed);
       if GetLogicalProcessorInformation(l, @needed)then
       begin
-        if l.Relationship=RelationProcessorCore then //one core, multiple processors. This should be enough indication, but let's check
-          result:=getbitcount(l.ProcessorMask)>1; //this cpuCORE has multiple logical processors, hyperthreading
+        if l.Relationship=RelationProcessorCore then
+          result:=getbitcount(l.ProcessorMask)>1;
 
         exit;
       end;
@@ -2916,7 +2769,7 @@ begin
 
   if not succeed then
   begin
-    //not supported, fall back to cpuid
+
   {$ifdef cpu64}
     asm
       push rax
@@ -2949,7 +2802,7 @@ begin
 
     if (b=$756e6547) and (d=$49656e69) and (c=$6c65746e) then
     begin
-      //intel cpu
+
   {$ifdef cpu64}
       asm
         push rax
@@ -2982,7 +2835,7 @@ begin
 
       if ((d shr 28) and 1)=1 then
       begin
-        result:=true; //it has support for hyperthreading
+        result:=true;
       end;
     end;
 
@@ -2996,9 +2849,8 @@ var
   _CPUCOUNT: integer{$ifdef NOTMULTITHREADED}=1{$endif};
 
 function GetCPUCount: integer;
-{
-this function will return how many active cpu cores there are at your disposal
-}
+
+
 var
   PA,SA: DWORD_PTR;
 begin
@@ -3006,11 +2858,11 @@ begin
   begin
 
     {$IFDEF windows}
-    //get the cpu and system affinity mask, only processmask is used
+
     GetProcessAffinityMask(getcurrentprocess,PA,SA);
 
     _CPUCOUNT:=getbitcount(pa);
-    //in the future make use of getlogicalprocessorinformation
+
 
     if _CPUCOUNT=0 then _CPUCOUNT:=1;
     {$else}
@@ -3018,7 +2870,7 @@ begin
 
     if result=1 then
     begin
-      //doubt!
+
     {$ifdef darwin}
       _CPUCOUNT:=macport.getCPUCount;
     {$endif}
@@ -3100,7 +2952,6 @@ begin
             x[i]:=buf[4+i];
 
 
-
           result:=true;
         end;
       end;
@@ -3116,9 +2967,8 @@ begin
 end;
 
 procedure SaveFormPosition(form: Tcustomform; const extra: array of integer);
-{
-This function will save the position and the optional data in extra to an array element in the registry
-}
+
+
 var reg: tregistry=nil;
     buf: tmemorystream=nil;
     temp: integer;
@@ -3126,7 +2976,7 @@ var reg: tregistry=nil;
     s: string;
     hs: pchar;
 begin
-  //save window pos (only when it's in a normal state)
+
   if form.WindowState=wsNormal then
   begin
 
@@ -3136,7 +2986,7 @@ begin
     try
       Reg.RootKey := HKEY_CURRENT_USER;
 
-      //make sure the option to save is enabled
+
       if Reg.OpenKey('\Software\'+strCheatEngine,false) then
       begin
         if reg.valueexists('Save window positions') then
@@ -3146,7 +2996,7 @@ begin
 
             for i:=0 to length(extra)-1 do
             begin
-              if extra[i]=$cecece then //the extra array needs to be accessed else fpc will cause stack corruption
+              if extra[i]=$cecece then
               begin
                 asm
                   nop
@@ -3161,7 +3011,7 @@ begin
 
       if Reg.OpenKey('\Software\'+strCheatEngine+'\Window Positions '+inttostr(screen.PixelsPerInch),true) then
       begin
-        //registry is open, gather data
+
         buf:=tmemorystream.Create;
         try
           temp:=form.top;
@@ -3177,14 +3027,12 @@ begin
           buf.Write(temp,sizeof(temp));
 
 
-          //save extra data
           for i:=0 to length(extra)-1 do
             buf.Write(extra[i],sizeof(extra[i]));
 
-          //and now save buf to the registry
+
           s:=form.Name;
           s:=s+rsPosition;
-
 
 
           {$ifdef windows}
@@ -3227,10 +3075,8 @@ end;
 
 
 function isjumporcall(address: ptrUint; var addresstojumpto: ptrUint): boolean;
-{
-Gets the address jumped to if it is a jump or call.
-Currently only called by the memory browser on a low frequency, so speed is of secondary concern
-}
+
+
 var buf: array [0..31] of byte;
     actualread: PtrUInt;
     i,j: integer;
@@ -3273,26 +3119,6 @@ begin
 end;
 
 
-    {
-function NewVarTypeToOldVarType(i: TVariableType):integer;
-begin
-  result:=2;
-  case i of
-    vtByte: result:=0;
-    vtWord: result:=1;
-    vtDword: result:=2;
-    vtSingle: result:=3;
-    vtDouble: result:=4;
-    vtBinary: result:=5;
-    vtQword: result:=6;
-    vtString: result:=7;
-    vtByteArray: result:=8;
-    vtCustom: result:=10;
-    vtAutoAssembler: result:=255;
-  end;
-end;   }
-
-//for loading old pre 6.0 .CT files
 function OldVarTypeToNewVarType(i: integer):TVariableType;
 begin
   result:=vtDword;
@@ -3307,7 +3133,7 @@ begin
     7: result:=vtString;
     8: result:=vtByteArray;
     10: result:=vtCustom;
-    255: result:=vtAutoAssembler; //aa script
+    255: result:=vtAutoAssembler;
   end;
 end;
 
@@ -3358,7 +3184,7 @@ begin
 end;
 
 function StringToVariableType(s: string): TVariableType;
-//NEVER translate this, use the vartypestrings unit for that
+
 begin
   result:=vtByte;
 
@@ -3379,7 +3205,6 @@ begin
   if s='grouped' then result:=vtGrouped else
   if s='auto assembler script' then result:=vtAutoAssembler;
 end;
-
 
 
 const HEAP_NO_SERIALIZE               =$00000001;
@@ -3480,13 +3305,11 @@ end;
 function freetypetostring(freetype: dword):string;
 begin
   result:='';
-  
+
   if (freetype and MEM_DECOMMIT) > 0 then result:='MEM_DECOMMIT+';
-  if (freetype and MEM_RELEASE) > 0 then result:='MEM_RELEASE+';  
+  if (freetype and MEM_RELEASE) > 0 then result:='MEM_RELEASE+';
   result:=Copy(result,1,length(result)-1)+'('+inttohex(freetype,1)+')';
 end;
-
-
 
 
 function MinX(a, b: ptrUint): ptrUint;inline;
@@ -3516,7 +3339,6 @@ function InRangeQ(const AValue, AMin, AMax: QWord): Boolean;inline;
 begin
   Result:=(AValue>=AMin) and (AValue<=AMax);
 end;
-
 
 
 function getProcessPathFromProcessID(pid: dword): string;
@@ -3595,9 +3417,7 @@ begin
 end;
 
 
-
-
-function EscapeStringForRegEx(const S: string): string;      //copied and modified from the RegExprEscapeStr in the OldRegExpr.pp unit (it forgot the '+' check)
+function EscapeStringForRegEx(const S: string): string;
 var
   i, len   : integer;
   s1: string;
@@ -3647,7 +3467,7 @@ var
 function GetStackStart(threadnr: integer=0): ptruint;
 {$IFDEF windows}
 var
-  c: tcontext;    //do not move, or be sure it's on a proper alignment
+  c: tcontext;
   tbi: THREAD_BASIC_INFORMATION;
   stacktop: ptruint;
   x: PtrUInt;
@@ -3666,34 +3486,30 @@ var
   buf32: PDwordArray absolute buf;
   buf64: PQWordArray absolute buf;
 {$ENDIF}
-//gets the stack base of the main thread, then checks where the "exitThread" entry is located and uses that -pointersize as the stackbase
+
 begin
 
   StackStartCacheCS.enter;
   try
     if StackStartCachePID<>processid then
-      StackStartCache.Clear //different pid, clear the old cache
+      StackStartCache.Clear
     else
       if StackStartCache.GetData(threadnr,result) then exit;
   finally
     StackStartCacheCS.leave;
   end;
 
-  //still here, so not cached
-
 
   result:=0;
 
   {$IFDEF windows}
-  //get the first thread of this process
+
   if symhandler.getmodulebyname('kernel32.dll', mi)=false then
   begin
     symhandler.loadmodulelist;
     if symhandler.getmodulebyname('kernel32.dll', mi)=false then
       exit;
   end;
-
-
 
 
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,processid);
@@ -3705,8 +3521,8 @@ begin
     repeat
       if te32.th32OwnerProcessID=processid then
       begin
-        //found a thread
-        if threadnr=0 then //is it the one I want ?
+
+        if threadnr=0 then
         begin
           h:=OpenThread(THREAD_QUERY_INFORMATION or THREAD_GET_CONTEXT, false, te32.th32ThreadID);
 
@@ -3740,8 +3556,7 @@ begin
 
             if stacktop<>0 then
             begin
-              //find the stack entry pointing to the function that calls "ExitXXXXXThread"
-              //Fun thing to note: It's the first entry that points to a address in kernel32
+
 
               getmem(buf,4096);
 
@@ -3907,7 +3722,7 @@ begin
   result:=false;
   {$ifdef windows}
   for i:=1 to ParamCount do
-    if ParamStr(i)='relaunchAsAdmin' then exit; //weird, but should prevent infinite loops in case this happens
+    if ParamStr(i)='relaunchAsAdmin' then exit;
 
   if askAboutRunningAsAdmin then
   begin
@@ -3927,7 +3742,7 @@ begin
   begin
     if askAboutRunningAsAdmin=false then
     begin
-      application.Terminate; //old one can be canceled
+      application.Terminate;
       ExitProcess(0);
     end;
 
@@ -3988,7 +3803,6 @@ initialization
   ownprocesshandle := OpenProcess(ifthen(GetSystemType<=6,$1f0fff, process_all_access), True, GetCurrentProcessId);
 
 
-
   getmem(tempdir,256);
 
   {$ifdef windows}
@@ -4012,9 +3826,9 @@ initialization
   GetSystemInfo(@systeminfo);
 
   r:=CPUID(0);
-  systemSupportsIntelPT:=((r.ebx=1970169159) and (r.ecx=1818588270) and (r.edx=1231384169)) and //intel
-   ((CPUID(7,0).ebx shr 25) and 1=1) and //has IPT
-   ((CPUID($14,0).ebx and 1)=1); //can select process
+  systemSupportsIntelPT:=((r.ebx=1970169159) and (r.ecx=1818588270) and (r.edx=1231384169)) and
+   ((CPUID(7,0).ebx shr 25) and 1=1) and
+   ((CPUID($14,0).ebx and 1)=1);
 
 
   {$ENDIF}
@@ -4036,7 +3850,4 @@ finalization
   if tempdir<>nil then
     freememandnil(tempdir);
 end.
-
-
-
 

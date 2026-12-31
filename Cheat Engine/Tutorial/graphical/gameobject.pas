@@ -7,14 +7,12 @@ interface
 uses
   Classes, SysUtils, renderobject, math, movingparticle;
 
-//abstract class
 
 type
   TCollisionType=(ctCircles, ctUnrotatedRectangles);
   TGameObject=class(TRenderobject)
-  {
-  Render object with game mechanics like hitboxes and
-  }
+
+
   private
     explodetime: qword;
     fIsExploding: boolean;
@@ -27,9 +25,9 @@ type
   protected
     CollisionType: TCollisionType;
   public
-    procedure explode; virtual; //splits up the objects into a million objects
+    procedure explode; virtual;
     function exploding: boolean;
-    function blownup: boolean; //returns true if it has gone far enough
+    function blownup: boolean;
 
     function checkCollision(other: TGameObject):boolean; virtual;
 
@@ -37,24 +35,13 @@ type
     property renderCollision: boolean read fRenderCollision write fRenderCollision;
 
 
-
     destructor destroy; override;
   end;
 
 implementation
-  {
-procedure TGameObject.renderRelative;
-begin
-  inherited renderRelative;
-
-  if fRenderCollision then
-  begin
-    //todo: render collision box/sphere
-  end;
-end; }
 
 
-function TGameObject.blownup: boolean; //returns true if it has gone far enough
+function TGameObject.blownup: boolean;
 begin
   if fIsExploding then
     result:=gettickcount64>=explodetime+2000
@@ -74,8 +61,7 @@ var
   f: single;
 
 begin
-  //boom
-  //create 64 children
+
 
   if fIsExploding then exit;
 
@@ -94,7 +80,7 @@ begin
     explosion[i]:=TMovingParticle.create(t);
     explosion[i].starttime:=explodetime;
     explosion[i].speed:=0.001+0.0001*(5+random(10));
-    explosion[i].direction:=random(360);//i*8;//random(360);
+    explosion[i].direction:=random(360);
     explosion[i].x:=0;
     explosion[i].initialx:=0;
     explosion[i].y:=0;
@@ -111,17 +97,14 @@ end;
 function TGameObject.getRange: single;
 begin
   if fRange=0 then
-    frange:=(width+height)/4; //just an average
+    frange:=(width+height)/4;
 
   result:=frange;
 end;
 
 function TGameObject.checkCollision(other: TGameObject):boolean;
-//only circle ranges are handled atm. So don't use very rectangular objects
 
-//todo: Add rectangular support, including rotated rectangles
-//todo2: polygon collision
-//honestly though, everyone is free to add this, I only need this basic stuff for the tutorial
+
 var
   range_other: single;
   range_self: single;
@@ -139,7 +122,7 @@ begin
   else
   if CollisionType=ctUnrotatedRectangles then
   begin
-    //rectangles
+
 
     Result := (Left < other.Right) and (other.Left < Right) and (Top < other.Bottom) and (other.Top < Bottom);
 

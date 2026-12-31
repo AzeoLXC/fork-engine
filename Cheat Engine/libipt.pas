@@ -63,18 +63,8 @@ type
       raw : array[0..(pt_max_insn_size)-1] of uint8;
       size : uint8;
       flag0 : word;
-      {
-      flag0 bit:
-      0: speculative - the instruction was executed speculatively.
-      1: aborted - speculative execution was aborted after this instruction
-      2: committed - speculative execution was committed after this instruction
-      3: disabled - tracing was disabled after this instruction.
-      4: enabled - tracing was enabled at this instruction
-      5: resumed - tracing was resumed at this instruction. In addition to tracing being enabled, it continues from the IP at which tracing had been disabled before.
-      6: interrupted - normal execution flow was interrupted after this instruction.
-      7: resynced - tracing resumed at this instruction after an overflow.
-      8: stopped - tracing was stopped after this instruction
-      }
+
+
     end;
 
   pt_cpu_vendor = (pcv_unknown,pcv_intel);
@@ -177,12 +167,10 @@ type
     end;
 
 
-
-
 var
   pt_image_alloc:function(name: pchar): PPT_Image;  cdecl;
   pt_image_free:procedure(img: PPT_Image); cdecl;
-  pt_image_set_callback: function(img: PPT_Image; callback: pointer{Tread_memory_callback}; context: pointer): integer; cdecl;
+  pt_image_set_callback: function(img: PPT_Image; callback: pointer; context: pointer): integer; cdecl;
 
   pt_cpu_read:function (cpu: ppt_cpu): integer; cdecl;
   pt_cpu_errata: function(errata: ppt_errata; cpu: ppt_cpu): integer; cdecl;
@@ -236,7 +224,7 @@ begin
   begin
     {$ifdef windows}
     hLibIPT:=LoadLibrary('libipt-64.dll');
-   // if hLibIPT=0 then hLibIPT:=LoadLibrary('D:\svn\Cheat Engine\bin\libipt-64.dll'); //during debug
+
 
     if hLibIPT<>0 then
     begin

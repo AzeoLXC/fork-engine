@@ -2,12 +2,6 @@ unit GameTutorial3;
 
 {$mode objfpc}{$H+}
 
-//step3:
-//a platformer where everything is 1 hit kill
-
-//Warning: While it's tempting to read through the code to find out how to beat this, try it first without
-
-
 
 interface
 
@@ -38,13 +32,12 @@ type
   end;
 
 
-
   TGame3=class(TGameBase)
   private
     fpanel: Tgamepanel;
     pplayer: TPlatformPlayer;
     platforms: array of TgameCube;
-    enemies: array of TPlatformEnemy; //change from gamecube to gameobject after testing
+    enemies: array of TPlatformEnemy;
 
 
     info: TGUITextObject;
@@ -63,10 +56,10 @@ type
     yvelocity: single;
     falling: boolean;
 
-    fuckplayer: boolean; //when true the platformenemies will move to form a barrier around the door
+    fuckplayer: boolean;
     fuckplayertime: qword;
 
-    procedure fuckplayercode; //code to call each gametick when the game has been won
+    procedure fuckplayercode;
 
     function pauseclick(sender: tobject): boolean;
     function infoPopup(sender: tobject): boolean;
@@ -163,7 +156,6 @@ begin
     exit;
   end;
 
-//  if player.isdead then exit;
 
   if keventtype=0 then
   begin
@@ -171,11 +163,11 @@ begin
 
     case key of
       VK_P: pauseclick(nil);
-      VK_LEFT,VK_A: if walkdirection>=0 then walkdirection:=-0.1; //starts with a lot of inertia
+      VK_LEFT,VK_A: if walkdirection>=0 then walkdirection:=-0.1;
       VK_RIGHT,VK_D: if walkdirection<=0 then walkdirection:=0.1;
       VK_SPACE, VK_W,VK_UP:
       begin
-        jumpkeydown:=true; //makes mountaingoating easier
+        jumpkeydown:=true;
         if falling=false then
         begin
           yvelocity:=1.45;
@@ -232,7 +224,7 @@ begin
 end;
 
 procedure TGame3.fuckplayercode;
-//in 2 seconds take positions
+
 var
   t: qword;
   pos: single;
@@ -248,8 +240,7 @@ begin
   begin
     if enemies[0]<>nil then
     begin
-      //move it to the bottom left rotated 45 degress to the left
-      //take 2 seconds to rotate
+
 
       targetx:=door.x-(door.w/2)-(enemies[0].width/2);
 
@@ -269,7 +260,7 @@ begin
 
     if enemies[1]<>nil then
     begin
-      //move it to the topleft rotated 45 degrees to the left
+
       targetx:=door.x-(door.w/2)-(enemies[0].width/2);
       targety:=enemies[0].y-(enemies[0].height/2)-(enemies[1].height/2);
       if pos>=1 then
@@ -291,7 +282,7 @@ begin
 
     if enemies[2]<>nil then
     begin
-      //move it to the topright
+
       targetx:=door.x;
       targety:=door.y-(door.h/2)-(enemies[2].width/2);
 
@@ -341,30 +332,29 @@ begin
   pplayer.y:=newy;
   if yvelocity<0 then
   begin
-    //falling down
-    //check the platforms that are between oldy and pplayer.y
+
+
     for i:=0 to length(platforms)-1 do
     begin
       platformwalky:=platforms[i].y-(platforms[i].height/2);
       if (oldplayerfeet<=platformwalky) and
          (newplayerfeet>=platformwalky) then
       begin
-        //it passed this platform. Check if the width is good enough
 
 
         if (pplayer.x>platforms[i].x-platforms[i].width/2) and
            (pplayer.x<platforms[i].x+platforms[i].width/2) then
         begin
-          //yes, it landed on top
+
           if platforms[i].color.g=0 then
-            inc(greencount); //I could of course check if all are green, but this provides an easy hackable spot to speed things up
+            inc(greencount);
 
           platforms[i].color.r:=0;
           platforms[i].color.g:=1;
 
           falling:=false;
           yvelocity:=0;
-          pplayer.y:=platformwalky-pplayer.height/2; //put it on top of the platform
+          pplayer.y:=platformwalky-pplayer.height/2;
           break;
         end;
       end;
@@ -380,8 +370,6 @@ begin
   end
   else
     yvelocity:=yvelocity-0.1;
-
-
 
 
   if walkdirection<>0 then
@@ -426,11 +414,9 @@ begin
   if (door.locked) and (greencount>=length(platforms)) then
   begin
     door.locked:=false;
-    fuckplayer:=true; //what happens when you nop this out ?
-    fuckplayertime:=gametime; //another point of attack
+    fuckplayer:=true;
+    fuckplayertime:=gametime;
   end;
-  //I 'could' do a constant check for door.unlocked and then enter the fuckplayer mode, but just being nice and making it possible to unlock the door without having to mark all green
-
 
 
   if (pplayer<>nil) and (not pplayer.exploding) and (door.locked=false) and door.isinside(pplayer.x,pplayer.y) then
@@ -449,8 +435,8 @@ begin
 
   if (pplayer<>nil) and (pplayer.blownup) then
   begin
-    //recreate the player
-    //game over, restart
+
+
     freeandnil(pplayer);
     resetgame;
   end;
@@ -522,7 +508,7 @@ end;
 procedure TGame3.spawnPlayer;
 begin
   if pplayer=nil then
-    pplayer:=tplatformplayer.create; //temporary holder
+    pplayer:=tplatformplayer.create;
 
   pplayer.x:=-1+0.1;
   pplayer.y:=1-0.05-0.15/2;
@@ -546,18 +532,17 @@ begin
     platforms[i].color.g:=0;
   end;
 
-  //ground
+
   platforms[0].width:=2;
   platforms[0].height:=0.05;
   platforms[0].x:=0;
   platforms[0].y:=0.975;
 
-  //p1
+
   platforms[1].width:=0.3;
   platforms[1].height:=0.05;
   platforms[1].x:=-0.4;
   platforms[1].y:=0.7;
-
 
 
   platforms[2].width:=0.3;
@@ -570,7 +555,6 @@ begin
   platforms[3].height:=0.05;
   platforms[3].x:=0;
   platforms[3].y:=0.42;
-
 
 
   platforms[4].width:=0.2;
@@ -644,7 +628,7 @@ begin
   enemies[2].y:=platforms[8].y-(enemies[2].height/2)-(platforms[8].height/2);
   enemies[2].minx:=platforms[8].x-platforms[8].width/2;
   enemies[2].maxx:=platforms[8].x+platforms[8].width/2;
-  enemies[2].speed:=enemies[1].speed/2; //got to keep the illusion the player can potentially win
+  enemies[2].speed:=enemies[1].speed/2;
 
   greencount:=0;
 
@@ -671,7 +655,7 @@ begin
   fpanel:=p;
 
   infobutton:=TStaticGUIObject.create(p,'infobutton.png',0.1,0.1);
-  infobutton.rotationpoint.y:=1;  //so the bottom will be the y pos
+  infobutton.rotationpoint.y:=1;
   infobutton.x:=-1;
   infobutton.y:=1-0.05;
   infobutton.OnClick:=@infopopup;
@@ -689,9 +673,7 @@ begin
   infopopup(infobutton);
   ticking:=true;
 
- { p.background.r:=0;
-  p.background.g:=0;
-  p.background.b:=1;}
+
 end;
 
 

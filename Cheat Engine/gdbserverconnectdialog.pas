@@ -12,7 +12,6 @@ uses
 
 type
 
-  { TfrmGDBServerConnectDialog }
 
   TfrmGDBServerConnectDialog = class(TForm)
     Button1: TButton;
@@ -38,7 +37,6 @@ function getGDBHostAndPort(var host: string; port: word): boolean;
 
 implementation
 
-{ TfrmGDBServerConnectDialog }
 
 uses ceregistry;
 

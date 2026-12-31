@@ -2,7 +2,6 @@ unit VirtualMemory;
 
 {$MODE Delphi}
 
-{obsolete}
 
 interface
 
@@ -22,7 +21,7 @@ end;
 
 type TVirtualMemory = class(tobject)
   private
-    buffer: pointer; //base address of all the memory
+    buffer: pointer;
     buffersize: ptrUint;
     memoryregion: array of TMemoryRegion;
     memoryregion2: array of TMemoryRegion2;
@@ -35,7 +34,7 @@ type TVirtualMemory = class(tobject)
     function IsBadWritePtr(x: pointer;size: integer):boolean;
     function GetBuffer: pointer;
     function GetBufferSize: ptrUint;
-    constructor Create(Start,Stop: ptrUint; progressbar: tprogressbar); //will load the current process in memory (say goodbye to memory....)
+    constructor Create(Start,Stop: ptrUint; progressbar: tprogressbar);
     destructor destroy; override;
 end;
 
@@ -88,19 +87,18 @@ begin
 end;
 
 function TVirtualMemory.PointerToAddress(p: pointer): ptrUint;
-{
-returns the address the pointer points to
-}
+
+
 var offset: ptrUint;
     i: integer;
 begin
   result:=0;
-  offset:=ptrUint(p)-ptrUint(buffer); //difference from start of the buffer till p
+  offset:=ptrUint(p)-ptrUint(buffer);
   for i:=0 to length(memoryregion)-1 do
   begin
     if ptrUint(memoryregion[i].startaddress) > (ptrUint(memoryregion[0].startaddress)+offset) then
     begin
-//      raise exception.Create('Invalid address is being accessed');
+
 
       exit;
     end;
@@ -127,7 +125,7 @@ begin
 
     for i:=0 to length(memoryregion)-1 do
     begin
-      if memoryregion[i].BaseAddress>address then exit; //sorted so higher will never be found
+      if memoryregion[i].BaseAddress>address then exit;
       if (memoryregion[i].BaseAddress+memoryregion[i].MemorySize)>address then
       begin
         result:=pointer(ptrUint(memoryregion[i].startaddress)+(address-memoryregion[i].BaseAddress));
@@ -136,11 +134,10 @@ begin
     end;
 
   except
-    //messagebox(0,pchar(format('address=%.8x i=%d length(memoryregion)=%d',[address,i,length(memoryregion)])),'error',mb_ok);
-    //raise exception.create('unnhandled error');
+
+
   end;
 
-  //still here
 
 end;
 
@@ -189,7 +186,7 @@ begin
 
   while (Virtualqueryex(processhandle,pointer(address),mbi,sizeof(mbi))<>0) and (address<stop) and ((address+mbi.RegionSize)>address) do
   begin
-    if (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then  //look if it is commited
+    if (not symhandler.inSystemModule(ptrUint(mbi.baseAddress))) and (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and ((mbi._type and mem_mapped)>0))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then
     begin
 
 
@@ -211,7 +208,7 @@ begin
 
       setlength(memoryregion,length(memoryregion)+1);
 
-      memoryregion[length(memoryregion)-1].BaseAddress:=ptrUint(mbi.baseaddress);  //just remember this location
+      memoryregion[length(memoryregion)-1].BaseAddress:=ptrUint(mbi.baseaddress);
       memoryregion[length(memoryregion)-1].MemorySize:=mbi.RegionSize;
     end;
 
@@ -236,19 +233,17 @@ begin
   if length(memoryregion)=0 then raise exception.create(
     rsNoMemoryFoundInTheSpecifiedRegion);
 
-  //lets search really at the start of the location the user specified
+
   if (memoryregion[0].BaseAddress<start) and (memoryregion[0].MemorySize-(start-memoryregion[0].BaseAddress)>0) then
   begin
     memoryregion[0].MemorySize:=memoryregion[0].MemorySize-(start-memoryregion[0].BaseAddress);
     memoryregion[0].BaseAddress:=start;
   end;
 
-  //also the right end
+
   if (memoryregion[length(memoryregion)-1].BaseAddress+memoryregion[length(memoryregion)-1].MemorySize)>stop then
     dec(memoryregion[length(memoryregion)-1].MemorySize,(memoryregion[length(memoryregion)-1].BaseAddress+memoryregion[length(memoryregion)-1].MemorySize)-stop-1);
 
-  //if anything went ok memoryregions should now contain all the addresses and sizes
-  //to speed it up combine the regions that are attached to eachother.
 
   j:=0;
   address:=memoryregion[0].BaseAddress;
@@ -273,7 +268,7 @@ begin
   memoryregion[j].MemorySize:=size;
   setlength(memoryregion,j+1);
 
-  //sort memoryregions from small to high
+
   quicksortmemoryregions(0,length(memoryregion)-1);
 
   TotalToRead:=0;
@@ -317,7 +312,4 @@ begin
 end;
 
 end.
-
-
-
 

@@ -23,21 +23,20 @@ const
 {$ifdef windows}
 
 
-
 type
 PPROCESSENTRY32 = ^PROCESSENTRY32;
 
 tagPROCESSENTRY32 = record
   dwSize: DWORD;
   cntUsage: DWORD;
-  th32ProcessID: DWORD;          // this process
+  th32ProcessID: DWORD;
   th32DefaultHeapID: ULONG_PTR;
-  th32ModuleID: DWORD;           // associated exe
+  th32ModuleID: DWORD;
   cntThreads: DWORD;
-  th32ParentProcessID: DWORD;    // this process's parent process
-  pcPriClassBase: LONG;          // Base priority of process's threads
+  th32ParentProcessID: DWORD;
+  pcPriClassBase: LONG;
   dwFlags: DWORD;
-  szExeFile: array [0..MAX_PATH - 1] of Char;    // Path
+  szExeFile: array [0..MAX_PATH - 1] of Char;
 end;
 PROCESSENTRY32 = tagPROCESSENTRY32;
 LPPROCESSENTRY32 = ^PROCESSENTRY32;
@@ -47,13 +46,13 @@ TProcessEntry32 = PROCESSENTRY32;
 PMODULEENTRY32 = ^MODULEENTRY32;
 tagMODULEENTRY32 = record
   dwSize: DWORD;
-  th32ModuleID: DWORD;       // This module
-  th32ProcessID: DWORD;      // owning process
-  GlblcntUsage: DWORD;       // Global usage count on the module
-  ProccntUsage: DWORD;       // Module usage count in th32ProcessID's context
-  modBaseAddr: LPBYTE;       // Base address of module in th32ProcessID's context
-  modBaseSize: DWORD;        // Size in bytes of module starting at modBaseAddr
-  hModule: HMODULE;          // The hModule of this module in th32ProcessID's context
+  th32ModuleID: DWORD;
+  th32ProcessID: DWORD;
+  GlblcntUsage: DWORD;
+  ProccntUsage: DWORD;
+  modBaseAddr: LPBYTE;
+  modBaseSize: DWORD;
+  hModule: HMODULE;
   szModule: array [0..MAX_MODULE_NAME32] of Char;
   szExePath: array [0..MAX_PATH - 1] of Char;
 end;
@@ -106,10 +105,8 @@ type
 const
   CONTEXT_EXTENDED_REGISTERS = 0;
 
-//  CONTEXT_XSTATE          = (CONTEXT_AMD64 or $00100040);
+
   CONTEXT_XSTATE          = (CONTEXT_AMD64 or $00000040);
-
-
 
 
 const
@@ -118,12 +115,6 @@ const
 type
   CONTEXT = packed record
 
-       //
-       // Register parameter home addresses.
-       //
-       // N.B. These fields are for convience - they could be used to extend the
-       //      context record in the future.
-       //
 
        P1Home: DWORD64;
        P2Home: DWORD64;
@@ -132,16 +123,10 @@ type
        P5Home: DWORD64;
        P6Home: DWORD64;
 
-       //
-       // Control flags.
-       //
 
        ContextFlags: DWORD;
        MxCsr: DWORD;
 
-       //
-       // Segment Registers and processor flags.
-       //
 
        SegCs: WORD;
        SegDs: WORD;
@@ -151,9 +136,6 @@ type
        SegSs: WORD;
        EFlags: DWORD;
 
-       //
-       // Debug registers
-       //
 
        Dr0: DWORD64;
        Dr1: DWORD64;
@@ -162,9 +144,6 @@ type
        Dr6: DWORD64;
        Dr7: DWORD64;
 
-       //
-       // Integer registers.
-       //
 
        Rax: DWORD64;
        Rcx: DWORD64;
@@ -183,53 +162,16 @@ type
        R14: DWORD64;
        R15: DWORD64;
 
-       //
-       // Program counter.
-       //
 
        Rip: DWORD64;
 
-       //
-       // Floating point state.
-       //
 
-       FltSave: XMM_SAVE_AREA32; // MWE: only translated the FltSave part of the union
-(*
-       union  {
-           XMM_SAVE_AREA32 FltSave;
-           struct {
-               M128A Header[2];
-               M128A Legacy[8];
-               M128A Xmm0;
-               M128A Xmm1;
-               M128A Xmm2;
-               M128A Xmm3;
-               M128A Xmm4;
-               M128A Xmm5;
-               M128A Xmm6;
-               M128A Xmm7;
-               M128A Xmm8;
-               M128A Xmm9;
-               M128A Xmm10;
-               M128A Xmm11;
-               M128A Xmm12;
-               M128A Xmm13;
-               M128A Xmm14;
-               M128A Xmm15;
-           };
-       };
-*)
+       FltSave: XMM_SAVE_AREA32;
 
-       //
-       // Vector registers.
-       //
 
        VectorRegister: array[0..25] of m128a;
        VectorControl: DWORD64;
 
-       //
-       // Special debug control registers.
-       //
 
        DebugControl: DWORD64;
        LastBranchToRip: DWORD64;
@@ -258,11 +200,11 @@ type
      R8: DWORD;
      R9: DWORD;
      R10: DWORD;
-     FP: DWORD;  //R11
-     IP: DWORD;  //R12
-     SP: DWORD;  //R13
-     LR: DWORD;  //R14
-     PC: DWORD;  //R15
+     FP: DWORD;
+     IP: DWORD;
+     SP: DWORD;
+     LR: DWORD;
+     PC: DWORD;
      CPSR: DWORD;
      ORIG_R0: DWORD;
 
@@ -313,7 +255,7 @@ type
 
    end;
 
-  {$ifndef darwin}  //defined in macport.pas
+  {$ifndef darwin}
   TARM64CONTEXT=record
        regs: TARM64CONTEXT_REGISTERS;
        SP:  QWORD;
@@ -321,10 +263,10 @@ type
        PSTATE: QWORD;
 
        fp: record
-         vregs: array [0..31] of m128a; //  __uint128_t vregs[32];
-         fpsr: UINT32; // __u32 fpsr;
-         fpcr: UINT32; // __u32 fpcr;
-         reserved: array [0..1] of UINT32; //             __u32 __reserved[2];
+         vregs: array [0..31] of m128a;
+         fpsr: UINT32;
+         fpcr: UINT32;
+         reserved: array [0..1] of UINT32;
        end;
   end;
 
@@ -335,7 +277,7 @@ type
 type
   PSAPI_WORKING_SET_INFORMATION=record
     NumberOfEntries: ULONG_PTR;
-    WorkingSetInfo: array [0..0] of ULONG_PTR; //first 12 bits are flags, the rest is the address
+    WorkingSetInfo: array [0..0] of ULONG_PTR;
   end;
   PPSAPI_WORKING_SET_INFORMATION=^PSAPI_WORKING_SET_INFORMATION;
 
@@ -346,8 +288,6 @@ type
 
   PPSAPI_WS_WATCH_INFORMATION=^PSAPI_WS_WATCH_INFORMATION;
 
-
-//credits to jedi code library for filling in the "extended registers"
 
   TJclMMContentType = (mt8Bytes, mt4Words, mt2DWords, mt1QWord, mt2Singles, mt1Double);
 
@@ -414,24 +354,24 @@ type
         (LongXMM: array [0..15] of TJclXMMRegister;);
   end;
 
-  TextendedRegisters = packed record    //fxsave
-    //extended registers
-    FCW: Word;                           // bytes from 0   to 1
-    FSW: Word;                           // bytes from 2   to 3
-    FTW: Byte;                           // byte 4
-    Reserved1: Byte;                     // byte 5
-    FOP: Word;                           // bytes from 6   to 7
-    FpuIp: Cardinal;                     // bytes from 8   to 11
-    CS: Word;                            // bytes from 12  to 13
-    Reserved2: Word;                     // bytes from 14  to 15
-    FpuDp: Cardinal;                     // bytes from 16  to 19
-    DS: Word;                            // bytes from 20  to 21
-    Reserved3: Word;                     // bytes from 22  to 23
-    MXCSR: Cardinal;                     // bytes from 24  to 27
-    MXCSRMask: Cardinal;                 // bytes from 28  to 31
-    FPURegisters: TJclFPURegisters;      // bytes from 32  to 159
-    XMMRegisters: TJclXMMRegisters;      // bytes from 160 to 415
-    Reserved4: array [416..511] of Byte; // bytes from 416 to 511
+  TextendedRegisters = packed record
+
+    FCW: Word;
+    FSW: Word;
+    FTW: Byte;
+    Reserved1: Byte;
+    FOP: Word;
+    FpuIp: Cardinal;
+    CS: Word;
+    Reserved2: Word;
+    FpuDp: Cardinal;
+    DS: Word;
+    Reserved3: Word;
+    MXCSR: Cardinal;
+    MXCSRMask: Cardinal;
+    FPURegisters: TJclFPURegisters;
+    XMMRegisters: TJclXMMRegisters;
+    Reserved4: array [416..511] of Byte;
   end;
 
 
@@ -485,7 +425,6 @@ type
   {$endif}
 
 
-
 type TDebuggerstate=packed record
   threadid: uint64;
   causedbydbvm: uint64;
@@ -527,7 +466,7 @@ type PDebuggerstate=^TDebuggerstate;
      {$endif}
 
 type TBreakType=(bt_OnInstruction=0,bt_OnWrites=1, bt_OnIOAccess=2, bt_OnReadsAndWrites=3);
-type TBreakLength=(bl_1byte=0, bl_2byte=1, bl_8byte=2{Only when in 64-bit}, bl_4byte=3);
+type TBreakLength=(bl_1byte=0, bl_2byte=1, bl_8byte=2, bl_4byte=3);
 {$ifdef windows}
 
 
@@ -556,7 +495,6 @@ type TWow64SetThreadContext=function(hThread: THandle; const lpContext: CONTEXT3
 {$ifdef cpu64}
 type TGetThreadSelectorEntry=function(hThread: THandle; dwSelector: DWORD; var lpSelectorEntry: TLDTEntry): BOOL; stdcall;
 {$endif}
-
 
 
 type TSuspendThread=function(hThread: THandle): DWORD; stdcall;
@@ -601,7 +539,6 @@ type TGetThreadsProcessOffset=function: dword; stdcall;
 type TGetThreadListEntryOffset=function: dword; stdcall;
 
 
-
 type TGetPhysicalAddress=function(hProcess:THandle;lpBaseAddress:pointer;var Address:qword): BOOL; stdcall;
 type TGetCR4=function:ptrUint; stdcall;
 type TGetCR3=function(hProcess:THANDLE;var CR3: QWORD):BOOL; stdcall;
@@ -613,17 +550,6 @@ type TGetSDTShadow=function:ptrUint; stdcall;
 
 type TCreateRemoteAPC=function(threadid: dword; lpStartAddress: pointer): THandle; stdcall;
 
-
-//type TStopDebugging=function: BOOL; stdcall;
-//type TStopRegisterChange=function(regnr:integer):BOOL; stdcall;
-
-//type TSetGlobalDebugState=function(state: boolean): BOOL; stdcall;
-//type TsetAlternateDebugMethod=function(var int1apihook:dword; var OriginalInt1handler:dword):BOOL; stdcall;
-//type TgetAlternateDebugMethod=function:BOOL; stdcall;
-
-//type TChangeRegOnBP=function(Processid:dword; address: dword; debugreg: integer; changeEAX,changeEBX,changeECX,changeEDX,changeESI,changeEDI,changeEBP,changeESP,changeEIP,changeCF,changePF,changeAF,changeZF,changeSF,changeOF:BOOLEAN; newEAX,newEBX,newECX,newEDX,newESI,newEDI,newEBP,newESP,newEIP:DWORD; newCF,newPF,newAF,newZF,newSF,newOF:BOOLEAN):BOOLEAN; stdcall;
-//type TDebugProcess=function(processid:dword;address:DWORD;size: byte;debugtype:byte):BOOL; stdcall;
-//type TRetrieveDebugData=function(Buffer: pointer):integer; stdcall;
 
 type TGetProcessNameFromID=function(processid:dword; buffer:pchar;buffersize:dword):integer; stdcall;
 type TGetProcessNameFromPEProcess=function(peprocess:uint64; buffer:pchar;buffersize:dword):integer; stdcall;
@@ -665,7 +591,7 @@ type TDBKDebug_StartDebugging=function(processid:dword):BOOL; stdcall;
 type TDBKDebug_StopDebugging=function:BOOL; stdcall;
 type TDBKDebug_GD_SetBreakpoint=function(active: BOOL; debugregspot: integer; Address: ptruint; breakType: TBreakType; breakLength: TbreakLength): BOOL; stdcall;
 
-//-----------------------------------DBVM-------------------------------------//
+
 type Tdbvm_version=function: dword; stdcall;
 type Tdbvm_changeselectors=function(cs,ss,ds,es,fs,gs: dword): DWORD; stdcall;
 type Tdbvm_restore_interrupts=function: DWORD; stdcall;
@@ -721,9 +647,6 @@ function Is64bitOS: boolean;
 function Is64BitProcess(processhandle: THandle): boolean;
 
 
-//I could of course have made it a parameter thing, but I'm lazy
-
-
 function WriteProcessMemory(hProcess: THandle; const lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesWritten: PTRUINT): BOOL; stdcall;
 function ReadProcessMemory(hProcess: THandle; lpBaseAddress, lpBuffer: Pointer; nSize: size_t; var lpNumberOfBytesRead: PTRUINT): BOOL; stdcall;
 function VirtualQueryEx(hProcess: THandle; lpAddress: Pointer; var lpBuffer: TMemoryBasicInformation; dwLength: DWORD): DWORD; stdcall;
@@ -739,7 +662,6 @@ function VirtualQueryExCR3(cr3: QWORD; lpAddress: Pointer; var lpBuffer: TMemory
 
 function GetPageInfoCR3(cr3: QWORD; VirtualAddress: ptruint; out lpBuffer: TMemoryBasicInformation): boolean;
 function GetNextReadablePageCR3(cr3: QWORD; VirtualAddress: ptruint; out ReadableVirtualAddress: ptruint): boolean;
-
 
 
 {$endif}
@@ -764,7 +686,7 @@ var
 
   defaultRPM: pointer;
   defaultWPM: pointer;
-  //WriteProcessMemory64  :TWriteProcessMemory64;
+
 
   GetThreadContext      :TGetThreadContext;
   SetThreadContext      :TSetThreadContext;
@@ -814,8 +736,8 @@ var
     {$ifdef windows}
 
   OpenThread            :TOpenThread;
-//  GetPEProcess          :TGetPEProcess;
-//  GetPEThread           :TGetPEThread;
+
+
   GetThreadsProcessOffset:TGetThreadsProcessOffset;
   GetThreadListEntryOffset:TGetThreadListEntryOffset;
 
@@ -823,31 +745,17 @@ var
   GetPhysicalAddress    :TGetPhysicalAddress;
   GetCR4                :TGetCR4;
   GetCR3                :TGetCR3;
-  //SetCR3                :TSetCR3;
+
   GetCR0                :TGetCR0;
   GetSDT                :TGetSDT;
   GetSDTShadow          :TGetSDTShadow;
 
-//  setAlternateDebugMethod: TsetAlternateDebugMethod;
-//  getAlternateDebugMethod: TgetAlternateDebugMethod;
 
-//  SetGlobalDebugState   :TSetGlobalDebugState;
-//  DebugProcess          :TDebugProcess;
-//  ChangeRegOnBP         :TChangeRegOnBP;
-//  RetrieveDebugData     :TRetrieveDebugData;
-//  StopDebugging         :TStopDebugging;
-//  StopRegisterChange    :TStopRegisterChange;
   StartProcessWatch     :TStartProcessWatch;
   WaitForProcessListData:TWaitForProcessListData;
   GetProcessNameFromID  :TGetProcessNameFromID;
   GetProcessNameFromPEProcess:TGetProcessNameFromPEProcess;
 
-
-  //KernelOpenProcess       :TOpenProcess;
-//  KernelReadProcessMemory :TReadProcessMemory;
-//  KernelReadProcessMemory64 :TReadProcessMemory64;
-//  KernelWriteProcessMemory:TWriteProcessMemory;
-//  KernelVirtualAllocEx    :TVirtualAllocEx;
 
   IsValidHandle           :TIsValidHandle;
   GetIDTCurrentThread     :TGetIDTCurrentThread;
@@ -861,7 +769,7 @@ var
   DBKResumeProcess        :TDBKResumeProcess;
 
   KernelAlloc             :TKernelAlloc;
-  KernelAlloc64           :TKernelAlloc64;  
+  KernelAlloc64           :TKernelAlloc64;
   GetKProcAddress         :TGetKProcAddress;
   GetKProcAddress64       :TGetKProcAddress64;
 
@@ -909,16 +817,6 @@ var
   GetProcessId: function(h: HANDLE): PTRUINT; stdcall;
 
 
-
- {    just include vmxfunctions
-  //dbvm ce000000+
-  dbvm_changeselectors    :Tdbvm_changeselectors;
-  dbvm_block_interrupts   :Tdbvm_block_interrupts;
-  dbvm_restore_interrupts :Tdbvm_restore_interrupts;
-  dbvm_raise_privilege    :Tdbvm_raise_privilege;
-  //dbvm ce000004+
-  dbvm_read_physical_memory: Tdbvm_read_physical_memory;
-  dbvm_write_physical_memory: Tdbvm_write_physical_memory; }
      {$endif}
 var
 {$ifdef windows}
@@ -926,7 +824,7 @@ var
     NTDLLHandle: THandle;
     {$endif}
 
-    //DarkByteKernel: Thandle;
+
     DBKLoaded: boolean;
 
     Usephysical: boolean;
@@ -941,12 +839,12 @@ var
     ModuleList: pointer;
 
 
-    MAXPHYADDR: byte; //number of bits a physical address can be made up of
-    MAXPHYADDRMASK: QWORD=QWORD($fffffffff); //mask to AND with a physical address to strip invalid bits
-    MAXPHYADDRMASKPB: QWORD=QWORD($ffffff000); //same as MAXPHYADDRMASK but also aligns it to a page boundary
+    MAXPHYADDR: byte;
+    MAXPHYADDRMASK: QWORD=QWORD($fffffffff);
+    MAXPHYADDRMASKPB: QWORD=QWORD($ffffff000);
     MAXPHYADDRMASKPBBIG: QWORD=QWORD($fffe00000);
 
-    MAXLINEARADDR: byte;//number of bits in a virtual address. All bits after it have to match
+    MAXLINEARADDR: byte;
     MAXLINEARADDRTEST: QWORD;
     MAXLINEARADDRMASK: QWORD;
 
@@ -958,13 +856,12 @@ implementation
 uses
      {$ifdef cemain}
      plugin,
-     dbvmPhysicalMemoryHandler, //'' for physical mem
+     dbvmPhysicalMemoryHandler,
      {$endif}
-     Filehandler,  //so I can let readprocessmemory point to ReadProcessMemoryFile in filehandler
+     Filehandler,
      autoassembler, frmEditHistoryUnit, frmautoinjectunit, cpuidUnit, MemoryBrowserFormUnit;
 {$endif}
 {$endif}
-
 
 
 resourcestring
@@ -986,12 +883,12 @@ begin
   result:=false;
   if (a and MAXLINEARADDRTEST)>0 then
   begin
-    //bits MAXLINEARADDR to 64 need to be 1
+
     result:=(a and MAXLINEARADDRMASK) = MAXLINEARADDRMASK;
   end
   else
   begin
-    //bits MAXLINEARADDR to 64 need to be 0
+
     result:=(a and MAXLINEARADDRMASK) = 0;
   end;
 end;
@@ -1000,9 +897,9 @@ end;
 function pageEntryToProtection(entry: qword): dword;
 var r,w,x: boolean;
 begin
-  r:=(entry and 1)=1; //present
-  w:=(entry and 2)=2; //writable
-  x:=not ((entry and (qword(1) shl 63))=(qword(1) shl 63)); //no execute
+  r:=(entry and 1)=1;
+  w:=(entry and 2)=2;
+  x:=not ((entry and (qword(1) shl 63))=(qword(1) shl 63));
 
   if not r then exit(PAGE_NOACCESS);
   if w then
@@ -1071,7 +968,7 @@ begin
                 begin
                   if (pagedirpage[pagedirindex] and 1)=1 then
                   begin
-                    //present
+
                     if (pagedirpage[pagedirindex] and (1 shl 7))=(1 shl 7) then
                     begin
                       if (pml4index and (1<<8))=(1<<8) then
@@ -1082,7 +979,7 @@ begin
                     end
                     else
                     begin
-                      //normal pagedir , go through the pagetables
+
                       x:=pagedirpage[pagedirindex] and MAXPHYADDRMASKPB;
                       if ReadPhysicalMemory(0,pointer(x),@pagetablepage,4096,x) then
                       while pagetableindex<512 do
@@ -1110,17 +1007,16 @@ begin
             pagetableindex:=0;
             inc(pagedirptrindex);
           end;
-        end; //rpm of pml4page[pml4index]
+        end;
       end;
 
-      //still here, nothing found, next pml4 index
+
       pagedirptrindex:=0;
       pagedirindex:=0;
       pagetableindex:=0;
       inc(pml4index);
-    end; //rpm
+    end;
   end;
-  //end of pml4 index, fail
 
 
 end;
@@ -1164,7 +1060,7 @@ begin
           begin
             if (pagedirentry and 1)=1 then
             begin
-              if (pagedirentry and (1 shl 7))>0 then  //PS==1
+              if (pagedirentry and (1 shl 7))>0 then
               begin
                 lpbuffer.AllocationBase:=pointer(VirtualAddress and $ffffffffffe00000);
                 lpbuffer.AllocationProtect:=PAGE_EXECUTE_READWRITE;
@@ -1176,7 +1072,7 @@ begin
               end
               else
               begin
-                //has pagetable
+
                 pagedirentry:=pagedirentry and MAXPHYADDRMASKPB;
                 if ReadPhysicalMemory(0,pointer(pagedirentry+pagetableindex*8),@pagetableentry,8,x) then
                 begin
@@ -1238,14 +1134,14 @@ begin
           begin
             if (pagedirentry and 1)=1 then
             begin
-              if (pagedirentry and (1 shl 7))>0 then  //PS==1
+              if (pagedirentry and (1 shl 7))>0 then
               begin
                 PhysicalAddress:=(pagedirentry and MAXPHYADDRMASKPB) + (VirtualAddress and $1fffff);
                 exit(true);
               end
               else
               begin
-                //has pagetable
+
                 pagedirentry:=pagedirentry and MAXPHYADDRMASKPB;
                 if ReadPhysicalMemory(0,pointer(pagedirentry+pagetableindex*8),@pagetableentry,8,x) then
                 begin
@@ -1291,17 +1187,17 @@ begin
           lpBuffer.RegionSize:=p-ptruint(lpBuffer.BaseAddress);
         end
         else
-          exit(dwLength); //different protection
+          exit(dwLength);
       end
       else
-        exit(dwlength); //unreadable
+        exit(dwlength);
     end;
 
     lpBuffer.RegionSize:=p-ptruint(lpBuffer.BaseAddress);
   end
   else
   begin
-    //unreadable
+
 
     if GetNextReadablePageCR3(cr3, ptruint(lpaddress), nextReadable) then
     begin
@@ -1338,7 +1234,7 @@ begin
   lpNumberOfBytesRead:=0;
   currentAddress:=qword(lpBaseAddress);
 
-  //aligned memory from here on
+
   while nsize>0 do
   begin
     blocksize:=min(nsize, $1000-(currentAddress and $fff));
@@ -1379,7 +1275,7 @@ begin
   lpNumberOfBytesWritten:=0;
   currentAddress:=qword(lpBaseAddress);
 
-  //aligned memory from here on
+
   while nsize>0 do
   begin
     blocksize:=min(nsize, $1000-(currentAddress and $fff));
@@ -1397,7 +1293,6 @@ begin
 end;
 
 {$endif}
-
 
 
 function WriteProcessMemory(hProcess: THandle; const lpBaseAddress: Pointer; lpBuffer: Pointer; nSize: DWORD; var lpNumberOfBytesWritten: PTRUINT): BOOL; stdcall;
@@ -1437,14 +1332,14 @@ begin
   {$ifdef windows}
   {$ifdef cpu64}
   {$ifndef STANDALONECH}
-  if (((qword(lpBaseAddress) and (qword(1) shl 63))<>0) and //kernelmode access
+  if (((qword(lpBaseAddress) and (qword(1) shl 63))<>0) and
       (@WriteProcessMemoryActual=defaultWPM) and
-      isRunningDBVM) //but DBVM is loaded
+      isRunningDBVM)
   or
       DBVMWatchBPActive
   then
   begin
-    if dbk32functions.GetCR3(hProcess, cr3) then   //todo: maybe just a getkernelcr3
+    if dbk32functions.GetCR3(hProcess, cr3) then
       result:=WriteProcessMemoryCR3(cr3, lpBaseAddress, lpBuffer, nSize, lpNumberOfBytesWritten);
   end
   else
@@ -1479,9 +1374,9 @@ begin
   {$ifdef windows}
   {$ifdef cpu64}
   {$ifndef STANDALONECH}
-  if (((qword(lpBaseAddress) and (qword(1) shl 63))<>0) and //kernelmode access
+  if (((qword(lpBaseAddress) and (qword(1) shl 63))<>0) and
      (defaultRPM=@ReadProcessMemoryActual) and
-     isRunningDBVM) //but DBVM is loaded
+     isRunningDBVM)
   or
      DBVMWatchBPActive
   then
@@ -1514,7 +1409,7 @@ end;
 
 function VirtualQueryEx_StartCache_stub(hProcess: THandle; flags: dword): boolean;
 begin
-  result:=false;  //don't use it in windows
+  result:=false;
 end;
 
 procedure VirtualQueryEx_EndCache_stub(hProcess: THandle);
@@ -1540,10 +1435,9 @@ begin
   end;
   {$endif}
   {$else}
-  result:=true; //only a 64-bit os can run 64-bit apps
+  result:=true;
   {$endif}
 end;
-
 
 
 function Is64BitProcess(processhandle: THandle): boolean;
@@ -1561,13 +1455,13 @@ begin
     if IsWow64Process(processhandle,iswow64) then
     begin
       if iswow64 then
-        result:=false; //running in 32-bit mode
+        result:=false;
 
     end
     else
-      result:=false; //IsWo64Process failed, happens on OS'es that don't have this api implemented
+      result:=false;
 
-  end else result:=false; //32-bit can't run 64
+  end else result:=false;
 {$else}
   {$ifdef cpu64}
     result:=true;
@@ -1638,7 +1532,7 @@ begin
 
         end else
         begin
-          //the driver isn't loaded
+
           if signed then
             raise exception.Create(rsPleaseRebootAndPressF8BeforeWindowsBoots)
           else
@@ -1663,9 +1557,6 @@ begin
   result:=false;
 {$endif}
 end;
-
-
-
 
 
 {$ifdef CPUX86_64}
@@ -1719,7 +1610,7 @@ begin
     pop {$ifdef cpu64}rax{$else}eax{$endif}
   end;
 
-  //GenuineIntel check
+
   result:=(b=$756e6547) and (d=$49656e69) and (c=$6c65746e);
 end;
 
@@ -1773,14 +1664,14 @@ begin
         pop {$ifdef cpu64}rax{$else}eax{$endif}
       end;
 
-      if ((c shr 5) and 1)=1 then //check for the intel-vt flag
+      if ((c shr 5) and 1)=1 then
         result:=true;
     end
     else
     if isAMD then
     begin
 {$ifdef DBVMFORAMDISWORKING}
-      //check if it supports SVM
+
       asm
         push {$ifdef cpu64}rax{$else}eax{$endif}
         push {$ifdef cpu64}rbx{$else}ebx{$endif}
@@ -1799,14 +1690,14 @@ begin
       end;
 
       if ((c shr 2) and 1)=1 then
-        result:=true; //SVM is possible
+        result:=true;
 {$else}
       result:=false;
 {$endif}
 
     end;
 
-  end else result:=true; //it's already running DBVM, of course it's supported
+  end else result:=true;
 {$ENDIF}
 end;
 
@@ -1820,10 +1711,9 @@ var procbased1flags: DWORD;
 begin
   {$if defined(windows) and not defined(STANDALONECH)}
   try
-    result:=isDBVMCapable; //assume yes until proven otherwise
+    result:=isDBVMCapable;
 
-    //check if it can use EPT tables in dbvm:
-    //first get the basic msr to see if TRUE procbasedctrls need to be used or old
+
     if assigned(isDriverLoaded) and isDriverLoaded(nil) then
     begin
       if isintel then
@@ -1834,10 +1724,10 @@ begin
         else
           procbased1flags:=readMSR(IA32_VMX_PROCBASED_CTLS_MSR) shr 32;
 
-        //check if it has secondary procbased flags
+
         if (procbased1flags and (1 shl 31))<>0 then
         begin
-          //yes, check if EPT can be set to 1
+
           if ((readMSR(IA32_VMX_PROCBASED_CTLS2_MSR) shr 32) and (1 shl 1))<>0 then
             result:=true;
         end;
@@ -1849,11 +1739,11 @@ begin
     end;
 
   except
-    //readMSR will error out if ran inside a virtual machine
+
     result:=false;
   end;
-  //else
-  //  result:=result and isRunningDBVM;
+
+
   {$else}
   result:=false;
   {$endif}
@@ -1872,49 +1762,26 @@ begin
     outputdebugstring('LoadDBK32');
 
 
-
     DBK32Initialize;
     DBKLoaded:=(dbk32functions.hdevice<>0) and (dbk32functions.hdevice<>INVALID_HANDLE_VALUE);
 
-    //DarkByteKernel:= LoadLibrary(dbkdll);
-//    if DarkByteKernel=0 then exit; //raise exception.Create('Failed to open DBK32.dll');
 
-    //the driver is loaded (I hope)
+    GetThreadsProcessOffset:=@dbk32functions.GetThreadsProcessOffset;
+    GetThreadListEntryOffset:=@dbk32functions.GetThreadListEntryOffset;
+    GetDebugportOffset:=@dbk32functions.GetDebugportOffset;
 
-    //KernelVirtualAllocEx:=@dbk32functions.VAE; //GetProcAddress(darkbytekernel,'VAE');
-   // KernelOpenProcess:=@dbk32functions.OP; //GetProcAddress(darkbytekernel,'OP');
-   // KernelReadProcessMemory:=@dbk32functions.RPM; //GetProcAddresS(darkbytekernel,'RPM');
-  //  KernelReadProcessMemory64:=@dbk32functions.RPM64; //GetProcAddresS(darkbytekernel,'RPM64');
-  //  KernelWriteProcessMemory:=@dbk32functions.WPM; //GetProcAddress(darkbytekernel,'WPM');
-  //  ReadProcessMemory64:=@dbk32functions.RPM64; //GetProcAddress(DarkByteKernel,'RPM64');
-//    WriteProcessMemory64:=@dbk32functions.WPM64; //GetProcAddress(DarkByteKernel,'WPM64');
-
-//    GetPEProcess:=@dbk32functions.GetPEProcess; //GetProcAddress(DarkByteKernel,'GetPEProcess');
-//    GetPEThread:=@dbk32functions.GetPEThread; //GetProcAddress(DarkByteKernel,'GetPEThread');
-    GetThreadsProcessOffset:=@dbk32functions.GetThreadsProcessOffset; //GetProcAddress(DarkByteKernel,'GetThreadsProcessOffset');
-    GetThreadListEntryOffset:=@dbk32functions.GetThreadListEntryOffset; //GetProcAddress(DarkByteKernel,'GetThreadListEntryOffset');
-    GetDebugportOffset:=@dbk32functions.GetDebugportOffset; //GetProcAddresS(DarkByteKernel,'GetDebugportOffset');
-
-    GetCR4:=@dbk32functions.GetCR4; //GetProcAddress(DarkByteKernel,'GetCR4');
+    GetCR4:=@dbk32functions.GetCR4;
     GetCR3:=@dbk32functions.GetCR3;
-//    SetCR3:=@dbk32functions.SetCR3;
+
     GetCR0:=@dbk32functions.GetCR0;
     GetSDT:=@dbk32functions.GetSDT;
     GetSDTShadow:=@dbk32functions.GetSDTShadow;
 
-//    setAlternateDebugMethod:=@setAlternateDebugMethod;
-//    getAlternateDebugMethod:=@getAlternateDebugMethod;
-//    DebugProcess:=@DebugProcess;
-//    StopDebugging:=@StopDebugging;
-//    StopRegisterChange:=@StopRegisterChange;
-//    RetrieveDebugData:=@RetrieveDebugData;
-//    ChangeRegOnBP:=@ChangeRegOnBP;
+
     StartProcessWatch:=@dbk32functions.StartProcessWatch;
     WaitForProcessListData:=@dbk32functions.WaitForProcessListData;
     GetProcessNameFromID:=@dbk32functions.GetProcessNameFromID;
     GetProcessNameFromPEProcess:=@dbk32functions.GetProcessNameFromPEProcess;
-
-
 
 
     GetIDTs:=@dbk32functions.GetIDTs;
@@ -1941,9 +1808,8 @@ begin
     LaunchDBVM:=@dbk32functions.LaunchDBVM;
 
 
-
     CreateRemoteAPC:=@dbk32functions.CreateRemoteAPC;
-//    SetGlobalDebugState:=@SetGlobalDebugState;
+
 
     DBKDebug_ContinueDebugEvent:=@debug.DBKDebug_ContinueDebugEvent;
     DBKDebug_WaitForDebugEvent:=@debug.DBKDebug_WaitForDebugEvent;
@@ -1955,8 +1821,6 @@ begin
     DBKDebug_StartDebugging:=@debug.DBKDebug_StartDebugging;
     DBKDebug_StopDebugging:=@debug.DBKDebug_StopDebugging;
     DBKDebug_GD_SetBreakpoint:=@debug.DBKDebug_GD_SetBreakpoint;
-
-
 
 
     {$ifdef cemain}
@@ -1973,7 +1837,7 @@ end;
 {$endif}
 
 procedure DBKFileAsMemory; overload;
-{Changes the redirection of ReadProcessMemory, WriteProcessMemory and VirtualQueryEx to FileHandler.pas's ReadProcessMemoryFile, WriteProcessMemoryFile and VirtualQueryExFile }
+
 begin
 {$if defined(windows) and not defined(STANDALONECH)}
   UseFileAsMemory:=true;
@@ -2030,7 +1894,7 @@ begin
     lpbuffer.Protect:=PAGE_EXECUTE_READWRITE;
     lpbuffer._Type:=MEM_PRIVATE;
 
-    if (ptrUint(lpAddress)>buf.dwTotalPhys) //bigger than the total ammount of memory
+    if (ptrUint(lpAddress)>buf.dwTotalPhys)
     then
     begin
       zeromemory(@lpbuffer,dwlength);
@@ -2044,7 +1908,7 @@ begin
 end;
 
 procedure DBKPhysicalMemoryDBVM;
-{Changes the redirection of ReadProcessMemory, WriteProcessMemory and VirtualQueryEx to dbvm's read/write physical memory}
+
 begin
 {$ifdef cemain}
   UseFileAsMemory:=false;
@@ -2104,7 +1968,6 @@ begin
     dontusedbkquerymemoryregion;
 
 
-
   if filedata<>nil then
     freeandnil(filedata);
 
@@ -2113,9 +1976,8 @@ begin
 end;
 
 
-
 procedure DontUseDBKQueryMemoryRegion;
-{Changes the redirection of VirtualQueryEx back to the windows API virtualQueryEx}
+
 begin
 {$if defined(windows) and not defined(STANDALONECH)}
   VirtualQueryExActual:=GetProcAddress(WindowsKernel,'VirtualQueryEx');
@@ -2132,7 +1994,7 @@ begin
 end;
 
 procedure UseDBKQueryMemoryRegion;
-{Changes the redirection of VirtualQueryEx to the DBK32 equivalent}
+
 begin
 {$if defined(windows) and not defined(STANDALONECH)}
   LoadDBK32;
@@ -2154,7 +2016,7 @@ begin
 end;
 
 procedure DontUseDBKReadWriteMemory;
-{Changes the redirection of ReadProcessMemory and WriteProcessMemory back to the windows API ReadProcessMemory and WriteProcessMemory }
+
 begin
 {$if defined(windows) and not defined(STANDALONECH)}
   DBKReadWrite:=false;
@@ -2173,7 +2035,7 @@ begin
 end;
 
 procedure UseDBKReadWriteMemory;
-{Changes the redirection of ReadProcessMemory, WriteProcessMemory and VirtualQueryEx to the DBK32 equiv: RPM, WPM and VAE }
+
 var
   nthookscript: Tstringlist;
   func: pointer;
@@ -2220,7 +2082,7 @@ begin
 end;
 
 procedure DontUseDBKOpenProcess;
-{Changes the redirection of OpenProcess and VirtualAllocEx  back to the windows API OpenProcess and VirtualAllocEx }
+
 begin
 {$if defined(windows) and not defined(STANDALONECH)}
   OpenProcess:=GetProcAddress(WindowsKernel,'OpenProcess');
@@ -2241,7 +2103,7 @@ begin
 {$if defined(windows) and not defined(STANDALONECH)}
   LoadDBK32;
   If DBKLoaded=false then exit;
-  OpenProcess:=@OP; //gives back the real handle, or if it fails it gives back a value only valid for the dll
+  OpenProcess:=@OP;
   OpenThread:=@OT;
 
   {$ifdef privatebuild}
@@ -2256,12 +2118,6 @@ begin
   end;
 
 
-
-  //nthookscript.add('NtOpenProcess:');
-  //nthookscript.add('jmp '+IntToHex(ptruint(@NOP),8));
-  //autoassemble(nthookscript, false, true, false, true);
-
-
   if not assigned(oldZwClose) then
   begin
     nthookscript.clear;
@@ -2272,12 +2128,12 @@ begin
 
 
   nthookscript.free;
-  {$endif}  //bypass
+  {$endif}
 
   {$ifdef cemain}
   pluginhandler.handlechangedpointers(10);
   {$endif}
-{$endif}  //windows
+{$endif}
 end;
 
 function GetLargePageMinimumStub: SIZE_T; stdcall;
@@ -2419,19 +2275,14 @@ initialization
   ModuleListSize:= 0;
   ModuleList:= nil;
   Denylist:= false;
-  //globaldenylist:= false;
 
 
-
-
-  WindowsKernel:=LoadLibrary('Kernel32.dll'); //there is no kernel33.dll
+  WindowsKernel:=LoadLibrary('Kernel32.dll');
   if WindowsKernel=0 then Raise Exception.create(rsFucked);
 
   NTDLLHandle:=LoadLibrary('ntdll.dll');
 
 
-
-  //by default point to these exports:
   ReadProcessMemoryActual:=GetProcAddress(WindowsKernel,'ReadProcessMemory');
   WriteProcessMemoryActual:=GetProcAddress(WindowsKernel,'WriteProcessMemory');
 
@@ -2565,27 +2416,9 @@ initialization
   GetRegionInfo:=@macport.GetRegionInfo;
 
   {$else}
-{
-  OutputDebugString('TARM64CONTEXT:');
-  OutputDebugString(format('regs at %p',[@PARM64CONTEXT(0).regs]));
-  OutputDebugString(format('SP at %p',[@PARM64CONTEXT(0).SP]));
-  OutputDebugString(format('PC at %p',[@PARM64CONTEXT(0).PC]));
-  OutputDebugString(format('PSTATE at %p',[@PARM64CONTEXT(0).PSTATE]));
-  OutputDebugString(format('fp at %p',[@PARM64CONTEXT(0).fp]));
-  OutputDebugString(format('vregs[0] at %p',[@PARM64CONTEXT(0).fp.vregs[0]]));
-  OutputDebugString(format('vregs[1] at %p',[@PARM64CONTEXT(0).fp.vregs[1]]));
-  OutputDebugString(format('vregs[2] at %p',[@PARM64CONTEXT(0).fp.vregs[2]]));
-  OutputDebugString(format('vregs[30] at %p',[@PARM64CONTEXT(0).fp.vregs[30]]));
-  OutputDebugString(format('vregs[31] at %p',[@PARM64CONTEXT(0).fp.vregs[31]]));
-  OutputDebugString(format('fpsr at %p',[@PARM64CONTEXT(0).fp.fpsr]));
-  OutputDebugString(format('fpcr at %p',[@PARM64CONTEXT(0).fp.fpcr]));
-  OutputDebugString(format('reserved[0] at %p',[@PARM64CONTEXT(0).fp.reserved[0]]));
-  OutputDebugString(format('reserved[1] at %p',[@PARM64CONTEXT(0).fp.reserved[1]]));
 
-  }
 
   {$endif}
-
 
 
 finalization

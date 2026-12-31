@@ -1,8 +1,5 @@
 unit guitextobject;
 
-//renders a font.
-//right now it just renders a single texture with the required text and updates it as needed
-//todo: build a fontmap
 
 {$mode objfpc}{$H+}
 
@@ -16,8 +13,8 @@ type
 
   TGUITextObject=class(TGuiObject)
   private
-    ftext: string; //just as an indication if the texture needs to be updated
-    fbackgroundcolor: tcolor; //for anti alliasing
+    ftext: string;
+    fbackgroundcolor: tcolor;
     fforegroundcolor: tcolor;
     ftexture: integer;
 
@@ -35,7 +32,7 @@ type
     function getHeight:single; override;
     procedure setHeight(h:single); override;
   public
-    minWidth: integer; //minimal pixel width for the texture
+    minWidth: integer;
     minheight: integer;
     firstTextBecomesMinWidth: boolean;
     textAlignment: TTextAlign;
@@ -100,7 +97,7 @@ begin
     sl:=TStringList.create;
     sl.text:=text;
 
-    //update the texture
+
     img:=TBitmap.Create;
 
     img.PixelFormat:=pf32bit;
@@ -130,7 +127,7 @@ begin
       tw:=max(minWidth,tw);
       th:=max(minHeight,th);
 
-      //increase tw and th to the aspect ratio given
+
       ar:=height/width;
       i:=trunc(tw*ar);
       th:=max(i,th);
@@ -149,14 +146,13 @@ begin
       img.Height:=max(minHeight,th);
     end;
     img.canvas.font.Color:=fforegroundcolor;
-    img.canvas.Brush.Color:=fbackgroundcolor; //will be made transparant
+    img.canvas.Brush.Color:=fbackgroundcolor;
     img.Canvas.FillRect(0,0,img.width, img.height);
 
     backgroundcolorbgr:=ColorToRGB(fbackgroundcolor);
 
     backgroundcolorbgr:=((backgroundcolorbgr shr 16) and $ff)+((backgroundcolorbgr shl 16) and $ff0000)+(backgroundcolorbgr and $ff00);
 
-   // backgroundcolorbgr:=Swap(backgroundcolorbgr);
 
     th:=0;
     for i:=0 to sl.count-1 do
@@ -179,8 +175,6 @@ begin
     pp:=img.RawImage.Data;
 
 
-    //FPC sets the alpha channel to 100% transparant by default
-
     p:=pp;
     i:=0;
 
@@ -188,7 +182,7 @@ begin
     while i<img.RawImage.DataSize do
     begin
       if p^=backgroundcolorbgr then
-        p^:=p^ or ba //0
+        p^:=p^ or ba
       else
         p^:=p^ or $ff000000;
 
@@ -225,7 +219,7 @@ begin
 
   textAlignment:=taCenter;
 
-  rotationpoint.x:=-1; //top left
+  rotationpoint.x:=-1;
   rotationpoint.y:=-1;
   glGenTextures(1, @ftexture);
 

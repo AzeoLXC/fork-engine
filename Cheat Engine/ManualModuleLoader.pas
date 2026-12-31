@@ -2,9 +2,6 @@ unit ManualModuleLoader;
 
 {$MODE Delphi}
 
-{
-This routine will examine a module and then load it into memory, taking care of the sections and IAT addresses
-}
 
 interface
 
@@ -99,11 +96,11 @@ end;
 
 function TModuleLoader.FindKernelModuleExport(modulename: string; exportname: string): ptruint;
 begin
-  //check if this module is already exported
+
   if importlist=nil then
     importlist:=TStringHashList.Create(true);
 
-  //todo: implement this
+
   result:=0;
 end;
 
@@ -144,12 +141,11 @@ var
   importmodulename: string;
   importaddress: ptruint;
   importfunctionname: string;
-  importfunctionnamews: widestring;  
+  importfunctionnamews: widestring;
 
 
   numberofrva: integer;
   maxaddress: ptrUint;
-
 
 
   basedifference: dword;
@@ -167,7 +163,7 @@ begin
 
   if pid=0 then
     pid:=GetCurrentProcessId;
-    
+
   processhandle:=dbk32functions.OP(ifthen<dword>(GetSystemType<=6,$1f0fff, process_all_access), true, pid);
 
   filemap:=memstream;
@@ -193,7 +189,7 @@ begin
       end else
       begin
         is64bit:=false;
-        numberofrva:=ImageNTHeader^.OptionalHeader.NumberOfRvaAndSizes;        
+        numberofrva:=ImageNTHeader^.OptionalHeader.NumberOfRvaAndSizes;
       end;
 
       ImageSectionHeader:=PImageSectionHeader(ptrUint(@ImageNTHeader^.OptionalHeader)+ImageNTHeader^.FileHeader.SizeOfOptionalHeader);
@@ -207,7 +203,7 @@ begin
         inc(ImageSectionHeader);
       end;
 
-      //maxaddress is now known
+
       ImageSectionHeader:=PImageSectionHeader(ptrUint(@ImageNTHeader^.OptionalHeader)+ImageNTHeader^.FileHeader.SizeOfOptionalHeader);
 
       tempmap.Size:=maxaddress;
@@ -215,7 +211,7 @@ begin
 
       modulesize:=tempmap.size;
 
-      //place the sections at the appropriate locations
+
       for i:=0 to ImageNTHeader^.FileHeader.NumberOfSections-1 do
       begin
         CopyMemory(@pbytearray(tempmap.memory)[ImageSectionHeader.VirtualAddress], @pbytearray(filemap.memory)[ImageSectionHeader.PointerToRawData], ImageSectionHeader.SizeOfRawData);
@@ -224,8 +220,8 @@ begin
 
       if uppercase(ExtractFileExt(filename))='.SYS' then
       begin
-        //kernel memory location
-        //LoadDBK32;
+
+
         isdriver:=true;
 
 
@@ -234,7 +230,7 @@ begin
       end
       else
       begin
-        //normal memory location
+
         isdriver:=false;
         destinationBase:=ptrUint(VirtualAllocEx(processhandle, nil,maxaddress, MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE));
 
@@ -245,7 +241,6 @@ begin
       FEntryPoint:=destinationBase+ImageNTHeader^.OptionalHeader.AddressOfEntryPoint;
 
 
-      //copy the header and get the base difference (needed for relocs)
       if is64bit then
       begin
         CopyMemory(tempmap.memory, filemap.memory, PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.SizeOfHeaders);
@@ -264,10 +259,10 @@ begin
       begin
         if (is64bit and (PImageOptionalHeader64(@ImageNTHeader^.OptionalHeader)^.DataDirectory[i].VirtualAddress=0)) or
            ((not is64bit) and (ImageNTHeader^.OptionalHeader.DataDirectory[i].VirtualAddress=0)) then
-          continue; //don't look into it (virtual address=0) bug...
+          continue;
 
         case i of
-          0: //exports
+          0:
           begin
 
             if is64bit then
@@ -277,7 +272,7 @@ begin
 
 
             if ImageExportDirectory.NumberOfFunctions=ImageExportDirectory.NumberOfNames then
-            begin //consistent
+            begin
               for j:=0 to ImageExportDirectory.NumberOfFunctions-1 do
               begin
                 k:=pwordarray(ptrUint(tempmap.memory)+ImageExportDirectory.AddressOfNameOrdinals)[j];
@@ -286,7 +281,7 @@ begin
             end;
           end;
 
-          1: //imports
+          1:
           begin
             j:=0;
             if is64bit then
@@ -310,7 +305,7 @@ begin
 
                 importmodulename:=ChangeFileExt(importmodulename, '');
 
-                //--
+
                 k:=0;
                 if is64bit then
                 begin
@@ -336,7 +331,7 @@ begin
                       funcaddress:=symhandler.getAddressFromName(importmodulename+'!'+importfunctionname, true, haserror);
                       if haserror then
                       begin
-                        //try without module (in case it's one of those downlevel dlls that just don't work well)
+
                         funcaddress:=symhandler.getAddressFromName(importfunctionname, true, haserror);
                         if haserror then
                           raise exception.create(rsMMLFailedFindingAddressOf+importmodulename+'!'+importfunctionname);
@@ -344,7 +339,7 @@ begin
                     end;
 
                     PQWORD(importaddress)^:=funcaddress;
-                         
+
                     inc(k);
                   end;
                 end
@@ -378,11 +373,9 @@ begin
                     inc(k);
                   end;
                 end;
-                //--
 
 
               end;
-
 
 
               inc(j);
@@ -392,7 +385,7 @@ begin
 
           end;
 
-          5: //relocation table
+          5:
           begin
             if is64bit then
             begin
@@ -411,10 +404,10 @@ begin
 
               for j:=0 to ((ImageBaseRelocation.SizeOfBlock-8) div 2)-1 do
               begin
-                if (ImageBaseRelocation.rel[j] shr 12)=3 then            //replace the address at this address with a relocated one (dword)
+                if (ImageBaseRelocation.rel[j] shr 12)=3 then
                   pdword(ptrUint(tempmap.memory)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^:=pdword(ptrUint(tempmap.memory)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^+basedifference;
 
-                if (ImageBaseRelocation.rel[j] shr 12)=10 then            //replace the address at this address with a relocated one (dword)
+                if (ImageBaseRelocation.rel[j] shr 12)=10 then
                   PUINT64(ptrUint(tempmap.memory)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^:=PUINT64(ptrUint(tempmap.memory)+ImageBaseRelocation.virtualaddress+(ImageBaseRelocation.rel[j] and $fff))^+basedifference64;
               end;
 
@@ -427,13 +420,10 @@ begin
       end;
 
 
-      //ShowMessage(format('I would have written this code. From %x to %x (%d bytes)',[qword(tempmap.memory), qword(destinationbase), tempmap.size]));
       WriteProcessMemory64(processhandle, destinationbase, tempmap.memory, tempmap.size, x);
       floaded:=true;
 
-      
 
-      //at the end, copy the tempmap contexts to the actual allocated memory using WriteProcessMemory(64)
     finally
       tempmap.free;
     end;

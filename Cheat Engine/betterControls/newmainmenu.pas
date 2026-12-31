@@ -41,14 +41,11 @@ var m: Hmenu;
   mia: windows.LPCMENUINFO;
 
 
- // mbi: ENUBARINFO ;
-
   b: TBrush;
 begin
   if ShouldAppsUseDarkMode then
   begin
     m:=GetMenu(TCustomForm(sender).handle);
-   // m:=handle;
 
 
     mi.cbSize:=sizeof(mi);
@@ -60,7 +57,7 @@ begin
 
     b.Style:=bsSolid;
 
-    mi.hbrBack:=b.handle; //GetSysColorBrush(DKGRAY_BRUSH); //b.Handle;
+    mi.hbrBack:=b.handle;
     mia:=@mi;
     if windows.SetMenuInfo(m,mia) then
     begin
@@ -113,7 +110,7 @@ begin
           break;
         end;
 
-      if MenuIndex=lastvisible then //name='MenuItem3' then
+      if MenuIndex=lastvisible then
       begin
         if owner is TCustomForm then
           ARect.Width:=tcustomform(owner).width
@@ -157,7 +154,7 @@ end;
 procedure TNewMenuItem.setCustomFontColor(newcolor: TColor);
 begin
   fCustomFontColor:=newcolor;
-  enabled:=not enabled; //repaints it
+  enabled:=not enabled;
   enabled:=not enabled;
 end;
 

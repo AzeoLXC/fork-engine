@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmSelectionList }
 
   TSelectionToTextEvent=function(index: integer; listText: string): string of object;
 
@@ -28,7 +27,7 @@ type
     procedure ListBox1DblClick(Sender: TObject);
     procedure ListBox1SelectionChange(Sender: TObject; User: boolean);
   private
-    { Private declarations }
+
     fcustomInput: boolean;
     fSelectionToText: TSelectionToTextEvent;
     fsearchbox: boolean;
@@ -41,7 +40,7 @@ type
     function getItem(index: integer): string;
     function getSelection: string;
   public
-    { Public declarations }
+
     constructor create(AOwner: TComponent; functionList: TStrings);  overload;
     property itemindex: integer read getselectedindex write setSelectedIndex;
     property items[index: integer]: string read getItem;

@@ -9,7 +9,6 @@ uses
 
 type
 
-  { TfrmHelp }
 
   TfrmHelp = class(TForm)
     Image1: TImage;
@@ -30,7 +29,6 @@ var
 
 implementation
 
-{ TfrmHelp }
 
 procedure TfrmHelp.attachedformboundschange(Sender: TObject);
 var bw: integer;
@@ -61,10 +59,10 @@ procedure TfrmHelp.FormCreate(Sender: TObject);
 var
   key: dword;
 begin
-  //only works on forms in windows 7 and earlier, but also works on child components in windows 8 and later
+
   {$ifdef windows}
   if SetWindowLong(handle, GWL_EXSTYLE, GetWindowLong(handle, GWL_EXSTYLE) or WS_EX_LAYERED)=0 then
-    exit; //not supported, go look at the green background
+    exit;
 
   key:=clLime;
   SetLayeredWindowAttributes(handle, clLime,0, LWA_COLORKEY);
@@ -72,7 +70,7 @@ begin
 
   fixsize;
   {$endif}
-  //ShowInTaskBar:=stNever;
+
 end;
 
 procedure TfrmHelp.FormShow(Sender: TObject);

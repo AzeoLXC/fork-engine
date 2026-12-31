@@ -10,7 +10,6 @@ program ceregreset;
   {$endif}
 {$endif}
 
-//{$APPTYPE CONSOLE}
 
 uses
   classes,
@@ -78,10 +77,10 @@ begin
     reg:=tregistry.Create;
     reg.RootKey:=HKEY_CURRENT_USER;
 
-    //check that a custom type exists
+
     if reg.OpenKey('\Software\'+regname, false) then
     begin
-      //get rid of individual things
+
       names:=tstringlist.create;
       reg.GetKeyNames(names);
       for i:=0 to names.count-1 do
@@ -129,7 +128,7 @@ begin
     end;
 
     if needsToSaveStuff=false then
-      reg.DeleteKey('\Software\'+regname); //get rid of the whole key
+      reg.DeleteKey('\Software\'+regname);
 
     if not silent then
       messagebox(0,pchar('Successfully reset the settings of '+regname),'Registry Reset',0);
@@ -142,11 +141,9 @@ begin
 end;
 
 
-
-
 {$R *.res}
 
 begin
   resetSettings;
 end.
- 
+

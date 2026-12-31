@@ -1,9 +1,7 @@
 
 unit contexthandler;
 
-//helper for dealing with different context types
 
-//{$mode ObjFPC}{$H+}
 {$mode ObjFPC}{$H+}
 {$MODESWITCH ADVANCEDRECORDS}
 
@@ -15,20 +13,20 @@ uses
 type
 
   TContextElement_register=record
-    entrytype: integer;  //0=normal, 1=bit (size is now bitlength)
+    entrytype: integer;
     name: string;
     size: integer;
     displayType: integer;
     ContextOffset: integer;
-    BitStart: integer; //when entrytype<>0
+    BitStart: integer;
     internalidentifier: integer;
   public
     function getPointer(context: pointer): pointer;
     function getDword(context: pointer): dword;
     function getQword(context: pointer): qword;
     function getValue(context: pointer): qword;
-    function getValueString(context: pointer): string; //up to 8 0's
-    function getFullValueString(context: pointer): string;  //all the 0's you want
+    function getValueString(context: pointer): string;
+    function getFullValueString(context: pointer): string;
     function getFlag(context: pointer): dword;
 
     procedure setValue(context: pointer; value:string); overload;
@@ -47,12 +45,12 @@ type
     nameToEntryLookup: TStringHashList;
     fcontextsize: integer;
     general: PContextElementRegisterList;
-    altgeneral: PContextElementRegisterList; //alt names and subfields like AX, AH, SIL, R15=PC, etc... Won't be shown, but text lookups will work with this
-    specialized: PContextElementRegisterList; //CS, DS, FS, fsbase, gsbase, etc...
+    altgeneral: PContextElementRegisterList;
+    specialized: PContextElementRegisterList;
     flags: PContextElementRegisterList;
     mainfpu: PContextElementRegisterList;
     mainfpuname: string;
-    secondaryfpu: PContextElementRegisterList; //for obsolete types like FP(#)
+    secondaryfpu: PContextElementRegisterList;
     secondaryfpuname: string;
 
 
@@ -72,7 +70,7 @@ type
     procedure setSecondaryFloatingPointRegisters(list: PContextElementRegisterList);
     procedure setAltnameRegisters(list: PContextElementRegisterList);
   public
-    function getGeneralPurposeRegisters: PContextElementRegisterList; //the main ones (so not the parts that are subparts of the main ones)
+    function getGeneralPurposeRegisters: PContextElementRegisterList;
     function getGeneralPurposeFlags: PContextElementRegisterList;
     function getFloatingPointRegisters: PContextElementRegisterList;
     function getSpecializedRegisters: PContextElementRegisterList;
@@ -84,7 +82,7 @@ type
 
     function getCopy(context: pointer): pointer;
     function isDifferent(context1, context2: pointer): boolean;
-    procedure setcontextflags(context: pointer; contextflags: qword);   //if the context structure has context flags, this will set them, else ignored (get/set all)
+    procedure setcontextflags(context: pointer; contextflags: qword);
 
 
     property GeneralPurposeRegisterMaxCharCount: integer read fGeneralPurposeRegisterMaxCharCount;
@@ -98,12 +96,12 @@ type
     destructor destroy; override;
   end;
 
-  TSmartContext=Class //todo: replace all PContext and TContext with a SmartContext instead
+  TSmartContext=Class
   private
     context: pointer;
     contextinfo: TContextInfo;
   public
-    //getReg, setReg, getRegList, ...
+
   end;
 
 var
@@ -191,7 +189,7 @@ const X86_32Context_controlreg: TContextElement_register=(entrytype:0; name:'Con
 
 
 {$ifdef cpu64}
-//wow still uses a 64-bit context
+
 const X86_32Context: array of TContextElement_register=(
   (entrytype:0; name:'EAX'; size:4; displayType: 0; ContextOffset: integer(@PCONTEXT(nil)^.rax); BitStart:0),
   (entrytype:0; name:'EBX'; size:4; displayType: 0; ContextOffset: integer(@PCONTEXT(nil)^.rbx); BitStart:0),
@@ -362,7 +360,7 @@ const X86_64Context_flags:  array of TContextElement_register=(
   (entrytype:1; name:'OF'; size:1; displayType: 0; ContextOffset: integer(@PCONTEXT(nil)^.EFlags); bitstart: 11)
 );
 
-var X86_64Context_fpu: array of TContextElement_register; //needs to be added manually:  integer(@PCONTEXT(nil)^.FltSave.XmmRegisters[0]) is not allowed
+var X86_64Context_fpu: array of TContextElement_register;
 
 const X86_64Context_specialized: array of TContextElement_register=(
  (entrytype:0; name:'CS'; size:2; displayType: 0; ContextOffset: integer(@PCONTEXT(nil)^.SegCs); BitStart:0),
@@ -402,10 +400,10 @@ const ARM_32Context_flags: array of TContextElement_register=(
   (entrytype:1; name:'C'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 29),
   (entrytype:1; name:'V'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 28),
   (entrytype:1; name:'Q'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 27),
-//  (entrytype:1; name:'IT'; size:2; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 25),
+
   (entrytype:1; name:'J'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 24),
   (entrytype:1; name:'GE'; size:4; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 16),
-//  (entrytype:1; name:'IT'; size:6; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 10),
+
   (entrytype:1; name:'E'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 9),
   (entrytype:1; name:'A'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 8),
   (entrytype:1; name:'I'; size:1; displayType: 0; ContextOffset: integer(@PARMCONTEXT(nil)^.CPSR); bitstart: 7),
@@ -416,7 +414,7 @@ const ARM_32Context_flags: array of TContextElement_register=(
 
 var ARM_32Context_fpu:  array of TContextElement_register;
 
-// ARM64:
+
 var ARM_64Context: array of TContextElement_register;
 const ARM_64Context_flags: array of TContextElement_register=(
   (entrytype:1; name:'N'; size:1; displayType: 0; ContextOffset: integer(@PARM64CONTEXT(nil)^.PSTATE); bitstart: 31),
@@ -488,7 +486,7 @@ begin
     exit(getFlag(context));
 end;
 
-function TContextElement_register.getValueString(context: pointer): string; //up to 8 0's
+function TContextElement_register.getValueString(context: pointer): string;
 var v: qword;
 begin
   v:=getValue(context);
@@ -506,7 +504,7 @@ begin
     result:=inttostr(v);
 end;
 
-function TContextElement_register.getFullValueString(context: pointer): string;  //all the 0's
+function TContextElement_register.getFullValueString(context: pointer): string;
 var v: qword;
 begin
   v:=getValue(context);
@@ -546,7 +544,7 @@ begin
       begin
         v:=pqword(p)^;
         m:=(1 shl (size*8))-1;
-        v:=v and (not m); //strip out changed bits
+        v:=v and (not m);
         value:=value or m;
         pqword(p)^:=v or value;
       end;
@@ -578,13 +576,12 @@ begin
 end;
 
 
-
 function TContextElement_register.getFlag(context: pointer): dword;
 var
   p: pointer;
   v: dword;
 begin
-  if entrytype=0 then //used the wrong type...
+  if entrytype=0 then
   begin
     if size=4 then exit(getDword(context))
     else
@@ -594,7 +591,7 @@ begin
   else
   begin
     v:=pdword(getPointer(context))^;
-    exit((v shr bitstart) and ((1 shl size)-1)); //as long as the flags register is never stored at the last byte of context that spans exactly a page, this is fine. But do watch it
+    exit((v shr bitstart) and ((1 shl size)-1));
   end;
 end;
 
@@ -612,7 +609,7 @@ end;
 procedure TContextInfo.setAltnameRegisters(list: PContextElementRegisterList);
 var i: integer;
 begin
-  //this list does not get enumerated, so no need to keep a charcount
+
   altgeneral:=list;
   for i:=0 to length(list^)-1 do
     nameToEntryLookup.Add(list^[i].name, @list^[i]);
@@ -694,12 +691,9 @@ begin
 end;
 
 
-
 function TContextInfo.getCopy(context: pointer): pointer;
-{
-copies the given context in case the pointed at is volatile (debuggerthread and threads can get destroyed)
-Caller must free it (not aligned, only for reference purposes)
-}
+
+
 begin
   getmem(result,contextsize+64);
   copymemory(result, context, contextsize);
@@ -710,7 +704,7 @@ begin
   result:=not CompareMem(context1,context2,contextsize);
 end;
 
-procedure TContextInfo.setcontextflags(context: pointer; contextflags: qword);   //if the context structure has context flags, this will set them, else ignored (get/set all)
+procedure TContextInfo.setcontextflags(context: pointer; contextflags: qword);
 begin
   if fContextFlagsField<>nil then
     fContextFlagsField^.setValue(context, contextflags);
@@ -755,7 +749,7 @@ begin
 {$endif}
 end;
 
-procedure setSpecializedContexHandler(handler: TContextInfo); //e.g gdbserverdebuggerinterface calls this to register it's own context menu
+procedure setSpecializedContexHandler(handler: TContextInfo);
 begin
   SpecializedContextInfo:=handler;
 end;
@@ -812,7 +806,7 @@ begin
   {$endif}
 
   {$ifdef cpu64}
-  //windows32 on windows64
+
   ContextInfo_X86_32:=TContextInfo.Create;
   ContextInfo_X86_32.Name:='ContextInfo_X86_32';
   ContextInfo_X86_32.fContextSize:=sizeof(CONTEXT);
@@ -838,7 +832,6 @@ begin
   ContextInfo_X86_32.mainfpuname:='XMM';
 
 
-
   setlength(X86_32Context_fpu2, 8);
 
   e.entrytype:=0;
@@ -859,7 +852,7 @@ begin
   ContextInfo_X86_32.fFramePointerRegister:=ContextInfo_X86_32.getRegister('EBP');
   ContextInfo_X86_32.fContextFlagsField:=@X86_32Context_controlreg;
 
-  //----normal----
+
   ContextInfo_X86_64:=TContextInfo.Create;
   ContextInfo_X86_64.Name:='ContextInfo_X86_64';
   ContextInfo_X86_64.fContextSize:=sizeof(CONTEXT);
@@ -881,12 +874,12 @@ begin
     e.ContextOffset:=integer(@PCONTEXT(nil)^.FltSave.XmmRegisters[i]);
     X86_64Context_fpu[i]:=e;
 
-    ContextInfo_X86_64.nameToEntryLookup.Add('YMM'+inttostr(i),@X86_64Context_fpu[i]); //I currently don't support YMM, but lookups can still use the basic part
+    ContextInfo_X86_64.nameToEntryLookup.Add('YMM'+inttostr(i),@X86_64Context_fpu[i]);
   end;
 
   ContextInfo_X86_64.setFloatingPointRegisters(@X86_64Context_fpu);
 
-  ContextInfo_X86_64.setSecondaryFloatingPointRegisters(@X86_32Context_fpu2);  //not a bug, X86_32Context_fpu2 is t he same for ContextInfo_X86_64
+  ContextInfo_X86_64.setSecondaryFloatingPointRegisters(@X86_32Context_fpu2);
   ContextInfo_X86_64.secondaryfpuname:='FPU';
   ContextInfo_X86_64.fInstructionPointerRegister:=ContextInfo_X86_64.getRegister('RIP');
   ContextInfo_X86_64.fStackPointerRegister:=ContextInfo_X86_64.getRegister('RSP');
@@ -895,7 +888,6 @@ begin
   {$endif}
 
 
-  //ARM32
   ContextInfo_ARM_32:=TContextInfo.create;
   ContextInfo_ARM_32.Name:='ContextInfo_ARM_32';
   ContextInfo_ARM_32.fContextSize:=sizeof(TARMCONTEXT);
@@ -916,7 +908,7 @@ begin
   ContextInfo_ARM_32.fInstructionPointerRegister:=ContextInfo_ARM_32.getRegister('PC');
   ContextInfo_ARM_32.fStackPointerRegister:=ContextInfo_ARM_32.getRegister('SP');
 
-  //ARM64
+
   ContextInfo_ARM_64:=TContextInfo.create;
   ContextInfo_ARM_64.Name:='ContextInfo_ARM_64';
   ContextInfo_ARM_64.fcontextsize:=sizeof(TARM64CONTEXT);

@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, tcclib, AvgLvlTree;
 
 type
-  TSourceCodeInfoCollection=class //contains all the registered TSourceCodeInfo objects. (This 'should' keep up the speed when there are tons of C scripts compiled with source)
+  TSourceCodeInfoCollection=class
   private
     Collection: TAvgLvlTree;
     function RangeLookup(Tree: TAvgLvlTree; Data1, Data2: pointer): integer;
@@ -90,7 +90,6 @@ begin
   else
     result:=nil;
 end;
-
 
 
 constructor TSourceCodeInfoCollection.create;

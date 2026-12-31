@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmHighlighterEditor }
 
   TfrmHighlighterEditor = class(TForm)
     Button1: TButton;
@@ -47,10 +46,8 @@ type
   end;
 
 
-
 implementation
 
-{ TfrmHighlighterEditor }
 
 uses math, CEFuncProc;
 
@@ -141,7 +138,6 @@ begin
 end;
 
 
-
 procedure TfrmHighlighterEditor.Button1Click(Sender: TObject);
 var i: integer;
 begin
@@ -172,7 +168,6 @@ begin
   else
     lastSelectedAttrib.ParentColor:=true;
 end;
-
 
 
 procedure TfrmHighlighterEditor.cbBoldChange(Sender: TObject);

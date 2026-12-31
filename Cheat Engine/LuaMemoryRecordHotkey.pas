@@ -14,7 +14,6 @@ implementation
 uses luaclass, luahandler, luacaller, luaobject, MemoryRecordUnit;
 
 
-
 function memoryrecordhotkey_getDescription(L: PLua_State): integer; cdecl;
 var
   memoryrecordhotkey: TMemoryRecordHotkey;
@@ -42,7 +41,7 @@ begin
   lua_newtable(L);
   result:=1;
 
-  t:=lua_gettop(L); //1
+  t:=lua_gettop(L);
 
   for i:=0 to 4 do
   begin
@@ -156,7 +155,6 @@ end;
 
 initialization
   luaclass_register(TMemoryRecordHotkey, memoryrecordhotkey_addMetaData);
-
 
 
 end.

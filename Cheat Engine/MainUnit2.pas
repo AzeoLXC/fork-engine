@@ -3,7 +3,6 @@ unit MainUnit2;
 {$MODE Delphi}
 {$MACRO ON}
 
-//this unit is used by both the network client and the main program (USERINTERFACE)
 
 interface
 
@@ -22,9 +21,9 @@ uses
 const
   ceversion=0.09;
   strVersionPart='0.0.9';
-{$ifdef altname}  //i'd use $MACRO ON but fpc bugs out
-  strCheatEngine='Runtime Modifier'; //if you change this, also change it in first.pas
-  strCheatTable='Code Table';   //because it contains code.... duh.....
+{$ifdef altname}
+  strCheatEngine='Runtime Modifier';
+  strCheatTable='Code Table';
   strCheatTableLower='code table';
   strCheat='Modification';
   strTrainer='Modifier';
@@ -53,12 +52,11 @@ procedure LoadSettingsFromRegistry(skipPlugins: boolean=false; skipkernelapply: 
 procedure initcetitle;
 
 
-const beta=''; //empty this for a release
+const beta='';
 
 var
   CEnorm:string;
   CEVersionName: string;
-
 
 
 resourcestring
@@ -75,7 +73,7 @@ resourcestring
 
   strNeedNewerWindowsVersion='This function only works in Windows 2000+ (perhaps also NT but not tested)';
 
-  //scantypes
+
   strexact='Exact';
   strexactvalue='Exact Value';
   strbiggerThan='Bigger than...';
@@ -273,9 +271,8 @@ begin
           frameHotkeyConfig.edtHotkeyDelay.text:=inttostr(hotkeyIdletime);
 
 
-
           if reg.ValueExists('Speedhack 1 speed') then
-            speedhackspeed1.speed:={$ifdef windows}reg.ReadFloat('Speedhack 1 speed'){$else}strtofloat(reg.ReadString('Speedhack 1 speed')){$endif} //readString as there is a stack corruption in readFloat on unix
+            speedhackspeed1.speed:={$ifdef windows}reg.ReadFloat('Speedhack 1 speed'){$else}strtofloat(reg.ReadString('Speedhack 1 speed')){$endif}
           else
             speedhackspeed1.speed:=1;
 
@@ -290,7 +287,6 @@ begin
 
           if reg.ValueExists('Speedhack 2 disablewhenreleased') then
             speedhackspeed2.disablewhenreleased:=reg.ReadBool('Speedhack 2 disablewhenreleased');
-
 
 
           if reg.ValueExists('Speedhack 3 speed') then
@@ -319,7 +315,6 @@ begin
             speedhackspeed5.disablewhenreleased:=reg.ReadBool('Speedhack 5 disablewhenreleased');
 
 
-
           if reg.ValueExists('Increase Speedhack delta') then
             speedupdelta:={$ifdef windows}reg.ReadFloat('Increase Speedhack delta'){$else}strtofloat(reg.ReadString('Increase Speedhack delta')){$endif}
           else
@@ -331,10 +326,7 @@ begin
             slowdowndelta:=1;
 
 
-
           SuspendHotkeyHandler;
-
-
 
 
           if reg.ValueExists('Attach to foregroundprocess Hotkey') then
@@ -358,7 +350,6 @@ begin
             {$else}
             HexToBin(pchar(reg.ReadString('Pause process Hotkey')),pchar(@temphotkeylist[2][0]),10);
             {$endif}
-
 
 
           if reg.ValueExists('Toggle speedhack Hotkey') then
@@ -574,7 +565,6 @@ begin
             HexToBin(pchar(reg.ReadString('Debug->Run Hotkey')),pchar(@temphotkeylist[31][0]),10);
             {$endif}
 
-          //fill the hotkeylist
 
           if hotkeythread<>nil then
           begin
@@ -586,14 +576,14 @@ begin
               begin
                 if (hotkeythread.hotkeylist[j].id=i) and (hotkeythread.hotkeylist[j].handler2) then
                 begin
-                  //found it
+
                   hotkeythread.hotkeylist[j].keys:=temphotkeylist[i];
                   found:=true;
                   break;
                 end;
               end;
 
-              if not found then //add it
+              if not found then
               begin
                 j:=length(hotkeythread.hotkeylist);
                 setlength(hotkeythread.hotkeylist,j+1);
@@ -613,7 +603,6 @@ begin
             advancedoptions.pausehotkeystring:=' ('+rsNoHotkey+')';
 
 
-
           if temphotkeylist[3][0]<>0 then
             mainform.cbSpeedhack.Hint:=rsEnableDisableSpeedhack+' ('+
               ConvertKeyComboToString(temphotkeylist[3])+')'
@@ -627,8 +616,6 @@ begin
             buffersize:=reg.readInteger('Buffersize')
           else
             buffersize:=512;
-
-
 
 
           try EditBufSize.text:=IntToStr(buffersize) except EditBufSize.Text:='512'; end;
@@ -649,7 +636,7 @@ begin
           formsettings.EditFreezeInterval.text:=IntToStr(mainform.freezetimer.Interval);
 
           {$ifdef net}
-          //also get the update interval for network
+
           try i:=reg.readInteger('Network Update Interval'); except end;
           try formsettings.EditNetworkUpdateInterval.Text:=IntToStr(i); except end;
           {$endif}
@@ -693,7 +680,6 @@ begin
             cbOverrideExistingBPs.checked:=reg.readBool('Override existing bp''s');
 
           BPOverride:=cbOverrideExistingBPs.checked;
-
 
 
           if reg.ValueExists('Ask for replace with NOPS') then
@@ -760,7 +746,7 @@ begin
 
           if reg.ValueExists('skip PAGE_NOCACHE') then
             cbSkip_PAGE_NOCACHE.Checked:=reg.readbool('skip PAGE_NOCACHE');
-            
+
           Skip_PAGE_NOCACHE:=cbSkip_PAGE_NOCACHE.Checked;
 
           if reg.ValueExists('skip PAGE_WRITECOMBINE') then
@@ -773,7 +759,7 @@ begin
             cbSaveMemoryregionScanSettings.checked:=reg.readbool('Save memoryregion scansettings');
             if cbSaveMemoryregionScanSettings.checked then
             begin
-              //load from the registry if available
+
               if reg.ValueExists('scan CopyOnWrite') then
               begin
                 i:=reg.ReadInteger('scan CopyOnWrite');
@@ -814,7 +800,7 @@ begin
 
           if reg.ValueExists('Really hide all windows') then
             temphideall:=reg.ReadBool('Really hide all windows');
-            
+
           onlyfront:=not formsettings.temphideall;
 
           if reg.ValueExists('MEM_PRIVATE') then
@@ -863,12 +849,8 @@ begin
             DisableSymbolSyncThread;
 
 
-
           if reg.ValueExists('Can Step Kernelcode') then
             cbCanStepKernelcode.checked:=reg.ReadBool('Can Step Kernelcode');
-
-
-
 
 
           if reg.ValueExists('Unrandomizer: default value') then
@@ -891,7 +873,7 @@ begin
             DenyList:=reg.ReadBool('ModuleList as Denylist')
           else
             denylist:=true;
-            
+
           if reg.ValueExists('Global Denylist') then
             DenyListGlobal:=reg.ReadBool('Global Denylist')
           else
@@ -901,7 +883,7 @@ begin
             ModuleListSize:=reg.ReadInteger('ModuleListSize')
           else
             modulelistsize:=0;
-            
+
           if modulelist<>nil then freememandnil(modulelist);
           getmem(modulelist,modulelistsize);
 
@@ -979,7 +961,6 @@ begin
             dbvmbp_options.KernelmodeBreaks:=true;
 
 
-
           cbDBVMDebugTriggerCOW.checked:=dbvmbp_options.TriggerCOW;
           cbDBVMDebugTargetedProcessOnly.checked:=dbvmbp_options.TargetedProcessOnly;
           cbDBVMDebugKernelmodeBreaks.checked:=dbvmbp_options.KernelmodeBreaks;
@@ -1009,8 +990,6 @@ begin
 
           if reg.ValueExists('RosettaDebugserverPort') then
             edtRosettaDebugserverPort.text:=reg.ReadString('RosettaDebugserverPort');
-
-
 
 
           if reg.ValueExists('Use TaskLevel debugger') then
@@ -1064,8 +1043,8 @@ begin
           end;
 
           if cbProcessWatcher.Checked then
-            if (frmProcessWatcher=nil) then //probably yes
-              frmProcessWatcher:=tfrmprocesswatcher.Create(mainform); //start the process watcher
+            if (frmProcessWatcher=nil) then
+              frmProcessWatcher:=tfrmprocesswatcher.Create(mainform);
 
           {$endif}
 
@@ -1177,20 +1156,20 @@ begin
       begin
         names:=TStringList.create;
         try
-          reg.GetValueNames(names); //fpc 3.2.0 can raise an exception here as well
+          reg.GetValueNames(names);
           names.sort;
           for i:=0 to names.count-1 do
           begin
             try
-              if names[i][10]='A' then //tools name
+              if names[i][10]='A' then
                 s:=reg.ReadString(names[i]);
 
-              if names[i][10]='B' then //tools app
+              if names[i][10]='B' then
                 s2:=reg.ReadString(names[i]);
 
-              if names[i][10]='C' then //tools shortcut
+              if names[i][10]='C' then
               begin
-                //A is already handled (sorted) so s contaisn the name
+
                 li:=formsettings.lvtools.items.add;
                 li.caption:=s;
                 li.Data:=pointer(ptrUint(reg.readinteger(names[i])));
@@ -1209,8 +1188,6 @@ begin
       UpdateToolsMenu;
 
 
-
-
       if (not skipPlugins) and (Reg.OpenKey('\Software\'+strCheatEngine+'\Plugins'{$ifdef cpu64}+'64'{$else}+'32'{$endif},false)) then
       begin
         names:=TStringList.create;
@@ -1219,17 +1196,16 @@ begin
           names.Sort;
 
 
-
           for i:=0 to names.Count-1 do
           begin
             try
-              if names[i][10]='A' then //plugin dll
+              if names[i][10]='A' then
               begin
                 s:=reg.ReadString(names[i]);
                 j:=pluginhandler.LoadPlugin(s);
               end;
 
-              if (j>=0) and (names[i][10]='B') then //enabled or not
+              if (j>=0) and (names[i][10]='B') then
               begin
                 if reg.ReadBool(names[i]) then
                   pluginhandler.EnablePlugin(j);
@@ -1268,7 +1244,6 @@ begin
   {$endif}
 
 
-
   if mainform.autoattachlist<>nil then
   begin
     mainform.autoattachlist.Delimiter:=';';
@@ -1285,7 +1260,7 @@ end;
 
 procedure initcetitle;
 begin
-  CEnorm:=cename+BETA;  //.';
+  CEnorm:=cename+BETA;
 
 {$ifdef XDEBUG}
   CEnorm:=CENorm+' Debug Build';
@@ -1295,7 +1270,6 @@ begin
 {$endif}
 
   Application.Title:=CENorm;
-
 
 
   {$ifdef darwin}
@@ -1311,19 +1285,4 @@ initialization
   OutputDebugString('MainUnit2');
 
 end.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

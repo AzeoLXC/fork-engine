@@ -1,8 +1,5 @@
 unit ceregistry;
 
-{
-Wrapper to replace the creating and destroying of default level registry objects with a uniform method
-}
 
 {$mode delphi}
 
@@ -44,7 +41,7 @@ uses mainunit2;
 function TCEReg.getRegistry(force: boolean):boolean;
 begin
   {$ifdef darwin}
-  //all registry objects access the same object. and that object has the current key set...
+
   if reg<>nil then
     reg.OpenKey('\Software\'+strCheatEngine+'\', false);
 
@@ -54,7 +51,7 @@ begin
   if not openedregistry then
   begin
     if triedforce and (gettickcount64<lastforce+2000) then exit(false);
-    if needsforce and (force=false) then exit(false); //don't bother
+    if needsforce and (force=false) then exit(false);
 
     if reg=nil then
       reg:=tregistry.create;
@@ -66,7 +63,7 @@ begin
       if force then
       begin
         triedforce:=true;
-        lastforce:=gettickcount64; //don't bother with trying for a few seconds (perhaps the user will fix it though ...)
+        lastforce:=gettickcount64;
       end
       else
         needsforce:=true;

@@ -45,7 +45,6 @@ type tprocesswatchthread=class(tthread)
 
 type
 
-  { TfrmProcessWatcher }
 
   TfrmProcessWatcher = class(TForm)
     btnAttach: TButton;
@@ -64,13 +63,13 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure Panel1Resize(Sender: TObject);
   private
-    { Private declarations }
+
     {$ifdef windows}
     processwatchthread: tprocesswatchthread;
     {$endif}
     procedure PWOP(ProcessIDString:string);
   public
-    { Public declarations }
+
     {$ifdef windows}
     processes: array of tprocessdata;
     processesCS: TCriticalSection;
@@ -107,7 +106,7 @@ end;
 procedure TProcesswatchthread.UpdateThreadcount(processid:dword;count:dword);
 var i,j: integer;
 begin
-  //find the processd in the treeview and update the threadcount
+
   frmProcessWatcher.processesCS.enter;
   try
 
@@ -116,9 +115,9 @@ begin
       if (tvprocesslist.Items[i].Level=0) and (copy(tvprocesslist.Items[i].Text,1,8)=IntToHex(processid,8)) then
       begin
         for j:=length(tvprocesslist.Items[i].Text) downto 1 do
-          if tvprocesslist.Items[i].Text[j]='(' then //found the start
+          if tvprocesslist.Items[i].Text[j]='(' then
           begin
-            //change the text
+
             tvprocesslist.Items[i].Text:=copy(tvprocesslist.Items[i].Text,1,j-1)+'('+inttostr(count)+')';
             break;
           end;
@@ -131,23 +130,14 @@ begin
 end;
 
 procedure Tprocesswatchthread.Updatelist2;
-{
-  used vars:
-  Created:BOOL;
-  ProcessID:DWORD;
-  ThreadID:dword;
-  PEThread:DWORD;
-}
+
+
 var i,j,k:integer;
 found:boolean;
 begin
   if frmProcessWatcher=nil then exit;
-  
-  //add/remove the thread from the processlist
 
-  //and show the threadcount to the list
 
-  //find the process
   frmProcessWatcher.processesCS.Enter;
   try
     for i:=0 to length(frmprocesswatcher.processes)-1 do
@@ -156,13 +146,13 @@ begin
         if not self.created then
         begin
 
-          //find the thread and delete it
+
           found:=false;
           for j:=0 to length(frmprocesswatcher.processes[i].threadlist)-1 do
             if frmprocesswatcher.processes[i].threadlist[j].threadid=self.tid then
             begin
-              //memo1.Lines.Add(inttostr(self.processid)+' - removed thread '+inttostr(self.threadid));
-              //remove it from the list
+
+
               for k:=j to length(frmprocesswatcher.processes[i].threadlist)-2 do
                 frmprocesswatcher.processes[i].threadlist[k]:=frmprocesswatcher.processes[i].threadlist[k+1];
 
@@ -176,8 +166,8 @@ begin
         end
         else
         begin
-          //memo1.Lines.Add(inttostr(self.processid)+' - added thread '+inttostr(self.threadid));
-          //add the thread to the list
+
+
           setlength(frmprocesswatcher.processes[i].threadlist,length(frmprocesswatcher.processes[i].threadlist)+1);
 
           frmprocesswatcher.processes[i].threadlist[length(frmprocesswatcher.processes[i].threadlist)-1].threadid:=self.tid;
@@ -194,23 +184,23 @@ procedure tprocesswatchthread.UpdateList;
 var i,j:integer;
     deleted:boolean;
     processname: pchar;
-    tn: ttreenode; //treenode of new process
+    tn: ttreenode;
     autoAttachThisProcess: boolean;
 begin
   autoAttachThisProcess:=false;
 
-  //first fix the processes array
+
   frmProcessWatcher.processesCS.Enter;
   try
     with frmProcessWatcher do
     begin
       if not created then
       begin
-        //find it and delete it
+
         for i:=0 to length(processes)-1 do
           if processes[i].peprocess=peprocess then
           begin
-            //found it
+
             setlength(processes[i].threadlist,0);
             for j:=i to length(processes)-2 do
               processes[j]:=processes[j+1];
@@ -219,7 +209,7 @@ begin
             break;
           end;
 
-        //find in the treeview and delete it
+
         deleted:=false;
         for i:=0 to tvprocesslist.Items.Count-1 do
           if (tvprocesslist.Items[i].Level=0) and (copy(tvprocesslist.Items[i].Text,1,8)=IntToHex(pid,8)) then
@@ -232,11 +222,11 @@ begin
 
       end else
       begin
-        //add it
+
         setlength(processes,length(processes)+1);
         processes[length(processes)-1].processid:=self.pid;
         processes[length(processes)-1].peprocess:=self.peprocess;
-        setlength(processes[length(processes)-1].threadlist,0); //init on 0
+        setlength(processes[length(processes)-1].threadlist,0);
 
         getmem(processname,16);
         try
@@ -248,8 +238,8 @@ begin
 
             if (processid=0) and (processhandle=0) and (mainform.autoattachlist.Count>0) then
             begin
-              //check if we should automatically open this one
-              if mainform.autoattachlist.IndexOf(processname)<>-1 then //it is in the list
+
+              if mainform.autoattachlist.IndexOf(processname)<>-1 then
                 autoAttachThisProcess:=true;
 
             end;
@@ -268,11 +258,11 @@ begin
 
   if autoattachthisProcess then
   begin
-    //open it
+
     openedByAutoAttach:=true;
     frmProcessWatcher.tvProcesslist.Selected:=tn;
 
-    frmProcessWatcher.btnOpen.Click; //won't take too long so an be done in this thread
+    frmProcessWatcher.btnOpen.Click;
   end else openedByAutoAttach:=false;
 end;
 
@@ -295,7 +285,6 @@ var processevents: pointer;
     threadevents: pointer;
 
 
-
     y: pprocesseventstruct;
     z: pthreadeventstruct;
     i: integer;
@@ -310,7 +299,7 @@ begin
   begin
     res:=WaitForProcessListData(processevents,threadevents,3000);
 
-    //processevent
+
     count:=pbyte(processevents)^;
     y:=pprocesseventstruct(ptrUint(processevents)+1);
 
@@ -323,11 +312,10 @@ begin
 
       pluginhandler.handlenewprocessplugins(y^.ProcessID,y^.PEProcess, created);
 
-      inc(y); //next element
+      inc(y);
     end;
 
 
-    //threadevent
     count:=pbyte(threadevents)^;
     z:=pthreadeventstruct(ptrUint(threadevents)+1);
 
@@ -340,8 +328,8 @@ begin
 
       if not terminated then
         synchronize(updatelist2);
-        
-      inc(z); //next element
+
+      inc(z);
     end;
 
   end;
@@ -352,7 +340,6 @@ end;
 
 {$endif}
 
-//-------------------------------------------------
 
 procedure TfrmProcessWatcher.FormCreate(Sender: TObject);
 begin
@@ -361,7 +348,7 @@ begin
 
   if StartProcessWatch then
   begin
-    //start the thread that gets the data
+
     processesCS:=TCriticalSection.create;
     processwatchthread:=tprocesswatchthread.Create(true);
     processwatchthread.start;
@@ -438,12 +425,12 @@ begin
 
     mainform.enableGui(false);
 
-    sleep(100); //wait a bit for the process to get fully created if it is a auto attach
+    sleep(100);
 
     symhandler.reinitialize;
     mainform.reinterpretaddresses;
 
-    
+
     if self.visible then
       self.hide;
   end;
@@ -550,7 +537,7 @@ procedure TfrmProcessWatcher.Panel1Resize(Sender: TObject);
 begin
   btnOpen.Left:=(panel1.clientwidth div 2) - (btnopen.width div 2);
   btnAttach.Left:=(panel1.clientwidth div 2) - (btnAttach.width div 2);
-  
+
 end;
 
 initialization

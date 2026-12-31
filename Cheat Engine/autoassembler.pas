@@ -13,7 +13,6 @@ uses unixporthelper, Assemblerunit, classes, symbolhandler, sysutils,
 {$else}
 
 
-
 uses
    {$ifdef darwin}
    macport, math,
@@ -41,7 +40,7 @@ type
     sourcecodeinfo: TSourceCodeInfo;
     donotfreeccodedata: boolean;
 
-    allsymbols: tstringlist; //filled at the end with all known symbols (allocs, labels, kallocs, aobscan results, defines that are addresses, etc...)
+    allsymbols: tstringlist;
 
     constructor create;
     destructor destroy; override;
@@ -173,8 +172,6 @@ resourcestring
     +' the script was not designed with this failure in mind)';
   rsFailureAssembling = 'Failure assembling %s at %.8x';
 
-//type
-//  TregisteredAutoAssemblerCommands =  TFPGList<TRegisteredAutoAssemblerCommand>;
 
 type
   TAutoAssemblerPrologues=array of TAutoAssemblerPrologue;
@@ -216,7 +213,6 @@ begin
 end;
 
 
-
 function registerAutoAssemblerPrologue(m: TAutoAssemblerPrologue; postAOBSCAN: boolean=false): integer;
 var i: integer;
     prologues: PAutoAssemblerPrologues;
@@ -237,19 +233,19 @@ begin
     end
   end;
 
-  result:=length(prologues^)+1;  //first one is id 1
+  result:=length(prologues^)+1;
   setlength(prologues^, result);
   prologues^[result-1]:=m;
 
   if postAOBSCAN then
-    result:=-result; //first one is id -1
+    result:=-result;
 end;
 
 procedure unregisterAutoAssemblerPrologue(id: integer);
 var
   prologues: PAutoAssemblerPrologues;
 begin
-  if id=0 then exit; //does not exist
+  if id=0 then exit;
 
   if id<0 then
   begin
@@ -313,9 +309,6 @@ begin
 {$endif jni}
 end;
 
-
-
-//----------------------------
 
 destructor TDisableInfo.destroy;
 begin
@@ -488,7 +481,7 @@ begin
 end;
 
 procedure tokenizeStruct(input: string; tokens: tstringlist);
-//a version of tokenize using strutils to split up the strings. (I don't want to replace it yet since it is slightly different, probably better, but let's be safe for now till it's fully tested)
+
 var delims: TSysCharSet;
     i: integer;
 begin
@@ -501,37 +494,6 @@ begin
 end;
 
 procedure replaceStructWithDefines(code: Tstrings; linenr: integer);
-{
-parses the structure starting at the given line number.
-removes the structure definition from the code
-writes a define(xxxx,xxxxx) inplace starting from the linenumber
-
-precondition: linenr is valid and code[linenr] is indeed a STRUCT name line
-
-Structure format:
-struct name
-  db ?  db ? db ? db ?
-  db ? ? ?
-  dw ?
-  dd ?
-  dq ?
-  resb 4 resb 4
-  resw 4
-  resd 2
-  resq 1
-elementname1:
-  db ?
-  resw 1
-  dw ?
-elementname2: dw ?
-
-endstruct
-
-Res is an alternate to the usual "d* ?" but is specifically for no fill  (Res stands for reserve)
-Usage res* #  where # is the number of copies.  This is better suited for strings which can not be defined with db ?
-
-when done the name.elementname1 and just elementname1 will be defined at the spot the structure was placed. Subsequent structure definitions can override these defines. Elements may NOT have reserved words as they will get replaced. (like assembler commands)
-}
 
 
 var
@@ -577,7 +539,7 @@ begin
 
     if tokens.count>0 then
     begin
-      //first check if it's a label definition
+
       if tokens[0][length(tokens[0])]=':' then
       begin
         elementname:=copy(tokens[0], 1, Length(tokens[0])-1);
@@ -590,17 +552,13 @@ begin
       end;
 
 
-
-      //then check if it's the end of the struct
       if (uppercase(tokens[0])='ENDSTRUCT') or (uppercase(tokens[0])='ENDS') then
       begin
         endfound:=true;
-        break; //all done
+        break;
       end;
     end;
 
-
-    //if it's neither a label or structure end then it's a size defining token
 
     while j < tokens.count do
     begin
@@ -609,7 +567,7 @@ begin
       case tokens[j][1] of
         'R':
         begin
-          //could be res*
+
           if (length(tokens[j])=4) and (copy(tokens[j],1,3)='RES') then
           begin
             case tokens[j][4] of
@@ -620,7 +578,7 @@ begin
               else
                 StructError;
             end;
-            //now get the count
+
             inc(j);
             if j>=tokens.count then
               structError;
@@ -635,7 +593,7 @@ begin
 
         'D':
         begin
-          //could be d* ?
+
           if length(tokens[j])=2 then
           begin
             case tokens[j][2] of
@@ -653,27 +611,27 @@ begin
 
             inc(currentOffset, bytesize);
 
-            //check if there are more ?'s after this (in case of dw ? ? ?)
+
             while j<tokens.count-1 do
             begin
-              if tokens[j+1]='?' then  //check from the spot in front
+              if tokens[j+1]='?' then
               begin
                 inc(currentOffset, bytesize);
                 inc(j);
               end
               else
-                break; //nope
+                break;
             end;
 
           end else structerror;
         end;
 
         else
-          structError(format(rsAANoIdeaWhatXis, [tokens[j]])); //we already dealth with labels, so this is wrong
+          structError(format(rsAANoIdeaWhatXis, [tokens[j]]));
       end;
 
 
-      inc(j); //next token
+      inc(j);
     end;
 
 
@@ -682,7 +640,7 @@ begin
   if endfound=false then
     structerror(rsAANoEndFound);
 
-  //the elements have been filled in, delete the structure (between linenr and lastlinenr) and inject define(element,offset) and define(structname.element,offset)
+
   for i:=lastlinenr downto linenr do
     code.Delete(i);
 
@@ -696,20 +654,16 @@ begin
   code.insert(linenr, 'define('+structname+'_size,'+inttohex(currentOffset,1)+')');
 
 
-
   tokens.Free;
   elements.free;
-
 
 
 end;
 
 
 procedure getPotentialLabels(code: Tstrings; labels: TStrings);
-//parse the script for xxxx: lines and store them in labels
-//this list gets used when it's about to error out on an undefined symbol, and if found in here, add it as a label
 
-//pre: called after comments are removed
+
 var
   i: integer;
   currentline: string;
@@ -737,7 +691,6 @@ var i,j: integer;
     incomment: boolean;
     bracecomment: boolean;
 begin
-  //remove comments
 
 
   instring:=false;
@@ -746,7 +699,7 @@ begin
   for i:=0 to code.count-1 do
   begin
     currentline:=code[i];
-    instring:=false; //ce doesn't do multiline strings
+    instring:=false;
 
     for j:=1 to length(currentline) do
     begin
@@ -754,11 +707,10 @@ begin
       begin
 
 
-        //inside a comment, remove everything till a } is encountered
         if (bracecomment and ((currentline[j]='}') and (processhandler.SystemArchitecture<>archArm))) or
            ((not bracecomment) and (currentline[j]='*') and (j<length(currentline)) and (currentline[j+1]='/')) then
         begin
-          incomment:=false; //and continue parsing the code...
+          incomment:=false;
 
           if (not bracecomment) then
             currentline[j+1]:=' ';
@@ -769,14 +721,14 @@ begin
       else
       begin
         if (currentline[j]='''') then instring:=not instring;
-        if currentline[j]=#9 then currentline[j]:=' '; //tabs are basicly comments
+        if currentline[j]=#9 then currentline[j]:=' ';
 
         if not instring then
         begin
-          //not inside a string, so comment markers need to be dealt with
-          if (currentline[j]='/') and (j<length(currentline)) and (currentline[j+1]='/') then //- comment (only the rest of the line)
+
+          if (currentline[j]='/') and (j<length(currentline)) and (currentline[j+1]='/') then
           begin
-            //cut off till the end of the line (and might as well jump out now)
+
             currentline:=copy(currentline,1,j-1);
             break;
           end;
@@ -787,7 +739,7 @@ begin
             incomment:=true;
             bracecomment:=currentline[j]='{';
 
-            currentline[j]:=' '; //replace from here till the first } with spaces, this goes on for multiple lines
+            currentline[j]:=' ';
           end;
         end;
       end;
@@ -802,14 +754,11 @@ end;
 procedure unlabeledlabels(code: tstrings);
 var i,j: integer;
     lastseenlabel: integer;
-    labels: array of string; //sorted in order of definition
+    labels: array of string;
     currentline: string;
 
 begin
-  //unlabeled label support
-  //For those reading the source, PLEASE , try not to code scripts like that
-  //the scripts you make look like crap, and are hard to read. (like using goto in a c app)
-  //this is just to make one guy happy
+
 
   setlength(labels,0);
   i:=0;
@@ -849,8 +798,7 @@ begin
     inc(i);
   end;
 
-  //all label definitions have been filled in
-  //now change @F (forward) and @B (back) to the labels in front and behind
+
   lastseenlabel:=-1;
   for i:=0 to code.Count-1 do
   begin
@@ -859,9 +807,9 @@ begin
     begin
       if currentline[length(currentline)]=':' then
       begin
-        //find this in the array
+
         currentline:=copy(currentline,1,length(currentline)-1);
-        for j:=(lastseenlabel+1) to length(labels)-1 do  //lastseenlabel+1 since it is ordered in definition
+        for j:=(lastseenlabel+1) to length(labels)-1 do
         begin
           if uppercase(currentline)=uppercase(labels[j]) then
           begin
@@ -870,20 +818,20 @@ begin
           end;
         end;
         currentline:=currentline+':';
-        //lastseenlabel is now updated to the current pos
+
       end else
-      if pos('@f',lowercase(currentline))>0 then  //forward
+      if pos('@f',lowercase(currentline))>0 then
       begin
-        //forward label, so labels[lastseenlabel+1]
+
         if lastseenlabel+1 >= length(labels) then
           raise exception.Create(rsForwardJumpWithNoLabelDefined);
 
         currentline:=replacetoken(currentline,'@f',labels[lastseenlabel+1]);
         currentline:=replacetoken(currentline,'@F',labels[lastseenlabel+1]);
       end else
-      if pos('@b',lowercase(currentline))>0 then //back
+      if pos('@b',lowercase(currentline))>0 then
       begin
-        //forward label, so labels[lastseenlabel]
+
         if lastseenlabel=-1 then
           raise exception.Create(rsThereIsCodeDefinedWithoutSpecifyingTheAddressItBel);
 
@@ -897,7 +845,7 @@ begin
 end;
 
 function aobscans(code: tstrings; syntaxcheckonly: boolean): boolean;
-//Replaces all AOBSCAN lines with DEFINE(NAME,ADDRESS)
+
 type
   TAOBEntry = record
     name: string;
@@ -936,7 +884,7 @@ var i,j,k, m: integer;
     startaddress, stopaddress: ptruint;
 
   procedure finished(f: integer);
-  //cleanup a memscan and fill in the results
+
   var i,j: integer;
       results: TAddresses;
       aoblist: string;
@@ -944,7 +892,7 @@ var i,j,k, m: integer;
     setlength(results,0);
     if length(aobscanmodules[f].entries)=1 then
     begin
-      //if only 1 entry a normal aobscan was done, so use GetOnlyOneResult instead
+
       if aobscanmodules[f].memscan.GetOnlyOneResult(testptr) then
       begin
         setlength(results,1);
@@ -1004,12 +952,12 @@ begin
 
   for i:=0 to code.Count-1 do
   begin
-    //AOBSCAN(variable,aobtring)  (works like define)
+
     currentline:=code[i];
 
     if uppercase(copy(currentline,1,10))='AOBSCANEX(' then
     begin
-      //convert this line from AOBSCANEX(varname,bytestring) to DEFINE(varname,address)
+
       a:=pos('(',currentline);
       b:=pos(',',currentline);
       c:=pos(')',currentline);
@@ -1020,13 +968,11 @@ begin
         s2:=trim(copy(currentline,b+1,c-b-1));
 
 
-        //s1=varname
-        //s2=AOBstring
         testPtr:=0;
         if (not syntaxcheckonly) then
         begin
 
-          //find the ' ' module (single space)
+
           m:=-1;
           for j:=0 to length(aobscanmodules)-1 do
             if aobscanmodules[j].name=' ' then
@@ -1042,7 +988,7 @@ begin
 
             aobscanmodules[m].name:=' ';
             aobscanmodules[m].minaddress:=0;
-            aobscanmodules[m].protection:='*C*W+X'; //don't care about copy on write or writable, but executable must be set
+            aobscanmodules[m].protection:='*C*W+X';
 
             {$ifdef cpu64}
             if processhandler.is64Bit then
@@ -1057,7 +1003,7 @@ begin
             end;
 
             aobscanmodules[m].maxaddress:=qword($ffffffffffffffff);
-            setlength(aobscanmodules[m].entries,0); //shouldn't be needed, but do it anyhow
+            setlength(aobscanmodules[m].entries,0);
           end;
 
           j:=length(aobscanmodules[m].entries);
@@ -1075,7 +1021,7 @@ begin
 
     if uppercase(copy(currentline,1,8))='AOBSCAN(' then
     begin
-      //convert this line from AOBSCAN(varname,bytestring) to DEFINE(varname,address)
+
       a:=pos('(',currentline);
       b:=pos(',',currentline);
       c:=pos(')',currentline);
@@ -1086,13 +1032,11 @@ begin
         s2:=trim(copy(currentline,b+1,c-b-1));
 
 
-        //s1=varname
-        //s2=AOBstring
         testPtr:=0;
         if (not syntaxcheckonly) then
         begin
 
-          //find the '' module
+
           m:=-1;
           for j:=0 to length(aobscanmodules)-1 do
             if aobscanmodules[j].name='' then
@@ -1122,7 +1066,7 @@ begin
             end;
 
             aobscanmodules[m].maxaddress:=qword($ffffffffffffffff);
-            setlength(aobscanmodules[m].entries,0); //shouldn't be needed, but do it anyhow
+            setlength(aobscanmodules[m].entries,0);
           end;
 
           j:=length(aobscanmodules[m].entries);
@@ -1138,7 +1082,7 @@ begin
       end else raise exception.Create(rsWrongSyntaxAOBSCANName11223355);
     end;
 
-    if uppercase(copy(currentline,1,14))='AOBSCANMODULE(' then //AOBSCANMODULE(varname, modulename, bytestring)
+    if uppercase(copy(currentline,1,14))='AOBSCANMODULE(' then
     begin
       a:=pos('(',currentline);
       b:=pos(',',currentline);
@@ -1148,20 +1092,17 @@ begin
       if d<=a then raise exception.create(rsWrongSyntaxAOBSCANMODULEName11223355);
 
 
-
       if (a>0) and (b>0) and (c>0) then
       begin
         s1:=trim(copy(currentline,a+1,b-a-1));
         s2:=trim(copy(currentline,b+1,c-b-1));
         s3:=trim(copy(currentline,c+1,d-c-1));
 
-        //s1=varname
-        //s2=MODULE
-        //s3=aob
+
         testPtr:=0;
         if (not syntaxcheckonly) then
         begin
-          //find the s2 module
+
           m:=-1;
           for j:=0 to length(aobscanmodules)-1 do
             if aobscanmodules[j].name=uppercase(s2) then
@@ -1183,7 +1124,7 @@ begin
             end
             else
             begin
-              //modulename not found. Perhaps a symbol was used
+
               try
                 testptr:=symhandler.getAddressFromName(s2);
                 if symhandler.getmodulebyaddress(testptr, mi) then
@@ -1211,7 +1152,7 @@ begin
       end else raise exception.Create(rsWrongSyntaxAOBSCANMODULEName11223355);
     end;
 
-    if uppercase(copy(currentline,1,14))='AOBSCANREGION(' then //AOBSCANREGION(varname, startaddress, stopaddress, bytestring)
+    if uppercase(copy(currentline,1,14))='AOBSCANREGION(' then
     begin
       a:=pos('(',currentline);
       b:=pos(',',currentline);
@@ -1231,11 +1172,11 @@ begin
         startaddress:=symhandler.getAddressFromName(s2);
         stopaddress:=symhandler.getAddressFromName(s3);
 
-        //see if this region is already being scanned
+
         m:=-1;
         for j:=0 to length(aobscanmodules)-1 do
         begin
-          //exact address only. No widening/appending of the groups is possible (Users may want to scan for 00 00 in a 16 byte region)
+
           if (startaddress=aobscanmodules[j].minaddress) and (stopaddress=aobscanmodules[j].maxaddress) then
           begin
             m:=j;
@@ -1264,15 +1205,15 @@ begin
 
     end;
   end;
-  //do simultaneous scans for the selected modules
+
 
   if length(aobscanmodules)>0 then
-    result:=true; //script uses aobscan
+    result:=true;
 
   for i:=0 to length(aobscanmodules)-1 do
   begin
 
-      //wait for one to finish
+
     j:=0;
     while threads>=cpucount do
     begin
@@ -1293,13 +1234,13 @@ begin
     for j:=0 to length(aobscanmodules[i].entries)-1 do
       aobstrings:=aobstrings+'('+aobscanmodules[i].entries[j].aobstring+')';
 
-    if length(aobscanmodules[i].entries)=1 then //bytearrays is slightly slower, so only use it if more than one entry is to be scanned
+    if length(aobscanmodules[i].entries)=1 then
       aobscanmodules[i].memscan.firstscan(soExactValue, vtByteArray, rtRounded, aobscanmodules[i].entries[0].aobstring, aobscanmodules[i].protection, aobscanmodules[i].minaddress, aobscanmodules[i].maxaddress, true, false, false, false, fsmNotAligned)
     else
       aobscanmodules[i].memscan.firstscan(soExactValue, vtByteArrays, rtRounded, aobstrings, aobscanmodules[i].protection, aobscanmodules[i].minaddress, aobscanmodules[i].maxaddress, true, false, false, false, fsmNotAligned);
   end;
 
-  //now wait till all are finished
+
   for i:=0 to length(aobscanmodules)-1 do
     if aobscanmodules[i].memscan<>nil then
     begin
@@ -1314,9 +1255,8 @@ begin
 end;
 
 
-
 procedure parseTryExcept(code: tstrings; var exceptionlist: TAAExceptionInfoList);
-//Find and replace {$TRY} , {$EXCEPT} with labels
+
 var
   i,j: integer;
   trynr: integer;
@@ -1349,7 +1289,7 @@ begin
 
     if uppercase(code[i])='{$EXCEPT}' then
     begin
-      //find the last try that doesn't have an except filled in
+
       found:=false;
       for j:=length(trylist)-1 downto 0 do
       begin
@@ -1382,14 +1322,8 @@ begin
 end;
 
 procedure luacode(code: TStrings; syntaxcheckonly: boolean; memrec: TMemoryRecord=nil);
-{
-Find and execute the LUA parts:
-function (syntaxcheck)
-  <code>
-end
 
-If the functions return a string, substitute the code with the given string
-}
+
 var
   i,j,k: integer;
   s: tstringlist;
@@ -1402,12 +1336,12 @@ begin
 
   while i<code.Count do
   begin
-    //search for {$LUA}
+
 
     str:=uppercase(TrimRight(code[i]));
     if str='{$LUA}' then
     begin
-      //search for {$ASM} or the end
+
       j:=i+1;
       while j<=code.count do
       begin
@@ -1422,7 +1356,7 @@ begin
           for k:=i+1 to j-1 do
           begin
             s.Add(code[k]);
-            code[k]:=''; //empty
+            code[k]:='';
           end;
 
           if j<>code.count then
@@ -1497,9 +1431,7 @@ end;
 var nextaaid: longint;
 
 function autoassemble2(code: tstrings;popupmessages: boolean;syntaxcheckonly:boolean; targetself: boolean; disableinfo: TDisableInfo=nil; memrec: TMemoryRecord=nil):boolean;
-{
-registeredsymbols is a stringlist that is initialized by the caller as case insensitive and no duplicates
-}
+
 
 type tassembled=record
   address: ptrUint;
@@ -1515,8 +1447,8 @@ type tlabel=record
   address:ptrUint;
   labelname: string;
   assemblerline: integer;
-  references: array of integer; //index of assembled array
-  references2: array of integer; //index of assemblerlines array
+  references: array of integer;
+  references2: array of integer;
 end;
 type tfullaccess=record
   address: ptrUint;
@@ -1545,7 +1477,7 @@ var i: integer=0;
     ok1:boolean=false;
     ok2:boolean=false;
     loadbinary: array of record
-      address: string; //string since it might be a label/alloc/define
+      address: string;
       filename: string;
     end=[];
 
@@ -1554,7 +1486,7 @@ var i: integer=0;
       bytes: PByteArray;
     end=[];
 
-    //allocs:
+
     globalallocs: array of tcealloc=[];
     allocs:       array of tcealloc=[];
     kallocs:      array of tcealloc=[];
@@ -1572,7 +1504,7 @@ var i: integer=0;
 
     createthreadandwait: array of record
       name: string;
-      position: integer; //after what position should the call happen (This is so that the exception handlers can be registered before the final hookcode is written)
+      position: integer;
       timeout: integer;
     end;
 
@@ -1580,7 +1512,7 @@ var i: integer=0;
     s1,s2,s3: string;
 
     slist: TStringDynArray=[];
-    sli: integer=0; //slist iterator
+    sli: integer=0;
 
     diff: ptruint=0;
 
@@ -1636,7 +1568,7 @@ var i: integer=0;
     aaid: longint=0;
     strictmode: boolean=false;
     hastryexcept: boolean=false;
-    //aggressiveAlloc: boolean;
+
     createthreadandwaitid: integer=0;
 
     vpe: boolean=false;
@@ -1739,12 +1671,12 @@ var i: integer=0;
          name.Contains('@')
       then
       begin
-        //it could be a _symbolname@###
+
         j:=name.IndexOf('@');
         temps:=name.Substring(j+1);
         if TryStrToInt(temps,k) then
         begin
-          //it is a _symbolname@###
+
           temps:=name.Substring(1,j-1);
           exit(getAddressFromScript(temps,true));
         end;
@@ -1756,7 +1688,7 @@ var i: integer=0;
 
     procedure handleCreateThreadAndWait(ctawi: integer);
     begin
-      //create the thread and wait for it's result
+
       testptr:=getAddressFromScript(createthreadandwait[ctawi].name);
 
       threadhandle:=createremotethread(processhandle,nil,0,pointer(testptr),nil,0,bw);
@@ -1775,12 +1707,12 @@ var i: integer=0;
           closehandle(threadhandle);
         end;
         {$else}
-        sleep(5000); //todo: implement proper wait
+        sleep(5000);
         {$endif}
 
       end;
 
-      createthreadandwait[ctawi].position:=-1; //mark it as handled
+      createthreadandwait[ctawi].position:=-1;
     end;
 
 begin
@@ -1806,7 +1738,6 @@ begin
   currentaddress:=0;
 
 
-  //add all symbols as predefined labels
   if disableinfo<>nil then
   begin
     setlength(labels, disableinfo.allsymbols.count);
@@ -1817,7 +1748,7 @@ begin
       labels[i].defined:=true;
       labels[i].address:=ptruint(disableinfo.allsymbols.Objects[i]);
       labels[i].labelname:=disableinfo.allsymbols[i];
-      labels[i].assemblerline:=-2; //undo symbol label
+      labels[i].assemblerline:=-2;
     end;
   end;
 
@@ -1826,7 +1757,7 @@ begin
 
   if targetself then
   begin
-    //get this function to use the symbolhandler that's pointing to CE itself and the self processid/handle
+
     oldhandle:=processhandlerunit.ProcessHandle;
     oldprocessid:=processid;
     processid:=getcurrentprocessid;
@@ -1849,17 +1780,17 @@ begin
   {$endif}
 
 {$ifndef jni}
-  if pluginhandler=nil then exit; //Error. Cheat Engine is not properly configured
+  if pluginhandler=nil then exit;
 
   aaid:=InterLockedIncrement(nextaaid);
-  pluginhandler.handleAutoAssemblerPlugin(@currentlinep, 0, aaid); //tell the plugins that an autoassembler script is about to get executed
+  pluginhandler.handleAutoAssemblerPlugin(@currentlinep, 0, aaid);
 {$endif}
 
 
   potentiallabels:=tstringlist.create;
   potentiallabels.CaseSensitive:=false;
 
-//2 pass scanner
+
   try
 
     setlength(assembled,1);
@@ -1883,14 +1814,13 @@ begin
         if assigned(AutoAssemblerPrologues[i]) then
           AutoAssemblerPrologues[i](code, syntaxcheckonly);
 
-    luacode(code, syntaxcheckonly, memrec); //replaces {$lua}/{$asm} blocks with the output of those functions
-    AutoAssemblerCodePass1(code,dataForAACodePass2, syntaxcheckonly, targetself); //replaces the {$luacode} and {$ccode} blocks with a call to extra routines added to the script
-    //still here
+    luacode(code, syntaxcheckonly, memrec);
+    AutoAssemblerCodePass1(code,dataForAACodePass2, syntaxcheckonly, targetself);
 
-    //c-symbol addition
+
     for i:=0 to length(dataForAACodePass2.cdata.symbols)-1 do
     begin
-      //define the c-code symbol as an undefined labels
+
       j:=length(labels);
       setlength(labels, j+1);
       ZeroMemory(@labels[j],sizeof(labels[j]));
@@ -1902,14 +1832,11 @@ begin
       setlength(labels[j].references,0);
       setlength(labels[j].references2,0);
     end;
-    //c-symbol addition^
 
 
-    //one more time getting rid of {$ASM} lines that have been added while they shouldn't be required
     for i:=0 to code.count-1 do
       if uppercase(TrimRight(code[i]))='{$ASM}' then
         code[i]:='';
-
 
 
     strictmode:=false;
@@ -1923,9 +1850,6 @@ begin
       if currentline='{$TRY}' then
         hastryexcept:=true;
 
-      //if currentline='{$AGGRESSIVEALLOC}' then
-      //  aggressiveAlloc:=true;   //1: pause game, find mem_private block even close to here with some non-allocated space free, resize resume
-      //                           //2: allocate in reserved memory
 
     end;
 
@@ -1934,15 +1858,12 @@ begin
       parseTryExcept(code, exceptionlist);
 
 
-    removecomments(code);  //also trims each line
+    removecomments(code);
     unlabeledlabels(code);
 
     if not strictmode then
       getPotentialLabels(code, potentiallabels);
 
-
-    //6.3: do the aobscans first
-    //this will break scripts that use define(state,33) aobscan(name, 11 22 state 44 55), but really, live with it
 
     usesaobscan:=aobscans(code, syntaxcheckonly);
 
@@ -1951,7 +1872,6 @@ begin
         if assigned(AutoAssemblerProloguesPostAOBSCAN[i]) then
           AutoAssemblerProloguesPostAOBSCAN[i](code, syntaxcheckonly);
 
-    //first pass
 
     i:=0;
     while i<code.Count do
@@ -1961,16 +1881,14 @@ begin
           currentline:=code[i];
           currentlinenr:=ptrUint(code.Objects[i]);
 
-          //check if useless
+
           if length(currentline)=0 then continue;
-          if copy(currentline,1,2)='//' then continue; //skip
+          if copy(currentline,1,2)='//' then continue;
 
 
-
-          //do this first. Do not touch registersymbol with any kind of define/label/whatsoever
           if uppercase(copy(currentline,1,15))='REGISTERSYMBOL(' then
           begin
-            //add this symbol to the register symbollist
+
             a:=pos('(',currentline);
             b:=pos(')',currentline);
 
@@ -1996,16 +1914,8 @@ begin
           end;
 
 
-
-          //apply defines (before DEFINE since define(bla, 123) and define(xxx, bla+123) should work
-
-
-          //also, do not touch define with any previous define
           if uppercase(copy(currentline,1,7))='DEFINE(' then
           begin
-            //syntax: define(x,whatever)    x=variable name size=bytes
-            //allocate memory
-
 
 
             a:=pos('(',currentline);
@@ -2017,22 +1927,20 @@ begin
               s2:=copy(currentline,b+1,c-b-1);
 
 
-              //apply earlier defines to the second part
               for j:=0 to length(defines)-1 do
                  s2:=replacetoken(s2,defines[j].name,defines[j].whatever);
-
 
 
               ok1:=true;
               for j:=0 to length(defines)-1 do
                 if uppercase(defines[j].name)=uppercase(s1) then
                 begin
-                  //redefined from here on
+
                   ok1:=false;
                   defines[length(defines)-1].whatever:=s2
                 end;
 
-              if ok1 then //not duplicate, create it
+              if ok1 then
               begin
                 setlength(defines,length(defines)+1);
                 defines[length(defines)-1].name:=s1;
@@ -2044,25 +1952,22 @@ begin
           end;
 
 
-          //normal loop code
-
           for j:=0 to length(defines)-1 do
              currentline:=replacetoken(currentline,defines[j].name,defines[j].whatever);
-
 
 
           setlength(assemblerlines,length(assemblerlines)+1);
           assemblerlines[length(assemblerlines)-1].linenr:=currentlinenr;
           assemblerlines[length(assemblerlines)-1].line:=currentline;
 
-          //plugins
+
           currentlinep:=@currentline[1];
           {$ifndef jni}
           pluginhandler.handleAutoAssemblerPlugin(@currentlinep, 1,aaid);
           {$endif}
           currentline:=currentlinep;
 
-          //lua extensions
+
           if registeredAutoAssemblerCommands<>nil then
           begin
             j:=pos('(', currentline);
@@ -2079,7 +1984,7 @@ begin
 
                   currentline:=TRegisteredAutoAssemblerCommand(registeredAutoAssemblerCommands[j]).callback(s1, syntaxcheckonly);
 
-                  //insert the current text as lines into the codelist
+
                   multilineinjection:=TStringList.create;
                   try
                     multilineinjection.Text:=currentline;
@@ -2090,7 +1995,6 @@ begin
                     multilineinjection.Free;
                   end;
 
-                  //showmessage(code.text);
 
                   currentline:='';
                   break;
@@ -2099,17 +2003,15 @@ begin
             end;
           end;
 
-          //if the newline is empty then it has been handled and the plugin doesn't want it to be added for phase2
+
           if length(currentline)=0 then
           begin
             setlength(assemblerlines,length(assemblerlines)-1);
             continue;
           end;
-          //otherwise it hasn't been handled, or it has been handled and the string is a compatible string that passes the phase1 tests (so variablenames converted to 00000000 and whatever else is needed)
 
-          //plugins^^^
 
-          if uppercase(copy(currentline,1,7))='ASSERT(' then //assert(address,aob)
+          if uppercase(copy(currentline,1,7))='ASSERT(' then
           begin
             if not syntaxcheckonly then
             begin
@@ -2160,34 +2062,7 @@ begin
             setlength(assemblerlines,length(assemblerlines)-1);
             continue;
           end;
-              {
-          if uppercase(copy(currentline,1,12))='SHAREDALLOC(' then
-          begin
-            a:=pos('(',currentline);
-            b:=pos(',',currentline);
-            c:=pos(')',currentline);
-            if (a>0) and (b>0) and (c>0) then
-            begin
-              s1:=trim(copy(currentline,a+1,b-a-1));
-              s2:=trim(copy(currentline,b+1,c-b-1));
 
-              try
-                x:=strtoint(s2);
-              except
-                raise exception.Create(Format(rsIsNotAValidSize, [s2]));
-              end;
-
-              setlength(sallocs,length(sallocs)+1);
-              sallocs[length(sallocs)-1].address:=allocateSharedMemoryIntoTargetProcess(s1,x);
-              sallocs[length(sallocs)-1].varname:=s1;
-              sallocs[length(sallocs)-1].size:=x;
-
-              setlength(assemblerlines,length(assemblerlines)-1);
-              continue;
-
-            end
-            else raise exception.Create(rsWrongSyntaxSHAREDALLOCNameSize);
-          end;  }
 
           if uppercase(copy(currentline,1,12))='GLOBALALLOC(' then
           begin
@@ -2218,7 +2093,7 @@ begin
                 raise exception.Create(Format(rsIsNotAValidSize, [s2]));
               end;
 
-              //define it here already
+
               if s3<>'' then
                 symhandler.SetUserdefinedSymbolAllocSize(s1,x, symhandler.getAddressFromName(s3))
               else
@@ -2252,9 +2127,9 @@ begin
               if ExtractFileExt(uppercase(s1))='' then
                 s1:=s1+'.CEA';
 
-              if not fileexists(s1) then //check if it's inside the current location
+              if not fileexists(s1) then
               begin
-                //if not, check the default paths
+
                 s2:=cheatenginedir+'includes'+pathdelim+'s1';
                 if fileexists(s2) then s1:=s2 else
                 begin
@@ -2291,9 +2166,9 @@ begin
 
           if uppercase(copy(currentline,1,12))='CREATETHREAD' then
           begin
-            if currentline[13]='(' then //CREATETHREAD(
+            if currentline[13]='(' then
             begin
-              //create a thread
+
               a:=pos('(',currentline);
               b:=pos(')',currentline);
               if (a>0) and (b>0) then
@@ -2308,8 +2183,8 @@ begin
             end
             else
             begin
-              //could be createthreadandwait
-              if uppercase(copy(currentline,13,8))='ANDWAIT(' then //CREATETHREADANDWAIT(
+
+              if uppercase(copy(currentline,13,8))='ANDWAIT(' then
               begin
                 a:=pos('(',currentline);
                 b:=pos(')',currentline);
@@ -2328,7 +2203,7 @@ begin
                   end
                   else
                   begin
-                    if (lastLoadedTableVersion>0) and (lastLoadedTableVersion<=30) then //when the current table was made with an older CE build and it uses  CREATETHREADANDWAIT
+                    if (lastLoadedTableVersion>0) and (lastLoadedTableVersion<=30) then
                       j:=5000
                     else
                       j:=0;
@@ -2348,7 +2223,6 @@ begin
           end;
 
 
-
           {$ifndef jni}
 
           {$ifdef ONEBYTEJUMPS}
@@ -2363,7 +2237,7 @@ begin
 
           if uppercase(copy(currentline,1,12))='LOADLIBRARY(' then
           begin
-            //load a library into memory , this one already executes BEFORE the 2nd pass to get addressnames correct
+
             a:=pos('(',currentline);
             b:=pos(')',currentline);
 
@@ -2379,7 +2253,7 @@ begin
                 s2:=extractfilename(s1);
 
                 {$ifdef windows}
-                if getConnection=nil then //no connection, so local. Check if the file can be found locally and if so, set the specific path
+                if getConnection=nil then
                 begin
                 {$endif}
                   if fileexists(cheatenginedir+s2) then s1:=cheatenginedir+s2 else
@@ -2389,11 +2263,11 @@ begin
                 end;
                 {$endif}
 
-                //else just hope it's in the dll searchpath
-              end; //else direct file path
+
+              end;
 
               try
-                if symhandler.getmodulebyname(extractfilename(s1), mi)=false then //check if it's already injected
+                if symhandler.getmodulebyname(extractfilename(s1), mi)=false then
                 begin
                   InjectDll(s1,'');
                   symhandler.reinitialize;
@@ -2412,7 +2286,7 @@ begin
 
           if uppercase(copy(currentline,1,8))='LUACALL(' then
           begin
-            //execute a given lua command
+
             a:=pos('(',currentline);
             b:=length(currentline);
 
@@ -2422,7 +2296,7 @@ begin
             begin
               s1:=trim(copy(currentline,a+1,b-a-1));
 
-              LUA_DoScript(s1); //raises an exception on error, which is exactly what we want here
+              LUA_DoScript(s1);
 
               setlength(assemblerlines,length(assemblerlines)-1);
               continue;
@@ -2432,7 +2306,7 @@ begin
 
           if uppercase(copy(currentline,1,8))='READMEM(' then
           begin
-            //read memory and place it here (readmem(address,size) )
+
             a:=pos('(',currentline);
             b:=pos(',',currentline);
             c:=pos(')',currentline);
@@ -2441,7 +2315,7 @@ begin
               s1:=trim(copy(currentline,a+1,b-a-1));
               s2:=trim(copy(currentline,b+1,c-b-1));
 
-              //read memory and replace with lines of DB xx xx xx xx xx xx xx xx
+
               try
                 testptr:=symhandler.getAddressFromName(s1);
               except
@@ -2482,7 +2356,6 @@ begin
               end;
 
 
-              //still here so everything ok
               assemblerlines[length(assemblerlines)-1].linenr:=currentlinenr;
               assemblerlines[length(assemblerlines)-1].line:='<READMEM'+IntToStr(length(readmems))+'>';
               setlength(readmems, length(readmems)+1);
@@ -2491,7 +2364,6 @@ begin
               bytebuf:=nil;
 
               continue;
-
 
 
             end else raise exception.Create(rsWrongSyntaxReadMemAddressSize);
@@ -2518,14 +2390,13 @@ begin
                 raise exception.Create(format(rsXCouldNotBeFound, [s1]));
 
 
-
               multilineinjection:=TStringList.create;
-              GetOriginalInstruction(testptr, multilineinjection, processhandler.is64Bit,true); //don't take on the symbol.  (module and section are ok, not symbols)
+              GetOriginalInstruction(testptr, multilineinjection, processhandler.is64Bit,true);
 
               if multilineinjection.count=0 then
                 raise exception.create(format(rsFailureGettingOriginalInstruction, [testptr]));
 
-              if trim(multilineinjection[0]).StartsWith('//') then    //skip comments
+              if trim(multilineinjection[0]).StartsWith('//') then
                 setlength(assemblerlines, length(assemblerlines)-1)
               else
               begin
@@ -2543,24 +2414,15 @@ begin
 
               freeandnil(multilineinjection);
               continue;
-              {
-              disassembler:=TDisassembler.create;
-              disassembler.dataOnly:=true;
-              disassembler.disassemble(testptr, s1);
 
-              if syntaxcheckonly then currentline:='nop' else
-                currentline:=disassembler.LastDisassembleData.prefix+' '+Disassembler.LastDisassembleData.opcode+' '+disassembler.LastDisassembleData.parameters;;
 
-              assemblerlines[length(assemblerlines)-1].linenr:=currentlinenr;
-              assemblerlines[length(assemblerlines)-1].line:=currentline;
-              disassembler.free;                                        }
             end else raise exception.Create(rsWrongSyntaxReAssemble);
 
           end;
 
           if uppercase(copy(currentline,1,11))='LOADBINARY(' then
           begin
-            //load a binary file into memory
+
             a:=pos('(',currentline);
             b:=pos(',',currentline);
             c:=pos(')',currentline);
@@ -2581,10 +2443,9 @@ begin
           end;
 
 
-
           if uppercase(copy(currentline,1,17))='UNREGISTERSYMBOL(' then
           begin
-            //add this symbol to the register symbollist
+
             a:=pos('(',currentline);
             b:=pos(')',currentline);
 
@@ -2617,17 +2478,14 @@ begin
             continue;
           end;
 
-          //AOBSCAN used to live here, but he moved up
 
-          //define
           if uppercase(copy(currentline,1,7))='STRUCT ' then
           begin
             replaceStructWithDefines(code, i);
             setlength(assemblerlines,length(assemblerlines)-1);
-            dec(i); //repeat from this line
+            dec(i);
             continue;
           end;
-
 
 
           if uppercase(copy(currentline,1,11))='FULLACCESS(' then
@@ -2653,8 +2511,8 @@ begin
 
           if uppercase(copy(currentline,1,6))='LABEL(' then
           begin
-            //syntax: label(x)  x=name of the label
-            //later on in the code there has to be a line with "labelname:"
+
+
             a:=pos('(',currentline);
             b:=pos(')',currentline);
 
@@ -2675,16 +2533,15 @@ begin
                 j:=0;
                 while (j<length(labels)) and (length(labels[j].labelname)>=varsize) do
                 begin
-                  //if labels[j].labelname=s1 then
-                  //  raise exception.Create(Format(rsIsBeingRedeclared, [s1]));
+
+
                   inc(j);
                 end;
 
-                j:=length(labels);//quickfix
+                j:=length(labels);
                 l:=j;
 
 
-                //check for the line "labelname:"
                 ok1:=false;
                 for j:=0 to code.Count-1 do
                   if trim(code[j])=s1+':' then
@@ -2696,8 +2553,6 @@ begin
                 if not ok1 then raise exception.Create(Format(rsLabelIsNotDefinedInTheScript, [s1]));
 
 
-                //still here so ok
-                //insert it
                 setlength(labels,length(labels)+1);
                 for k:=length(labels)-1 downto j+1 do
                   labels[k]:=labels[k-1];
@@ -2717,8 +2572,8 @@ begin
 
           if (uppercase(copy(currentline,1,8))='DEALLOC(') then
           begin
-            //syntax: dealloc(x)  x=name of region to deallocate
-            //later on in the code there has to be a line with "labelname:"
+
+
             a:=pos('(',currentline);
             b:=pos(')',currentline);
 
@@ -2728,7 +2583,7 @@ begin
 
               if (s1='*') then
               begin
-                //everything that the script allocated
+
                 if (disableinfo<>nil) then
                 begin
                   setlength(dealloc, length(disableinfo.allocs));
@@ -2744,7 +2599,7 @@ begin
                 begin
                   s1:=slist[sli];
 
-                  //find s1 in the ceallocarray
+
                   for j:=0 to length(disableinfo.allocs)-1 do
                   begin
                     if uppercase(disableinfo.allocs[j].varname)=uppercase(s1) then
@@ -2761,7 +2616,7 @@ begin
             continue;
           end;
 
-          //memory alloc
+
           if (uppercase(copy(currentline,1,5))='ALLOC') and
              (
                (uppercase(copy(currentline,1,6))='ALLOC(') or
@@ -2770,10 +2625,8 @@ begin
              )
           then
           begin
-            //syntax: alloc(x,size)    x=variable name size=bytes
-            //or
-            //syntax: alloc(x,size,prefered region)    x=variable name size=bytes
-            //allocate memory
+
+
             a:=pos('(',currentline);
             b:=pos(',',currentline);
             c:=PosEx(',',currentline,b+1);
@@ -2799,7 +2652,7 @@ begin
 
               varsize:=length(s1);
 
-              //check for duplicate identifiers
+
               j:=0;
               while (j<length(allocs)) and (length(allocs[j].varname)>varsize) do
               begin
@@ -2809,12 +2662,11 @@ begin
                 inc(j);
               end;
 
-              j:=length(allocs);//quickfix
+              j:=length(allocs);
 
               setlength(allocs,length(allocs)+1);
 
-              //longest varnames first so the rename of a shorter matching var wont override the longer one
-              //move up the other allocs so I can inser this element (A linked list might have been better)
+
               for k:=length(allocs)-1 downto j+1 do
                 allocs[k]:=allocs[k-1];
 
@@ -2837,13 +2689,12 @@ begin
                 allocs[j].protection:=PAGE_EXECUTE_READ;
 
 
-              setlength(assemblerlines,length(assemblerlines)-1);   //don't bother with this in the 2nd pass
+              setlength(assemblerlines,length(assemblerlines)-1);
               continue;
             end else raise exception.Create(rsWrongSyntaxALLOCIdentifierSizeinbytes);
           end;
 
 
-          //replace ALLOC identifiers with values so the assemble error check doesnt crash on that
           if processhandler.is64bit then
           begin
             for j:=0 to length(allocs)-1 do
@@ -2856,10 +2707,9 @@ begin
           end;
 
 
-
           {$ifndef net}
 
-          //memory kalloc
+
           {$ifdef windows}
           if uppercase(copy(currentline,1,7))='KALLOC(' then
           begin
@@ -2868,8 +2718,7 @@ begin
             if DBKLoaded=false then
               raise exception.Create(rsSorryButWithoutTheDriverKALLOCWillNotFunction);
 
-            //syntax: kalloc(x,size)    x=variable name size=bytes
-            //kallocate memory
+
             a:=pos('(',currentline);
             b:=pos(',',currentline);
             c:=pos(')',currentline);
@@ -2884,7 +2733,7 @@ begin
 
               varsize:=length(s1);
 
-              //check for duplicate identifiers
+
               j:=0;
               while (j<length(kallocs)) and (length(kallocs[j].varname)>varsize) do
               begin
@@ -2894,19 +2743,18 @@ begin
                 inc(j);
               end;
 
-              j:=length(kallocs);//quickfix
+              j:=length(kallocs);
 
               setlength(kallocs,length(kallocs)+1);
 
-              //longest varnames first so the rename of a shorter matching var wont override the longer one
-              //move up the other kallocs so I can inser this element (A linked list might have been better)
+
               for k:=length(kallocs)-1 downto j+1 do
                 kallocs[k]:=kallocs[k-1];
 
               kallocs[j].varname:=s1;
               kallocs[j].size:=StrToInt(s2);
 
-              setlength(assemblerlines,length(assemblerlines)-1);   //don't bother with this in the 2nd pass
+              setlength(assemblerlines,length(assemblerlines)-1);
               continue;
             end else raise exception.Create(rsWrongSyntaxKallocIdentifierSizeinbytes);
           end;
@@ -2914,7 +2762,7 @@ begin
 
           {$endif}
 
-          //replace KALLOC identifiers with values so the assemble error check doesnt crash on that
+
           {$ifdef windows}
           if processhandler.is64bit then
           begin
@@ -2929,10 +2777,6 @@ begin
           {$endif}
 
 
-
-          //check for assembler errors
-          //address
-
           if currentline[length(currentline)]=':' then
           begin
             try
@@ -2945,13 +2789,12 @@ begin
                   continue;
                 end;
 
-              if ok1 then continue; //no check
+              if ok1 then continue;
 
 
-              //still here, so more complex
               if syntaxcheckonly and (disableinfo<>nil) then
               begin
-                //replace tokens with registered symbols from the enable part
+
                 for j:=0 to disableinfo.registeredsymbols.count-1 do
                   currentline:=replacetoken(currentline, disableinfo.registeredsymbols[j], '00000000');
               end;
@@ -2971,7 +2814,7 @@ begin
 
 
             except
-              //add this as a label if a potential label
+
               if potentiallabels.IndexOf(copy(currentline,1,length(currentline)-1))=-1 then
                 raise symexception.Create(rsThisAddressSpecifierIsNotValid);
 
@@ -2986,18 +2829,12 @@ begin
               setlength(labels[j].references,0);
               setlength(labels[j].references2,0);
 
-              //setlength(assemblerlines, length(assemblerlines)-1);
-//              assemblerlines[length(assemblerlines)-1]:='';
 
-//              continue;
-
-              //raise exception.Create(rsThisAddressSpecifierIsNotValid);
             end;
 
-            continue; //next line
+            continue;
           end;
 
-          //replace label references with 00000000 so the assembler check doesn't complain about it
 
           if processhandler.is64bit then
           begin
@@ -3011,20 +2848,17 @@ begin
           end;
 
 
-
-
-
           try
-            //replace identifiers in the line with their address
+
             ok1:=false;
             try
               ok1:=assemble(currentline,currentaddress,assembled[0].bytes, apNone, true);
             except
             end;
 
-            if not ok1 then //the instruction could not be assembled as it is right now
+            if not ok1 then
             begin
-              //try potential labels
+
               ok1:=false;
 
               for j:=0 to potentiallabels.count-1 do
@@ -3038,7 +2872,7 @@ begin
                   ok1:=assemble(currentline,currentaddress,assembled[0].bytes, apNone, true);
                   if ok1 then
                   begin
-                    //define this potential label as a full label
+
                     k:=length(labels);
                     setlength(labels, k+1);
                     ZeroMemory(@labels[k],sizeof(labels[k]));
@@ -3051,7 +2885,7 @@ begin
                     break;
                   end;
                 except
-                  //don't quit yet
+
                   on e: exception do
                   begin
                     OutputDebugString('Potential labeling error:'+e.message);
@@ -3060,13 +2894,12 @@ begin
               end;
 
 
-
             end;
 
             if not ok1 then
               raise EAutoAssembler.Create('bla');
           except
-            //ShowMessage(code.text);
+
             raise EAutoAssembler.Create(rsThisInstructionCanTBeCompiled);
           end;
 
@@ -3083,18 +2916,18 @@ begin
 
     if length(addsymbollist)>0 then
     begin
-      //now scan the addsymbollist entries for allocs and labels and see if they exist
+
       for i:=0 to length(addsymbollist)-1 do
       begin
         ok1:=false;
-        for j:=0 to length(allocs)-1 do  //scan allocs
+        for j:=0 to length(allocs)-1 do
           if uppercase(addsymbollist[i])=uppercase(allocs[j].varname) then
           begin
             ok1:=true;
             break;
           end;
 
-        if not ok1 then //scan labels
+        if not ok1 then
           for j:=0 to length(labels)-1 do
             if uppercase(addsymbollist[i])=uppercase(labels[j].labelname) then
             begin
@@ -3102,7 +2935,7 @@ begin
               break;
             end;
 
-        if not ok1 then //scan defines
+        if not ok1 then
           for j:=0 to length(defines)-1 do
             if uppercase(addsymbollist[i])=uppercase(defines[j].name) then
             begin
@@ -3114,7 +2947,7 @@ begin
       end;
     end;
 
-    //check to see if the addresses are valid (label, alloc, define)
+
     if length(createthread)>0 then
       for i:=0 to length(createthread)-1 do
       begin
@@ -3276,23 +3109,6 @@ begin
 
       end;
 
-    {
-    //check for the 3th alloc parameter when testing the validity of the script, and ask if the user understands what will happen
-    if popupmessages and processhandler.is64Bit and usesaobscan and (length(allocs)>0) then
-    begin
-      //check if a prefered address is used
-      prefered:=0;
-
-      for i:=0 to length(allocs)-1 do
-        if allocs[i].prefered<>0 then
-        begin
-          prefered:=allocs[i].prefered;
-          break;
-        end;
-
-      if (prefered=0) and (MessageDlg(rsNoPreferedRangeAllocWarning, mtWarning, [mbyes, mbno], 0)<>mryes) then
-        exit(false);
-    end;}
 
     if syntaxcheckonly then
       exit(true);
@@ -3301,11 +3117,10 @@ begin
     if popupmessages and (messagedlg(rsThisCodeCanBeInjectedAreYouSure, mtConfirmation, [mbyes, mbno], 0)<>mryes) then exit;
     {$endif}
 
-    //allocate the memory
 
     if length(allocs)>0 then
     begin
-      //move ceinternal_autofree allocs to the end
+
       k:=length(allocs);
 
       i:=0;
@@ -3313,7 +3128,7 @@ begin
       begin
         if allocs[i].varname.StartsWith('ceinternal_autofree') then
         begin
-          //move it to the back
+
           tempalloc:=allocs[i];
           for j:=i to length(allocs)-2 do
             allocs[j]:=allocs[j+1];
@@ -3325,31 +3140,31 @@ begin
       end;
 
 
-      j:=0; //entry to go from
+      j:=0;
       prefered:=allocs[0].prefered;
       protection:=allocs[0].protection;
       x:=allocs[0].size;
 
       for i:=1 to length(allocs)-1 do
       begin
-        //does this entry have a prefered location or a non default protection
+
 
         if allocs[i].protection<>protection then
         begin
-          //increment x to the next pagebase
+
           {$ifdef windows}
           if (x and $fff>0) then
           begin
             y:=$1000- (x and $fff);
             inc(x,y);
-            inc(allocs[i-1].size,y); //adjust the previous entry's size
+            inc(allocs[i-1].size,y);
           end;
           {$else}
           if (x and (getPageSize-1)>0) then
           begin
             y:=getPageSize- (x and (getPageSize-1));
             inc(x,y);
-            inc(allocs[i-1].size,y); //adjust the previous entry's size
+            inc(allocs[i-1].size,y);
           end;
           {$endif}
 
@@ -3358,23 +3173,23 @@ begin
 
         if (allocs[i].prefered<>0) then
         begin
-          //if yes, is it the same as the previous entry? (or was the previous one that doesn't care?)
+
           if prefered=0 then
             prefered:=allocs[i].prefered;
 
           if (prefered<>allocs[i].prefered) then
           begin
-            //different prefered address
 
-            if x>0 then //it has some previous entries with compatible locations
+
+            if x>0 then
             begin
               k:=10;
               allocs[j].address:=0;
               while (k>0) and (allocs[j].address=0) do
               begin
-                //try allocating until a memory region has been found (e.g due to quick allocating by the game)
 
-                if (prefered=0) and (j>0) then //if not a prefered address but there is a previous alloc, allocate near there
+
+                if (prefered=0) and (j>0) then
                   prefered:=allocs[j-1].address;
 
                 oldprefered:=prefered;
@@ -3428,13 +3243,13 @@ begin
 
               if allocs[j].address=0 then raise EAssemblerException.create(rsFailureToAllocateMemory);
 
-              //adjust the addresses of entries that are part of this block
+
               for k:=j+1 to i-1 do
                 allocs[k].address:=allocs[k-1].address+allocs[k-1].size;
               x:=0;
             end;
 
-            //new prefered address
+
             j:=i;
             prefered:=allocs[i].prefered;
             protection:=allocs[i].protection;
@@ -3442,16 +3257,14 @@ begin
 
         end;
 
-        //no prefered location specified, OR same prefered location
-
 
         inc(x,allocs[i].size);
-      end; //after the loop
+      end;
 
 
       if x>0 then
       begin
-        //adjust the address of entries that are part of this final block
+
         k:=10;
         allocs[j].address:=0;
 
@@ -3459,7 +3272,7 @@ begin
         begin
           i:=0;
 
-          if (prefered=0) and (j>0) then //if not a prefered address but there is a previous alloc, allocate near there
+          if (prefered=0) and (j>0) then
             prefered:=allocs[j-1].address;
 
           oldprefered:=prefered;
@@ -3510,7 +3323,6 @@ begin
           end;
         end;
 
-         // allocs[j].address:=ptrUint(virtualallocex(processhandle,nil,x, MEM_RESERVE or MEM_COMMIT,protection));
 
         if allocs[j].address=0 then raise EAssemblerException.create(rsFailureToAllocateMemory);
 
@@ -3520,7 +3332,7 @@ begin
 
       end;
 
-      //apply protections:
+
       for i:=0 to length(allocs)-1 do
       begin
         if (not SystemSupportsWritableExecutableMemory) or (allocs[i].protection<>PAGE_EXECUTE_READWRITE) then
@@ -3530,7 +3342,7 @@ begin
 
     {$ifdef windows}
     {$ifndef net}
-    //kernel alloc
+
     if length(kallocs)>0 then
     begin
       x:=0;
@@ -3546,9 +3358,6 @@ begin
     {$endif}
 
 
-    //-----------------------2nd pass------------------------
-    //assemblerlines only contains label specifiers and assembler instructions
-
     setlength(assembled,0);
     currentlinenr:=0;
     try
@@ -3558,33 +3367,31 @@ begin
         currentlinenr:=assemblerlines[i].linenr;
 
         createthreadandwaitid:=-1;
-        for j:=0 to length(createthreadandwait)-1 do //there can be multiple at the time of assembly.  All entries up to the higest value will be picked at a blockwrite (and made 0 so next blockwrite won't do them)
+        for j:=0 to length(createthreadandwait)-1 do
         begin
-          if (i>createthreadandwait[j].position) or (i=length(Assemblerlines)-1) then //if it's the last line, then do all remaining
+          if (i>createthreadandwait[j].position) or (i=length(Assemblerlines)-1) then
             createthreadandwaitid:=j;
         end;
 
-        //plugin
+
         {$ifndef jni}
         if length(currentline)>0 then
         begin
           currentlinep:=@currentline[1];
           pluginhandler.handleAutoAssemblerPlugin(@currentlinep, 2,aaid);
           currentline:=currentlinep;
-          //if handled currentline will have it's identifiers regarding the plugin's previously registered stuff replaced
-          //note that this can be called in a multithreaded situation, so the plugin must hld storage containers on a threadid base and handle the locking itself
+
+
         end;
         {$endif}
-        //plugin
-
 
 
         tokenize(currentline,tokens);
-        //if alloc then replace with the address
+
         for j:=0 to length(allocs)-1 do
           currentline:=replacetoken(currentline,allocs[j].varname,IntToHex(allocs[j].address,8));
 
-        //if kalloc then replace with the address
+
         for j:=0 to length(kallocs)-1 do
           currentline:=replacetoken(currentline,kallocs[j].varname,IntToHex(kallocs[j].address,8));
 
@@ -3592,24 +3399,19 @@ begin
           currentline:=replacetoken(currentline,defines[j].name,defines[j].whatever);
 
         ok1:=false;
-        if currentline[length(currentline)]<>':' then //if it's not a definition then
+        if currentline[length(currentline)]<>':' then
         begin
           for j:=0 to length(labels)-1 do
           begin
             if (tokencheck(currentline,labels[j].labelname)) then
             begin
-              //this instruction references a label
+
               if not labels[j].defined then
               begin
-                //the address hasn't been found yet
-                //this is the part that causes those nops after a short jump below the current instruction
 
-                //problem: The size of these instructions determine where this label will be defined
 
-                //close
                 s1:=replacetoken(currentline,labels[j].labelname,IntToHex(currentaddress,8));
 
-                //far and big
 
                 if processhandler.SystemArchitecture=archarm then
                 begin
@@ -3617,21 +3419,19 @@ begin
                 end
                 else
                 begin
-                  if (processhandler.is64Bit) then //and not in region
+                  if (processhandler.is64Bit) then
                   begin
-                    //check if between here and the definition of labels[j].labelname is an write pointer change specifier to a region too far away from currentaddress, if not, LONG will suffice
 
-                    //tip: you 'could' disassemble everything inbetween and see if a small jmp is possible as well (just a lot slower)
 
                     mustbefar:=false;
                     for l:=i+1 to length(assemblerlines)-1 do
                     begin
                       currentline2:=assemblerlines[l].line;
-                      if currentline2=labels[j].labelname+':' then break; //reached the label
+                      if currentline2=labels[j].labelname+':' then break;
 
                       if currentline2[length(currentline2)]=':' then
                       begin
-                        //check if it's just a label or alloc in the same group
+
                         for k:=0 to length(defines)-1 do
                           currentline2:=replacetoken(currentline2,defines[k].name,defines[k].whatever);
 
@@ -3675,7 +3475,7 @@ begin
 
                         if mustbefar then break;
 
-                        //if it's a label it's ok
+
                         ok1:=false;
                         for k:=0 to length(labels)-1 do
                         begin
@@ -3686,9 +3486,9 @@ begin
                           end;
                         end;
 
-                        if ok1 then continue; //it's a label, no need to do a heavy symbol lookup
+                        if ok1 then continue;
 
-                        //not an alloc or kalloc
+
                         try
                           testptr:=getAddressFromScript(s2);
                           if testptr=0 then
@@ -3722,7 +3522,7 @@ begin
                         begin
                           if lowercase(labels[j].labelname)=lowercase(dataForAACodePass2.cdata.symbols[k].name) then
                           begin
-                            //the c code could be outside reach from the current point
+
                             testptr:=getAddressFromScript('ceinternal_autofree_ccode');
                             if currentaddress>testptr then
                               diff:=currentaddress-testptr
@@ -3751,18 +3551,18 @@ begin
                 setlength(assembled,length(assembled)+1);
                 assembled[length(assembled)-1].createthreadandwait:=createthreadandwaitid;
                 assembled[length(assembled)-1].address:=currentaddress;
-                ok1:=assemble(currentline,currentaddress,assembled[length(assembled)-1].bytes, apnone, true); //far
+                ok1:=assemble(currentline,currentaddress,assembled[length(assembled)-1].bytes, apnone, true);
                 a:=length(assembled[length(assembled)-1].bytes);
-                ok2:=assemble(s1,currentaddress,assembled[length(assembled)-1].bytes, apnone, true); //close
+                ok2:=assemble(s1,currentaddress,assembled[length(assembled)-1].bytes, apnone, true);
                 b:=length(assembled[length(assembled)-1].bytes);
 
                 if not (ok1 or ok2) then
                   raise exception.create(assemblerlines[l].line+' can not be assembled');
 
-                if a>b then //pick the biggest one
+                if a>b then
                   assemble(currentline,currentaddress,assembled[length(assembled)-1].bytes);
 
-                //add this instruction to the list of lines that reference this label
+
                 setlength(labels[j].references,length(labels[j].references)+1);
                 labels[j].references[length(labels[j].references)-1]:=length(assembled)-1;
 
@@ -3773,14 +3573,14 @@ begin
                 ok1:=true;
               end else currentline:=replacetoken(currentline,labels[j].labelname,IntToHex(labels[j].address,8));
 
-              //break;
+
             end;
           end;
         end;
 
         if ok1 then continue;
 
-        if currentline[length(currentline)]=':' then //address setter/assigner
+        if currentline[length(currentline)]=':' then
         begin
           ok1:=false;
           for j:=0 to length(labels)-1 do
@@ -3799,10 +3599,9 @@ begin
               ok1:=true;
 
 
-              //reassemble the instructions that had no target
               for k:=0 to length(labels[j].references)-1 do
               begin
-                a:=length(assembled[labels[j].references[k]].bytes); //original size of the assembled code
+                a:=length(assembled[labels[j].references[k]].bytes);
                 s1:=replacetoken(assemblerlines[labels[j].references2[k]].line,labels[j].labelname,IntToHex(labels[j].address,8));
                 {$ifdef cpu64}
                 if processhandler.is64Bit then
@@ -3813,19 +3612,19 @@ begin
 
                 if not ok1 then raise exception.create(format(rsFailureAssembling,[s1, assembled[labels[j].references[k]].address]));
 
-                b:=length(assembled[labels[j].references[k]].bytes); //new size
-                setlength(assembled[labels[j].references[k]].bytes,a); //original size (original size is always bigger or equal than newsize)
+                b:=length(assembled[labels[j].references[k]].bytes);
+                setlength(assembled[labels[j].references[k]].bytes,a);
 
                 if b>a then
                 begin
                   raise exception.create('Assembler error. The generated instruction referencing a label ended up bigger than expected. Try using the far indicator');
                 end;
 
-                if (b<a) and (a<12) then //try to grow the instruction as some people cry about nops (unless it was a megajmp/call as those are less efficient)
+                if (b<a) and (a<12) then
                 begin
-                  //try a bigger one
+
                   assemble(s1,assembled[labels[j].references[k]].address,nops, apLong);
-                  if length(nops)=a then //found a match size
+                  if length(nops)=a then
                   begin
                     copymemory(@assembled[labels[j].references[k]].bytes[0], @nops[0], a);
                     b:=a;
@@ -3834,22 +3633,19 @@ begin
                 end;
 
 
-                //fill the difference with nops (not the most efficient approach, but it should work)
                 if processhandler.SystemArchitecture=archarm then
                 begin
                   for l:=0 to ((a-b+3) div 4)-1 do
-                    pdword(@assembled[labels[j].references[k]].bytes[b+l*4])^:=$e1a00000;      //<mov r0,r0: (nop equivalent)
+                    pdword(@assembled[labels[j].references[k]].bytes[b+l*4])^:=$e1a00000;
                 end
                 else
                 begin
-  //              todo:  if a-b>8 then replace with the far version
+
                   assemble('nop '+inttohex(a-b,1),0,nops);
 
                   for l:=b to a-1 do
                     assembled[labels[j].references[k]].bytes[l]:=nops[l-b];
 
-  //                for l:=b to a-1 do
-  //                  assembled[labels[j].references[k]].bytes[l]:=$90; //nop
 
                 end;
               end;
@@ -3862,7 +3658,7 @@ begin
 
           try
             currentaddress:=symhandler.getAddressFromName(copy(currentline,1,length(currentline)-1));
-            continue; //next line
+            continue;
           except
             raise EAssemblerException.create(rsThisAddressSpecifierIsNotValid);
           end;
@@ -3873,12 +3669,12 @@ begin
         assembled[length(assembled)-1].address:=currentaddress;
         assembled[length(assembled)-1].createthreadandwait:=createthreadandwaitid;
 
-        if (currentline<>'') and (currentline[1]='<') then //special assembler instruction
+        if (currentline<>'') and (currentline[1]='<') then
         begin
 
           if copy(currentline,1,8)='<READMEM' then
           begin
-            //lets try this for once
+
             sscanf(currentline, '<READMEM%d>', [@l]);
             setlength(assembled[length(assembled)-1].bytes, readmems[l].bytelength);
             CopyMemory(@assembled[length(assembled)-1].bytes[0], readmems[l].bytes, readmems[l].bytelength);
@@ -3916,11 +3712,11 @@ begin
       on e:exception do
         raise EAssemblerException.create(inttostr(currentlinenr)+':'+e.message);
     end;
-    //end of loop
+
 
     ok2:=true;
 
-    //unprotectmemory
+
     if SystemSupportsWritableExecutableMemory then
     begin
       for i:=0 to length(fullaccess)-1 do
@@ -3934,7 +3730,7 @@ begin
       end;
     end;
 
-    //load binaries
+
     if length(loadbinary)>0 then
     begin
       for i:=0 to length(loadbinary)-1 do
@@ -3959,10 +3755,10 @@ begin
       end;
     end;
 
-    //fill in the addresses requested by dataForAACodePass2 and finish the compilation
+
     if dataForAACodePass2.cdata.cscript<>nil then
     begin
-      dataForAACodePass2.cdata.address:=getAddressFromScript('ceinternal_autofree_ccode'); //warning: do not step over this with the debugger
+      dataForAACodePass2.cdata.address:=getAddressFromScript('ceinternal_autofree_ccode');
       for i:=0 to length(dataForAACodePass2.cdata.references)-1 do
       begin
         dataForAACodePass2.cdata.references[i].address:=getAddressFromScript(dataForAACodePass2.cdata.references[i].name);
@@ -3991,12 +3787,11 @@ begin
       end
       else
       begin
-        //else do not register the symbols (You can't disable them otherwise)
+
         freeandnil(dataForAACodePass2.cdata.sourceCodeInfo);
       end;
 
 
-      //reassemble c-code reference
       for j:=0 to length(labels)-1 do
       begin
         if labels[j].afterccode then
@@ -4014,10 +3809,10 @@ begin
           end;
           if not ok1 then raise exception.create('Failure getting the address for c-symbol '+labels[j].labelname);
 
-          //todo: change to a function so both originallabel and this can use it
+
           for k:=0 to length(labels[j].references)-1 do
           begin
-            a:=length(assembled[labels[j].references[k]].bytes); //original size of the assembled code
+            a:=length(assembled[labels[j].references[k]].bytes);
             s1:=replacetoken(assemblerlines[labels[j].references2[k]].line,labels[j].labelname,IntToHex(labels[j].address,8));
             {$ifdef cpu64}
             if processhandler.is64Bit then
@@ -4026,14 +3821,14 @@ begin
             {$endif}
             assemble(s1,assembled[labels[j].references[k]].address,assembled[labels[j].references[k]].bytes, apLong);
 
-            b:=length(assembled[labels[j].references[k]].bytes); //new size
-            setlength(assembled[labels[j].references[k]].bytes,a); //original size (original size is always bigger or equal than newsize)
+            b:=length(assembled[labels[j].references[k]].bytes);
+            setlength(assembled[labels[j].references[k]].bytes,a);
 
-            if (b<a) and (a<12) then //try to grow the instruction as some people cry about nops (unless it was a megajmp/call as those are less efficient)
+            if (b<a) and (a<12) then
             begin
-              //try a bigger one
+
               assemble(s1,assembled[labels[j].references[k]].address,nops, apLong);
-              if length(nops)=a then //found a match size
+              if length(nops)=a then
               begin
                 copymemory(@assembled[labels[j].references[k]].bytes[0], @nops[0], a);
                 b:=a;
@@ -4041,11 +3836,10 @@ begin
             end;
 
 
-            //fill the difference with nops (not the most efficient approach, but it should work)
             if processhandler.SystemArchitecture=archarm then
             begin
               for l:=0 to ((a-b+3) div 4)-1 do
-                pdword(@assembled[labels[j].references[k]].bytes[b+l*4])^:=$e1a00000;      //<mov r0,r0: (nop equivalent)
+                pdword(@assembled[labels[j].references[k]].bytes[b+l*4])^:=$e1a00000;
             end
             else
             begin
@@ -4060,16 +3854,12 @@ begin
     end;
 
 
-    //we're still here so inject the rest of it
-    //addresses are known here, so parse the exception list if there is one
-
-
     if (length(exceptionlist)>0) {$ifdef onebytejumps}or (length(onebytejumps)>0){$endif} then
       InitializeAutoAssemblerExceptionHandler;
 
 
     if length(exceptionlist)>0 then
-      for i:=length(exceptionlist)-1 downto 0 do //add it in the reverse order so the nested try/excepts come first
+      for i:=length(exceptionlist)-1 downto 0 do
         AutoAssemblerExceptionHandlerAddExceptionRange(getAddressFromScript(exceptionlist[i].trylabel), getAddressFromScript(exceptionlist[i].exceptlabel));
 
     {$ifdef onebytejumps}
@@ -4085,31 +3875,30 @@ begin
 
     connection:=getconnection;
     if connection<>nil then
-      connection.beginWriteProcessMemory; //group all writes
+      connection.beginWriteProcessMemory;
     {$endif}
 
-    //combine assembly lines
+
     j:=0;
     for i:=1 to length(assembled)-1 do
     begin
-      if assembled[i].address=assembled[j].address+length(assembled[j].bytes) then //matches the previous entry
+      if assembled[i].address=assembled[j].address+length(assembled[j].bytes) then
       begin
-        //group
+
         k:=length(assembled[j].bytes);
         setlength(assembled[j].bytes, k+length(assembled[i].bytes));
         copymemory(@assembled[j].bytes[k], @assembled[i].bytes[0], length(assembled[i].bytes));
 
-        assembled[j].createthreadandwait:=max(assembled[j].createthreadandwait, assembled[i].createthreadandwait); //should always pick i
+        assembled[j].createthreadandwait:=max(assembled[j].createthreadandwait, assembled[i].createthreadandwait);
 
 
-        //mark it as empty
         setlength(assembled[i].bytes,0);
         assembled[i].address:=0;
         assembled[i].createthreadandwait:=-1;
       end
       else
       begin
-        j:=i; //new block
+        j:=i;
       end;
     end;
 
@@ -4149,7 +3938,7 @@ begin
 
       if ok2 and (assembled[i].createthreadandwait<>-1) then
       begin
-        //create threads
+
         for j:=0 to assembled[i].createthreadandwait do
         begin
           if createthreadandwait[j].position<>-1 then
@@ -4168,7 +3957,7 @@ begin
 
 
     {$ifdef windows}
-    if connection<>nil then  //group all writes
+    if connection<>nil then
     begin
       if connection.endWriteProcessMemory=false then
         ok2:=false;
@@ -4176,16 +3965,11 @@ begin
     {$endif}
 
 
-    //handle the unhandled createthreadandwait blocks
     for i:=0 to length(createthreadandwait)-1 do
     begin
       if createthreadandwait[i].position<>-1 then
         HandleCreateThreadAndWait(i);
     end;
-
-
-
-
 
 
     if not ok2 then
@@ -4194,7 +3978,7 @@ begin
       if popupmessages then showmessage(rsNotAllInstructionsCouldBeInjected)
       else
       begin
-        if memrec<>nil then //there is an memrec provided, so also an ewxception handler
+        if memrec<>nil then
           raise exception.create(rsNotAllInstructionsCouldBeInjected);
       end;
       {$endif}
@@ -4205,10 +3989,10 @@ begin
     begin
       if disableinfo<>nil then
       begin
-        //see if all allocs are deallocated
+
         for i:=0 to length(disableinfo.allocs)-1 do
         begin
-          //free the ceinternal_autofree entries (if they aren't already marked)
+
           if disableinfo.allocs[i].varname.StartsWith('ceinternal_autofree') then
           begin
             ok1:=false;
@@ -4222,7 +4006,7 @@ begin
             end;
 
 
-            if ok1=false then //not in the list yet, add it
+            if ok1=false then
             begin
               j:=length(dealloc);
               setlength(dealloc, j+1);
@@ -4231,7 +4015,7 @@ begin
           end;
         end;
 
-        if (length(dealloc)>0) and (length(dealloc)=length(disableinfo.allocs)) then //free everything
+        if (length(dealloc)>0) and (length(dealloc)=length(disableinfo.allocs)) then
         begin
           {$ifdef cpu64}
           baseaddress:=ptrUint($FFFFFFFFFFFFFFFF);
@@ -4244,11 +4028,10 @@ begin
             virtualfreeex(processhandle,pointer(dealloc[i]),0,MEM_RELEASE);
             if (targetself=false) and allocsAddToUnexpectedExceptionList then
               RemoveUnexpectedExceptionRegion(dealloc[i],0);
-{            if ceallocarray[i].address<baseaddress then
-              baseaddress:=ceallocarray[i].address;}
+
+
           end;
 
-          //virtualfreeex(processhandle,pointer(baseaddress),0,MEM_RELEASE);
 
           disableinfo.ccodesymbols.clear;
           disableinfo.ccodesymbols.unregisterList;
@@ -4273,13 +4056,12 @@ begin
         for i:=0 to length(disableinfo.exceptions)-1 do
           disableinfo.exceptions[i]:=getAddressFromScript(exceptionlist[i].trylabel);
       end;
-      //check the addsymbollist array and deletesymbollist array
 
-      //first delete
+
       for i:=0 to length(deletesymbollist)-1 do
         symhandler.DeleteUserdefinedSymbol(deletesymbollist[i]);
 
-      //now scan the addsymbollist array and add them to the userdefined list
+
       for i:=0 to length(addsymbollist)-1 do
       begin
         ok1:=false;
@@ -4287,11 +4069,11 @@ begin
           if uppercase(addsymbollist[i])=uppercase(allocs[j].varname) then
           begin
             try
-              symhandler.DeleteUserdefinedSymbol(addsymbollist[i]); //delete old one so you can add the new one
+              symhandler.DeleteUserdefinedSymbol(addsymbollist[i]);
               symhandler.AddUserdefinedSymbol(inttohex(allocs[j].address,8),addsymbollist[i], true);
               ok1:=true;
             except
-              //don't crash when it's already defined or address=0
+
             end;
 
             break;
@@ -4302,11 +4084,11 @@ begin
             if uppercase(addsymbollist[i])=uppercase(labels[j].labelname) then
             begin
               try
-                symhandler.DeleteUserdefinedSymbol(addsymbollist[i]); //delete old one so you can add the new one
+                symhandler.DeleteUserdefinedSymbol(addsymbollist[i]);
                 symhandler.AddUserdefinedSymbol(inttohex(labels[j].address,8),addsymbollist[i], true);
                 ok1:=true;
               except
-                //don't crash when it's already defined or address=0
+
               end;
 
             end;
@@ -4316,7 +4098,7 @@ begin
             if uppercase(addsymbollist[i])=uppercase(defines[j].name) then
             begin
               try
-                symhandler.DeleteUserdefinedSymbol(addsymbollist[i]); //delete old one so you can add the new one
+                symhandler.DeleteUserdefinedSymbol(addsymbollist[i]);
                 symhandler.AddUserdefinedSymbol(defines[j].whatever, addsymbollist[i], true);
                 ok1:=true;
               except
@@ -4324,7 +4106,7 @@ begin
             end;
       end;
 
-      //still here, so create threads if needed
+
       if length(createthread)>0 then
       begin
         for i:=0 to length(createthread)-1 do
@@ -4332,7 +4114,7 @@ begin
           testptr:=getAddressFromScript(createthread[i]);
           ok1:=testptr<>0;
 
-          if ok1 then //address found
+          if ok1 then
           begin
             try
               threadhandle:=createremotethread(processhandle,nil,0,pointer(testptr),nil,0,bw);
@@ -4344,9 +4126,9 @@ begin
             end;
           end;
         end;
-      end;  //^ thread creation
+      end;
 
-      //fill "allSymbols"
+
       if disableinfo<>nil then
       begin
         for i:=0 to length(labels)-1 do
@@ -4383,7 +4165,7 @@ begin
 
         for i:=0 to length(allocs)-1 do
         begin
-          if allocs[i].varname.StartsWith('ceinternal_') then continue; //don't show these
+          if allocs[i].varname.StartsWith('ceinternal_') then continue;
 
           if testPtr=0 then testPtr:=allocs[i].address;
           s1:=s1+#13#10+allocs[i].varname+'='+IntToHex(allocs[i].address,8);
@@ -4398,7 +4180,7 @@ begin
             s1:=s1+#13#10+kallocs[i].varname+'='+IntToHex(kallocs[i].address,8);
         end;
 
-       // if messagedl
+
         if (testPtr=0) or (oldaamessage) then
           showmessage(rsTheCodeInjectionWasSuccessfull+s1)
         else
@@ -4445,7 +4227,7 @@ begin
 
     {$IFNDEF jni}
     if pluginhandler<>nil then
-      pluginhandler.handleAutoAssemblerPlugin(@currentlinep, 3,aaid); //tell the plugins to free their data
+      pluginhandler.handleAutoAssemblerPlugin(@currentlinep, 3,aaid);
 
     if targetself then
     begin
@@ -4479,11 +4261,11 @@ begin
     while (length(currentline)>0) and (currentline[length(currentline)]=' ') do currentline:=copy(currentline,1,length(currentline)-1);
 
     if length(currentline)=0 then continue;
-    if copy(currentline,1,2)='//' then continue; //skip
+    if copy(currentline,1,2)='//' then continue;
 
     if (uppercase(currentline))='[ENABLE]' then
     begin
-      result:=true; //there's at least a enable section, so it's ok
+      result:=true;
       if enablepos<>-1 then
       begin
         enablepos:=-2;
@@ -4509,9 +4291,8 @@ end;
 
 
 procedure getEnableOrDisableScript(code: TStrings; newscript: tstrings; enablescript: boolean);
-{
-removes the enable or disable section from a script leaving only the outer code and the selected script routine
-}
+
+
 var
   i: integer;
   insideenable: boolean;
@@ -4536,11 +4317,10 @@ begin
       continue;
     end;
 
-    //
+
     if ((not insideenable) and (not insidedisable)) or
        (insideenable and enablescript) or
        (insidedisable and not enablescript) then newscript.AddObject(code[i], code.Objects[i]);
-
 
 
   end;
@@ -4593,14 +4373,12 @@ begin
       code[i]:=' ';
 
 
-
   end;
 end;
 
 function autoassemble(code: Tstrings; popupmessages,enable,syntaxcheckonly, targetself: boolean; disableinfo: TDisableinfo=nil; memrec: TMemoryRecord=nil): boolean; overload;
-{
-targetself defines if the process that gets injected to is CE itself or the target process
-}
+
+
 var tempstrings: tstringlist;
     i,j: integer;
     currentline: string;
@@ -4608,7 +4386,7 @@ var tempstrings: tstringlist;
 
     strip32bitcode: boolean;
 begin
-  //add line numbers to the code
+
   for i:=0 to code.Count-1 do
     code.Objects[i]:=pointer(i+1);
 
@@ -4630,7 +4408,7 @@ begin
   try
     if (enablepos=-1) and (disablepos=-1) then
     begin
-      //everything
+
       tempstrings.AddStrings(code);
     end
     else
@@ -4663,7 +4441,7 @@ begin
     if targetself then
       strip32bitcode:={$ifdef cpu64}true{$else}false{$endif};
 
-    Stripcpuspecificcode(tempstrings, strip32bitcode); //todo: change to set for other types like arm
+    Stripcpuspecificcode(tempstrings, strip32bitcode);
 
     result:=autoassemble2(tempstrings,popupmessages,syntaxcheckonly,targetself, disableinfo, memrec);
   finally
@@ -4678,8 +4456,4 @@ end;
 
 
 end.
-
-
-
-
 

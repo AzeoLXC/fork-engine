@@ -1,8 +1,5 @@
-{
-todo:
-This has shown a usefull method to dissect structures
-wat can be done is add every dword offset in a structure as an offset and compare against the 4 bytes there
-}
+
+
 unit frmStringPointerScanUnit;
 
 {$mode delphi}
@@ -26,17 +23,16 @@ const
 
 type
 
-  { TfrmStringPointerScan }
+
   TPointerpath=array of dword;
   TDiffkind=(dkDontCare, dkMustBeDifferent, dkMustBeSame);
-
 
 
 type
   PMappedRegion=^TMappedRegion;
   TMappedRegion=record
-    baseaddress: ptruint; //if a new section overlaps, append to this
-    size: ptruint; //if a new section ovrlaps increase this
+    baseaddress: ptruint;
+    size: ptruint;
     previous: PMappedRegion;
     next: PMappedRegion;
   end;
@@ -59,7 +55,6 @@ type
   PPointerRecord=^TPointerRecord;
 
 
-
   TPointerfileReader=class
   private
     pointerfile: TFilestream;
@@ -69,7 +64,7 @@ type
 
     bufferindex: integer;
     buffersize: integer;
-    pointerrecords: PPointerRecord;    //actually an array...
+    pointerrecords: PPointerRecord;
 
     stringbuf: pchar;
     widestringbuf: pwidechar;
@@ -165,7 +160,7 @@ type
     mappedregions: TAvgLvlTree;
     pointerlist: TAvgLvlTree;
 
-    tempvariablebuffer, tempvariablebuffer2: pbytearray; //storage for the value compare. Preallocate so no need to call getmem/freemem each time
+    tempvariablebuffer, tempvariablebuffer2: pbytearray;
     variablesize: integer;
     valuemap: tmap;
 
@@ -173,16 +168,15 @@ type
 
     count: integer;
 
-    //levelblock: array of Puint64Array;  //I think this is obsolete
-    fillpointerblock: pointer; //memory block allocated for the fuillpointers function
 
-   // block64: array of Pint64Array;
+    fillpointerblock: pointer;
+
 
     results: TMemorystream;
     resultfile: tfilestream;
     lastwrite: dword;
 
-    //datascan variables
+
     isDataScan: boolean;
     alignment: integer;
 
@@ -192,8 +186,6 @@ type
     ownerFrmStringPointerScan: TCustomForm;
 
     is64bittarget: boolean;
-
-
 
 
     procedure handleBlock(blockaddress: ptruint; level: integer; path: TPointerpath);
@@ -316,11 +308,11 @@ type
     procedure rbDiffDontCareChange(Sender: TObject);
     procedure statusupdaterTimer(Sender: TObject);
   private
-    { private declarations }
-    loadedFormPosition: boolean;
-    mappedRegions: TAvgLvlTree; //holds the map of the regions that have been mapped
 
-    pointerlist: TAvgLvlTree; //holds the pointers in the app of the mapped regions
+    loadedFormPosition: boolean;
+    mappedRegions: TAvgLvlTree;
+
+    pointerlist: TAvgLvlTree;
 
     bma: TBigMemoryAllocHandler;
 
@@ -344,21 +336,18 @@ type
     function getStringFromPointer(address: ptruint; offsets: TDwordArray; level, bytesize: integer; unicode: boolean; var a: ptruint): string;
     procedure setGUIStateEnabled(state: boolean);
   public
-    { public declarations }
+
     procedure disableGui;
     procedure enablegui;
   end;
-
 
 
 var
   frmStringPointerScan: TfrmStringPointerScan;
 
 
-
 implementation
 
-{ TfrmStringPointerScan }
 
 uses frmStructPointerRescanUnit, MemoryBrowserFormUnit, ProcessHandlerUnit, Parsers;
 
@@ -382,7 +371,7 @@ resourcestring
   rsSPSUFound = 'Found:';
   rsSPSUScanDoneFound = 'Scan done! Found ';
   rsSPSUErrorduringScanNoScanresults = 'Error during scan. No scanresults available';
-//----------TPointerfileReader---------
+
 
 function TPointerfilereader.getByteFromAddress(address: ptruint; var error: boolean): byte;
 var x: ptruint;
@@ -490,7 +479,6 @@ begin
   end;
 
 
-
   for i:=1 to p.level do
   begin
     dp:=pointermap.GetDataPtr(address);
@@ -498,7 +486,7 @@ begin
     begin
       address:=dp^;
       if address=0 then
-        exit; //unreadable
+        exit;
     end
     else
     begin
@@ -514,7 +502,7 @@ begin
       address:=a;
 
       if a=0 then
-        exit; //unreadable
+        exit;
     end;
 
 
@@ -551,12 +539,11 @@ begin
       vtString:
       begin
 
-        //string
 
         if p.stringsize>0 then
           i:=min(p.stringsize, 510)
         else
-          i:=16; //it was a data type
+          i:=16;
 
         if readprocessmemory(processhandle, pointer(address), stringbuf, i, x) then
         begin
@@ -565,7 +552,7 @@ begin
 
           if p.stringsize<=0 then
           begin
-            //guess the stringtype (if it is one to begin with)
+
             if stringbuf[1]=#0 then
               p.unicode:=true;
 
@@ -605,7 +592,7 @@ begin
   pointerfile:=TFileStream.Create(filename, fmOpenRead or fmShareDenyNone);
   pointerfile.ReadBuffer(pointerfileLevelwidth, sizeof(pointerfileLevelwidth));
 
-  entrysize:=(pointerfileLevelwidth+4)*sizeof(dword); //+4 for : Levelsize of pointer, stringsize and the isunicode boolean and levelwidth is based on 0 (0=1 offset, 1=2 offsets, etc..)
+  entrysize:=(pointerfileLevelwidth+4)*sizeof(dword);
   fcount:=(pointerfile.size-sizeof(pointerfileLevelwidth)) div (entrysize);
 
 
@@ -632,13 +619,11 @@ begin
   if pointermap<>nil then
     freeandnil(pointermap);
 
-  //cleanup the maps
+
   inherited destroy;
 end;
 
 
-
-//--------------TRescan----------------
 procedure TRescan.flushResults;
 begin
   lastwrite:=GetTickCount;
@@ -681,7 +666,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -716,7 +701,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -751,7 +736,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -786,7 +771,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -821,7 +806,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -856,7 +841,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -891,7 +876,7 @@ begin
           if diffkind=dkMustBeDifferent then
             result:=v<>v2
           else
-            result:=v=v2; //must be equal
+            result:=v=v2;
         end;
 
       end
@@ -900,7 +885,6 @@ begin
     end;
   end;
 end;
-
 
 
 procedure TRescan.execute;
@@ -927,7 +911,7 @@ begin
         vtPointer: passed:=checkPointer(p);
 
 
-        vtString:   //todo, move to checkString
+        vtString:
         begin
           s:=pointerfilereader.getStringFromPointerRecord(p,address, shadow, shadowsize);
 
@@ -938,7 +922,7 @@ begin
             begin
               if regex<>nil then
               begin
-                //use the regex engine to test this string
+
                 index:=0;
                 len:=0;
                 passed:=RegExprPos(regex, pchar(s), index, len);
@@ -950,7 +934,7 @@ begin
               begin
                 passed:=true;
                 if isstringscan then
-                begin //check if the first 4 characters are valid
+                begin
 
                   for j:=1 to min(length(s), 4) do
                     if not (s[j] in [#$20..#$7f]) then
@@ -994,21 +978,20 @@ begin
               end;
             end;
 
-          end //else the address is not in the region
+          end
         end;
       end;
 
-      if passed then //add it
+      if passed then
         addPointer(p);
 
-      //check for forced exit
+
       if terminated then exit;
 
       fCurrentPosition:=i;
     end;
 
     flushresults;
-
 
 
   finally
@@ -1075,9 +1058,8 @@ begin
   end;
 
 
-
   outputfile:=TFileStream.Create(outputfilename+'.temp', fmCreate or fmShareDenyNone);
-  outputfile.Free;     //so it can be reopened by other processes
+  outputfile.Free;
   outputfile:=TFileStream.create(Outputfilename+'.temp', fmOpenWrite or fmShareDenyNone);
 
 
@@ -1109,11 +1091,10 @@ begin
   inherited destroy;
 end;
 
-//--------------TScanner---------------
+
 function TScanner.getPointerValue(address: ptruint; column: integer): ptruint;
-{
-returns 0 if not found
-}
+
+
 var
   search: TPointerListEntry;
   pe: TAvgLvlTreeNode;
@@ -1173,7 +1154,7 @@ var x: ptruint;
 begin
   if readprocessmemory(processhandle, pointer(base), fillpointerblock, size, x) then
   begin
-    //walk through the array of dwords
+
     if is64bittarget then
     begin
       for i:=0 to (x div 8)-1 do
@@ -1188,7 +1169,7 @@ begin
           PPtrUintArray(fillpointerblock)[i]:=a;
         end;
 
-        if (a>$10000) and ((a mod 8)=0) and (isreadable(a)) then    //<-- isReadable can be sped up by caching in a tree
+        if (a>$10000) and ((a mod 8)=0) and (isreadable(a)) then
         begin
           p:=bma.alloc(sizeof(TPointerListEntry));
 
@@ -1240,13 +1221,6 @@ begin
           p.address:=base+(i*4);
           p.pointsto:=PDwordArray(fillpointerblock)[i];
 
-           //   debug code
-         { if pointerlist.Find(p)<>nil then
-          begin
-         //   freemem(p);
-            messagebox(0,rsSPSUFUUUU,rsSPSUFUUUUU,0);
-            continue;
-          end;   }
 
           pe:=pointerlist.Add(p);
           prev:=pointerlist.FindPrecessor(pe);
@@ -1296,7 +1270,7 @@ begin
 
   if (map<>nil) and (not ((map.baseaddress<=blockaddress) and (map.baseaddress+map.size>=blockaddress))) then
   begin
-    //if the found map isn't a good enough match then check the next and previous one
+
     if (map.next<>nil) and ((map.next.baseaddress<=blockaddress) and (map.next.baseaddress+map.next.size>=blockaddress)) then
       map:=map.next
     else
@@ -1309,9 +1283,9 @@ begin
 
   if (map<>nil) then
   begin
-    //this map can contain or add the extra bytes needed
 
-    size2:=((blockaddress+size) - (map.baseaddress+map.size)); //size now contains the total bytes that need to appended to this map
+
+    size2:=((blockaddress+size) - (map.baseaddress+map.size));
     if size2>0 then
     begin
       inc(blockaddress, size-size2);
@@ -1319,7 +1293,7 @@ begin
 
       if (map.next<>nil) and (map.next.baseaddress<blockaddress+size) then
       begin
-        //adjust the size so it won't overlap with the next map
+
         size2:=map.next.baseaddress-(map.baseaddress+map.size);
       end;
 
@@ -1330,18 +1304,17 @@ begin
         dec(size, size2);
       end;
 
-      if (size>0) then //this map has been filled as much as it can, try the next one
+      if (size>0) then
         mapRegionIfNeeded(blockaddress, size);
-    end; //else it's already fully mapped
+    end;
   end
   else
   begin
-    //create a new one
-//    map:=bma.alloc(sizeof(TMappedRegion));
-    //no bma, a map can be freed
+
+
     map:=getmem(sizeof(TMappedRegion));
 
-    //ZeroMemory(map, sizeof(TMappedRegion));
+
     map.baseaddress:=blockaddress;
 
 
@@ -1366,7 +1339,7 @@ begin
     end;
 
     map.size:=structsize;
-    //adjust the size so it won't overlap with the next block
+
     if (map.next<>nil) and (map.next.baseaddress<map.baseaddress+map.size) then
       map.size:=map.next.baseaddress-map.baseaddress;
 
@@ -1374,11 +1347,11 @@ begin
 
     if (map.next<>nil) and (map.next.baseaddress=map.baseaddress+map.size) then
     begin
-      //merge (delte old one)
+
       result:=mappedregions.Find(map.next);
       if result<>nil then
       begin
-        oldmap:=result.data;    //adjust the linked list
+        oldmap:=result.data;
         map.next:=oldmap.next;
         if map.next<>nil then
           map.next.previous:=map;
@@ -1442,16 +1415,14 @@ begin
   if address2=0 then exit;
 
   address:=getAddressFromPath(baseaddress, 1, level, path);
-  if address=0 then exit; //weird
+  if address=0 then exit;
 
 
-  //still here so both addresses are readable and not the same address
-  //
   if valuemap<>nil then
   begin
     value:=valuemap.GetDataPtr(address);
 
-    if address2=address then //if they both have the same address assign th same map pointer
+    if address2=address then
       value2:=value
     else
       value2:=valuemap.GetDataPtr(address2);
@@ -1462,51 +1433,50 @@ begin
     value2:=nil;
   end;
 
-  //check address1
-  if value=nil then //not found, so read it manually
+
+  if value=nil then
   begin
     if readprocessmemory(processhandle, pointer(address), @tempvariablebuffer[1], variablesize, br) then
     begin
-      tempvariablebuffer[0]:=1; //mark as readable
+      tempvariablebuffer[0]:=1;
       value:=tempvariablebuffer;
 
       if address2=address then
         value2:=value;
     end
     else
-      tempvariablebuffer[0]:=0; //mark as unreadable
+      tempvariablebuffer[0]:=0;
 
-    if valuemap<>nil then //add it
+    if valuemap<>nil then
       valuemap.Add(address, tempvariablebuffer^);
   end;
 
-  if value=nil then exit; //unreadable
+  if value=nil then exit;
 
-  //check address2
-  if value2=nil then //not found, so read it manually
+
+  if value2=nil then
   begin
     if readprocessmemory(processhandle, pointer(address2), @tempvariablebuffer2[1], variablesize, br) then
     begin
-      tempvariablebuffer2[0]:=1; //mark as readable
+      tempvariablebuffer2[0]:=1;
       value2:=tempvariablebuffer2;
     end
     else
-      tempvariablebuffer2[0]:=0; //mark as unreadable
+      tempvariablebuffer2[0]:=0;
 
-    if valuemap<>nil then //add it
+    if valuemap<>nil then
       valuemap.Add(address2, tempvariablebuffer2^);
   end;
 
-  if value2=nil then exit; //unreadable
+  if value2=nil then exit;
 
-  if value[0]=0 then exit; //marked as unreadable
-  if value2[0]=0 then exit; //  "    "     "
+  if value[0]=0 then exit;
+  if value2[0]=0 then exit;
 
   if diffkind=dkDontCare then exit(true);
 
   value:=@value[1];
   value2:=@value2[1];
-
 
 
   if address=address2 then
@@ -1515,17 +1485,17 @@ begin
     exit;
   end;
 
-  //still here so not the same address
+
   if isDataScan then
   begin
     result:=CompareMem(value, value2, variablesize);
 
-    if diffkind=dkMustBeDifferent then result:=not result; //invert the result if it's a mustbedifferent type
+    if diffkind=dkMustBeDifferent then result:=not result;
   end
   else
   begin
     result:=CompareMem(value, value2, min(stringsize, variablesize));
-    if diffkind=dkMustBeDifferent then result:=not result; //invert the result if it's a mustbedifferent type
+    if diffkind=dkMustBeDifferent then result:=not result;
   end;
 
 
@@ -1559,7 +1529,6 @@ var
 
   p: Pstringdata;
 
- // block: pdwordarray;
 
   pe: PPointerListEntry;
 begin
@@ -1575,7 +1544,7 @@ begin
   if level>0 then
   begin
     progress[level-1]:=path[level-1];
-    if (diffkind<>dkDontCare) and (getAddressFromPath(baseaddress2, 2, level-1, path)=0) then exit; //nothing to be found in this block
+    if (diffkind<>dkDontCare) and (getAddressFromPath(baseaddress2, 2, level-1, path)=0) then exit;
   end;
 
   if isDataScan then
@@ -1594,12 +1563,12 @@ begin
   end
   else
   begin
-    //check which strings can be found in this block
+
     p:=frmStringMap.findNearestString(blockaddress);
 
     if p<>nil then
     begin
-      while (p<>nil) and (p.address<blockaddress+structsize) do       //found a string, add it
+      while (p<>nil) and (p.address<blockaddress+structsize) do
       begin
         if p.address>=blockaddress then
         begin
@@ -1622,12 +1591,9 @@ begin
 
   end;
 
-  if level>=maxlevel then exit; //max level reached, no need to scan for pointers in this block
+  if level>=maxlevel then exit;
 
 
-  //still here, so go through this block looking for pointers
-
-  //see if this block already has it's pointers mapped, if not, map them
   mapRegionIfNeeded(blockaddress, structsize);
 
   pe:=getFirstPointerEntry(blockaddress);
@@ -1649,11 +1615,8 @@ begin
     try
 
 
-      setlength(pointerpath, maxlevel+1); //maxlevel=0 means 1 offset
-     { setlength(levelblock, maxlevel+1);
-      for i:=0 to length(levelblock)-1 do
-        getmem(levelblock[i], structsize); //one time alloc for each level so it can be reused without having to reallocate each recursion
-     }
+      setlength(pointerpath, maxlevel+1);
+
 
       getmem(fillpointerblock, max(4096, structsize));
 
@@ -1673,7 +1636,7 @@ begin
 
 
   finally
-    //reached the end, tell the main thread that the scan is done
+
     Queue(TfrmStringPointerScan(ownerFrmStringPointerScan).scandone);
   end;
 end;
@@ -1703,17 +1666,17 @@ begin
 
   self.ownerFrmStringPointerScan:=ownerFrmStringPointerScan;
 
-  //if diffkind<>dkDontCare then
+
   begin
     case vartype of
-      vtString: variablesize:=8; //string
-      vtByte: variablesize:=1; //byte
-      vtWord: variablesize:=2; //word
-      vtDword: variablesize:=4; //dword
-      vtQword: variablesize:=8; //qword
-      vtSingle: variablesize:=4; //single
-      vtDouble: variablesize:=8; //double
-      vtPointer: variablesize:=processhandler.pointersize; //pointer
+      vtString: variablesize:=8;
+      vtByte: variablesize:=1;
+      vtWord: variablesize:=2;
+      vtDword: variablesize:=4;
+      vtQword: variablesize:=8;
+      vtSingle: variablesize:=4;
+      vtDouble: variablesize:=8;
+      vtPointer: variablesize:=processhandler.pointersize;
     end;
 
     if mapvalues then
@@ -1725,21 +1688,19 @@ begin
 
   resultfile:=TFileStream.Create(filename, fmCreate or fmShareDenyNone);
   resultfile.Free;
-  resultfile:=TFileStream.Create(filename, fmOpenWrite or fmShareDenyNone); //make it accessible by other files
+  resultfile:=TFileStream.Create(filename, fmOpenWrite or fmShareDenyNone);
 
   resultfile.Write(maxlevel, sizeof(maxlevel));
 
   count:=0;
   setlength(progress,maxlevel+1);
 
-  inherited create(false); //let's get started...
+  inherited create(false);
 end;
 
 destructor TScanner.destroy;
 var i: integer;
 begin
- { for i:=0 to length(levelblock)-1 do
-    freemem(levelblock[i]); }
 
 
   if fillpointerblock<>nil then
@@ -1757,9 +1718,6 @@ begin
   if valuemap<>nil then
     freeandnil(valuemap);
 end;
-
-
-//----------------------------
 
 
 function TfrmStringPointerScan.getStringFromPointer(address: ptruint; offsets: TDwordArray; level, bytesize: integer; unicode: boolean; var a: ptruint): string;
@@ -1809,7 +1767,6 @@ begin
 end;
 
 
-
 procedure TfrmStringPointerScan.ListView1Data(Sender: TObject; Item: TListItem);
 var
   i: integer;
@@ -1830,7 +1787,6 @@ begin
     s:=pointerfilereader.getStringAndAddress(item.index, a, p, shadow, shadowsize);
 
 
-
     if (shadow<>0) and (inrangeq(a, address, address+shadowsize)) then
       a:=a+(shadow-address);
 
@@ -1841,7 +1797,7 @@ begin
       if length(p.offset)<p.level then
       begin
         item.subitems.add('bug');
-        //raise exception.create('Assertion error. p.offset is '+inttostr(length(p.offset))+' entries long and p.level is '+inttostr(p.level))
+
       end
       else
       begin
@@ -1923,7 +1879,6 @@ begin
 
   listview1.items.count:=dword(min(dword(1000000), dword(pointerfilereader.count)));
 
-  //setup rescan mode
 
   btnScan.caption:=rsSPSURescan;
   btnScan.tag:=1;
@@ -1960,7 +1915,7 @@ begin
   else
     raise exception.create(rsSPSUErrorduringScanNoScanresults);
 
-  //restore the gui
+
   EnableGui;
 end;
 
@@ -2006,9 +1961,6 @@ begin
   if pointerlist<>nil then
     freeandnil(pointerlist);
 
-  {
-  if pointerlistMemManager<>nil then
-    freeandnil(pointerlistMemManager);    }
 
   if pointerlist<>nil then
     freeandnil(pointerlist);
@@ -2113,10 +2065,6 @@ begin
       cleanup;
 
 
-
-
-
-      //we got till this point so everything is fine, disable the gui
       disableGui;
 
       if rbMustBeSame.checked then
@@ -2151,7 +2099,7 @@ begin
       scanning:=true;
 
       try
-        if btnScan.tag=0 then //first scan
+        if btnScan.tag=0 then
         begin
 
 
@@ -2172,7 +2120,7 @@ begin
             begin
               frmStringMap:=tfrmStringMap.Create(application);
 
-              //fill the stringmap
+
               frmstringmap.cbRegExp.checked:=cbRegExp.checked;
               frmstringmap.cbCaseSensitive.checked:=cbCaseSensitive.checked;
               frmstringmap.cbMustBeStart.checked:=cbMustBeStart.checked;
@@ -2200,16 +2148,13 @@ begin
           end;
           lblInfo.caption:=rsGeneratedScanning;
 
-          //everything has been configured
-
-
 
           scanner:=Tscanner.create(rbDatascan.checked, cbPointerInRange.checked, alignsize, pointerstart, pointerstop, baseAddress, shadow, shadowsize, baseaddress2, shadow2, shadowsize2, diffkind, vartype, cbMapPointerValues.checked, structsize, maxlevel, mappedRegions, pointerlist, bma, savedialog1.filename, self);
 
         end
         else
         begin
-          //next scan aka Rescan
+
           listview1.items.count:=0;
           rescanner:=trescan.create(false, address, address2, cbpointerinrange.checked, pointerstart, pointerstop, rbStringscan.checked, cbCaseSensitive.checked, cbMustBeStart.checked, edtRegExp.text, diffkind, vartype, oldpointerfile, savedialog1.filename , self);
         end;
@@ -2392,7 +2337,7 @@ end;
 
 procedure TfrmStringPointerScan.FormShow(Sender: TObject);
 begin
-  //panel1.Constraints.MinHeight:=btnNewScan.Top+btnNewScan.Height+lblInfo.Height+4;
+
   cbHasShadowChange(nil);
 
   AdjustEditBoxSize(edtPointerStart,canvas.GetTextWidth('  XXXXXXXXXXXXXXXX  '));
@@ -2453,10 +2398,6 @@ begin
 
     lblSize.enabled:=true;
     lblSize2.enabled:=true;
-
-
-
-
 
 
     btnNewScan.Visible:=false;
@@ -2569,7 +2510,7 @@ begin
 
   edtBase.enabled:=state;
   edtExtra.enabled:=state;
-  edtExtra.OnChange(edtExtra); //makes the difftypes enabled or not
+  edtExtra.OnChange(edtExtra);
 
   rbDatascan.enabled:=state;
   rbStringscan.enabled:=state;

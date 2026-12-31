@@ -2,9 +2,6 @@ unit PEInfoFunctions;
 
 {$MODE Delphi}
 
-{
-This unit will contain all functions used for PE-header inspection
-}
 
 {$warn 4056 off}
 
@@ -18,51 +15,51 @@ uses
 
 
 const
-  IMAGE_DOS_SIGNATURE                     = $5A4D;      { MZ }
-  IMAGE_OS2_SIGNATURE                     = $454E;      { NE }
-  IMAGE_OS2_SIGNATURE_LE                  = $454C;      { LE }
-  IMAGE_VXD_SIGNATURE                     = $454C;      { LE }
-  IMAGE_NT_SIGNATURE                      = $00004550;  { PE00 }
+  IMAGE_DOS_SIGNATURE                     = $5A4D;
+  IMAGE_OS2_SIGNATURE                     = $454E;
+  IMAGE_OS2_SIGNATURE_LE                  = $454C;
+  IMAGE_VXD_SIGNATURE                     = $454C;
+  IMAGE_NT_SIGNATURE                      = $00004550;
 
 const
   IMAGE_SIZEOF_FILE_HEADER                 = 20;
 
-  IMAGE_FILE_RELOCS_STRIPPED               = $0001;  { Relocation info stripped from file. }
-  IMAGE_FILE_EXECUTABLE_IMAGE              = $0002;  { File is executable  (i.e. no unresolved externel references). }
-  IMAGE_FILE_LINE_NUMS_STRIPPED            = $0004;  { Line nunbers stripped from file. }
-  IMAGE_FILE_LOCAL_SYMS_STRIPPED           = $0008;  { Local symbols stripped from file. }
-  IMAGE_FILE_AGGRESIVE_WS_TRIM             = $0010;  { Agressively trim working set }
-  IMAGE_FILE_BYTES_REVERSED_LO             = $0080;  { Bytes of machine word are reversed. }
-  IMAGE_FILE_32BIT_MACHINE                 = $0100;  { 32 bit word machine. }
-  IMAGE_FILE_DEBUG_STRIPPED                = $0200;  { Debugging info stripped from file in .DBG file }
-  IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP       = $0400;  { If Image is on removable media, copy and run from the swap file. }
-  IMAGE_FILE_NET_RUN_FROM_SWAP             = $0800;  { If Image is on Net, copy and run from the swap file. }
-  IMAGE_FILE_SYSTEM                        = $1000;  { System File. }
-  IMAGE_FILE_DLL                           = $2000;  { File is a DLL. }
-  IMAGE_FILE_UP_SYSTEM_ONLY                = $4000;  { File should only be run on a UP machine }
-  IMAGE_FILE_BYTES_REVERSED_HI             = $8000;  { Bytes of machine word are reversed. }
+  IMAGE_FILE_RELOCS_STRIPPED               = $0001;
+  IMAGE_FILE_EXECUTABLE_IMAGE              = $0002;
+  IMAGE_FILE_LINE_NUMS_STRIPPED            = $0004;
+  IMAGE_FILE_LOCAL_SYMS_STRIPPED           = $0008;
+  IMAGE_FILE_AGGRESIVE_WS_TRIM             = $0010;
+  IMAGE_FILE_BYTES_REVERSED_LO             = $0080;
+  IMAGE_FILE_32BIT_MACHINE                 = $0100;
+  IMAGE_FILE_DEBUG_STRIPPED                = $0200;
+  IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP       = $0400;
+  IMAGE_FILE_NET_RUN_FROM_SWAP             = $0800;
+  IMAGE_FILE_SYSTEM                        = $1000;
+  IMAGE_FILE_DLL                           = $2000;
+  IMAGE_FILE_UP_SYSTEM_ONLY                = $4000;
+  IMAGE_FILE_BYTES_REVERSED_HI             = $8000;
 
   IMAGE_FILE_MACHINE_UNKNOWN               = 0;
-  IMAGE_FILE_MACHINE_I386                  = $14c;   { Intel 386. }
-  IMAGE_FILE_MACHINE_R3000                 = $162;   { MIPS little-endian, 0x160 big-endian }
-  IMAGE_FILE_MACHINE_R4000                 = $166;   { MIPS little-endian }
-  IMAGE_FILE_MACHINE_R10000                = $168;   { MIPS little-endian }
-  IMAGE_FILE_MACHINE_ALPHA                 = $184;   { Alpha_AXP }
-  IMAGE_FILE_MACHINE_POWERPC               = $1F0;   { IBM PowerPC Little-Endian }
+  IMAGE_FILE_MACHINE_I386                  = $14c;
+  IMAGE_FILE_MACHINE_R3000                 = $162;
+  IMAGE_FILE_MACHINE_R4000                 = $166;
+  IMAGE_FILE_MACHINE_R10000                = $168;
+  IMAGE_FILE_MACHINE_ALPHA                 = $184;
+  IMAGE_FILE_MACHINE_POWERPC               = $1F0;
 
   IMAGE_SIZEOF_SECTION_HEADER              = 40;
    {$EXTERNALSYM IMAGE_SIZEOF_SECTION_HEADER}
 
 
-   IMAGE_SCN_TYPE_NO_PAD                    = $00000008;  { Reserved. }
-   IMAGE_SCN_CNT_CODE                       = $00000020;  { Section contains code. }
-   IMAGE_SCN_CNT_INITIALIZED_DATA           = $00000040;  { Section contains initialized data. }
-   IMAGE_SCN_CNT_UNINITIALIZED_DATA         = $00000080;  { Section contains uninitialized data. }
+   IMAGE_SCN_TYPE_NO_PAD                    = $00000008;
+   IMAGE_SCN_CNT_CODE                       = $00000020;
+   IMAGE_SCN_CNT_INITIALIZED_DATA           = $00000040;
+   IMAGE_SCN_CNT_UNINITIALIZED_DATA         = $00000080;
 
-   IMAGE_SCN_LNK_OTHER                      = $00000100;  { Reserved. }
-   IMAGE_SCN_LNK_INFO                       = $00000200;  { Section contains comments or some other type of information. }
-   IMAGE_SCN_LNK_REMOVE                     = $00000800;  { Section contents will not become part of image. }
-   IMAGE_SCN_LNK_COMDAT                     = $00001000;  { Section contents comdat. }
+   IMAGE_SCN_LNK_OTHER                      = $00000100;
+   IMAGE_SCN_LNK_INFO                       = $00000200;
+   IMAGE_SCN_LNK_REMOVE                     = $00000800;
+   IMAGE_SCN_LNK_COMDAT                     = $00001000;
    IMAGE_SCN_MEM_FARDATA                    = $00008000;
    IMAGE_SCN_MEM_PURGEABLE                  = $00020000;
    IMAGE_SCN_MEM_16BIT                      = $00020000;
@@ -73,18 +70,18 @@ const
    IMAGE_SCN_ALIGN_2BYTES                   = $00200000;
    IMAGE_SCN_ALIGN_4BYTES                   = $00300000;
    IMAGE_SCN_ALIGN_8BYTES                   = $00400000;
-   IMAGE_SCN_ALIGN_16BYTES                  = $00500000;  { Default alignment if no others are specified. }
+   IMAGE_SCN_ALIGN_16BYTES                  = $00500000;
    IMAGE_SCN_ALIGN_32BYTES                  = $00600000;
    IMAGE_SCN_ALIGN_64BYTES                  = $00700000;
 
-   IMAGE_SCN_LNK_NRELOC_OVFL                = $01000000;  { Section contains extended relocations. }
-   IMAGE_SCN_MEM_DISCARDABLE                = $02000000;  { Section can be discarded. }
-   IMAGE_SCN_MEM_NOT_CACHED                 = $04000000;  { Section is not cachable. }
-   IMAGE_SCN_MEM_NOT_PAGED                  = $08000000;  { Section is not pageable. }
-   IMAGE_SCN_MEM_SHARED                     = $10000000;  { Section is shareable. }
-   IMAGE_SCN_MEM_EXECUTE                    = $20000000;  { Section is executable. }
-   IMAGE_SCN_MEM_READ                       = $40000000;  { Section is readable. }
-   IMAGE_SCN_MEM_WRITE                      = DWORD($80000000);  { Section is writeable. }
+   IMAGE_SCN_LNK_NRELOC_OVFL                = $01000000;
+   IMAGE_SCN_MEM_DISCARDABLE                = $02000000;
+   IMAGE_SCN_MEM_NOT_CACHED                 = $04000000;
+   IMAGE_SCN_MEM_NOT_PAGED                  = $08000000;
+   IMAGE_SCN_MEM_SHARED                     = $10000000;
+   IMAGE_SCN_MEM_EXECUTE                    = $20000000;
+   IMAGE_SCN_MEM_READ                       = $40000000;
+   IMAGE_SCN_MEM_WRITE                      = DWORD($80000000);
 
 type
   TSectionInfo=class
@@ -98,7 +95,7 @@ type
   {$ifdef windows}
 type
   _IMAGE_OPTIONAL_HEADER64 = packed record
-    { Standard fields. }
+
     Magic: Word;
     MajorLinkerVersion: Byte;
     MinorLinkerVersion: Byte;
@@ -107,8 +104,8 @@ type
     SizeOfUninitializedData: DWORD;
     AddressOfEntryPoint: DWORD;
     BaseOfCode: DWORD;
-    //BaseOfData: DWORD;
-    { NT additional fields. }
+
+
     ImageBase: UINT64;
     SectionAlignment: DWORD;
     FileAlignment: DWORD;
@@ -149,9 +146,9 @@ type PInportEntry=^TImportEntry;
 
 
 type TImageImportDirectory=record
-  characteristicsOrFirstThunk: dword;  //0 for terminating null import descriptor || RVA to original unbound IAT (PIMAGE_THUNK_DATA)
+  characteristicsOrFirstThunk: dword;
   TimeDateStamp: dword;
-  ForwarderChain: dword; //-1 if none
+  ForwarderChain: dword;
   Name: dword;
   FirstThunk: dword;
 end;
@@ -159,17 +156,17 @@ type PImageImportDirectory=^TImageImportDirectory;
 
 PImageExportDirectory = ^TImageExportDirectory;
 _IMAGE_EXPORT_DIRECTORY = packed record
-    Characteristics: DWord;      //0-3
-    TimeDateStamp: DWord;        //4-7
-    MajorVersion: Word;          //8-9
-    MinorVersion: Word;          //a-b
-    Name: DWord;                 //c-f
-    Base: DWord;                 //10-13
-    NumberOfFunctions: DWord;    //14-17
-    NumberOfNames: DWord;        //18-1b
-    AddressOfFunctions: DWORD;   //1c-1f
-    AddressOfNames: DWORD;       //20-23
-    AddressOfNameOrdinals: DWORD;//24-27
+    Characteristics: DWord;
+    TimeDateStamp: DWord;
+    MajorVersion: Word;
+    MinorVersion: Word;
+    Name: DWord;
+    Base: DWord;
+    NumberOfFunctions: DWord;
+    NumberOfNames: DWord;
+    AddressOfFunctions: DWORD;
+    AddressOfNames: DWORD;
+    AddressOfNameOrdinals: DWORD;
 end;
 TImageExportDirectory = _IMAGE_EXPORT_DIRECTORY;
 IMAGE_EXPORT_DIRECTORY = _IMAGE_EXPORT_DIRECTORY;
@@ -215,65 +212,31 @@ TImageSectionHeader = _IMAGE_SECTION_HEADER;
 IMAGE_SECTION_HEADER = _IMAGE_SECTION_HEADER;
 
 PImageDosHeader = ^TImageDosHeader;
-_IMAGE_DOS_HEADER = packed record      { DOS .EXE header                  }
-    e_magic: Word;                     { Magic number                     }
-    e_cblp: Word;                      { Bytes on last page of file       }
-    e_cp: Word;                        { Pages in file                    }
-    e_crlc: Word;                      { Relocations                      }
-    e_cparhdr: Word;                   { Size of header in paragraphs     }
-    e_minalloc: Word;                  { Minimum extra paragraphs needed  }
-    e_maxalloc: Word;                  { Maximum extra paragraphs needed  }
-    e_ss: Word;                        { Initial (relative) SS value      }
-    e_sp: Word;                        { Initial SP value                 }
-    e_csum: Word;                      { Checksum                         }
-    e_ip: Word;                        { Initial IP value                 }
-    e_cs: Word;                        { Initial (relative) CS value      }
-    e_lfarlc: Word;                    { File address of relocation table }
-    e_ovno: Word;                      { Overlay number                   }
-    e_res: array [0..3] of Word;       { Reserved words                   }
-    e_oemid: Word;                     { OEM identifier (for e_oeminfo)   }
-    e_oeminfo: Word;                   { OEM information; e_oemid specific}
-    e_res2: array [0..9] of Word;      { Reserved words                   }
-    _lfanew: LongInt;                  { File address of new exe header   }
+_IMAGE_DOS_HEADER = packed record
+    e_magic: Word;
+    e_cblp: Word;
+    e_cp: Word;
+    e_crlc: Word;
+    e_cparhdr: Word;
+    e_minalloc: Word;
+    e_maxalloc: Word;
+    e_ss: Word;
+    e_sp: Word;
+    e_csum: Word;
+    e_ip: Word;
+    e_cs: Word;
+    e_lfarlc: Word;
+    e_ovno: Word;
+    e_res: array [0..3] of Word;
+    e_oemid: Word;
+    e_oeminfo: Word;
+    e_res2: array [0..9] of Word;
+    _lfanew: LongInt;
 end;
 TImageDosHeader = _IMAGE_DOS_HEADER;
 IMAGE_DOS_HEADER = _IMAGE_DOS_HEADER;
 
 
-(*
-typedef struct IMAGE_COR20_HEADER
-{
-    // Header versioning
-    DWORD                   cb;
-    WORD                    MajorRuntimeVersion;
-    WORD                    MinorRuntimeVersion;
-
-    // Symbol table and startup information
-    IMAGE_DATA_DIRECTORY    MetaData;
-    DWORD                   Flags;
-
-    // If COMIMAGE_FLAGS_NATIVE_ENTRYPOINT is not set, EntryPointToken represents a managed entrypoint.
-    // If COMIMAGE_FLAGS_NATIVE_ENTRYPOINT is set, EntryPointRVA represents an RVA to a native entrypoint.
-    union {
-        DWORD               EntryPointToken;
-        DWORD               EntryPointRVA;
-    } DUMMYUNIONNAME;
-
-    // Binding information
-    IMAGE_DATA_DIRECTORY    Resources;
-    IMAGE_DATA_DIRECTORY    StrongNameSignature;
-
-    // Regular fixup and binding information
-    IMAGE_DATA_DIRECTORY    CodeManagerTable;
-    IMAGE_DATA_DIRECTORY    VTableFixups;
-    IMAGE_DATA_DIRECTORY    ExportAddressTableJumps;
-
-    // Precompiled image info (internal use only - set to zero)
-    IMAGE_DATA_DIRECTORY    ManagedNativeHeader;
-
-} IMAGE_COR20_HEADER, *PIMAGE_COR20_HEADER;
-
-*)
 TImageCLRRuntimeDirectory=record
   cb: DWORD;
   MajorRuntimeVersion: WORD;
@@ -323,7 +286,6 @@ type
   end;
 
 
-
 function peinfo_getSectionList(modulebase: ptruint; sectionList: Tstrings): boolean;
 function peinfo_getImageNtHeaders(headerbase: pointer; maxsize: dword):PImageNtHeaders;
 function peinfo_getExportList(filename: string; dllList: Tstrings): boolean; overload;
@@ -346,9 +308,8 @@ uses ProcessHandlerUnit, PEInfounit;
 
 
 function peinfo_getImageDosHeader(headerbase: pointer):PImageDosHeader;
-{
-basicly returns the headerbase, or returns nil if it isn't a valid MZ header
-}
+
+
 begin
   if PImageDosHeader(headerbase)^.e_magic<>IMAGE_DOS_SIGNATURE then
     result:=nil
@@ -357,10 +318,8 @@ begin
 end;
 
 function peinfo_getImageNtHeaders(headerbase: pointer; maxsize: dword):PImageNtHeaders;
-{
-Returns the base of the NT Headers
-Returns nil if nto a valid exe/pe
-}
+
+
 var DH: PImageDosHeader;
     NTH: PImageNtHeaders;
 begin
@@ -368,8 +327,8 @@ begin
   DH:=peinfo_getImageDosHeader(headerbase);
   if dh=nil then exit;
 
-  if DH^._lfanew>maxsize then exit; //out of range
-  
+  if DH^._lfanew>maxsize then exit;
+
   NTH:=PImageNtHeaders(ptrUint(headerbase)+DH^._lfanew);
   if NTH^.Signature<>IMAGE_NT_SIGNATURE then exit;
 
@@ -377,10 +336,8 @@ begin
 end;
 
 function peinfo_getOptionalHeaders(headerbase: pointer; maxsize: dword): pointer;
-{
-Returns a pointer to the optional header.
-Can return that of both 64-bit and 32-bit
-}
+
+
 var NTH: PImageNtHeaders;
 begin
   result:=nil;
@@ -400,14 +357,13 @@ begin
 
   ISH:=PImageSectionHeader(ptrUint(@NTH^.OptionalHeader)+NTH^.FileHeader.SizeOfOptionalHeader);
 
-  if (ptrUint(ISH)-ptrUint(headerbase))>maxsize then exit; //overflow
+  if (ptrUint(ISH)-ptrUint(headerbase))>maxsize then exit;
   result:=ISH;
 end;
 
 function peinfo_VirtualAddressToFileAddress(header: pointer; maxsize: dword; VirtualAddress: dword): pointer;
-{
-Go through the sections to find out where this virtual address belongs and return the offset starting from the header, offset 0
-}
+
+
 var i: integer;
     ImageNTHeader: PImageNtHeaders;
     ImageSectionHeader: PImageSectionHeader;
@@ -416,20 +372,20 @@ begin
   ImageNTHeader:=peinfo_getImageNtHeaders(header,maxsize);
   if ImageNTHeader=nil then exit;
 
-  //het the pointer to the first imagesection header
+
   ImageSectionHeader:=peinfo_getImageSectionHeader(header,maxsize);
   for i:=0 to ImageNTHeader^.FileHeader.NumberOfSections-1 do
   begin
     if (VirtualAddress>=ImageSectionHeader.VirtualAddress) and (VirtualAddress<(ImageSectionHeader.VirtualAddress+ImageSectionHeader.SizeOfRawData)) then
     begin
-      //found it
-      if ImageSectionHeader.PointerToRawData+(VirtualAddress-ImageSectionHeader.VirtualAddress)>maxsize then exit; //too big
 
-      //set the found address
+      if ImageSectionHeader.PointerToRawData+(VirtualAddress-ImageSectionHeader.VirtualAddress)>maxsize then exit;
+
+
       result:=pointer(ptrUint(header)+ImageSectionHeader.PointerToRawData+(VirtualAddress-ImageSectionHeader.VirtualAddress));
       exit;
     end;
-    inc(ImageSectionHeader); //next one
+    inc(ImageSectionHeader);
   end;
 end;
 
@@ -442,7 +398,7 @@ function TExceptionList.getRunTimeEntry(address: ptruint): PRunTimeEntry;
 var
   i, count: integer;
 begin
-  //todo: use a sorted scan
+
   result:=nil;
   count:=size div 12;
 
@@ -520,9 +476,8 @@ begin
 end;
 
 
-
 function peinfo_getSectionList(modulebase: ptruint; sectionList: Tstrings): boolean;
-//WARNING: The caller has to free the sectionlist items after the call
+
 var
   ar: ptruint;
   header: pointer;
@@ -631,7 +586,6 @@ begin
     OptionalHeader:=peinfo_getOptionalHeaders(header, imagesize);
 
 
-
     if ImageNTHeader=nil then raise exception.Create(strInvalidFile);
     if OptionalHeader=nil then raise exception.Create(strInvalidFile);
 
@@ -686,12 +640,10 @@ var fmap: TFileMapping;
 
     ordinaloffset: integer;
 
-   // a: dword;
+
 begin
-  //open the file
-  //parse the header
-  //get rva 0
-  //write rva0 to list
+
+
   result:=false;
 
   fmap:=TFileMapping.create(filename);
@@ -773,7 +725,7 @@ begin
         else
           size:=OptionalHeader.SizeOfImage;
 
-        result:=true; //success
+        result:=true;
       finally
         fmap.free;
       end;
@@ -834,10 +786,7 @@ var fmap: TFileMapping;
     header: pointer;
     ImageNtHeader: PImageNtHeaders;
 begin
-  //open the file
-  //parse the header
-  //fill in is64bit and return true.
-  //On exception, false
+
 
   result:=false;
 
@@ -855,7 +804,7 @@ begin
         else
           is64bit:=false;
 
-        result:=true; //success
+        result:=true;
 
       finally
         fmap.free;
@@ -871,5 +820,4 @@ end;
 
 
 end.
-
 

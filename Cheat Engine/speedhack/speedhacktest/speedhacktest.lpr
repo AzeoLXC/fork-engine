@@ -7,7 +7,7 @@ uses
   cthreads,
   {$endif}
   Forms, Interfaces,
-  Unit1 in 'Unit1.pas' {Form1};
+  Unit1 in 'Unit1.pas' ;
 
 {$R *.res}
 

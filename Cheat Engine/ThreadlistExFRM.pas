@@ -12,7 +12,7 @@ uses
   jwawindows, windows,
   {$endif}
   LCLIntf, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ComCtrls,NewKernelHandler,{tlhelp32,}CEFuncProc,
+  Dialogs, StdCtrls, ComCtrls,NewKernelHandler,CEFuncProc,
   ExtCtrls, LResources, betterControls;
 
 type
@@ -23,9 +23,9 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure Button1Click(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     procedure updatelist;
   end;
 

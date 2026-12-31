@@ -1,7 +1,6 @@
 // Copyright Cheat Engine. All Rights Reserved.
 
 unit Parsers;
-{General parsers}
 
 
 {$mode delphi}
@@ -48,16 +47,15 @@ resourcestring
    rsInvalidInteger = 'Invalid integer';
 
 procedure getRegisterListFromParams(params: string; registerlist: Tstrings);
-{
-//returns RAX, RBX, even for EAX,EBX regs
-}
+
+
 var
   tokens: TTokens;
   i: integer;
   isrnumber: boolean;
   seplist: TSysCharSet;
 begin
-  //check for each known base register and add it to the registerlist
+
   params:=uppercase(params);
 
   seplist:=[' ',',','[',']','+','-'];
@@ -65,7 +63,7 @@ begin
   for i:=0 to length(tokens)-1 do
     tokens[i]:=ExtractWord(i+1,params,seplist);
 
-  //if assembler_tokenizer(params, tokens) then
+
   begin
     for i:=0 to length(tokens)-1 do
     begin
@@ -192,36 +190,24 @@ begin
 end;
 
 procedure setbit(bitnr: integer; var bt: qword;state:integer); overload;
-{
- pre: bitnr=bit between 0 and 7
-         bt=pointer to the byte
- post: bt has the bit set specified in state
- result: bt has a bit set or unset
-}
+
+
 begin
   bt:=bt and (not (1 shl bitnr));
   bt:=bt or (state shl bitnr);
 end;
 
 procedure setbit(bitnr: integer; var bt: dword;state:integer); overload;
-{
- pre: bitnr=bit between 0 and 7
-         bt=pointer to the byte
- post: bt has the bit set specified in state
- result: bt has a bit set or unset
-}
+
+
 begin
   bt:=bt and (not (1 shl bitnr));
   bt:=bt or (state shl bitnr);
 end;
 
 procedure setbit(bitnr: integer; var bt: Byte;state:integer); overload;
-{
- pre: bitnr=bit between 0 and 7
-         bt=pointer to the byte
- post: bt has the bit set specified in state
- result: bt has a bit set or unset
-}
+
+
 var d: dword;
 begin
   d:=bt;
@@ -246,9 +232,8 @@ begin
 end;
 
 function StrToQWordEx(s: string): qword;
-{
-This routine will use StrToQword unless it is a negative value, in which case it will use StrToInt64
-}
+
+
 begin
   s:=trim(s);
   if length(s)=0 then
@@ -261,7 +246,7 @@ begin
       else
         result:=StrToQWord(s);
     except
-      result:=trunc(StrToFloatEx(s)); //in case the user decided to give a float.
+      result:=trunc(StrToFloatEx(s));
     end;
   end;
 end;
@@ -293,12 +278,9 @@ begin
 end;
 
 
-
 procedure ConvertStringToBytes(scanvalue:string; hex:boolean;var bytes: TBytes; canHandleNibbleWildcards: boolean=false);
-{
-Converts a given string into a array of TBytes.
-TBytes are not pure bytes, they can hold -1, which indicates a wildcard
-}
+
+
 var i,j,k: integer;
     helpstr,helpstr2:string;
     delims: TSysCharSet;
@@ -306,7 +288,7 @@ begin
   setlength(bytes,0);
   if length(scanvalue)=0 then exit;
 
-  delims:=[' ',',','-']; //[#0..#255] - ['a'..'f','A'..'F','1'..'9','0','*']; //everything except hexadecimal and wildcard
+  delims:=[' ',',','-'];
 
   scanvalue:=trim(scanvalue);
 
@@ -323,7 +305,7 @@ begin
         try
           bytes[length(bytes)-1]:=strtoint(helpstr);
         except
-          bytes[length(bytes)-1]:=-1; //wildcard
+          bytes[length(bytes)-1]:=-1;
         end;
       end
       else
@@ -336,26 +318,18 @@ begin
           try
             bytes[length(bytes)-1]:=strtoint('$'+helpstr2);
           except
-            bytes[length(bytes)-1]:=-1; //wildcard
+            bytes[length(bytes)-1]:=-1;
 
             if canHandleNibbleWildcards and (length(helpstr2)=2) then
             begin
-              //see if it can be salvaged into nibble information
-              //how it's stored:
-              //the most significant bit is set (so negative) as an indicator it's wildcard
 
-              //bits 8 to 11 contains a mask for the nibble ranging from bit 0 to 3
-              //bits 12 to 15 contain a mask for nibble part ranging from bit 4 to 7
-
-              //so: 7* will be $80000000 or f000 or 70=$8000f070
-              //when compared to another value e.g 79  79 gets AND'ed with f0, leaving 70, which then matches 70
 
               try
-                k:=strtoint('$'+helpstr2[1]); // (x*) bit 0 to 3 are wildcard
+                k:=strtoint('$'+helpstr2[1]);
                 bytes[length(bytes)-1]:=dword($80000000) or ($0000f000) or (k shl 4);
               except
                 try
-                  k:=strtoint('$'+helpstr2[2]); //(*x) bit 4 to 7 are wildcard
+                  k:=strtoint('$'+helpstr2[2]);
                   bytes[length(bytes)-1]:=dword($80000000) or ($00000f00) or k;
                 except
                 end;
@@ -375,16 +349,8 @@ end;
 
 
 function ConvertHexStrToRealStr(const s: string): string;
-{
-Converts a string meant to be a hexadeimcal string to the real way delphi reads
-it
-e.g:
-123 > $123
--123 > -$123
-+123 > +$123
-#123 > 123
-+#123 > +123
-}
+
+
 var ishex: string;
     start: integer;
     i,j,k: integer;
@@ -405,20 +371,11 @@ begin
   ishex:='$';
   for i:=start to length(s) do
     case s[i] of
-      {'[':
-      begin
-        err:=false;
-        result:='$'+inttohex(symhandler.GetAddressFromPointer(s,err),8);
-        if err then
-          exit('')
-        else
-          exit;
-      end;  }
 
 
       '''' , '"' :
       begin
-        //char
+
         if (i+2)<=length(s) then
         begin
           bytes:='';
@@ -427,7 +384,6 @@ begin
             begin
               bytes:=copy(s,i+1,j-(i+1));
 
-              //implement a bug of 6.6 that allowed a pointer to be written as a string
 
               err:=false;
               result:='$'+inttohex(symhandler.GetAddressFromPointer(bytes,err),8);
@@ -438,11 +394,10 @@ begin
                   result:=result+inttohex(byte(bytes[k]),2);
               end;
 
-              //result := '$'+inttohex(byte(s[i+1]),2);
-              exit; //this is it, no further process required, or appreciated...
+
+              exit;
 
             end;
-
 
 
         end;
@@ -532,7 +487,7 @@ begin
 
       '0'..'9', 'a'..'f', 'A'..'F','-','+':
       begin
-        //ok
+
       end
       else
         exit('');

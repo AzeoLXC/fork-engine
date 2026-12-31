@@ -34,7 +34,6 @@ end;
 
 type
 
-  { TfrmCodecaveScanner }
 
   TfrmCodecaveScanner = class(TForm)
     btnStart: TButton;
@@ -61,9 +60,9 @@ type
     procedure lbCodecaveListDblClick(Sender: TObject);
     procedure Copytoclipboard1Click(Sender: TObject);
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
     codecavescanner: TCodecavescanner;
   end;
 
@@ -100,7 +99,7 @@ begin
   if frmCodecaveScanner<>nil then
   begin
     frmCodecaveScanner.lbCodecaveList.Items.Add(IntToHex(found,8));
-    if frmCodecaveScanner.lbCodecaveList.Items.Count>30000 then terminate;  //too many found
+    if frmCodecaveScanner.lbCodecaveList.Items.Count>30000 then terminate;
   end;
 end;
 
@@ -126,7 +125,7 @@ var mbi: _MEMORY_BASIC_INFORMATION;
     bytecount:dword;
     buf: array of byte;
 begin
- //not going to add much optimization to the scanroutines here
+
   freeonterminate:=true;
 
   try
@@ -142,7 +141,7 @@ begin
     synchronize(updateprogressbar);
     synchronize(updatelabel);
 
-    //find the memoryranges to scan
+
     virtualqueryEx(processhandle,pointer(currentpos),mbi,sizeof(mbi));
 
     if alsonx then
@@ -156,7 +155,7 @@ begin
       continue;
     end;
 
-    //now scan the memory in chunks of "buffersize"
+
     x:=mbi.RegionSize;
     setlength(memoryregion,1+(x div buffersize));
     i:=0;
@@ -174,10 +173,7 @@ begin
       inc(i);
     end;
 
-    //stop the
 
-
-    //now scan the memory
     currentbyte:=0;
     bytecount:=0;
     i:=0;
@@ -189,10 +185,10 @@ begin
       synchronize(updateprogressbar);
       synchronize(updatelabel);
 
-      //read the mem
+
       if ReadProcessmemory(processhandle,pointer(memoryregion[i].BaseAddress),@buf[0],memoryregion[i].MemorySize,x) then
       begin
-        //everything ok
+
         for j:=0 to memoryregion[i].MemorySize-1 do
         begin
           if buf[j]=currentbyte then
@@ -203,7 +199,7 @@ begin
             bytecount:=1;
           end;
 
-          if bytecount=size then //found one
+          if bytecount=size then
           begin
             found:=memoryregion[i].BaseAddress+j-bytecount+1;
             synchronize(foundone);
@@ -226,10 +222,8 @@ procedure TfrmCodecaveScanner.btnStartClick(Sender: TObject);
 var startaddress,stopaddress:ptrUint;
     bytelength: Qword;
 begin
-{
-start the thread that scans the memory for a array of the same bytes in read-
-only memory
-}
+
+
   if codecavescanner=nil then
   begin
     try
@@ -252,7 +246,7 @@ only memory
     end;
 
     if startaddress>stopaddress then
-    begin  //xor swap
+    begin
       startaddress:=startaddress xor stopaddress;
       stopaddress:=stopaddress xor startaddress;
       startaddress:=startaddress xor stopaddress;
@@ -263,7 +257,7 @@ only memory
     codecavescanner.stopaddress:=stopaddress;
     codecavescanner.size:=bytelength;
 
-    //execute protection on by default on 64bit targets
+
     if not processhandler.is64bit then
        codecavescanner.AlsoNX:=cbnoexecute.checked
     else
@@ -311,11 +305,11 @@ begin
   editstop.font.height:=fh;
   editsize.font.height:=fh;
 
-  //execute protection on by default on 64bit targets
+
   if processhandler.is64bit then
   begin
-    //init just once if needed
-    if (editstop.Text = '') or (editstart.Text = '') then   // if not initialized
+
+    if (editstop.Text = '') or (editstart.Text = '') then
      begin
         editstop.text:='7FFFFFFFFFFFFFFF';
         editstart.Text:='0000000000000000';
@@ -326,8 +320,8 @@ begin
   end
   else
   begin
-    //init just once if needed
-    if (editstop.Text = '') or (editstart.Text = '') then   // if not initialized
+
+    if (editstop.Text = '') or (editstart.Text = '') then
     begin
        editstop.text:='7FFFFFFF';
        editstart.Text:='00000000';

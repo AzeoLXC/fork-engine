@@ -1,8 +1,5 @@
 unit vartypestrings;
-{
-This unit is to help with translations for the vartype strings used throughout CE.
-The vartype stringnames are used in the cheat table so they may not be translated, but the visual representation of the screen can
-}
+
 
 {$mode delphi}
 
@@ -54,13 +51,13 @@ const
   eng_vtCustom='Custom';
   eng_vtGrouped='Grouped';
 
-function ConvertTranslatedVartypeToEnglish(t: string): string; //I don't think I should ever call this, but it's there for people modding ce that accidentally use it anyhow...
+function ConvertTranslatedVartypeToEnglish(t: string): string;
 
 implementation
 
 function ConvertTranslatedVartypeToEnglish(t: string): string;
 begin
-  //should never be called
+
   result:=t;
 
   t:=lowercase(trim(t));
@@ -94,8 +91,6 @@ begin
     result:=eng_vtAutoAssembler else
   if t=lowercase(rs_vtCustom) then
     result:=eng_vtCustom;
-
-
 
 
 end;

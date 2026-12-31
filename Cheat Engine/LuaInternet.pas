@@ -5,8 +5,6 @@ unit LuaInternet;
 interface
 
 
-
-
 uses
   Classes, SysUtils
   {$ifdef windows}, wininet
@@ -82,7 +80,7 @@ var
 
   p: integer;
 begin
-  if internet.Cookies.Text='' then exit; //no new cookies
+  if internet.Cookies.Text='' then exit;
 
   uri:=ParseURI(urlstring);
   c:=cookies[uri.Host];
@@ -93,7 +91,6 @@ begin
   end;
 
 
-  //update the cookies with the new values
   for i:=0 to internet.ResponseHeaders.count-1 do
   begin
     s:=internet.ResponseHeaders[i];
@@ -114,7 +111,7 @@ begin
         cname2:=trim(copy(s,1,pos('=',s)-1));
         if cname=cname2 then
         begin
-          c[j]:=cname+'='+cvalue; //update
+          c[j]:=cname+'='+cvalue;
           found:=true;
           break;
         end;
@@ -210,7 +207,7 @@ begin
   result:=false;
   if internet<>nil then
   begin
-    //InternetConnect(internet, );
+
 
     requestflags:=INTERNET_FLAG_PRAGMA_NOCACHE;
 
@@ -224,7 +221,7 @@ begin
     end
     else
     begin
-//      requestflags:=requestflags or INTERNET_FLAG_NO_AUTO_REDIRECT;
+
     end;
 
     if u.Port<>0 then
@@ -262,7 +259,7 @@ begin
               if actualread>0 then
               begin
                 results.WriteBuffer(buf[0], actualread);
-                result:=true; //something was read
+                result:=true;
               end;
             finally
               FreeMemAndNil(buf);
@@ -314,7 +311,7 @@ begin
         if actualread>0 then
         begin
           results.WriteBuffer(buf[0], actualread);
-          result:=true; //something was read
+          result:=true;
         end;
       finally
         FreeMemAndNil(buf);
@@ -326,7 +323,6 @@ begin
 end;
 
 
-
 {$endif}
 
 
@@ -336,7 +332,6 @@ begin
   {$ifdef windows}
   internet:=InternetOpen(pchar(name),0, nil, nil,0);
   {$else}
-
 
 
   fname:=name;

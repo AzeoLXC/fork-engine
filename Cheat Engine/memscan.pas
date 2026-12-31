@@ -4,13 +4,6 @@ unit memscan;
 
 {$MODE Delphi}
 
-{
-This unit will hold the class object used to control scanning
-The old scanning routines will be moved out of cefuncproc and made object oriented into this class
-Special care should be taken to add multithreaded scanning routines
-}
-
-
 
 interface
 
@@ -57,7 +50,7 @@ type
   TScanController=class;
   TScanner=class;
 
-  TGroupData=class  //separate for each scanner object
+  TGroupData=class
   private
     is64bit: boolean;
 
@@ -66,14 +59,14 @@ type
     outoforder: boolean;
     outoforder_aligned: boolean;
     groupdata: array of record
-      wildcard: boolean;   //if set this is just used for offset calculations for non ooo scans
-      offset: integer; //filled during out of order scans to determine if multiple items have been found (If you do OOO scans and use byte and 4 byte together, define byte later...)
+      wildcard: boolean;
+      offset: integer;
       vartype: TVariableType;
       customtype: TCustomtype;
       value: string;
       widevalue: widestring;
       valuei, valuei2: qword;
-    //  valuef, valuef2: double;
+
       minfvalue: double;
       maxfvalue: double;
       floataccuracy: integer;
@@ -84,10 +77,9 @@ type
       pointertypes: TPointerTypes;
     end;
 
-    groupdatalength: integer;  //saves a getLenghth lookup call
+    groupdatalength: integer;
 
     fscanner: TScanner;
-
 
 
     function ByteScan(value: byte; buf: Pbytearray; var startoffset: integer): boolean;
@@ -115,32 +107,23 @@ type
   public
     floatscanWithoutExponents: boolean;
     constructor create(parameters: string; scanner: TScanner);
-    function compareblock(newvalue,oldvalue: pointer): boolean; //Check if the values are at their specific offsets
-    function compareblock_outoforder(newvalue,oldvalue: pointer): boolean; //Scan the blocks for the values
+    function compareblock(newvalue,oldvalue: pointer): boolean;
+    function compareblock_outoforder(newvalue,oldvalue: pointer): boolean;
 
-    //use genericsaveresult for saving the original memory
-    //use a custom address file for
 
     property blocksize: integer read fblocksize;
     property alignsize: integer read fAlignsize;
   end;
 
   Tscanfilewriter=class(tthread)
-  {
-  workerthread:
-  This class is used because it is more efficient to write only one file at a
-  time. It will aquire a critical section when writing a file to acomplish that
 
-  also, not that it matters much, since you eventually have to wait for the
-  write anyhow, a double buffered result list so it can keep scanning while the
-  list is being saved.
-  }
+
   private
     scancontroller: TScanController;
     scanner: TScanner;
     addressfile: TFilestream;
     memoryfile: TFilestream;
-//    cAddressFile,cMemoryFile: TCompressionStream;
+
 
     addressbuffer: pointer;
     memorybuffer: pointer;
@@ -148,14 +131,13 @@ type
     memorySize: dword;
 
 
-
-    datawritten: tevent; //event that is set when the thread has finished writing
-    dataavailable:tevent; //event that is set when there is a buffer to save
+    datawritten: tevent;
+    dataavailable:tevent;
   public
-    writeError: boolean; //gets set if an exception happened
-    errorString: string; //exception description
+    writeError: boolean;
+    errorString: string;
     procedure execute; override;
-    procedure writeresults(addressbuffer,memorybuffer: pointer; addressSize,memorySize: dword); //writes the results of address and memory
+    procedure writeresults(addressbuffer,memorybuffer: pointer; addressSize,memorySize: dword);
     procedure flush;
     constructor create(scanner: TScanner; scancontroller:TScanController; addressfile,memoryfile:TFileStream);
     destructor destroy; override;
@@ -163,13 +145,12 @@ type
 
 
   TScanner=class(tthread)
-  {
-    The scanner class will scan a specified range of memory
-  }
+
+
   private
     CheckRoutine: TCheckRoutine;
     StoreResultRoutine: TStoreResultRoutine;
-    FlushRoutine: TFlushRoutine; //pointer to routine used to flush the buffer, generic, string, etc...
+    FlushRoutine: TFlushRoutine;
     scanWriter: Tscanfilewriter;
     savedscanhandler: Tsavedscanhandler;
     scandir: string;
@@ -179,44 +160,44 @@ type
     previousmemoryfile: TFilestream;
 
     found :dword;
-    maxfound: dword; //the number of entries before flushing is demanded
+    maxfound: dword;
 
     value,value2: int64;
     svalue,svalue2: single;
     dvalue,dvalue2: double;
     minsvalue,maxsvalue: single;
     mindvalue,maxdvalue: double;
-    floataccuracy: integer; //number of digits after the decimal seperator
+    floataccuracy: integer;
 
     CurrentAddressBuffer: pointer;
-    CurrentFoundBuffer: pointer; //generic buffer that points to where the memory can be found
-    SecondaryFoundBuffer: pointer;   //current gets swapped with these ones after a write
+    CurrentFoundBuffer: pointer;
+    SecondaryFoundBuffer: pointer;
     SecondaryAddressBuffer: pointer;
 
-    //binary scan
-    bitmask: int64; //contains the bit string where * is replaced with a 0
-    andmask: int64; //contains the bit string where 1 and 0 is 1 and * is 0
-    binaryresults: array [0..7] of boolean; //after a byte is checked this contains which startbits match
 
-    //array of bytes
-    abs_arraylength: integer; //optimization so no need to call length()
+    bitmask: int64;
+    andmask: int64;
+    binaryresults: array [0..7] of boolean;
+
+
+    abs_arraylength: integer;
     abs_arraytofind: TBytes;
     nibbleSupport: boolean;
 
-    //multi array of byte. This is for vtByteArrays. vtByteArrays can only be used together with the "OnlyOne" variable. Found in this case means all elements have been found
+
     mabs: array of record
       arraytofind: TBytes;
       arraylength: integer;
-      foundaddress: ptruint; //0 if not found, anything else if found.
+      foundaddress: ptruint;
     end;
-    mabs_arraylength: integer; //optimization
+    mabs_arraylength: integer;
 
-    //all
-    typesmatch: array [vtByte..vtDouble] of boolean;  //will get set depending if that type matches the current address or not
+
+    typesmatch: array [vtByte..vtDouble] of boolean;
     customtypesmatch: array of boolean;
     customtypecount: integer;
 
-    //some variables to hold what types to scan for all (faster then checking the set)
+
     allByte: boolean;
     allWord: boolean;
     allDword: boolean;
@@ -228,17 +209,16 @@ type
     floatscanWithoutExponents: boolean;
     inverseScan: boolean;
 
-    //groupdata
+
     groupdata: TGroupData;
 
-    //custom data
+
     currentAddress: PtrUInt;
 
     isStaticPointerLookupTree: TAvgLvlTree;
     isDynamicPointerLookupTree: TAvgLvlTree;
     isExecutablePointerLookupTree: TAvgLvlTree;
 
-    //check routines:
 
     function Unknown(newvalue,oldvalue: pointer): boolean;
 
@@ -336,8 +316,8 @@ type
     function DoubleUnChanged(newvalue,oldvalue: pointer): boolean;
     function DoubleLuaFormula(newvalue,oldvalue: pointer): boolean;
 
-    function AllUnknown(newvalue,oldvalue: pointer):boolean; //check byte,word,dword,qword,single and float
-    function AllExact(newvalue,oldvalue: pointer):boolean; //check byte,word,dword,qword,single and float
+    function AllUnknown(newvalue,oldvalue: pointer):boolean;
+    function AllExact(newvalue,oldvalue: pointer):boolean;
     function AllBetween(newvalue,oldvalue: pointer): boolean;
     function SignedAllBetween(newvalue,oldvalue: pointer): boolean;
     function AllBetweenPercentage(newvalue,oldvalue: pointer): boolean;
@@ -351,7 +331,7 @@ type
     function AllDecreasedValueByPercentage(newvalue,oldvalue: pointer): boolean;
     function AllChanged(newvalue,oldvalue: pointer): boolean;
     function AllUnchanged(newvalue,oldvalue: pointer): boolean;
-    function AllLuaFormula(newvalue,oldvalue: pointer):boolean; //check byte,word,dword,qword,single and float
+    function AllLuaFormula(newvalue,oldvalue: pointer):boolean;
 
     function CustomExact(newvalue,oldvalue: pointer): boolean;
     function CustomBetween(newvalue,oldvalue: pointer): boolean;
@@ -388,7 +368,7 @@ type
     function ArrayOfBytesExact_NibbleWildcardSupport(newvalue: pointer; mabsindex: integer):boolean;
     function ArrayOfBytesExact(newvalue: pointer; mabsindex: integer):boolean;
 
-    //following types only have exact: Array of byte, binary and string
+
     function ArrayOfByteExact_NibbleWildcardSupport(newvalue,oldvalue: pointer):boolean;
     function ArrayOfByteExact(newvalue,oldvalue: pointer):boolean;
     function BinaryExact(newvalue,oldvalue: pointer):boolean;
@@ -401,8 +381,7 @@ type
     function CustomCaseInsensitiveAnsiStringExact(newvalue,oldvalue: pointer):boolean;
 
 
-    //save macthing address routines:
-    procedure GenericSaveResult(address: ptruint; oldvalue: pointer); //only use as last resort : Call to copymemory just to store one entry
+    procedure GenericSaveResult(address: ptruint; oldvalue: pointer);
     procedure allSaveResult(address: ptruint; oldvalue: pointer);
     procedure binarySaveResult(address: ptruint; oldvalue: pointer);
     procedure groupSaveResult(address: ptruint; oldvalue: pointer);
@@ -414,37 +393,37 @@ type
     procedure SingleSaveResult(address: ptruint; oldvalue: pointer);
     procedure DoubleSaveResult(address: ptruint; oldvalue: pointer);
 
-    //flush routines
-    procedure genericFlush; //generic routine for flushing the buffer
-    procedure stringFlush; //don't save the memory
-    procedure binaryFlush; //don't save memory AND use foundaddressb for results
-    procedure groupFlush; //don't save memory
+
+    procedure genericFlush;
+    procedure stringFlush;
+    procedure binaryFlush;
+    procedure groupFlush;
     procedure allFlush;
 
 
-    procedure configurescanroutine; //parses scanvalue1,2 according to the VariableType and scanoptions
+    procedure configurescanroutine;
   private
-    //anchored scan state, only valid while TryAnchoredScan runs
+
     anchoredBase: ptruint;
     anchoredBuffer: pointer;
     anchoredStopAfterFirst: boolean;
     function AnchoredHit(offset: PtrInt): boolean;
     function TryAnchoredScan(base: ptruint; buffer: pointer; size: integer; stopAfterFirst: boolean): boolean;
-    procedure FirstScanmem(base:ptruint; buffer: pointer; size: integer); //routine that gets a buffer and saves all the results it finds in the buffer (For firstscan)
+    procedure FirstScanmem(base:ptruint; buffer: pointer; size: integer);
     procedure FirstNextScanmem(base:ptruint; buffer,oldbuffer: pointer; size: integer);
 
     procedure nextnextscanmemall(addresslist: pointer; oldmemory: pointer; chunksize: integer);
     procedure nextnextscanmembinary(addresslist: pointer; chunksize: integer);
     procedure nextnextscanmem(addresslist: pointer; oldmemory: pointer; chunksize: integer);
 
-    procedure firstscan; //copy the given range to the memory region
-    procedure firstnextscan; //routine used when the results list contains nothing but a indicator a unknown scan was done
-    procedure nextnextscan; //routine used when the results list contains addresses
+    procedure firstscan;
+    procedure firstnextscan;
+    procedure nextnextscan;
 
   public
     OwningScanController: TScanController;
-    Addressfile: TFilestream; //tempscandir+'Addresses'+ThreadID.TMP'
-    MemoryFile: TFileStream;  //tempscandir+'Memory'+ThreadID.TMP'
+    Addressfile: TFilestream;
+    MemoryFile: TFileStream;
 
     Addressfilename: string;
     MemoryFilename: string;
@@ -453,7 +432,7 @@ type
     hexadecimal: boolean;
     binaryStringAsDecimal: boolean;
 
-    PreviousOffsetCount: integer; //holds the offsecount of the previous scan (for calculating the entry position)
+    PreviousOffsetCount: integer;
 
     luaformula: boolean;
     newluastate: boolean;
@@ -473,33 +452,32 @@ type
     scanOption: TScanOption;
     variableType: TVariableType;
     customType: TCustomType;
-    scanType: TScanType; //defines if it's a firstscan or next scan. (newscan is ignored)
-    useNextNextscan: boolean; //determines to use the nextNextScan or firstNextScan
+    scanType: TScanType;
+    useNextNextscan: boolean;
 
-    //thread controlling variables:
-    isdone: boolean; //will get set to true when the thread finishes normally
+
+    isdone: boolean;
     haserror: boolean;
     errorstring: string;
 
-    //region related scans:
-    //startregion and stopregion
+
     _startregion: integer;
     _stopregion: integer;
-    maxregionsize: qword; //max size of buffer to be allocated when not unknown scan
+    maxregionsize: qword;
 
-    //recreated memory region list for this specific range, can be used to see which regions where only half read
+
     memRegions: TMemoryregions;
     memRegionPos: integer;
 
-    startaddress: PtrUint; //specific start for this this thread
-    stopaddress: PtrUint; //specific stop for this thread, if not fastscan and another thread continue from here, may add some overlopping bytes
+    startaddress: PtrUint;
+    stopaddress: PtrUint;
 
-    //exact address scans:
-    startentry: qword; //index in the address list
-    stopentry: qword; //"   "
 
-    //general:
-    scanned: qword; //total memory/addresses scanned by this routine
+    startentry: qword;
+    stopentry: qword;
+
+
+    scanned: qword;
     totalfound: dword;
 
     OnlyOne: boolean;
@@ -523,20 +501,19 @@ type
 
 
   TScanController=class(tthread)
-  {
-    The ScanController will configure the scanners and wait till they are done, mainly a idle thread
-  }
+
+
   private
     threadcount: integer;
     addressFile: TFileStream;
     memoryFile: TFileStream;
-    savescannerresults: boolean; //tells the epilogue to save the results to addressfile and memoryfile
-    isdoneEvent: TEvent; //gets set when the scan has finished
-    isReallyDoneEvent: TEvent; //gets set when the results have been completely written
+    savescannerresults: boolean;
+    isdoneEvent: TEvent;
+    isReallyDoneEvent: TEvent;
 
-    isStaticPointerLookupTree: TAvgLvlTree; //init once and reuse by all threads
-    isDynamicPointerLookupTree: TAvgLvlTree; // same ^
-    isExecutablePointerLookupTree: TAvgLvlTree; // same ^
+    isStaticPointerLookupTree: TAvgLvlTree;
+    isDynamicPointerLookupTree: TAvgLvlTree;
+    isExecutablePointerLookupTree: TAvgLvlTree;
 
     vqevalidcache: TAvgLvlTree;
     vqecache_lastregion: TVQEValidCacheEntry;
@@ -551,17 +528,17 @@ type
     procedure errorpopup;
     procedure firstScan;
     procedure nextScan;
-    procedure firstnextscan; //rotine used when the results list contains nothing but a indicator a unknown scan was done
-    procedure nextnextscan; //routine used when the results list contains addresses
-    procedure fillVariableAndFastScanAlignSize; //fills in the variablesize and fastscanalignsizevariables, used for firstscan and firstnextscan
+    procedure firstnextscan;
+    procedure nextnextscan;
+    procedure fillVariableAndFastScanAlignSize;
   public
     OwningMemScan: TMemScan;
-    
-    resultsaveCS: tcriticalsection; //critical section the scanfilewriter objects use to determine if there is another scanthread writing
-    scannersCS: TCriticalSection; //Critican section used aty the end of the scancontroller thread, when the scanners are being destroyed
+
+    resultsaveCS: tcriticalsection;
+    scannersCS: TCriticalSection;
     scanners: array of tscanner;
 
-    totalAddresses: qword; //how many addresses it will have to scan
+    totalAddresses: qword;
 
     scanWritable: Tscanregionpreference;
     scanExecutable: Tscanregionpreference;
@@ -585,8 +562,8 @@ type
     variablesize: integer;
     scanvalue1,scanvalue2: string;
 
-    startaddress: ptruint; //start for the whole scan
-    stopaddress: ptruint; //stop of the whole scan
+    startaddress: ptruint;
+    stopaddress: ptruint;
 
     compareToSavedScan: boolean;
     savedscanname: string;
@@ -594,28 +571,22 @@ type
     scanOption: TScanOption;
     variableType: TVariableType;
     customType: TCustomType;
-    scanType: TScanType; //defines if it's a firstscan or next scan. (newscan is ignored)
+    scanType: TScanType;
 
-    //memregion info
-    memregion: TMemoryregions;  //scanners have access to this, but make sure to NOT WRITE it
+
+    memregion: TMemoryregions;
     memRegionPos: Integer;
 
 
-
-    //thread controlling variables:
-    isdone: boolean; //will get set to true when the thread finishes normally
+    isdone: boolean;
     haserror: boolean;
     errorstring: string;
 
-    //messages
-    //notifywindow: thandle;
-    //notifymessage: integer;
 
-    //OnlyOne vars
     OnlyOne: boolean;
     FoundSomething: Boolean;
     AddressFound: ptruint;
-    AddressesFound: TAddresses; //for multi aob scans
+    AddressesFound: TAddresses;
 
     floatscanWithoutExponents: boolean;
     inverseScan: boolean;
@@ -631,45 +602,42 @@ type
   end;
 
   TMemScan=class
-  {
-    Configures the gui and related objects and launch TScanner objects with those objects
-  }
+
+
   private
     {$ifndef lowmemoryusage}
     previousMemoryBuffer: pointer;
     {$endif}
 
-    scanController: TScanController; //thread that configures the scanner threads and wait till they are done
+    scanController: TScanController;
     {$IFNDEF lowmemoryusage}
-    SaveFirstScanThread: TSaveFirstScanThread; //thread that will save the results of the first scan that can be used for "same as first scan" scans
+    SaveFirstScanThread: TSaveFirstScanThread;
     {$ENDIF}
-    memRegion: TMemoryRegions;  //after a scan the contents of controller gets copied to here
+    memRegion: TMemoryRegions;
     memRegionPos: integer;
 
     progressbar: TCustomProgressBar;
-    //notifywindow: thandle;
-   // notifymessage: integer;
+
 
     found: uint64;
 
-    //fastscan options (only set by firstscan)
-    //Alignment: integer;
+
     fastscanalignment: integer;
     fastscandigitcount: integer;
 
-    //string stuff:
+
     stringUnicode: boolean;
     stringLength:  integer;
 
-    //binary stuff:
+
     binaryLength:  integer;
 
-    //array stuff:
+
     arrayLength:   integer;
 
     fLastScanType: TScanType;
     fLastScanValue: String;
-    fscanresultfolder: string; //the location where all the scanfiles will be stored
+    fscanresultfolder: string;
 
     fCodePage: boolean;
     fLuaFormula: boolean;
@@ -690,7 +658,7 @@ type
     fGUIScanner: boolean;
     fbusyformIsModal: boolean;
 
-    //scan params
+
     fScanOption: TScanoption;
     fVariableType: TVariableType;
     froundingtype: TRoundingType;
@@ -706,7 +674,7 @@ type
     ffastscanparameter: string;
     fcustomtype: TCustomType;
 
-    //next scan params
+
     fpercentage: boolean;
     fcompareToSavedScan: boolean;
     fsavedscanname: string;
@@ -727,11 +695,10 @@ type
     fOnScanDone: TNotifyEvent;
     fOnInitialScanDone: TNotifyEvent;
     fOnGuiUpdate: TMemScanGuiUpdateRoutine;
-    procedure ScanDone; virtual; //called by the scancontroller
+    procedure ScanDone; virtual;
     procedure InitialScanDone; virtual;
   public
     postScanState: TPostScanState;
-
 
 
     {$ifdef darwin}
@@ -748,20 +715,19 @@ type
     function hasError: boolean;
     function GetErrorString: string;
     function GetFoundCount: uint64;
-    function Getbinarysize: int64; //returns the number of bits of the current type
+    function Getbinarysize: int64;
     function GetOnlyOneResult(var address: ptruint):boolean;
-    function GetOnlyOneResults(var addresses: Taddresses):boolean; //multi aob version
+    function GetOnlyOneResults(var addresses: Taddresses):boolean;
     function GetScanFolder: string;
     procedure TerminateScan(forceTermination: boolean);
-    procedure newscan; //will clean up the memory and files
+    procedure newscan;
     procedure firstscan(_scanOption: TScanOption; _VariableType: TVariableType; _roundingtype: TRoundingType; _scanvalue1, _scanvalue2: string; _startaddress,_stopaddress: ptruint; _hexadecimal,_binaryStringAsDecimal,_unicode,_casesensitive: boolean; _fastscanmethod: TFastScanMethod=fsmNotAligned; _fastscanparameter: string=''; _customtype: TCustomType=nil); overload;
-    procedure NextScan(_scanOption: TScanOption; _roundingtype: TRoundingType; _scanvalue1, _scanvalue2: string; _hexadecimal,_binaryStringAsDecimal, _unicode, _casesensitive, _percentage, _compareToSavedScan: boolean; _savedscanname: string); overload; //next scan, determine what kind of scan and give to firstnextscan/nextnextscan
+    procedure NextScan(_scanOption: TScanOption; _roundingtype: TRoundingType; _scanvalue1, _scanvalue2: string; _hexadecimal,_binaryStringAsDecimal, _unicode, _casesensitive, _percentage, _compareToSavedScan: boolean; _savedscanname: string); overload;
     procedure FirstScan; overload;
     procedure NextScan; overload;
     function waittilldone(timeout: dword=INFINITE): boolean;
     function waittillreallydone(timeout: dword=INFINITE): boolean;
 
-//    procedure setScanDoneCallback(notifywindow: thandle; notifymessage: integer);
 
     function canUndo: boolean;
     procedure undoLastScan;
@@ -786,20 +752,20 @@ type
     property codePage: boolean read fCodePage write fCodePage;
     property LuaFormula: boolean read fLuaFormula write fLuaFormula;
     property NewLuaState: boolean read fNewLuaState write fNewLuaState;
-    property isUnique: boolean read fIsUnique write fIsUnique; //for AOB scans only
+    property isUnique: boolean read fIsUnique write fIsUnique;
     property lastScanWasRegionScan: boolean read getLastScanWasRegionScan;
     property isUnicode: boolean read stringUnicode;
-    property isHexadecimal: boolean read fHexadecimal; //gui
+    property isHexadecimal: boolean read fHexadecimal;
     property LastScanValue: string read fLastScanValue;
     property LastScanType: TScanType read FLastScanType;
-    property ScanresultFolder: string read fScanResultFolder; //read only, it's configured during creation
+    property ScanresultFolder: string read fScanResultFolder;
     property BusyformIsModal: boolean read fbusyformIsModal write fbusyformIsModal;
     property OnScanDone: TNotifyEvent read fOnScanDone write fOnScanDone;
     property OnScanStart: TNotifyEvent read fOnScanStart write fOnScanStart;
     property OnInitialScanDone: TNotifyEvent read fOnInitialScanDone write fOnInitialScanDone;
     property OnGuiUpdate: TMemscanGuiUpdateRoutine read fOnGuiUpdate write fOnGuiUpdate;
 
-    //scan properties
+
     property ScanOption: TScanoption read fScanOption write fScanOption;
     property VariableType: TVariableType read fVariableType write setVariableType;
     property Roundingtype: TRoundingType read froundingtype write froundingtype;
@@ -820,7 +786,6 @@ type
     property PresentOnly: boolean read fworkingsetonly write fworkingsetonly;
 
 
-    //next scan specific:
     property Percentage: boolean read fPercentage write fPercentage;
     property CompareToSavedScan: boolean read fcompareToSavedScan write fcompareToSavedScan;
     property SavedScanName: string read fsavedscanname write fsavedscanname;
@@ -830,11 +795,8 @@ type
     property scanExecutable: Tscanregionpreference read fscanExecutable write fscanExecutable;
     property scanCopyOnWrite: Tscanregionpreference read fscanCopyOnWrite write fscanCopyOnWrite;
 
-//    property percentage
+
   end;
-
-
-
 
 
 implementation
@@ -876,7 +838,7 @@ resourcestring
   rsMSTheScanWasForcedToTerminateSubsequentScansMayNotFunctionProperlyEtc = 'The scan was forced to terminate. Subsequent scans may not function properly. It''s recommended to restart '+strCheatEngine;
   rsThread = 'thread ';
   rsMSPointerTypeNotRecognised = 'Pointer type not recognised: ';
-//===============Local functions================//
+
 function getBytecountArrayOfByteString(st: string): integer;
 var bytes: tbytes;
 begin
@@ -888,7 +850,7 @@ end;
 function getBytecountBinaryString(st:string; scanvalueisdecimal: boolean): integer;
 var i: integer;
 begin
-  if scanvalueisdecimal then //first convert to binarystring
+  if scanvalueisdecimal then
     st:=parsers.inttobin(strtoint(st));
 
 
@@ -897,7 +859,7 @@ begin
   begin
     case st[i] of
       '0','1','?','*': inc(result);
-      ' ',#8: ; //ignore
+      ' ',#8: ;
       else raise exception.Create(Format(rsIsNotAValidCharacterInsideABinaryString, [st[i]]));
     end;
   end;
@@ -913,10 +875,9 @@ begin
 
 end;
 
-//==================TGroupData===============//
 
 constructor TGroupData.create(parameters: string; scanner: TScanner);
-//todo: convert groupscancommandparser to unix
+
 {$ifndef jni}
 var start, i: integer;
   p,s: string;
@@ -959,7 +920,7 @@ begin
       groupdata[i].vartype:=gcp.elements[i].vartype;
       groupdata[i].customtype:=gcp.elements[i].customtype;
       groupdata[i].valuei:=gcp.elements[i].valueint;
-     // groupdata[i].valuef:=gcp.elements[i].valuefloat;
+
 
       groupdata[i].range:=gcp.elements[i].range;
       if groupdata[i].range then
@@ -991,7 +952,6 @@ begin
     end;
 
 
-
   finally
     gcp.free;
   end;
@@ -1013,7 +973,7 @@ begin
 end;
 
 function TGroupData.compareblock(newvalue,oldvalue: pointer): boolean;
-//ordered scan
+
 var i: integer;
   f: single;
   s: string;
@@ -1071,7 +1031,7 @@ begin
 
       vtSingle:
       begin
-        result:=groupdata[i].wildcard or ((psingle(newvalue)^>=groupdata[i].minfvalue) and (psingle(newvalue)^<=groupdata[i].maxfvalue)); //default extreme rounded
+        result:=groupdata[i].wildcard or ((psingle(newvalue)^>=groupdata[i].minfvalue) and (psingle(newvalue)^<=groupdata[i].maxfvalue));
 
         if result and (floatscanWithoutExponents and (pdword(newvalue)^>0) and (abs(127-(pdword(newvalue)^ shr 23) and $ff)>10)) then
           result:=false;
@@ -1101,7 +1061,7 @@ begin
         inc(newvalue, groupdata[i].bytesize);
       end;
 
-      vtPointer: //only vtPointer if it's a wildcard pointer
+      vtPointer:
       begin
         if is64bit then
           result:=fscanner.OwningScanController.isPointer(pqword(newvalue)^, groupdata[i].pointertypes)
@@ -1110,7 +1070,7 @@ begin
 
         inc(newvalue, groupdata[i].bytesize);
       end;
-      //todo: Convert customtype to unix
+
       {$ifdef customtypeimplemented}
 
       vtCustom:
@@ -1566,13 +1526,13 @@ begin
 end;
 
 
-function TGroupData.compareblock_outoforder(newvalue,oldvalue: pointer): boolean; //oldvalue is kinda ignored
+function TGroupData.compareblock_outoforder(newvalue,oldvalue: pointer): boolean;
 var i,j: integer;
   currentoffset: integer;
   isin: boolean;
   currentoffsetEqualToZeroExist: boolean;
 
-function isinlist: boolean; //check if currently in the list of offsets, if so, return true and adjust the current offset so the scan starts from next offset
+function isinlist: boolean;
 var c: integer;
 begin
   result:=false;
@@ -1581,8 +1541,6 @@ begin
     begin
       result:=true;
 
-      //if outoforder_aligned then //increase by the alignment
-      //  inc(currentoffset, groupdata[i].alignment);
 
       exit;
     end;
@@ -1596,7 +1554,7 @@ begin
   begin
     if result=false then exit;
 
-    if groupdata[i].wildcard then continue; //really, it's useless for out of order scans
+    if groupdata[i].wildcard then continue;
 
     isin:=true;
 
@@ -1620,7 +1578,7 @@ begin
       begin
         while result and isin do
         begin
-          if outoforder_aligned then //adjust currentoffset to be aligned on the current type alignment
+          if outoforder_aligned then
             currentoffset:=(currentoffset+1) and $fffffffe;
 
           if not groupdata[i].range then
@@ -1636,7 +1594,7 @@ begin
       begin
         while result and isin do
         begin
-          if outoforder_aligned then //adjust currentoffset to be aligned on the current type alignment
+          if outoforder_aligned then
             currentoffset:=(currentoffset+3) and $fffffffc;
 
           if not groupdata[i].range then
@@ -1651,7 +1609,7 @@ begin
       begin
         while result and isin do
         begin
-          if outoforder_aligned then //adjust currentoffset to be aligned on the current type alignment
+          if outoforder_aligned then
             currentoffset:=(currentoffset+3) and $fffffffc;
 
           if not groupdata[i].range then
@@ -1667,7 +1625,7 @@ begin
       begin
         while result and isin do
         begin
-          if outoforder_aligned then //adjust currentoffset to be aligned on the current type alignment
+          if outoforder_aligned then
             currentoffset:=(currentoffset+3) and $fffffffc;
 
           result:=SingleScan(groupdata[i].minfvalue, groupdata[i].maxfvalue, newvalue, currentoffset);
@@ -1680,7 +1638,7 @@ begin
       begin
         while result and isin do
         begin
-          if outoforder_aligned then //adjust currentoffset to be aligned on the current type alignment
+          if outoforder_aligned then
             currentoffset:=(currentoffset+3) and $fffffffc;
 
           result:=DoubleScan(groupdata[i].minfvalue, groupdata[i].maxfvalue, newvalue, currentoffset);
@@ -1723,7 +1681,7 @@ begin
       begin
         while result and isin do
         begin
-          if outoforder_aligned then //adjust currentoffset to be aligned on the current type alignment
+          if outoforder_aligned then
             currentoffset:=(currentoffset+3) and $fffffffc;
 
           if groupdata[i].customtype.scriptUsesString then
@@ -1744,15 +1702,10 @@ begin
     if groupdata[i].offset=0 then currentoffsetEqualToZeroExist:=true;
   end;
 
-  if result and outoforder then // at least one current offset must be zero
+  if result and outoforder then
     result:=currentoffsetEqualToZeroExist;
 end;
 
-
-//==================TScanner===================//
-
-
-//-----------=====Scanner check routines=====--------------//
 
 function TScanner.AllUnknown(newvalue, oldvalue: pointer): boolean;
 begin
@@ -1769,7 +1722,7 @@ function TScanner.AllExact(newvalue,oldvalue: pointer):boolean;
 var i: TVariableType;
   j: integer;
 begin
-  typesmatch[vtByte]:=typesmatch[vtByte] and (ByteExact(newvalue,oldvalue) xor inverseScan); //oldvalue=nil, but give it anyhow
+  typesmatch[vtByte]:=typesmatch[vtByte] and (ByteExact(newvalue,oldvalue) xor inverseScan);
   typesmatch[vtWord]:=typesmatch[vtWord] and (WordExact(newvalue,oldvalue) xor inverseScan);
   typesmatch[vtDword]:=typesmatch[vtDword] and (DwordExact(newvalue,oldvalue) xor inverseScan);
   typesmatch[vtQword]:=typesmatch[vtQword] and (qwordExact(newvalue,oldvalue) xor inverseScan);
@@ -1779,7 +1732,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -1816,7 +1769,7 @@ function TScanner.AllLuaFormula(newvalue,oldvalue: pointer):boolean;
 var i: TVariableType;
   j: integer;
 begin
-  typesmatch[vtByte]:=typesmatch[vtByte] and (ByteLuaFormula(newvalue,oldvalue) xor inverseScan); //oldvalue=nil, but give it anyhow
+  typesmatch[vtByte]:=typesmatch[vtByte] and (ByteLuaFormula(newvalue,oldvalue) xor inverseScan);
   typesmatch[vtWord]:=typesmatch[vtWord] and (WordLuaFormula(newvalue,oldvalue) xor inverseScan);
   typesmatch[vtDword]:=typesmatch[vtDword] and (DwordLuaFormula(newvalue,oldvalue) xor inverseScan);
   typesmatch[vtQword]:=typesmatch[vtQword] and (qwordLuaFormula(newvalue,oldvalue) xor inverseScan);
@@ -1826,7 +1779,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -1873,7 +1826,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -1919,7 +1872,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -1965,7 +1918,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2011,7 +1964,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2057,7 +2010,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2103,7 +2056,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2149,7 +2102,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2195,7 +2148,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2242,7 +2195,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2288,7 +2241,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2334,7 +2287,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2380,7 +2333,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2426,7 +2379,7 @@ begin
   {$ifdef customtypeimplemented}
   if allCustom then
   begin
-    //also scan custom types
+
     for j:=0 to customtypecount-1 do
     begin
       customtype:=tcustomtype(customTypes[j]);
@@ -2466,7 +2419,7 @@ end;
 
 function TScanner.CustomCaseInsensitiveAnsiStringExact(newvalue,oldvalue: pointer):boolean;
 begin
-  //scanvalue1 has already been converted to uppercase in config
+
   result:=uppercase(customType.ConvertDataToString(newvalue, currentAddress))=scanvalue1;
 end;
 
@@ -2483,26 +2436,23 @@ end;
 function TScanner.CaseInsensitiveAnsiStringExact(newvalue,oldvalue: pointer):boolean;
 var i: integer;
 begin
-  //scanvalue1 has already been converted to uppercase in config
+
   result:=false;
   for i:=1 to length(scanvalue1) do
     if scanvalue1[i]<>UpCase(pchar(newvalue)[i-1]) then exit;
 
-  result:=true; //it got here, so a match
+  result:=true;
 end;
 
 function TScanner.CaseSensitiveUnicodeStringExact(newvalue,oldvalue: pointer):boolean;
 var i: integer;
 begin
   i:=length(widescanvalue1);
- // result:=false;
 
- { for i:=1 to length(scanvalue1) do
-    if widescanvalue1[i]<>(pwidechar(newvalue)[i-1]) then exit;   }
 
   result:=strlcomp(@widescanvalue1[1], pwidechar(newvalue),i)=0;
 
- // result:=true;
+
 end;
 
 function TScanner.CaseInsensitiveUnicodeStringExact(newvalue,oldvalue: pointer):boolean;
@@ -2515,46 +2465,35 @@ begin
   for i:=1 to length(widescanvalue1) do
     if system.UpCase(widescanvalue1[i])<>system.UpCase(pwidechar(newvalue)[i-1]) then exit(false);
 
-  //result:=strlicomp(@widescanvalue1[1], pwidechar(newvalue), i)=0;
- { i:=0;
 
-  for i:=1 to length(scanvalue1) do
-  begin
-    if pchar(newvalue)[(i-1)*sizeof(wchar)] in ['a'..'z'] then //change to uppercase
-      dec(pbytearray(newvalue)[(i-1)*sizeof(wchar)],$20);
-
-    if widescanvalue1[i]<>(pwidechar(newvalue)[i-1]) then exit;
-  end;
-
-  result:=true; //it got here, so a match }
 end;
 
 function TScanner.ArrayOfByteExact_NibbleWildcardSupport(newvalue,oldvalue: pointer):boolean;
-//sperate function as support for this will cause it to be slower
+
 var i: integer;
 begin
   for i:=0 to abs_arraylength-1 do
   begin
-    if abs_arraytofind[i]=-1 then continue; //full wildcard
+    if abs_arraytofind[i]=-1 then continue;
     if abs_arraytofind[i]<0 then
     begin
-      //it's a nibble wildcard
-      //check if it matches
+
+
       if ((pbytearray(newvalue)[i] and ((abs_arraytofind[i] shr 8) and $ff))<> (abs_arraytofind[i] and $ff) ) then
       begin
-        result:=false; //no match
+        result:=false;
         exit;
       end;
     end
     else
     if (pbytearray(newvalue)[i]<>abs_arraytofind[i]) then
     begin
-      result:=false; //no match
+      result:=false;
       exit;
     end;
   end;
 
-  result:=true; //still here, so a match
+  result:=true;
 end;
 
 function TScanner.ArrayOfByteExact(newvalue,oldvalue: pointer):boolean;
@@ -2563,11 +2502,11 @@ begin
   for i:=0 to abs_arraylength-1 do
     if (abs_arraytofind[i]<>-1) and (pbytearray(newvalue)[i]<>abs_arraytofind[i]) then
     begin
-      result:=false; //no match
+      result:=false;
       exit;
     end;
 
-  result:=true; //still here, so a match
+  result:=true;
 end;
 
 function TScanner.ArrayOfBytesExact_NibbleWildcardSupport(newvalue: pointer; mabsindex: integer):boolean;
@@ -2580,26 +2519,26 @@ begin
 
   for i:=0 to arraylength-1 do
   begin
-    if a[i]=-1 then continue; //full wildcard
+    if a[i]=-1 then continue;
     if a[i]<0 then
     begin
-      //it's a nibble wildcard
-      //check if it matches
+
+
       if ((pbytearray(newvalue)[i] and ((a[i] shr 8) and $ff))<> (a[i] and $ff) ) then
       begin
-        result:=false; //no match
+        result:=false;
         exit;
       end;
     end
     else
     if (pbytearray(newvalue)[i]<>a[i]) then
     begin
-      result:=false; //no match
+      result:=false;
       exit;
     end;
   end;
 
-  result:=true; //still here, so a match
+  result:=true;
 end;
 
 function TScanner.ArrayOfBytesExact(newvalue: pointer; mabsindex: integer):boolean;
@@ -2613,11 +2552,11 @@ begin
   for i:=0 to arraylength-1 do
     if (a[i]<>-1) and (pbytearray(newvalue)[i]<>a[i]) then
     begin
-      result:=false; //no match
+      result:=false;
       exit;
     end;
 
-  result:=true; //still here, so a match
+  result:=true;
 end;
 
 function TScanner.BinaryExact(newvalue,oldvalue: pointer):boolean;
@@ -2626,8 +2565,8 @@ begin
   for i:=0 to 7 do
     binaryresults[i]:=((PQWORD(newvalue)^ shr i) and andmask)=bitmask;
 
-  //no need for a result here, for binary that isn't checked (special case)
-  result:=true; //let the store result routine deal with it
+
+  result:=true;
 end;
 
 function TScanner.Unknown(newvalue,oldvalue: pointer): boolean;
@@ -2635,7 +2574,7 @@ begin
   result:=true;
 end;
 
-//byte:
+
 function TScanner.ByteExact(newvalue,oldvalue: pointer):boolean;
 begin
   result:=pbyte(newvalue)^=byte(value);
@@ -2718,13 +2657,12 @@ begin
   result:=pbyte(newvalue)^<>pbyte(oldvalue)^;
 end;
 
-function TScanner.ByteUnchanged(newvalue,oldvalue: pointer):boolean; //also used for same as first
+function TScanner.ByteUnchanged(newvalue,oldvalue: pointer):boolean;
 begin
   result:=pbyte(newvalue)^=pbyte(oldvalue)^;
 end;
 
 
-//word:
 function TScanner.WordExact(newvalue,oldvalue: pointer): boolean;
 begin
   result:=pword(newvalue)^=word(value);
@@ -2811,7 +2749,6 @@ begin
 end;
 
 
-//--------------\/custom\/
 function TScanner.CustomExact(newvalue,oldvalue: pointer): boolean;
 begin
   {$ifdef customtypeimplemented}
@@ -2925,10 +2862,7 @@ begin
   result:=customType.ConvertDataToInteger(newvalue, currentAddress)=customType.ConvertDataToInteger(oldvalue, currentAddress);
   {$ENDIF}
 end;
-//--------------/\custom/\
 
-
-//--------------Custom Float-------------
 
 function TScanner.CustomFloatExact(newvalue,oldvalue: pointer): boolean;
 var f: single;
@@ -3062,23 +2996,6 @@ begin
   result:=customType.ConvertDataToFloat(newvalue, currentAddress)=customType.ConvertDataToFloat(oldvalue, currentAddress);
   {$ENDIF}
 end;
-//   ^^^^CustomFloat^^^^
-
-//dword:
-{todo:
-function TScanner.DWordExactFormula(newvalue,oldvalue: pointer): boolean;
-begin
-  result:=doforumula(pdword(newvalue)^, pdword(oldvalue)^);
-end;
-
-or
-
-function TScanner.Custom(newvalue,oldvalue: pointer): boolean;
-begin
-  result:=doforumula(pdword(newvalue)^, pdword(oldvalue)^);
-end;
-}
-
 
 
 function TScanner.DWordExact(newvalue,oldvalue: pointer): boolean;
@@ -3170,7 +3087,6 @@ begin
 end;
 
 
-//int64
 function TScanner.QWordExact(newvalue,oldvalue: pointer): boolean;
 begin
   result:=PQWORD(newvalue)^=QWORD(value);
@@ -3257,8 +3173,6 @@ begin
   result:=PQWORD(newvalue)^=PQWORD(oldvalue)^;
 end;
 
-
-//single:
 
 function TScanner.SingleExact(newvalue,oldvalue: pointer): boolean;
 begin
@@ -3351,7 +3265,7 @@ begin
   result:=pSingle(newvalue)^=pSingle(oldvalue)^;
 end;
 
-//double:
+
 function TScanner.DoubleExact(newvalue,oldvalue: pointer): boolean;
 begin
   result:=false;
@@ -3443,22 +3357,18 @@ begin
 end;
 
 
-
-//=============Save result routines===========//
-
 procedure TScanner.GenericSaveResult(address: ptruint; oldvalue: pointer);
-{
-Generic routine for storing results. Use as last resort. E.g custom scans
-}
+
+
 var f: single;
 begin
-  //save varsize
+
   {$ifdef customtypeimplemented}
   if (variableType = vtCustom) and (customtype<>nil) and (customtype.scriptUsesFloat) then
   begin
-    //check if it's a valid float result
-    f:=customType.ConvertDataToFloat(oldvalue, currentAddress); //get value
-    if isnan(f) or IsInfinite(f) then exit; //check if valid, if not, exit
+
+    f:=customType.ConvertDataToFloat(oldvalue, currentAddress);
+    if isnan(f) or IsInfinite(f) then exit;
 
   end;
   {$ENDIF}
@@ -3473,7 +3383,7 @@ end;
 
 procedure TScanner.ByteSaveResult(address: ptruint; oldvalue: pointer);
 begin
-  //save address and current value
+
   PPtrUintArray(CurrentAddressBuffer)[found]:=address;
   pbytearray(CurrentFoundBuffer)[found]:=pbyte(oldvalue)^;
 
@@ -3551,7 +3461,7 @@ begin
   PPtrUintArray(CurrentAddressBuffer)[found]:=address;
   inc(found);
   if found>=maxfound then
-    flushroutine;  
+    flushroutine;
 end;
 
 procedure TScanner.binarySaveResult(address: ptruint; oldvalue: pointer);
@@ -3588,11 +3498,8 @@ begin
 end;
 
 procedure TScanner.allSaveResult(address: ptruint; oldvalue: pointer);
-{
-note: eventually replace bit with a binary representation of all types that match
-BUT, don't forget to change the foundlisthelper to handle this (since it'd be
-multiple addresses in one entry, which isn't handled right now... 
-}
+
+
 var i: TVariabletype;
   j: integer;
 begin
@@ -3602,9 +3509,9 @@ begin
     begin
       if (i=vtsingle) then
       begin
-        //filter out NAN and INF
+
         if isnan(psingle(oldvalue)^) or IsInfinite(psingle(oldvalue)^) then
-          continue; //skip, don't save
+          continue;
 
         if floatscanWithoutExponents and (pdword(oldvalue)^>0) and (abs(127-(pdword(oldvalue)^ shr 23) and $ff)>10) then
           continue;
@@ -3613,17 +3520,17 @@ begin
       if (i=vtdouble) then
       begin
         if isnan(pdouble(oldvalue)^) or IsInfinite(pdouble(oldvalue)^) then
-          continue; //skip, don't save
+          continue;
 
         if floatscanWithoutExponents and (pqword(oldvalue)^>0) and (abs(integer(1023-(pqword(oldvalue)^ shr 52) and $7ff))>10) then
           continue;
       end;
 
-      //using the bitaddressarray since it holds a address and a value big enough to hold all types
+
       PBitAddressArray(CurrentAddressBuffer)[found].address:=address;
       PBitAddressArray(CurrentAddressBuffer)[found].bit:=integer(i);
 
-      //save the current address, max variablesize is x bytes, so just store that
+
       copyMemory(pointer(ptruint(CurrentFoundBuffer)+ptruint(variablesize*found)),oldvalue,variablesize);
 
       inc(found);
@@ -3639,7 +3546,7 @@ begin
       if customtypesmatch[j] then
       begin
         PBitAddressArray(CurrentAddressBuffer)[found].address:=address;
-        PBitAddressArray(CurrentAddressBuffer)[found].bit:=j+$1000; //+$1000 to distinguish between custom and default types. When I add more than 4095 default types I'll have to change this.
+        PBitAddressArray(CurrentAddressBuffer)[found].bit:=j+$1000;
 
         copyMemory(pointer(ptruint(CurrentFoundBuffer)+ptruint(variablesize*found)),oldvalue,variablesize);
 
@@ -3652,11 +3559,10 @@ begin
 end;
 
 
-//=============Flush result routines===========//
 procedure TScanner.genericFlush;
 var tempaddress,tempfound: pointer;
 begin
-  scanwriter.writeresults(CurrentAddressBuffer,currentfoundbuffer,sizeof(ptruint)*found,found*variablesize);  //address
+  scanwriter.writeresults(CurrentAddressBuffer,currentfoundbuffer,sizeof(ptruint)*found,found*variablesize);
   tempaddress:=CurrentAddressBuffer;
   tempfound:=CurrentFoundBuffer;
   CurrentAddressBuffer:=SecondaryAddressBuffer;
@@ -3670,7 +3576,7 @@ end;
 
 procedure TScanner.stringFlush;
 begin
-  AddressFile.WriteBuffer(CurrentAddressBuffer^,sizeof(ptruint)*found); //address
+  AddressFile.WriteBuffer(CurrentAddressBuffer^,sizeof(ptruint)*found);
   inc(totalfound,found);
   found:=0;
 end;
@@ -3683,7 +3589,7 @@ begin
 end;
 
 procedure TScanner.groupflush;
-begin                                                         //address, offset,offset,...
+begin
   AddressFile.WriteBuffer(CurrentAddressBuffer^,found*(sizeof(ptruint)+sizeof(dword)*groupdata.groupdatalength));
   inc(totalfound,found);
   found:=0;
@@ -3704,7 +3610,6 @@ begin
   found:=0;
 end;
 
-//==================Tscanfilewriter=================//
 
 procedure Tscanfilewriter.execute;
 var
@@ -3713,10 +3618,10 @@ var
 begin
   part:=0;
   if writeError then exit;
-  
+
   try
 
-    
+
     repeat
       repeat
         wr:=dataavailable.WaitFor(1000);
@@ -3736,7 +3641,7 @@ begin
         end;
 
       finally
-        datawritten.SetEvent; //tell the others that you're ready to write again
+        datawritten.SetEvent;
       end;
 
     until terminated;
@@ -3758,31 +3663,28 @@ begin
   end;
 
 
-
 end;
 
 procedure Tscanfilewriter.writeresults(addressbuffer,memorybuffer: pointer; addressSize,memorySize: dword);
-{
-check if the thread is currently saving
-If yes, wait, if not, start the thread, give it the buffer, and continue
-}
+
+
 var wr: TWaitResult;
 begin
 
   repeat
-    wr:=datawritten.WaitFor(1000); //only gets set when the thread is done writing
+    wr:=datawritten.WaitFor(1000);
     if terminated or writeError or (wr in [wrAbandoned, wrError]) then exit;
   until wr=wrSignaled;
 
-  //got past the wait, so it's done writing, so it has no need for the current variables
+
   self.addressbuffer:=addressbuffer;
   self.memorybuffer:=memorybuffer;
   self.addressSize:=addressSize;
   self.memorySize:=memorySize;
 
-  dataavailable.SetEvent;  //tell the thread to start saving
+  dataavailable.SetEvent;
 
-  //and return to the scanner, who should now swap scanbuffers
+
 end;
 
 procedure Tscanfilewriter.flush;
@@ -3810,10 +3712,8 @@ begin
   end;
   if datawritten<>nil then datawritten.Free;
   if dataavailable<>nil then dataavailable.Free;
-{
-  if cAddressFile<>nil then cAddressFile.free;
-  if cMemoryFile<>nil then cMemoryFile.free;
-}
+
+
   inherited destroy;
 end;
 
@@ -3824,18 +3724,16 @@ begin
   self.addressfile:=addressfile;
   self.memoryfile:=memoryfile;
 
-  //create the events
+
   datawritten:=tevent.Create(nil,false,true,'');
   dataavailable:=tevent.create(nil,false,false,'');
 
-  inherited create(false); //start it  
+  inherited create(false);
 end;
 
 {$ifdef customtypeimplemented}
-// Lua custom types share one LuaVM without a lock, so any scan that can
-// reach one must run single threaded: a direct Lua custom type, a
-// grouped scan (elements may be Lua custom types), or an all-types
-// scan including custom types while a Lua custom type is registered.
+
+
 function ScanMayUseLuaCustomType(variableType: TVariableType;
   customType: TCustomType): boolean;
 var i: integer;
@@ -3852,7 +3750,6 @@ begin
 end;
 {$endif}
 
-//=============TScanner===========//
 
 function TScanner.AnchoredHit(offset: PtrInt): boolean;
 begin
@@ -3866,12 +3763,8 @@ end;
 function TScanner.TryAnchoredScan(base: ptruint; buffer: pointer;
   size: integer; stopAfterFirst: boolean): boolean;
 begin
-  // Anchored iterators only where they emit exactly the positions
-  // the per-position predicate loop would store: exact value, one
-  // byte step, no inverse scan, no lua formula. Anything else
-  // (alignment, nibble wildcards, unicode, other scan options)
-  // keeps the legacy loop. variablesize must equal the pattern
-  // length so the last start offset matches lastmem in the caller.
+
+
   result := false;
   if inverseScan or luaformula or (scanOption <> soExactValue) or
     (fastscanmethod <> fsmNotAligned) or (size < 0) then
@@ -3899,7 +3792,7 @@ begin
       if (not unicode) and (length(scanvalue1) > 0) and
         (variablesize = length(scanvalue1)) then
       begin
-        // scanvalue1 is already uppercase when not caseSensitive
+
         ForEachAnsiStringHit(PByte(buffer), size, PChar(scanvalue1),
           length(scanvalue1), caseSensitive, AnchoredHit);
         result := true;
@@ -3908,10 +3801,8 @@ begin
 end;
 
 procedure TScanner.FirstScanmem(base:ptruint; buffer: pointer; size: integer);
-{
-Scan the given buffer
-Excludes the previousvalue buffer
-}
+
+
 var stepsize: integer;
     lastmem: ptruint;
     p: pbyte;
@@ -3929,7 +3820,7 @@ begin
   inv:=inverseScan;
   _fastscan:=fastscanmethod<>fsmNotAligned;
   p:=buffer;
-  lastmem:=ptruint(p)+(size-variablesize); //optimizes compile to use reg if possible
+  lastmem:=ptruint(p)+(size-variablesize);
 
 
   if _fastscan then
@@ -3948,7 +3839,7 @@ begin
   case variableType of
     vtByteArrays:
     begin
-      //do a ArrayOfBytesExact scan for every aob in the list
+
       if nibbleSupport then
         aob_checkroutine:=ArrayOfBytesExact_NibbleWildcardSupport
       else
@@ -3959,11 +3850,11 @@ begin
       begin
         for j:=0 to mabs_arraylength-1 do
         begin
-          if (mabs[j].foundaddress=0) and aob_checkroutine(p,j) then //found one
+          if (mabs[j].foundaddress=0) and aob_checkroutine(p,j) then
           begin
             mabs[j].foundaddress:=base+ptruint(p)-ptruint(buffer);
 
-            //check if all have been found
+
             allfound:=true;
             for k:=0 to mabs_arraylength-1 do
               if mabs[k].foundaddress=0 then
@@ -3987,7 +3878,7 @@ begin
 
     vtAll:
     begin
-      //reset typesmatch array for each check
+
       while (ptruint(p)<=lastmem) do
       begin
         typesmatch[vtByte]:=allByte;
@@ -4018,7 +3909,7 @@ begin
           for j:=0 to customtypecount-1 do customtypesmatch[j]:=true;
         end;
 
-        if checkroutine(p,nil) then //found one
+        if checkroutine(p,nil) then
           StoreResultRoutine(base+ptruint(p)-ptruint(buffer),p);
 
         inc(p,stepsize);
@@ -4030,7 +3921,7 @@ begin
       while (ptruint(p)<=lastmem) do
       begin
         currentAddress:=base+ptruint(p)-ptruint(buffer);
-        if checkroutine(p,nil) xor inv then //found one
+        if checkroutine(p,nil) xor inv then
         begin
           StoreResultRoutine(currentAddress,p);
           if OnlyOne then
@@ -4050,7 +3941,7 @@ begin
       if not TryAnchoredScan(base, buffer, size, OnlyOne) then
       while (ptruint(p)<=lastmem) do
       begin
-        if checkroutine(p,nil) xor inv then //found one
+        if checkroutine(p,nil) xor inv then
         begin
           StoreResultRoutine(base+ptruint(p)-ptruint(buffer),p);
           if OnlyOne then
@@ -4070,9 +3961,8 @@ begin
 end;
 
 procedure TScanner.FirstNextScanmem(base:ptruint; buffer,oldbuffer: pointer; size: integer);
-{
-Scan the given buffer
-}
+
+
 var stepsize:  integer;
     lastmem:   ptruint;
     p,oldp:    pbyte;
@@ -4087,7 +3977,7 @@ begin
   inv:=inverseScan;
   p:=buffer;
   oldp:=oldbuffer;
-  lastmem:=ptruint(p)+(size-variablesize); //optimizes compile to use reg if possible
+  lastmem:=ptruint(p)+(size-variablesize);
 
 
   _fastscan:=fastscanmethod<>fsmNotAligned;
@@ -4108,7 +3998,7 @@ begin
 
   lastpart:=303;
 
-  if compareToSavedScan then //stupid, but ok...    (actually useful for lowmem scans)
+  if compareToSavedScan then
   begin
     case self.variableType of
       vtByte:   valuetype:=vtbyte;
@@ -4156,7 +4046,7 @@ begin
         end;
 
 
-        if checkroutine(p,savedscanhandler.getpointertoaddress(base+ptruint(p)-ptruint(buffer),valuetype,nil )) then //found one
+        if checkroutine(p,savedscanhandler.getpointertoaddress(base+ptruint(p)-ptruint(buffer),valuetype,nil )) then
           StoreResultRoutine(base+ptruint(p)-ptruint(buffer),p);
 
         inc(p, stepsize);
@@ -4170,7 +4060,7 @@ begin
       while ptruint(p)<=lastmem do
       begin
         currentaddress:=base+ptrUint(p)-ptrUint(buffer);
-        if checkroutine(p,savedscanhandler.getpointertoaddress(currentaddress,valuetype,customtype )) xor inv then //found one
+        if checkroutine(p,savedscanhandler.getpointertoaddress(currentaddress,valuetype,customtype )) xor inv then
           StoreResultRoutine(currentaddress,p);
 
         inc(p, stepsize);
@@ -4211,7 +4101,7 @@ begin
           for j:=0 to customtypecount-1 do customtypesmatch[j]:=true;
 
 
-        if checkroutine(p,oldp) then //found one
+        if checkroutine(p,oldp) then
           StoreResultRoutine(base+ptruint(p)-ptruint(buffer),p);
 
         inc(p, stepsize);
@@ -4226,7 +4116,7 @@ begin
       while ptruint(p)<=lastmem do
       begin
         currentaddress:=base+ptruint(p)-ptruint(buffer);
-        if checkroutine(p,oldp) xor inv then //found one
+        if checkroutine(p,oldp) xor inv then
           StoreResultRoutine(currentaddress,p);
 
         inc(p, stepsize);
@@ -4236,8 +4126,8 @@ begin
     else
     begin
       lastpart:=311;
-      // stopAfterFirst stays false: this loop never honored OnlyOne,
-      // and the exact predicates ignore oldp, so oldbuffer is unused
+
+
       if not TryAnchoredScan(base, buffer, size, false) then
       while ptruint(p)<=lastmem do
       begin
@@ -4245,7 +4135,7 @@ begin
         if (ptruint(p)=lastmem) then
           OutputDebugString(format('scanner %d: p=%x lastmem=%x',[scannernr, ptruint(p),lastmem]));
 {$endif}
-        if checkroutine(p,oldp) xor inv then //found one
+        if checkroutine(p,oldp) xor inv then
           StoreResultRoutine(base+ptruint(p)-ptruint(buffer),p);
 
         inc(p, stepsize);
@@ -4279,7 +4169,7 @@ begin
   phandle:=processhandle;
   so:=scanoption;
   maxindex:=chunksize-1;
-  vsize:=variablesize; //=8
+  vsize:=variablesize;
   oldmem:=oldmemory;
   alist:=addresslist;
   valuetype:=vtall;
@@ -4294,17 +4184,17 @@ begin
       j:=i+1;
       while j<=maxindex do
       begin
-        if currentbase=(qword(alist[j].address+vsize-1) and qword($fffffffffffff000)) then //same page
+        if currentbase=(qword(alist[j].address+vsize-1) and qword($fffffffffffff000)) then
           inc(j)
         else
         begin
-          dec(j);  //now points to the last valid one, or the first one
+          dec(j);
           break;
         end;
       end;
     end
     else
-      j:=i;  //all alone
+      j:=i;
 
     if j>maxindex then
       j:=maxindex;
@@ -4313,8 +4203,8 @@ begin
     actualread:=0;
     if (not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j].address-currentbase)+vsize,actualread)) and (j>i) then
     begin
-      //grouped read failed; retry this address alone so one bad page
-      //does not silently drop the rest of the group
+
+
       j:=i;
       if not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],vsize,actualread) then
       begin
@@ -4329,7 +4219,7 @@ begin
 
       if compareToSavedScan then
       begin
-        //clear typesmatch and set current address
+
         for l:=vtByte to vtDouble do
           typesmatch[l]:=false;
 
@@ -4349,11 +4239,11 @@ begin
           end
           else
           begin
-            //new address reached
+
             if checkroutine(@newmemory[currentaddress-currentbase],savedscanhandler.getpointertoaddress(currentaddress,valuetype, nil )) then
               StoreResultRoutine(currentaddress,@newmemory[currentaddress-currentbase]);
 
-            //clear typesmatch and set current address
+
             for l:=vtByte to vtDouble do
               typesmatch[l]:=false;
 
@@ -4376,7 +4266,7 @@ begin
       end
       else
       begin
-        //clear typesmatch and set current address
+
         for l:=vtByte to vtDouble do
           typesmatch[l]:=false;
 
@@ -4389,7 +4279,7 @@ begin
         begin
           if alist[k].address=currentaddress then
           begin
-            //add this one to the list
+
             if alist[k].bit>=$1000 then
               customtypesmatch[alist[k].bit-$1000]:=true
             else
@@ -4399,12 +4289,12 @@ begin
           end
           else
           begin
-            //new address
-            //we now have a list of entries with all the same address, k-1 points to the last one
+
+
             if CheckRoutine(@newmemory[currentaddress-currentbase],@oldmem[(k-1)*vsize]) then
               StoreResultRoutine(currentaddress,@newmemory[currentaddress-currentbase]);
 
-            //clear typesmatch and set current address
+
             for l:=vtByte to vtDouble do
               typesmatch[l]:=false;
 
@@ -4463,30 +4353,28 @@ begin
       j:=i+1;
       while j<=maxindex do
       begin
-        if (currentbase)=(qword(alist[j].address+vsize-1) and qword($fffffffffffff000)) then //same page
+        if (currentbase)=(qword(alist[j].address+vsize-1) and qword($fffffffffffff000)) then
           inc(j)
         else
         begin
-          dec(j);  //now points to the last valid one, or the first one
+          dec(j);
           break;
         end;
       end;
     end
     else
-      j:=i; //all alone
+      j:=i;
 
     if j>maxindex then
       j:=maxindex;
-
-
 
 
     currentbase:=alist[i].address;
     actualread:=0;
     if (not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],(alist[j].address-currentbase)+vsize,actualread)) and (j>i) then
     begin
-      //grouped read failed; retry this address alone so one bad page
-      //does not silently drop the rest of the group
+
+
       j:=i;
       if not readprocessmemory(phandle,pointer(currentbase),@newmemory[0],vsize,actualread) then
       begin
@@ -4507,20 +4395,20 @@ begin
 
           lastaddress:=alist[k].address;
 
-          while (alist[k].address=lastaddress) and (k<=j) do //nugfix might cause performance loss, check it later
+          while (alist[k].address=lastaddress) and (k<=j) do
           begin
-            //add bits to the scanned bitlist
+
             scannedbitlist[alist[k].bit]:=true;
             inc(k);
           end;
           dec(k);
 
           for l:=0 to 7 do
-            if not scannedbitlist[l] then binaryresults[l]:=false; //if it wasn't scanned, but the result was true, then set it to false
+            if not scannedbitlist[l] then binaryresults[l]:=false;
 
           StoreResultRoutine(lastaddress,@newmemory[lastaddress-currentbase]);
         end;
-        inc(k); //next
+        inc(k);
       end;
     end;
 
@@ -4529,16 +4417,7 @@ begin
 end;
 
 procedure TScanner.nextnextscanmem(addresslist: pointer; oldmemory: pointer; chunksize: integer);
-{
-gather addresses in a 4K region and readprocessmemory the difference between (so if only 2 addresses in a 4K block and address 1 is at 0 and address 2 at 2k, then only read 2k)
-note: Do a test to see how many cpu cycles it costs to read 4K and 4bytes and find out the minimum number for mos toptimal speed
-done: 4 byte scan takes an average of 4000 cycles (due to caches etc...)
-   4096 byte scan takes an average of 6500 cycles ...
-   2048 byte scan takes an average of 5900 cycles ...
 
-conclusion: only when there is 1 address in the list, scan 1 address, else scan more
-
-}
 
 var
     i,j,k: dword;
@@ -4594,22 +4473,22 @@ begin
   begin
     currentbase:=alist[i] and qword($FFFFFFFFFFFFF000);
 
-    if i<maxindex then  //If this isn't the last item in the list.
+    if i<maxindex then
     begin
       j:=i+1;
-      while j<=maxindex do  //first iteration is always true
+      while j<=maxindex do
       begin
-        if (currentbase)=(qword(alist[j]+vsize-1) and qword($fffffffffffff000)) then //same page
+        if (currentbase)=(qword(alist[j]+vsize-1) and qword($fffffffffffff000)) then
           inc(j)
         else
         begin
-          dec(j);  //now points to the last valid one, or the first one
+          dec(j);
           break;
         end;
       end;
     end
     else
-      j:=i; //all alone
+      j:=i;
 
     if j>maxindex then
       j:=maxindex;
@@ -4660,10 +4539,8 @@ begin
 end;
 
 procedure TScanner.configurescanroutine;
-{
-Parse scanvalue1 and scanvalue2 accordingly to the scanoptions and type
-and fill in class variables that will be used for the scans
-}
+
+
 var FloatSettings: TFormatSettings;
     BinaryString,andmask,bitmask: string;
     i,j: integer;
@@ -4685,17 +4562,16 @@ begin
   if s='-' then signed:=true;
 
 
-
   value:=0;
   dvalue:=0;
   maxfound:=buffersize;
   {$ifdef customtypeimplemented}
   if variableType = vtCustom then
   begin
-    //possible override
+
     if customtype.bytesize>16 then
     begin
-      maxfound:=(buffersize*16) div customtype.bytesize; //get decent max size but not a redicilous size
+      maxfound:=(buffersize*16) div customtype.bytesize;
       if maxfound<=0 then maxfound:=1;
     end;
   end
@@ -4712,15 +4588,10 @@ begin
   end;
   {$ENDIF}
 
-  //OutputDebugString('configurescanroutine');
-
-  //OutputDebugString('Config 1');
-
 
   foundbuffersize:=0;
 
-  //fill FloatSettings with formatting data (e.g difference between , and . for decimal)
-  //GetLocaleFormatSettings(GetThreadLocale, FloatSettings);
+
   FloatSettings:=DefaultFormatSettings;
 
   if variableType=vtGrouped then
@@ -4731,7 +4602,7 @@ begin
   else
   if scanOption in [soCustom, soExactValue,soValueBetween,soBiggerThan,soSmallerThan, soDecreasedValueBy, soIncreasedValueBy] then
   begin
-    //user input is given
+
     if scanvalue1='' then raise exception.Create(rsPleaseFillSomethingIn);
 
 
@@ -4742,7 +4613,6 @@ begin
 
     then
     begin
-      //parse scanvalue1
 
 
       scanvalue1:=trim(scanvalue1);
@@ -4764,12 +4634,11 @@ begin
             else
               FloatSettings.DecimalSeparator:=',';
 
-            //try again
-            //todo: Add lua support for unix
+
             try
               dvalue:=strtofloat(scanvalue1,FloatSettings);
             except
-              //see if lua knows better
+
               {$IFNDEF jni}
               try
                 dvalue:=lua_strtofloat(scanvalue1);
@@ -4786,7 +4655,7 @@ begin
 
         end else
         begin
-          //not a float type, perhaps lua knows how to handle it
+
           {$IFNDEF jni}
           try
             value:=lua_strtoint(scanvalue1);
@@ -4801,7 +4670,7 @@ begin
 
       if scanOption=soValueBetween then
       begin
-        //also parse scanvalue2
+
         try
           if hexadecimal then
             value2:=StrToQWord('$'+scanvalue2)
@@ -4819,11 +4688,11 @@ begin
               else
                 FloatSettings.DecimalSeparator:=',';
 
-              //try again
+
               try
                 dvalue:=strtofloat(scanvalue2,FloatSettings);
               except
-                //see if lua knows better
+
                 {$IFNDEF jni}
                 try
                   dvalue:=lua_strtofloat(scanvalue2);
@@ -4839,7 +4708,7 @@ begin
           end
           else
           begin
-            //perhaps lua knows what it is
+
             {$IFNDEF jni}
             try
               value2:=lua_strtoint(scanvalue2);
@@ -4870,11 +4739,11 @@ begin
         else
           FloatSettings.DecimalSeparator:=',';
 
-        //try again
+
         try
           dvalue:=strtofloat(scanvalue1,FloatSettings);
         except
-          //try lua
+
           {$IFNDEF jni}
           try
             dvalue:=lua_strtofloat(scanvalue1);
@@ -4900,11 +4769,11 @@ begin
           else
             FloatSettings.DecimalSeparator:=',';
 
-          //try again
+
           try
             dvalue2:=strtofloat(scanvalue2,FloatSettings);
           except
-            //and again
+
             {$IFNDEF jni}
             try
               dvalue2:=lua_strtofloat(scanvalue2);
@@ -4974,7 +4843,7 @@ begin
       end;
 
     end;
-                  
+
     if (variableType = vtString) or ((variabletype=vtCustom) and (customtype.scriptUsesString) ) then
       widescanvalue1:=UTF8ToUTF16(scanvalue1);
 
@@ -4995,7 +4864,7 @@ begin
 
     if variableType = vtByteArrays then
     begin
-      //(bytearray1)(bytearray2)(bytearray3)(...)(...)(...)(...).....
+
       i:=WordCount(scanvalue1, ['(',')']);
       setlength(mabs, i);
 
@@ -5015,7 +4884,6 @@ begin
       end;
 
       mabs_arraylength:=length(mabs);
-
 
 
     end;
@@ -5066,10 +4934,7 @@ begin
   end;
 
 
-
-  //OutputDebugString('Config 2');
-
-  FlushRoutine:=genericFlush; //change if not so
+  FlushRoutine:=genericFlush;
 
   if variableType in [vtbinary,vtall] then
   begin
@@ -5079,9 +4944,8 @@ begin
   else
   if variabletype = vtGrouped then
   begin
-    //stored as:
-    //Address, offset1, offset2, offset3.....
-    //assuming the rare occasion of a blocksize bigger than 65535 dword offset size is chosen
+
+
     getmem(CurrentAddressBuffer,maxfound*(sizeof(ptruint)+sizeof(dword)*groupdata.groupdatalength));
     getmem(SecondaryAddressBuffer,maxfound*(sizeof(ptruint)+sizeof(dword)*1+groupdata.groupdatalength));
   end
@@ -5091,22 +4955,19 @@ begin
     getmem(SecondaryAddressBuffer,maxfound*sizeof(ptruint));
   end;
 
-  //OutputDebugString('Config 3');
-  if compareToSavedScan then //create a first scan handler
+
+  if compareToSavedScan then
   begin
-    //OutputDebugString('Compare to saved scan');
+
     savedscanhandler:=Tsavedscanhandler.create(scandir,savedscanname);
   end;
-
-  //OutputDebugString('Config 3.1');
- // OutputDebugString('scanOption='+inttostr(integer(scanOption)));
 
 
   if (scanOption in [soIncreasedValueBy, soDecreasedValueBy]) and (value=0) and (dvalue=0) then
     scanOption:=soUnchanged;
 
 
-  if scanOption=soValueBetween then  //make sure the values are from low to high
+  if scanOption=soValueBetween then
   begin
     if signed and (value>value2) then
     begin
@@ -5140,7 +5001,7 @@ begin
   case variableType of
     vtByte:
     begin
-      //byte config
+
       FoundBufferSize:=buffersize*1;
       StoreResultRoutine:=ByteSaveResult;
 
@@ -5178,7 +5039,7 @@ begin
 
     vtWord:
     begin
-      //word config
+
       FoundBufferSize:=buffersize*2;
       StoreResultRoutine:=WordSaveResult;
 
@@ -5216,8 +5077,7 @@ begin
 
     vtDWord:
     begin
-      //dword config
-      //OutputDebugString('Config 4');
+
 
       FoundBufferSize:=buffersize*4;
       StoreResultRoutine:=DWordSaveResult;
@@ -5253,12 +5113,12 @@ begin
         soUnChanged:        checkroutine:=dwordUnchanged;
       end;
 
-      //OutputDebugString('Config 5');
+
     end;
 
     vtQWord:
     begin
-      //qword config
+
       FoundBufferSize:=buffersize*8;
       StoreResultRoutine:=QWordSaveResult;
 
@@ -5296,7 +5156,7 @@ begin
 
     vtSingle:
     begin
-      //single config
+
       FoundBufferSize:=buffersize*4;
       StoreResultRoutine:=SingleSaveResult;
 
@@ -5330,7 +5190,7 @@ begin
 
     vtDouble:
     begin
-      //double config
+
       FoundBufferSize:=buffersize*8;
       StoreResultRoutine:=doubleSaveResult;
 
@@ -5360,7 +5220,7 @@ begin
         soUnChanged:        checkroutine:=doubleUnchanged;
       end;
     end;
-      
+
     vtByteArray, vtByteArrays:
     begin
       if nibbleSupport then
@@ -5386,7 +5246,7 @@ begin
     begin
       FoundBufferSize:=0;
 
-      //check if unicode or casesensitive is used
+
       if not casesensitive then
       begin
         scanvalue1:=uppercase(scanvalue1);
@@ -5394,7 +5254,7 @@ begin
       end;
 
       flushroutine:=stringFlush;
-      
+
       case scanOption of
         soExactValue:
         begin
@@ -5406,16 +5266,16 @@ begin
 
       end;
 
-      StoreResultRoutine:=arrayOfByteSaveResult; //arrayOfByteSaveResult is compatible since it saves only the address
+      StoreResultRoutine:=arrayOfByteSaveResult;
     end;
 
     vtAll:
     begin
-      //almost like binary
 
-      variablesize:=8; //override these variables (8 is big enough for even the double type)
+
+      variablesize:=8;
       {$ifdef customtypeimplemented}
-      if allCustom then  //find out the biggest customtype size
+      if allCustom then
       begin
         customtypecount:=customtypes.count;
         setlength(customtypesmatch, customtypecount);
@@ -5460,13 +5320,13 @@ begin
         soChanged:          checkroutine:=allChanged;
         soUnChanged:        checkroutine:=allUnchanged;
       end;
-      //the other types have to be filled in by the nextscan routines
+
     end;
 
     {$ifdef customtypeimplemented}
     vtCustom:
     begin
-      //dword config
+
       FoundBufferSize:=maxfound*customtype.bytesize;
 
       if FoundBufferSize>16*1024*1024 then
@@ -5567,21 +5427,20 @@ begin
 
       FoundBufferSize:=0;
 
-      variablesize:=groupdata.blocksize;   //this is why there is no nextscan data to compare against (varsize of 4096)
+      variablesize:=groupdata.blocksize;
 
 
-      if scannernr=0 then //write the header for groupdata (after the normal header comes the number of offsets)
+      if scannernr=0 then
         Addressfile.WriteBuffer(groupdata.groupdatalength, sizeof(groupdata.groupdatalength));
 
     end;
 
   end;
 
- // OutputDebugString('Config 6');
+
   getmem(CurrentFoundBuffer,FoundBufferSize);
   getmem(SecondaryFoundBuffer,FoundBufferSize);
 
-  //OutputDebugString('configurescanroutine: Normal exit');
 
   if luaformula then
   begin
@@ -5590,7 +5449,7 @@ begin
     else
       l:=LuaVM;
 
-    i:=luaL_loadstring(L, pchar('return function(value,previousvalue) return ('+scanvalue1+') end')); //pushed this function on the lua stack which will be reused indefinitrelly
+    i:=luaL_loadstring(L, pchar('return function(value,previousvalue) return ('+scanvalue1+') end'));
     if i=0 then
     begin
       if lua_isfunction(L,-1)=false then
@@ -5629,7 +5488,7 @@ var oldAddressfile: TFileStream;
 
 begin
   lastpart:=200;
-  if startentry>stopentry then //don't bother
+  if startentry>stopentry then
     exit;
 
   oldAddressesGroup:=nil;
@@ -5643,16 +5502,14 @@ begin
     oldAddressFile:=TFileStream.Create(scandir+'ADDRESSES.TMP',fmOpenRead or fmShareDenyNone);
     oldMemoryFile:=TFileStream.Create(scandir+'MEMORY.TMP',fmOpenRead or fmShareDenyNone);
 
-    //set the current index to startentry
 
-
-    stopindex:=stopentry-startentry;  //going from 0 to stopindex
+    stopindex:=stopentry-startentry;
 
     if self.variableType in [vtBinary,vtall] then
     begin
-      //addressfile of tbitaddresstype
+
       setlength(oldaddressesb,buffersize);
-      oldAddressFile.seek(7+sizeof(TBitAddress)*startentry,soFromBeginning); //header+addresssize*startentry
+      oldAddressFile.seek(7+sizeof(TBitAddress)*startentry,soFromBeginning);
       if self.variableType=vtall then
       begin
         oldmemory:=virtualAlloc(nil,buffersize*variablesize,MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN	, PAGE_READWRITE);
@@ -5664,14 +5521,14 @@ begin
     else
     if self.variableType = vtGrouped then
     begin
-      //addressfile of 7+offsetcount+(address+offsetcount)+....
-      setlength(oldaddresses,buffersize); //normal addresslist, just a special addressfile
+
+      setlength(oldaddresses,buffersize);
 
       groupelementsize:=(sizeof(ptruint)+sizeof(dword)*PreviousOffsetCount);
       getmem(oldaddressesGroup, buffersize*groupelementsize);
 
 
-      oldAddressFile.seek(7+sizeof(dword)+startentry*groupelementsize,soFromBeginning);   //header+offsetcount+startentry*addressEntrysize (address followed by offsets)
+      oldAddressFile.seek(7+sizeof(dword)+startentry*groupelementsize,soFromBeginning);
     end
     else
     begin
@@ -5679,13 +5536,12 @@ begin
       oldmemory:=virtualAlloc(nil,buffersize*variablesize,MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN	, PAGE_READWRITE);
       if oldmemory=nil then raise exception.Create(Format(rsErrorAllocatingBytesForTheOldResults, [inttostr(buffersize*variablesize), inttostr(buffersize), inttostr(variablesize)]));
 
-      oldAddressFile.seek(7+sizeof(ptruint)*startentry,soFromBeginning);   //header+addresssize*startentry
+      oldAddressFile.seek(7+sizeof(ptruint)*startentry,soFromBeginning);
       if not (self.variableType in [vtString,vtByteArray, vtByteArrays]) then
         oldMemoryFile.seek(variablesize*startentry,soFromBeginning);
     end;
 
 
-    //read in chunks of buffersize
     i:=0;
     while i<=stopindex do
     begin
@@ -5706,7 +5562,7 @@ begin
 
           if not compareToSavedScan then
             oldMemoryFile.ReadBuffer(oldmemory^,chunksize*variablesize);
-            
+
           nextnextscanmemall(@oldaddressesb[0],oldmemory,chunksize);
         end;
 
@@ -5715,18 +5571,18 @@ begin
 
           if variableType = vtGrouped then
           begin
-            //load the grouped address list and convert to a regular addresslist
+
             oldAddressFile.ReadBuffer(oldaddressesGroup[0],chunksize*groupelementsize);
             for j:=0 to chunksize-1 do
               oldAddresses[j]:=PGroupAddress(@OldaddressesGroup[j*groupelementsize]).address;
           end
-          else  //normal addresslist, no need to convert
+          else
           begin
             oldAddressFile.ReadBuffer(oldaddresses[0],chunksize*sizeof(ptruint));
 
             if not compareToSavedScan then
             begin
-              if not (self.variableType in [vtString,vtByteArray, vtByteArrays]) then //skip the types with no previous result stored
+              if not (self.variableType in [vtString,vtByteArray, vtByteArrays]) then
                 oldMemoryFile.ReadBuffer(oldmemory^,chunksize*variablesize);
             end;
           end;
@@ -5736,12 +5592,12 @@ begin
         end;
       end;
 
-      //inc(scanned,chunksize);
+
       inc(i,chunksize);
     end;
 
     lastpart:=297;
-    flushroutine; //save all results temporarily stored in memory
+    flushroutine;
   finally
     if oldAddressFile<>nil then oldAddressFile.free;
     if oldMemoryFile<>nil then oldMemoryFile.free;
@@ -5770,16 +5626,16 @@ var
 begin
   lastpart:=300;
   phandle:=processhandle;
-  startregion:=_startregion; //using a variable so stack can be used, with possibility of register
+  startregion:=_startregion;
   stopregion:=_stopregion;
 
-  //allocate a buffer for reading the new memory buffer
+
   memorybuffer:=virtualAlloc(nil,maxregionsize+variablesize,MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN, PAGE_READWRITE);
   if memorybuffer=nil then raise exception.create('Failure allocating memory ('+inttostr(maxregionsize+variablesize)+' bytes)');
 
   lastpart:=301;
   try
-    //configure some variables and function pointers
+
     configurescanroutine;
 
     for i:=startregion to stopregion do
@@ -5790,7 +5646,7 @@ begin
         currentbase:=startaddress;
         toread:=OwningScanController.memregion[i].MemorySize-(startaddress-OwningScanController.memregion[i].BaseAddress);
 
-        //set oldbuffer and point to the exact start
+
         oldbuffer:=OwningScanController.memregion[i].startaddress;
         inc(oldbuffer, startaddress-OwningScanController.memregion[i].BaseAddress);
       end
@@ -5805,7 +5661,7 @@ begin
       if (i=stopregion) and ((currentbase+toread)>stopaddress) then
         toread:=stopaddress-currentbase;
 
-      //also try to read the last few bytes and add variablesize if needed
+
       if (currentbase+toread)<(OwningScanController.memregion[i].BaseAddress+OwningScanController.memregion[i].MemorySize-variablesize) then
         inc(toread, variablesize-1);
 
@@ -5815,7 +5671,7 @@ begin
 
         actualread:=0;
 
-        if size<toread then //there's something left to scan, so I can add the variablesize to it
+        if size<toread then
           ReadProcessMemory(phandle,pointer(currentbase),memorybuffer,size+variablesize-1,actualread)
         else
           ReadProcessMemory(phandle,pointer(currentbase),memorybuffer,size,actualread);
@@ -5827,7 +5683,7 @@ begin
 
         lastpart:=398;
 
-        inc(scanned,size); //for the progressbar
+        inc(scanned,size);
         dec(toread,size);
         inc(oldbuffer,size);
         inc(currentbase,size);
@@ -5864,39 +5720,38 @@ begin
   lastpart:=100;
   phandle:=processhandle;
 
-  //first find out where in the previousmemory of this thread starts
+
   try
 
-    startregion:=_startregion; //using a variable so stack can be used, with possibility of register
+    startregion:=_startregion;
     stopregion:=_stopregion;
 
     if scanOption<>soUnknownValue then
     begin
-      //not unknown initial
+
       memorybuffer:=virtualAlloc(nil,maxregionsize+variablesize+16,MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN	, PAGE_READWRITE);
-      //test:
-      //FillMemory(memorybuffer, maxregionsize+variablesize+16, $CE);
+
 
       configurescanroutine;
     end
-    else //it is a unknown initial value
+    else
     begin
       {$ifdef lowmemoryusage}
-      //use the previousmemoryfile
-      //the memory.tmp file must have been generated with the correct size before calling this
+
+
       previousmemoryfile:=Tfilestream.create(scandir+'MEMORY.TMP', fmOpenWrite or fmShareDenyNone);
 
       memorybuffer:=virtualAlloc(nil,maxregionsize,MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN	, PAGE_READWRITE);
       {$else}
-      //use the previousmemorybuffer instead
+
       memorybuffer:=pointer(PtrUint(OwningScanController.OwningMemScan.previousMemoryBuffer)+PtrUint(OwningScanController.memregion[startregion].startaddress)+(startaddress-OwningScanController.memregion[startregion].BaseAddress));
       {$endif}
-      variablesize:=1; //ignore
+      variablesize:=1;
     end;
 
     lastpart:=101;
 
-    //now save the region between startaddress and stopaddress and create own memregion list
+
     setlength(memregions,16);
 
     for i:=startregion to stopregion do
@@ -5915,20 +5770,18 @@ begin
         currentbase:=OwningScanController.memregion[i].BaseAddress;
         toread:=OwningScanController.memregion[i].MemorySize;
 
-        if ((i+1)<OwningScanController.memRegionPos-1) and (currentbase+toread=OwningScanController.memregion[i+1].BaseAddress) then  //next region is connected, include it if possible
+        if ((i+1)<OwningScanController.memRegionPos-1) and (currentbase+toread=OwningScanController.memregion[i+1].BaseAddress) then
           canOverlap:=(scanOption<>soUnknownValue);
       end;
 
       if (i=stopregion) and ((currentbase+toread)>stopaddress) then
         toread:=stopaddress-currentbase;
 
-    //  OutputDebugString(format('%.16x - %.16x (%.16x-%.16x)',[currentbase, currentbase+toread,OwningScanController.memregion[i].BaseAddress, OwningScanController.memregion[i].MemorySize ]));
-
 
       lastpart:=102;
 
       repeat
-        //05955958
+
         size:=toread;
 
         if (size>buffersize) then
@@ -5945,12 +5798,11 @@ begin
           _size:=size;
 
 
-
         ReadProcessMemory(phandle,pointer(currentbase),memorybuffer,_size,actualread);
 
         if (actualread<>_size) then
         begin
-          if canOverlap then  //try without overlap
+          if canOverlap then
           begin
             _size:=size;
             previousActualRead:=actualread;
@@ -5961,19 +5813,19 @@ begin
           end;
         end;
 
-        //sanitize the results
+
         if actualread>_size then actualread:=_size;
 
         if scanOption=soUnknownValue then
         begin
-          //unknown initial value, so create a memregion for this
+
 
           memregions[memregionpos].BaseAddress:=currentbase;
           memregions[memregionpos].MemorySize:=actualread;
 
           {$ifdef lowmemoryusage}
-          //PtrUint(OwningScanController.memregion[i].startaddress) = offset in the file where OwningScanController.memregion[i].BaseAddress starts
-          //currentbase is the current address read
+
+
           x:=PtrUint(OwningScanController.memregion[i].startaddress)+(currentbase-OwningScanController.memregion[i].BaseAddress);
           previousmemoryfile.Position:=x;
 
@@ -5988,14 +5840,13 @@ begin
           {$endif}
 
 
-
           inc(memregionpos);
           if (memregionpos mod 16) = 0 then
             setlength(memregions,length(memregions)+16);
         end
         else
         begin
-          //scan the buffer
+
 
           lastpart:=1021;
           firstscanmem(currentbase,memorybuffer,actualread);
@@ -6005,8 +5856,8 @@ begin
 
 
         currentbase:=currentbase+size;
-        
-        inc(scanned,size); //for the progressbar
+
+        inc(scanned,size);
 
 
         dec(toread,size);
@@ -6019,7 +5870,7 @@ begin
 
     lastpart:=103;
 
-    if (scanOption<>soUnknownValue) then flushroutine; //save results
+    if (scanOption<>soUnknownValue) then flushroutine;
     lastpart:=104;
   finally
     {$ifdef LOWMEMORYUSAGE}
@@ -6038,12 +5889,7 @@ end;
 procedure TScanner.execute;
 var i: integer;
 begin
-  (*
-  {$if defined(cpui386) or defined(cpux86_64)}
-  Set8087CW($133f); //disable floating point exceptions in this thread
-  SetSSECSR($1f80);
-  {$endif}
-  *)
+
 
   tthread.NameThreadForDebugging('Memscan TScanner thread '+inttostr(scannernr));
 
@@ -6066,7 +5912,6 @@ begin
           firstnextscan;
       end;
 
-      //tell scanwriter to stop
 
       if savedscanhandler<>nil then freeandnil(savedscanhandler);
 
@@ -6079,7 +5924,7 @@ begin
 
       if OnlyOne and (AddressFound<>0) then
       begin
-        //tell siblings to go kill themselves. This one won the price
+
         for i:=0 to length(OwningScanController.scanners)-1 do
           OwningScanController.scanners[i].Terminate;
       end;
@@ -6098,9 +5943,6 @@ begin
         DumpExceptionBackTrace;
         {$endif}
 
-        //tell all siblings to terminate, something messed up
-        //and I can just do this, since the ScanController is waiting for us, and terminate is pretty much atomic
-        //for i:=0 to length(OwningScanController.scanners)-1 do
 
         OwningScanController.Terminate;
 
@@ -6117,13 +5959,12 @@ end;
 destructor TScanner.destroy;
 begin
 
-  //outputdebugstring('Destroying a scanner');
 
   if groupdata<>nil then
     freeandnil(groupdata);
 
 
-  if AddressFile<>nil then //can be made nil by the scancontroller
+  if AddressFile<>nil then
   begin
     freeandnil(Addressfile);
     DeleteFile(scandir+'ADDRESSES-'+inttostr(ptruint(ThreadID))+'.TMP');
@@ -6137,7 +5978,6 @@ begin
 
   if scanwriter<>nil then
     freeandnil(scanwriter);
-
 
 
   if CurrentFoundBuffer<>nil then freememandnil(CurrentFoundBuffer);
@@ -6160,7 +6000,7 @@ end;
 
 constructor TScanner.create(suspended: boolean; scandir: string);
 begin
-  inherited create(true); //do create the thread, I need the threadid
+  inherited create(true);
 
   self.scandir:=scandir;
 
@@ -6181,17 +6021,16 @@ begin
   allCustom:=vtCustom in ScanAllTypes;
 
 
-  if not suspended then start;   //would be stupid, but ok...
+  if not suspended then start;
 end;
 
-//===============TScanController===============//
 
 procedure TScanController.updategui;
 var
   progress: integer;
   totaladdressestoscan, currentlyscanned, foundcount: qword;
 begin
-  //runs in mainthread
+
   progress:=OwningMemScan.GetProgress(totaladdressestoscan,currentlyscanned, foundcount);
   if OwningMemScan.progressbar<>nil then
   begin
@@ -6262,7 +6101,7 @@ begin
 
     vtByteArray:
     begin
-      //OutputDebugString('aobscan for '+scanvalue1);
+
 
       if scanoption<>soUnknownValue then
         variablesize:=getBytecountArrayOfByteString(scanvalue1)
@@ -6276,10 +6115,10 @@ begin
 
     vtByteArrays:
     begin
-     // OutputDebugString('maobscan for '+scanvalue1);
+
       if scanoption<>soUnknownValue then
       begin
-        //find the max size of the aob's
+
         c:=WordCount(scanvalue1, ['(',')']);
         variablesize:=1;
 
@@ -6306,8 +6145,8 @@ begin
 
       fastscanalignsize:=1;
 
-      //store some info for lookup
-      if binaryStringAsDecimal then //first convert do binarystring
+
+      if binaryStringAsDecimal then
         s:=parsers.inttobin(strtoint(scanvalue1))
       else
         s:=trim(scanvalue1);
@@ -6323,7 +6162,7 @@ begin
         if unicode then variablesize:=variablesize*2;
       end
       else variablesize:=1;
-      
+
       fastscanalignsize:=1;
 
       self.OwningMemScan.stringUnicode:=unicode;
@@ -6335,7 +6174,7 @@ begin
 
       variablesize:=8;
       {$ifdef customtypeimplemented}
-      if vtcustom in ScanAllTypes then  //find out the biggest customtype size
+      if vtcustom in ScanAllTypes then
       begin
         for i:=0 to customTypes.count-1 do
           variablesize:=max(variablesize, TCustomType(customtypes[i]).bytesize);
@@ -6358,7 +6197,7 @@ begin
 
     vtGrouped:
     begin
-      //groupscan, check if it will use vtPointer (wildcard pointerscan)
+
       g:=TGroupscanCommandParser.create(scanvalue1);
 
       PointerTypes:=[];
@@ -6373,7 +6212,6 @@ begin
       FillPointerLookupTrees(pointertypes);
 
 
-
       g.free;
 
     end;
@@ -6381,20 +6219,14 @@ begin
   end;
 
 
-  if fastscan then //override the alignment if given
+  if fastscan then
   begin
     if (fastscanmethod=fsmLastDigits) or (fastscanalignment<>0) then
       fastscanalignsize:=fastscanalignment;
   end;
 
 
- // OutputDebugString('fillVariableAndFastScanAlignSize:');
-
- // OutputDebugString(format('variableType=%d',[integer(variableType)]));
- // OutputDebugString(format('variablesize=%d',[variablesize]));
- // OutputDebugString(format('fastscanalignsize=%d',[fastscanalignsize]));
 end;
-
 
 
 type
@@ -6432,11 +6264,11 @@ begin
 
     a:=0;
     zeromemory(@mbi,sizeof(mbi));
-    while (Virtualqueryex(processhandle,pointer(a),mbi,sizeof(mbi))<>0) do //There is a setting which causes the whole virtualquerylookup to go very slow. Therefore, do it all in one loop
+    while (Virtualqueryex(processhandle,pointer(a),mbi,sizeof(mbi))<>0) do
     begin
       if (ptruint(mbi.BaseAddress)<a) or (qword(mbi.baseaddress)>QWORD($8000000000000000)) then break;
 
-      //check if it matches a pointertype
+
       matchingPointerTypes:=[];
       if (ptExecutable in pointertypes) and ((mbi.State=mem_commit) and ((mbi.Protect=PAGE_EXECUTE) or (mbi.Protect=PAGE_EXECUTE_READ) or (mbi.Protect=PAGE_EXECUTE_READWRITE) or (mbi.Protect=PAGE_EXECUTE_WRITECOPY))) then
         matchingPointerTypes:=[ptExecutable];
@@ -6450,8 +6282,8 @@ begin
 
       if matchingPointerTypes<>[] then
       begin
-        //each tree owns its own entry; sharing one allocation between
-        //trees double-frees it during cleanup
+
+
         if ptExecutable in matchingPointerTypes then
         begin
           if isExecutablePointerLookupTree=nil then
@@ -6492,12 +6324,9 @@ begin
 end;
 
 
-
 function TScanController.isPointer(address: ptruint; pointertypes: TPointerTypes): boolean;
-{
-Will return true/false depending on if the address is a pointer or not
-called by mutiple threads
-}
+
+
 var e: TMemoryRegionInfo;
 begin
   e.baseaddress:=address;
@@ -6541,10 +6370,9 @@ begin
 end;
 
 procedure TScanController.NextNextScan;
-{
-NextNextScan will read results of the previous scan, and pass it off to scanner threads
-}
-var 
+
+
+var
   AddressFile: TFileStream;
   blocksize: qword;
   i: integer;
@@ -6565,39 +6393,36 @@ begin
   if luaformula and (newluastate=false) then
     threadcount:=1;
 
-  
-  //read the results and split up
 
   AddressFile:=TFileStream.Create(OwningMemScan.ScanresultFolder+'ADDRESSES.TMP',fmOpenRead or fmShareDenyNone);
   try
-    if variableType in [vtbinary,vtall] then //it uses a specific TBitAddress instead of a dword
+    if variableType in [vtbinary,vtall] then
       totalAddresses:=(addressfile.size-7) div sizeof(TBitAddress)
     else
     if variableType = vtGrouped then
     begin
-      //read the number of offsets used previously (can be different from the current input)
+
       addressFile.Position:=7;
       addressFile.ReadBuffer(offsetcount, sizeof(offsetcount));
-      addressfile.Position:=0; //reset position
+      addressfile.Position:=0;
 
-      //the addresslist is buildup of address,offset1,offset2,...,offsetcount-1, address, offset1, offset2, ...., offsetcount-1, address,.....
+
       totalAddresses:=(addressfile.size-7-sizeof(offsetcount)) div (sizeof(ptruint)+offsetcount*sizeof(dword));
     end
     else
       totalAddresses:=(addressfile.size-7) div sizeof(ptruint);
 
-      //split up into blocks
-    //if totaladdresses>0 then
+
     begin
       blocksize:=totaladdresses div threadcount;
 
 
-      if (blocksize=0) and (totaladdresses>0) then blocksize:=1; //in case of 4 threads and totaladdresses is 3 or less
+      if (blocksize=0) and (totaladdresses>0) then blocksize:=1;
 
-      scannersCS.Enter; //block access by the mainthread on the scanners object, could scanner[14] has not yet been created when doing a progress request
+      scannersCS.Enter;
       try
         setlength(scanners,threadcount);
-        //setup the scanner threads
+
 
         currententry:=0;
         for i:=0 to threadcount-1 do
@@ -6622,21 +6447,21 @@ begin
           else
           begin
             scanners[i].startentry:=1;
-            scanners[i].stopEntry:=0; //signals the scanner thread to quit
+            scanners[i].stopEntry:=0;
 
           end;
 
-          currententry:=scanners[i].stopentry+1; //next thread will start at the next one
+          currententry:=scanners[i].stopentry+1;
 
           scanners[i].compareToSavedScan:=compareToSavedScan;
           scanners[i].savedscanname:=savedscanname;
-          scanners[i].scanType:=scanType; //stNextScan obviously
+          scanners[i].scanType:=scanType;
           scanners[i].scanoption:=scanoption;
           scanners[i].variableType:=VariableType;
           scanners[i].customType:=CustomType;
           scanners[i].roundingtype:=roundingtype;
-          scanners[i].scanValue1:=scanvalue1; //usual scanvalue
-          scanners[i].scanValue2:=scanValue2; //2nd value for between scan
+          scanners[i].scanValue1:=scanvalue1;
+          scanners[i].scanValue2:=scanValue2;
           scanners[i].unicode:=unicode;
           scanners[i].caseSensitive:=caseSensitive;
           scanners[i].percentage:=percentage;
@@ -6647,7 +6472,7 @@ begin
           scanners[i].fastscanmethod:=fastscanmethod;
           scanners[i].fastscandigitcount:=fastscandigitcount;
           scanners[i].variablesize:=variablesize;
-          scanners[i].useNextNextscan:=true; //address result scan so nextnextscan
+          scanners[i].useNextNextscan:=true;
           scanners[i].floatscanWithoutExponents:=floatscanWithoutExponents;
           scanners[i].inverseScan:=inverseScan;
           scanners[i].luaformula:=luaformula;
@@ -6656,7 +6481,7 @@ begin
           if variableType=vtGrouped then
             scanners[i].PreviousOffsetCount:=offsetcount;
 
-          if i=0 then //first thread gets the header part
+          if i=0 then
           begin
             datatype:='NORMAL';
             scanners[i].AddressFile.WriteBuffer(datatype,sizeof(datatype));
@@ -6676,7 +6501,7 @@ begin
 
 
       OwningMemScan.found:=0;
-      //and now we wait
+
       for i:=0 to threadcount-1 do
       begin
         while not (terminated or scanners[i].isdone or scanners[i].Finished) do
@@ -6686,7 +6511,7 @@ begin
             synchronize(updategui);
         end;
 
-        //If terminated then stop the scanner thread and wait for it to finish
+
         if terminated then
         begin
           scanners[i].Terminate;
@@ -6705,17 +6530,17 @@ begin
 
       if (OwningMemScan.progressbar<>nil) or (assigned(owningmemscan.OnGuiUpdate)) then
         synchronize(updategui);
-        
+
       if haserror then
       begin
-        //synchronize(errorpopup);
+
         exit;
       end;
 
     end;
 
   finally
-    addressfile.free; //release the file so it can be overwritten
+    addressfile.free;
   end;
 
   savescannerresults:=true;
@@ -6724,9 +6549,8 @@ end;
 
 
 procedure TScanController.FirstNextScan;
-{
-FirstNextScan will read first scan regions, and pass it off to scanner threads
-}
+
+
 var
 
   i,j: integer;
@@ -6734,7 +6558,7 @@ var
   blocksize: qword;
   leftfromprevious: qword;
   offsetincurrentregion: PtrUint;
-  
+
   currentblocksize: qword;
   datatype: string[6];
 begin
@@ -6762,31 +6586,20 @@ begin
   {$endif}
 
 
-
-
-  {
-  read the addressfile and split it up into chunks for the scanner threads
-  important variables:
-  OwningMemScan.previousMemoryBuffer
-  OwningMemscan.memRegion
-  OwningMemscan.memRegionPos
-  }
-  //find total memoryammount
   for i:=0 to memRegionPos do
     inc(totalProcessMemorySize, memRegion[i].MemorySize);
 
   totalAddresses:=totalProcessMemorySize;
 
-  //now split up into workloads
+
   Blocksize:=totalProcessMemorySize div threadcount;
-  Blocksize:=blocksize-(blocksize mod 4096); //lastblock gets the missing bytes
+  Blocksize:=blocksize-(blocksize mod 4096);
 
 
-  //spawn the thread, but don't run till configured
-  scannersCS.Enter; //block access by the mainthread on the scanners object, could scanner[14] has not yet been created when doing a progress request
+  scannersCS.Enter;
   try
     setlength(scanners,threadcount);
-    j:=0; //start at memregion 0
+    j:=0;
     leftfromprevious:=0;
     offsetincurrentregion:=0;
 
@@ -6803,12 +6616,11 @@ begin
 
       if i=(threadcount-1) then
       begin
-        //this is the last scanner
-        scanners[i].stopaddress:=stopaddress;  //let it go till the end
+
+        scanners[i].stopaddress:=stopaddress;
         scanners[i]._stopregion:=memregionpos-1;
 
 
-        //define maxregionsize
         while j<memregionpos do
         begin
           if scanners[i].maxregionsize<memregion[j].MemorySize then
@@ -6824,9 +6636,9 @@ begin
         inc(currentblocksize,memregion[j].MemorySize-offsetincurrentregion);
         inc(j);
 
-        scanners[i].maxregionsize:=currentblocksize; 
+        scanners[i].maxregionsize:=currentblocksize;
 
-        //find the maximum blocksize
+
         while (currentblocksize<blocksize) and (j<memregionpos) do
         begin
           if scanners[i].maxregionsize<memregion[j].MemorySize then
@@ -6837,7 +6649,7 @@ begin
         end;
         dec(j);
 
-        if scanners[i].maxregionsize=0 then //(currentblocksize<blocksize)
+        if scanners[i].maxregionsize=0 then
           scanners[i].maxregionsize:=memregion[j].MemorySize;
 
         scanners[i]._stopregion:=j;
@@ -6848,10 +6660,9 @@ begin
 
         if leftfromprevious=0 then
         begin
-          inc(j); //nothing left in this region
+          inc(j);
           offsetincurrentregion:=0;
         end else offsetincurrentregion:=memregion[j].MemorySize-leftfromprevious;
-
 
 
       end;
@@ -6859,19 +6670,17 @@ begin
       if scanners[i].maxregionsize>buffersize then
         scanners[i].maxregionsize:=buffersize;
 
-      //now configure the scanner thread with the same info this thread got, with some extra info
-
 
       scanners[i].compareToSavedScan:=compareToSavedScan;
       scanners[i].savedscanname:=savedscanname;
 
-      scanners[i].scanType:=scanType; //stNextScan obviously
+      scanners[i].scanType:=scanType;
       scanners[i].scanoption:=scanoption;
       scanners[i].variableType:=VariableType;
       scanners[i].customType:=CustomType;
       scanners[i].roundingtype:=roundingtype;
-      scanners[i].scanValue1:=scanvalue1; //usual scanvalue
-      scanners[i].scanValue2:=scanValue2; //2nd value for between scan
+      scanners[i].scanValue1:=scanvalue1;
+      scanners[i].scanValue2:=scanValue2;
       scanners[i].unicode:=unicode;
       scanners[i].caseSensitive:=caseSensitive;
       scanners[i].percentage:=percentage;
@@ -6882,13 +6691,13 @@ begin
       scanners[i].fastscanmethod:=fastscanmethod;
       scanners[i].fastscandigitcount:=fastscandigitcount;
       scanners[i].variablesize:=variablesize;
-      scanners[i].useNextNextscan:=false; //region scan so firstnextscan
+      scanners[i].useNextNextscan:=false;
       scanners[i].floatscanWithoutExponents:=floatscanWithoutExponents;
       scanners[i].inverseScan:=inverseScan;
       scanners[i].luaformula:=luaformula;
       scanners[i].newluastate:=newluastate;
 
-      if i=0 then //first thread gets the header part
+      if i=0 then
       begin
         datatype:='NORMAL';
         scanners[i].AddressFile.WriteBuffer(datatype,sizeof(datatype));
@@ -6899,7 +6708,7 @@ begin
     scannersCS.Leave;
   end;
 
-  //all threads are created, so start them
+
   for i:=0 to length(scanners)-1 do
     scanners[i].start;
 
@@ -6908,7 +6717,7 @@ begin
 
 
   OwningMemScan.found:=0;
-  //and now we wait
+
   for i:=0 to threadcount-1 do
   begin
     while not (terminated or scanners[i].isdone or scanners[i].Finished) do
@@ -6918,7 +6727,7 @@ begin
         synchronize(updategui);
     end;
 
-    //If terminated then stop the scanner thread and wait for it to finish
+
     if terminated then
     begin
       scanners[i].Terminate;
@@ -6926,7 +6735,6 @@ begin
     end;
 
 
-    //scanners[i].WaitFor; //if the mainthread has to cancel, it has to tell the child scanners to terminate instead
     if scanners[i].haserror then
     begin
       haserror:=true;
@@ -6939,18 +6747,14 @@ begin
 
   if (OwningMemScan.progressbar<>nil) or (assigned(owningmemscan.OnGuiUpdate)) then
     synchronize(updategui);
-    
+
   if haserror then
   begin
     synchronize(errorpopup);
     exit;
   end;
 
-  //scan is successfull.
 
-
-
-  //now clean up some mem, it's not needed anymore
   {$ifndef LOWMEMORYUSAGE}
   if OwningMemScan.previousMemoryBuffer<>nil then
   begin
@@ -6962,7 +6766,6 @@ begin
 end;
 
 
-
 procedure TScanController.nextScan;
 begin
   if owningmemscan.LastScanWasRegionScan then
@@ -6970,8 +6773,6 @@ begin
   else
     NextNextScan;
 end;
-
-
 
 
 function vqevalidcachecompare(Item1, Item2: Pointer): Integer;
@@ -7042,11 +6843,10 @@ begin
 
     if result then
     begin
-      //initial check passed, check the other protection flags to see if it should be scanned
 
-      //fill in isWritable, isExecutable, isCopyOnWrite: boolean;
+
       isWritable:=((mbi.protect and PAGE_READWRITE)>0) or
-                  ((mbi.protect and PAGE_WRITECOPY)>0) or //writecopy IS writable
+                  ((mbi.protect and PAGE_WRITECOPY)>0) or
                   ((mbi.protect and PAGE_EXECUTE_READWRITE)>0) or
                   ((mbi.protect and PAGE_EXECUTE_WRITECOPY)>0);
 
@@ -7080,9 +6880,8 @@ begin
 end;
 
 procedure TScanController.firstScan;
-{
-first scan will gather the memory regions, open the files, and spawn scanners
-}
+
+
 var
   currentBaseAddress: PtrUint;
   mbi : TMemoryBasicInformation;
@@ -7118,8 +6917,6 @@ var
   parseregiontimestart: qword;
   parseregiontimestop: qword;
 begin
- // OutputDebugString('TScanController.firstScan');
-
 
 
   if (OnlyOne and (not isUnique)) or (luaformula and (newluastate=false)) then
@@ -7128,7 +6925,6 @@ begin
     threadcount:=GetCPUCount;
 
 
-  //if it's a custom scan with luascript as type just use one cpu so there is less overhead
   {$ifdef customtypeimplemented}
   if ScanMayUseLuaCustomType(variableType, customType) then
     threadcount:=1;
@@ -7137,63 +6933,36 @@ begin
   totalProcessMemorySize:=0;
 
 
-  //OutputDebugString(format('threadcount=%d',[threadcount]));
-  {
-  ScanController plan:
-  spawn idle scanner threads , ammount=maxthreadcount in settings
-  enumerate all regions and split up into jobs for the threads
-  if scanoption=soUnknownValue make a buffer  big enough to hold all the memory, and give the threads the startbase where in the buffer their first region will start
-  start scanner threads
-  }
-
-  //determine the size in bytes for this variable. If one is provided.
-  //also fill in the fastscan alignment as well
-
-
-
-
-
-  //else it's ignored and never used
-
-
   setlength(memRegion,16);
   memRegionPos:=0;
 
 
-  if OnlyOne or isUnique then //don't align at all. Some users want a byte perfect range...
+  if OnlyOne or isUnique then
   begin
-    //if (startaddress mod 8)>0 then //align on a 8 byte base
-    // startaddress:=startaddress-(startaddress mod 8)+8;
+
+
   end
   else
   begin
-    if (startaddress mod 8)>0 then //align on a 8 byte base
+    if (startaddress mod 8)>0 then
      startaddress:=startaddress-(startaddress mod 8);
   end;
 
- // OutputDebugString('processhandle='+inttostr(processhandle));
- // OutputDebugString(format('startaddress=%x',[startaddress]));
- // OutputDebugString(format('stopaddress=%x',[stopaddress]));
 
- // OutputDebugString('Finding out memory size');
   currentBaseAddress:=startaddress;
   ZeroMemory(@mbi,sizeof(mbi));
-
- // OutputDebugString('scanWritable='+inttostr(integer(scanWritable)));
- // OutputDebugString('scanExecutable='+inttostr(integer(scanExecutable)));
- // OutputDebugString('scanCopyOnWrite='+inttostr(integer(scanCopyOnWrite)));
 
 
   vqecacheflag:=0;
 
   if not Scan_MEM_MAPPED then
-    vqecacheflag:=vqecacheflag or VQE_NOSHARED;   //4
+    vqecacheflag:=vqecacheflag or VQE_NOSHARED;
 
   if scan_pagedonly then
-    vqecacheflag:=vqecacheflag or VQE_PAGEDONLY;   //1
+    vqecacheflag:=vqecacheflag or VQE_PAGEDONLY;
 
   if scan_dirtyonly and (scanWritable=scanInclude) then
-    vqecacheflag:=vqecacheflag or VQE_DIRTYONLY;  //2
+    vqecacheflag:=vqecacheflag or VQE_DIRTYONLY;
 
 
   VirtualQueryEx_StartCache(processhandle, vqecacheflag);
@@ -7212,7 +6981,7 @@ begin
       if GetLastError<>ERROR_BAD_LENGTH then
         raise exception.create('Failure querying present memory: unexpected error');
 
-      wsisize:=(wsi^.NumberOfEntries+(wsi^.NumberOfEntries shr 1))*sizeof(ptruint);  //add a little bit extra
+      wsisize:=(wsi^.NumberOfEntries+(wsi^.NumberOfEntries shr 1))*sizeof(ptruint);
       freemem(wsi);
       if wsisize=0 then raise exception.create('Failure querying present memory: invalid size');
       getmem(wsi, wsisize);
@@ -7224,11 +6993,11 @@ begin
     validregion:=false;
     for i:=0 to wsi^.NumberOfEntries-1 do
     begin
-     // if (wsi^.WorkingSetInfo[i] and (1 shl 8)) <>0 then continue;
+
 
       if (not validregion) or ((wsi^.WorkingSetInfo[i-1] and $fff)<>(wsi^.WorkingSetInfo[i] and $fff)) or ((wsi^.WorkingSetInfo[i-1] shr 12)+1<>(wsi^.WorkingSetInfo[i-1] shr 12)) then
       begin
-        //new section or became valid ?
+
 
         if isValidRegion(wsi^.WorkingSetInfo[i] and qword($fffffffffffff000)) then
         begin
@@ -7241,7 +7010,7 @@ begin
           validregion:=true;
 
 
-          if (memRegionPos mod 16)=0 then //add another 16 to it
+          if (memRegionPos mod 16)=0 then
             setlength(memRegion,length(memRegion)+16);
         end
         else
@@ -7249,7 +7018,7 @@ begin
       end
       else
       begin
-        if validregion then //append to the current section
+        if validregion then
         begin
           inc(memRegion[memRegionPos-1].MemorySize,4096);
           inc(totalProcessMemorySize, 4096);
@@ -7261,7 +7030,7 @@ begin
 
     parseregiontimestop:=GetTickCount64;
 
-    //cleanup vqe valid cache
+
     vqevalidcache.FreeAndClear;
     vqevalidcache.free;
 
@@ -7269,14 +7038,11 @@ begin
   end
   else
   {$endif}
-  while (Virtualqueryex(processhandle,pointer(currentBaseAddress),mbi,sizeof(mbi))<>0) and (currentBaseAddress<stopaddress) and ((currentBaseAddress+mbi.RegionSize)>currentBaseAddress) do   //last check is done to see if it wasn't a 64-bit overflow.
+  while (Virtualqueryex(processhandle,pointer(currentBaseAddress),mbi,sizeof(mbi))<>0) and (currentBaseAddress<stopaddress) and ((currentBaseAddress+mbi.RegionSize)>currentBaseAddress) do
   begin
-  //  OutputDebugString(format('R=%x-%x',[ptruint(mbi.BaseAddress), ptruint(mbi.BaseAddress)+mbi.RegionSize]));
 
 
-   // if (not (not scan_mem_private and (mbi._type=mem_private))) and (not (not scan_mem_image and (mbi._type=mem_image))) and (not (not scan_mem_mapped and (mbi._type=mem_mapped))) and (mbi.State=mem_commit) and ((mbi.Protect and page_guard)=0) and ((mbi.protect and page_noaccess)=0) then  //look if it is commited
     begin
-
 
 
       if PtrUint(mbi.BaseAddress)<startaddress then
@@ -7302,17 +7068,16 @@ begin
 
       {$ifdef windows}
 
-      if usedbkquery and DBKLoaded then //small patch to fix an issue with the driver where it somehow sees a really big memory block
+      if usedbkquery and DBKLoaded then
         validRegion:=validRegion and (mbi.RegionSize<qword($2ffffffff));
       {$endif}
 
       if validregion then
       begin
-        //initial check passed, check the other protection flags to see if it should be scanned
 
-        //fill in isWritable, isExecutable, isCopyOnWrite: boolean;
+
         isWritable:=((mbi.protect and PAGE_READWRITE)>0) or
-                    ((mbi.protect and PAGE_WRITECOPY)>0) or //writecopy IS writable
+                    ((mbi.protect and PAGE_WRITECOPY)>0) or
                     ((mbi.protect and PAGE_EXECUTE_READWRITE)>0) or
                     ((mbi.protect and PAGE_EXECUTE_WRITECOPY)>0);
 
@@ -7327,7 +7092,6 @@ begin
         {$ifdef darwin}
         isdirty:=(mbi.protect and PAGE_DIRTY)>0;
         {$endif}
-
 
 
         case scanWritable of
@@ -7355,33 +7119,23 @@ begin
 
       if not validregion then
       begin
-        //next
+
         currentBaseAddress:=PtrUint(mbi.BaseAddress)+mbi.RegionSize;
 
         continue;
       end;
 
 
-      //still here, so valid
-
-     { if (memRegionPos=0) or (memRegion[memRegionPos-1].BaseAddress+memRegion[memRegionPos-1].MemorySize<>PtrUint(mbi.baseaddress)) then
-      begin}
-        //new region
-        memRegion[memRegionPos].BaseAddress:=PtrUint(mbi.baseaddress);  //just remember this location
+        memRegion[memRegionPos].BaseAddress:=PtrUint(mbi.baseaddress);
         memRegion[memRegionPos].MemorySize:=mbi.RegionSize;
-        memRegion[memRegionPos].startaddress:=pointer(ptrUint(totalProcessMemorySize)); //starts from 0, for unknown scans
+        memRegion[memRegionPos].startaddress:=pointer(ptrUint(totalProcessMemorySize));
 
         inc(memRegionPos);
-        if (memRegionPos mod 16)=0 then //add another 16 to it
+        if (memRegionPos mod 16)=0 then
           setlength(memRegion,length(memRegion)+16);
-     { end
-      else
-      begin
-        //append
-        memRegion[memRegionPos-1].MemorySize:=memRegion[memRegionPos-1].MemorySize+mbi.RegionSize;
-      end; }
 
-      inc(totalProcessMemorySize,mbi.RegionSize); //add this size to the total
+
+      inc(totalProcessMemorySize,mbi.RegionSize);
 
 
     end;
@@ -7393,93 +7147,62 @@ begin
 
   VirtualQueryEx_EndCache(processhandle);
 
-   {
-  OutputDebugString(format('memRegionPos=%d',[memRegionPos]));
-  for i:=0 to memRegionPos-1 do
-  BEGIN
-    OutputDebugString(format('i: %d R=%x-%x S=%x SA=%p',[i, memRegion[i].BaseAddress, memRegion[i].BaseAddress+memRegion[i].MemorySize, memRegion[i].MemorySize, memRegion[i].startaddress]));
-
-    for j:=0 to memregionpos-1 do
-    begin
-      if i<>j then
-      begin
-        starta:=memRegion[i].BaseAddress;
-        startb:=memRegion[j].BaseAddress;
-        stopa:=memregion[i].BaseAddress+memregion[i].MemorySize;
-        stopb:=memregion[j].BaseAddress+memregion[j].MemorySize;
-
-        if ((starta < stopb) and (startb < stopa)) then
-        begin
-          OutputDebugString('  : overlaps with '+inttostr(j));
-        end;
-      end;
-    end;
-  end;
-  }
-
 
   totalAddresses:=totalProcessMemorySize;
 
   if memRegionPos=0 then raise exception.Create(rsNoReadableMemoryFound);
 
 
-  //if soUnknown, make a buffer where it can store all the 'previous' memory
   if scanOption=soUnknownValue then
   begin
-   // OutputDebugString('scanOption=soUnknownValue');
+
 
     {$ifdef lowmemoryusage}
-    //create a file to store the previous memory in
+
     OutputDebugString(format('Creating a memory.tmp file : %dKB',[totalProcessMemorySize div 1024]));
     f:=Tfilestream.Create(OwningMemScan.ScanresultFolder+'MEMORY.TMP', fmCreate);
     f.Size:=totalProcessMemorySize;
     f.free;
 
     {$else}
-    //extra check to make sure the previous scan was cleared
+
     if OwningMemScan.previousMemoryBuffer<>nil then virtualfree(OwningMemScan.previousMemoryBuffer,0,MEM_RELEASE);
 
-    //OutputDebugString(format('Allocating %dKB for previousMemoryBuffer',[totalProcessMemorySize div 1024]));
-    OwningMemScan.previousMemoryBuffer:=VirtualAlloc(nil,totalProcessMemorySize+8192, MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN, PAGE_READWRITE); //top down to try to prevent memory fragmentation
+
+    OwningMemScan.previousMemoryBuffer:=VirtualAlloc(nil,totalProcessMemorySize+8192, MEM_COMMIT or MEM_RESERVE or MEM_TOP_DOWN, PAGE_READWRITE);
     if OwningMemScan.previousMemoryBuffer=nil then
       raise exception.Create(Format(rsFailureAllocatingMemoryForCopyTriedAllocatingKB, [inttostr(8+totalProcessMemorySize div 1024)]));
 
-  //  OutputDebugString(format('Allocated at %p',[OwningMemScan.previousMemoryBuffer]));
+
     {$endif}
 
 
   end;
 
 
-  //split up into separate workloads
   if totalProcessMemorySize<threadcount*4096 then
-    i:=1+(totalProcessMemorySize div 4096) //in case of mini scans don't wate too much time creating threads
+    i:=1+(totalProcessMemorySize div 4096)
   else
     i:=threadcount;
 
   if i<threadcount then threadcount:=i;
 
-  //OutputDebugString(format('Splitting up the workload between %d threads',[threadcount]));
-
 
   Blocksize:=totalProcessMemorySize div threadcount;
   if (Blocksize mod 4096) > 0 then
-    Blocksize:=blocksize-(blocksize mod 4096); //lastblock gets the missing bytes
-
-  //OutputDebugString(format('Blocksize = %x',[Blocksize]));
+    Blocksize:=blocksize-(blocksize mod 4096);
 
 
-
-  scannersCS.Enter; //block access by the mainthread on the scanners object, could scanner[14] has not yet been created when doing a progress request
+  scannersCS.Enter;
   try
     setlength(scanners,threadcount);
-    j:=0; //start at memregion 0
+    j:=0;
     leftfromprevious:=0;
     offsetincurrentregion:=0;
 
     for i:=0 to threadcount-1 do
     begin
-    //  OutputDebugString(format('Creating scanner %d',[i]));
+
       scanners[i]:=tscanner.Create(true, OwningMemScan.ScanresultFolder);
       scanners[i].scannernr:=i;
       scanners[i].OwningScanController:=self;
@@ -7488,7 +7211,7 @@ begin
       scanners[i]._startregion:=j;
       scanners[i].startaddress:=memRegion[j].BaseAddress+offsetincurrentregion;
 
-      //scanners[i].maxregionsize:=0; //Original Code, no longer needed
+
       currentblocksize:=0;
       inc(currentblocksize,memregion[j].MemorySize-offsetincurrentregion);
       scanners[i].maxregionsize:=currentblocksize;
@@ -7496,11 +7219,11 @@ begin
 
       if i=(threadcount-1) then
       begin
-        //if it's the last thread, just give it what's left
+
         scanners[i].stopaddress:=stopaddress;
         scanners[i]._stopregion:=memregionpos-1;
 
-        //define maxregionsize , go from current till end (since it'll scan everything that's left)
+
         while j<memregionpos do
         begin
           if scanners[i].maxregionsize<memregion[j].MemorySize then
@@ -7511,12 +7234,12 @@ begin
       end
       else
       begin
-        //not the last thread
+
         inc(j);
 
         while (currentblocksize<blocksize) and (j<memregionpos) do
         begin
-          if scanOption<>soUnknownValue then //not a unknown initial value scan, so it doesn't need overlap
+          if scanOption<>soUnknownValue then
           begin
             if scanners[i].maxregionsize<memregion[j].MemorySize then
               scanners[i].maxregionsize:=memregion[j].MemorySize;
@@ -7527,51 +7250,39 @@ begin
         end;
         dec(j);
 
-        if scanners[i].maxregionsize=0 then //(currentblocksize<blocksize)
+        if scanners[i].maxregionsize=0 then
           scanners[i].maxregionsize:=memregion[j].MemorySize;
 
         scanners[i]._stopregion:=j;
         scanners[i].stopaddress:=(memregion[j].BaseAddress+memregion[j].MemorySize);
 
-        //take off the bytes that are too many for this block
+
         leftfromprevious:=currentblocksize-blocksize;
         dec(scanners[i].stopaddress,leftfromprevious);
 
         if leftfromprevious=0 then
         begin
-          inc(j); //nothing left in this region
+          inc(j);
           offsetincurrentregion:=0;
         end else offsetincurrentregion:=memregion[j].MemorySize-leftfromprevious;
 
 
       end;
-    //  OutputDebugString(format('startregion = %d',[scanners[i]._startregion]));
-    //  OutputDebugString(format('stopregion = %d',[scanners[i]._stopregion]));
-    //  OutputDebugString(format('startaddress = %x',[scanners[i].startaddress]));
-    //  OutputDebugString(format('stopaddress = %x',[scanners[i].stopaddress]));
-
-    //  OutputDebugString(format('j = %d',[j]));
-    //  OutputDebugString(format('leftfromprevious = %x',[leftfromprevious]));
-    //  OutputDebugString(format('offsetincurrentregion = %x',[offsetincurrentregion]));
-
 
 
       if scanners[i].maxregionsize>buffersize then
         scanners[i].maxregionsize:=buffersize;
 
-   //   OutputDebug String(format('maxregionsize = %x',[scanners[i].maxregionsize]));
-              
 
-      //now configure the scanner thread with the same info this thread got, with some extra info
       scanners[i].compareToSavedScan:=compareToSavedScan;
       scanners[i].savedscanname:=savedscanname;
-      scanners[i].scanType:=scanType; //stFirstScan obviously
+      scanners[i].scanType:=scanType;
       scanners[i].scanoption:=scanoption;
       scanners[i].variableType:=VariableType;
       scanners[i].customType:=CustomType;
       scanners[i].roundingtype:=roundingtype;
-      scanners[i].scanValue1:=scanvalue1; //usual scanvalue
-      scanners[i].scanValue2:=scanValue2; //2nd value for between scan
+      scanners[i].scanValue1:=scanvalue1;
+      scanners[i].scanValue2:=scanValue2;
       scanners[i].unicode:=unicode;
       scanners[i].OnlyOne:=OnlyOne or isUnique;
       scanners[i].caseSensitive:=caseSensitive;
@@ -7589,8 +7300,7 @@ begin
       scanners[i].newluastate:=newluastate;
 
 
-
-      if i=0 then //first thread gets the header part
+      if i=0 then
       begin
         if scanoption=soUnknownValue then
           datatype:='REGION'
@@ -7606,17 +7316,16 @@ begin
     scannersCS.Leave;
   end;
 
-  //all threads are created, so start them
+
   for i:=0 to length(scanners)-1 do
     scanners[i].start;
 
-  //prepare the result files
+
   try
 
     OwningMemScan.found:=0;
 
 
-    //and now we wait
     for i:=0 to threadcount-1 do
     begin
       while not (terminated or scanners[i].isdone or scanners[i].Finished) do
@@ -7627,8 +7336,6 @@ begin
       end;
 
 
-
-      //If terminated then stop the scanner thread and wait for it to finish
       if terminated then
       begin
         scanners[i].Terminate;
@@ -7661,7 +7368,7 @@ begin
         AddressFound:=scanners[0].AddressFound;
       end;
 
-      //even fill in the data if nothing was found
+
       setlength(AddressesFound, length(scanners[0].mabs));
       for j:=0 to length(scanners[0].mabs)-1 do
         AddressesFound[j]:=scanners[0].mabs[j].foundaddress;
@@ -7670,29 +7377,24 @@ begin
 
     if (OwningMemScan.progressbar<>nil) or (assigned(owningmemscan.OnGuiUpdate)) then
       synchronize(updategui);
-      
+
     if haserror then
     begin
       OwningMemScan.found:=0;
-      //synchronize(errorpopup);
+
       exit;
     end;
-
-    //all threads are done
-    //combine all results and write them too the AddressFile and MemoryFile
-
 
 
     if scanOption=soUnknownValue then
     begin
-      //read the scanner memregions and adapt this memregion to it
 
-      //first find out how many regions it got
+
       memRegionPos:=0;
       for i:=0 to threadcount-1 do
         inc(memRegionPos,scanners[i].memRegionPos);
 
-      setlength(OwningMemScan.memRegion,memRegionPos); //setting the size accordingly (max, can end up smaller due to appending)
+      setlength(OwningMemScan.memRegion,memRegionPos);
 
       OwningMemScan.memRegionPos:=0;
       for i:=0 to threadcount-1 do
@@ -7700,25 +7402,25 @@ begin
         for j:=0 to scanners[i].memRegionPos-1 do
         begin
           inc(OwningMemScan.found,scanners[i].memregions[j].MemorySize);
-          
+
           if OwningMemScan.memregionpos>0 then
           begin
             if OwningMemScan.memregion[OwningMemScan.memregionpos-1].BaseAddress+OwningMemScan.memregion[OwningMemScan.memregionpos-1].MemorySize=scanners[i].memregions[j].BaseAddress then
             begin
-              //append
+
               inc(OwningMemScan.memregion[OwningMemScan.memregionpos-1].MemorySize,scanners[i].memregions[j].MemorySize);
               continue;
             end;
           end;
 
-          //new one
+
           OwningMemScan.memregion[OwningMemScan.memregionpos]:=scanners[i].memregions[j];
           inc(OwningMemScan.memregionpos);
         end;
 
       end;
 
-      if fastscan then //divide by alignsize of fastscan
+      if fastscan then
       begin
         if fastscanmethod=fsmAligned then
           OwningMemScan.found:=OwningMemScan.found div fastscanalignsize
@@ -7732,13 +7434,12 @@ begin
     end
     else
     begin
-      savescannerresults:=true; 
+      savescannerresults:=true;
     end;
-    
-  finally
-   // OutputDebugString('Scan ended');
-  end;
 
+  finally
+
+  end;
 
 
 end;
@@ -7753,13 +7454,12 @@ var err: dword;
     haserror2: boolean;
     datatype: string[6];
 begin
- // OutputDebugString('TScanController.execute');
+
   tthread.NameThreadForDebugging('Memscan TScanController thread');
 
   try
 
 
-    //check what it is, and call first/next/nextnext- scan
     err:=0;
     errorstring:='';
 
@@ -7768,7 +7468,7 @@ begin
       fillVariableAndFastScanAlignSize;
       if scantype=stFirstScan then firstscan;
       if scantype=stNextScan then nextscan;
-     // OutputDebugString('No exception on controller');
+
     except
       on e: exception do
       begin
@@ -7779,9 +7479,7 @@ begin
     end;
 
 
-
-
-    if OnlyOne or isUnique then savescannerresults:=false; //DO NOT INTERFERE
+    if OnlyOne or isUnique then savescannerresults:=false;
 
 
     {$ifdef LOWMEMORYUSAGE}
@@ -7800,7 +7498,7 @@ begin
 
       freeandnil(addressfile);
 
-      //make the state compatible with the original code  (double rename, but whatever)
+
       for i:=0 to length(scanners)-1 do
         if scanners[i].MemoryFile<>nil then
           freeandnil(scanners[i].MemoryFile);
@@ -7810,10 +7508,10 @@ begin
     end;
     {$endif}
 
-    if savescannerresults then //prepare saving. Set the filesize
+    if savescannerresults then
     begin
       try
-      //  OutputDebugString('ScanController: creating undo files');
+
         if scanners[0].Addressfile<>nil then
           freeandnil(scanners[0].Addressfile);
 
@@ -7826,7 +7524,7 @@ begin
         if not renamefile(scanners[0].Addressfilename, OwningMemScan.ScanresultFolder+'ADDRESSES.TMP') then
           RenameFileUTF8(scanners[0].Addressfilename, OwningMemScan.ScanresultFolder+'ADDRESSES.TMP');
 
-        //memory
+
         deletefile(OwningMemScan.ScanresultFolder+'MEMORY.UNDO');
         renamefile(OwningMemScan.ScanresultFolder+'MEMORY.TMP',OwningMemScan.ScanresultFolder+'MEMORY.UNDO');
         renamefile(scanners[0].Memoryfilename, OwningMemScan.ScanresultFolder+'MEMORY.TMP');
@@ -7863,9 +7561,6 @@ begin
           raise exception.create(rsNotEnoughDiskspaceForTheMemoryFile);
 
 
-
-       // outputdebugstring(format('ScanController: Have set AddressFile.size to %d',[AddressFile.size]));
-       // outputdebugstring(format('ScanController: Have set MemoryFile.size to %d',[memoryFile.size]));
       except
         on e: exception do
         begin
@@ -7877,14 +7572,10 @@ begin
     end;
 
 
-    //send message saying it's done
-
     if haserror then err:=1;
 
     isdone:=true;
 
-    //todo: notify the caller the scan is done
-  //  OutputDebugString('It actually finished');
 
     owningmemscan.postScanState:=psJustFinished;
 
@@ -7899,22 +7590,22 @@ begin
     if assigned(OwningMemScan.OnInitialScanDone) then
       Queue(OwningMemScan.InitialScanDone);
 
-    //todo: instead of appending the results, link to the result files instead
+
     if scanOption<>soUnknownValue then
     begin
       try
-        if savescannerresults and (addressfile<>nil) then //now actually save the scanner results
+        if savescannerresults and (addressfile<>nil) then
         begin
           owningmemscan.postScanState:=psOptimizingScanResults;
 
-          //AddressFile should already have been created with the correct datatype and opened as denynone
+
           AddressFile.Seek(oldpos,soFromBeginning);
           Memoryfile.seek(oldmempos,soFromBeginning);
 
-          //save the exact results, and copy it to the AddressesFirst.tmp and Memoryfirst.tmp files
+
           for i:=1 to length(scanners)-1 do
           begin
-        //    outputdebugstring(format('ScanController: Writing results from scanner %d',[i]));
+
             if (scanners[i].Addressfile<>nil) and (scanners[i].MemoryFile<>nil) then
             begin
               addressfile.CopyFrom(scanners[i].Addressfile,0);
@@ -7933,38 +7624,32 @@ begin
     end;
 
 
-
     isreallydoneevent.setEvent;
 
-
-    //clean up secondary scanner threads, their destructor will close and delete their files
-   // outputdebugstring('ScanController: Destroying scanner threads');
 
     scannersCS.enter;
     owningmemscan.postScanState:=psTerminatingThreads;
 
     try
 
-     // outputdebugstring('ScanController: Critical section "scannersCS" aquired');
+
       for i:=0 to length(scanners)-1 do
       begin
-       // outputdebugstring(format('ScanController: Freeing scanner %d',[i]));
+
         freeandnil(scanners[i]);
       end;
 
       setlength(scanners,0);
     finally
       scannersCS.leave;
-     // outputdebugstring('ScanController: Critical section "scannersCS" released');
+
     end;
 
 
-    //cleanup the files
     if addressfile<>nil then addressfile.Free;
     if MemoryFile<>nil then Memoryfile.Free;
 
 
-    //save the first scan results if needed
     try
       if scantype=stFirstScan then
       begin
@@ -7973,8 +7658,6 @@ begin
         begin
           owningmemscan.postScanState:=psSavingFirstScanResults;
 
-        //  outputdebugstring('ScanController: This was a first scan, so saving the First Scan results');
-         // outputdebugstring('to:'+OwningMemScan.ScanresultFolder+'ADDRESSES.First');
 
           {$IFDEF LOWMEMORYUSAGE}
           copyfile(OwningMemScan.ScanresultFolder+'ADDRESSES.TMP', OwningMemScan.ScanresultFolder+'ADDRESSES.First');
@@ -7983,8 +7666,8 @@ begin
           OwningMemScan.SaveFirstScanThread:=TSaveFirstScanThread.create(OwningMemScan.ScanresultFolder, false,@OwningMemScan.memregion,@OwningMemScan.memregionpos, OwningMemScan.previousMemoryBuffer);
           {$ENDIF}
         end;
-        //else
-        //  OutputDebugString('This was an single result scan only. No need to save the first scan state');
+
+
       end;
     except
       on e: exception do
@@ -8011,18 +7694,15 @@ begin
     MessageBox(0, pchar(errorstring),'Scancontroller cleanup error',  MB_ICONERROR or mb_ok);
   {$ENDIF}
 
-  //outputdebugstring('end of scancontroller reached');
-  isreallydoneevent.setEvent;   //just set it again if it wasn't set
 
-
-
+  isreallydoneevent.setEvent;
 
 
   {$IFNDEF jni}
   if assigned(OwningMemScan.OnScanDone) then
   {$endif}
   begin
-   // outputdebugstring('Queue OwningMemScan.ScanDone');
+
     Queue(OwningMemScan.ScanDone);
   end;
 
@@ -8039,7 +7719,7 @@ begin
   isreallydoneevent:=TEvent.create(nil,true,false,'');
   scannersCS:=TCriticalSection.Create;
   resultsaveCS:=TCriticalsection.create;
-  
+
   inherited create(suspended);
 end;
 
@@ -8068,13 +7748,11 @@ begin
 end;
 
 
-//----------------memscan--------------//
-
 function TMemscan.GetLastScanWasRegionScan:boolean;
 var AddressFile: TFilestream;
     datatype: string[6];
 begin
-  //open the address file and determine if it's a region scan or result scan
+
   result:=false;
   if fileexists(ScanresultFolder+'ADDRESSES.TMP') then
   begin
@@ -8105,7 +7783,7 @@ begin
     end
     else
     begin
-      //scancontroller.forceTerminate:=true;
+
 
       for i:=0 to length(scancontroller.scanners)-1 do
       begin
@@ -8150,13 +7828,11 @@ begin
       end;
 
 
-
-
     end;
   end
   else
     raise exception.Create(rsForSomeReasonTheScanControllerDoesNotExist);
-  //and now the caller has to wait
+
 end;
 
 function TMemscan.hasError;
@@ -8186,7 +7862,7 @@ begin
     end;
   except
   end;
-//  LastScanType;
+
 end;
 
 function TMemscan.getsavedresults(r: tstrings): integer;
@@ -8232,7 +7908,7 @@ end;
 procedure TMemscan.saveresults(resultname: string);
 var fname: string;
 begin
-  //check if it already exists or if it's a 'special' name
+
 
   fname:=uppercase(resultname);
   if (fname='TMP') or (fname='UNDO') then
@@ -8250,12 +7926,9 @@ begin
     raise exception.create(Format(rsAResultSetWithThisNameAlreadyExists, [resultname]));
 
 
-  //everything looks ok
   waittillreallydone;
 
 
-
-  //copy the current scanresults to memory.savedscan and addresses.savedscan
   CopyFile(pchar(fScanResultFolder+'MEMORY.TMP'), pchar(fScanResultFolder+'MEMORY.'+resultname), false,false);
   CopyFile(pchar(fScanResultFolder+'ADDRESSES.TMP'), pchar(fScanResultFolder+'ADDRESSES.'+resultname), false, false);
 
@@ -8297,14 +7970,14 @@ end;
 
 
 procedure TMemscan.InitialScanDone;
-//called by the scancontroller when the scan has finished
+
 begin
   if assigned(fOnInitialScanDone) then
     fOnInitialScanDone(self);
 end;
 
 procedure TMemscan.ScanDone;
-//called by the scancontroller when the scan has finished
+
 begin
   if assigned(fOnScanDone) then
     fOnScanDone(self);
@@ -8358,9 +8031,6 @@ begin
       freeandnil(f);
 
 
-
-
-
       DeleteFile(ScanresultFolder+'ADDRESSES.TMP.FILETEST');
 
       f:=TFileStream.Create(ScanresultFolder+'ADDRESSES.TMP.FILETEST',fmCreate);
@@ -8392,7 +8062,7 @@ begin
 end;
 
 function TMemscan.GetProgress(var totaladdressestoscan:qword; var currentlyscanned: qword; var resultsfound: qword):integer;
-{returns a value between 1 and 1000 representing how far the scan is}
+
 var i: integer;
 begin
   result:=0;
@@ -8400,7 +8070,7 @@ begin
   currentlyscanned:=0;
   resultsfound:=0;
 
-  //Take care of memory
+
   if self.scanController<>nil then
   begin
     totaladdressestoscan:=self.scanController.totalAddresses;
@@ -8440,7 +8110,7 @@ begin
     vtDouble:    result:=64;
     vtAll:
     begin
-      result:=8;  //bytes
+      result:=8;
 
       {$ifdef customtypeimplemented}
       if vtcustom in ScanAllTypes then
@@ -8448,7 +8118,7 @@ begin
           result:=max(result, TCustomType(customtypes[i]).bytesize);
       {$ENDIF}
 
-      result:=result*8; //get the binary size
+      result:=result*8;
 
     end;
     vtString:    if stringUnicode then result:=16*stringLength else result:=8*stringLength;
@@ -8463,7 +8133,7 @@ end;
 
 procedure TMemscan.newscan;
 begin
-  //OutputDebugString('TMemscan.newscan');
+
   {$IFNDEF JNI}
   if attachedFoundlist<>nil then
     TFoundList(Attachedfoundlist).Deinitialize;
@@ -8480,7 +8150,7 @@ begin
   if SaveFirstScanThread<>nil then
   begin
     SaveFirstScanThread.Terminate;
-    SaveFirstScanThread.WaitFor; //wait till it's done
+    SaveFirstScanThread.WaitFor;
     freeandnil(SaveFirstScanThread);
   end;
 
@@ -8498,7 +8168,7 @@ begin
 
   fnextscanCount:=0;
 
-  //scan params
+
   fScanOption:=soExactValue;
   fpercentage:=false;
   fcompareToSavedScan:=false;
@@ -8570,8 +8240,7 @@ begin
      end;
 
 
-
-     scancontroller.WaitFor; //could be it's still saving the results of the previous scan
+     scancontroller.WaitFor;
      freeandnil(scanController);
    end;
 
@@ -8605,7 +8274,7 @@ begin
      end;
 
 
-     SaveFirstScanThread.WaitFor; //wait till it's done
+     SaveFirstScanThread.WaitFor;
      freeandnil(SaveFirstScanThread);
    end;
    {$ENDIF}
@@ -8633,8 +8302,8 @@ begin
      scanValue2:=UTF8ToWinCP(scanvalue1);
    end;
 
-   scanController.scanValue1:=scanvalue1; //usual scanvalue
-   scanController.scanValue2:=scanValue2; //2nd value for between scan
+   scanController.scanValue1:=scanvalue1;
+   scanController.scanValue2:=scanValue2;
    scanController.startaddress:=self.startaddress;
    scanController.stopaddress:=self.stopaddress;
 
@@ -8705,8 +8374,8 @@ begin
   {$IFNDEF LOWMEMORYUSAGE}
   if SaveFirstScanThread<>nil then
   begin
-    SaveFirstScanThread.Terminate; //it should quit, saving took to long and the user already started a new one
-    SaveFirstScanThread.WaitFor; //wait till it has fully terminated
+    SaveFirstScanThread.Terminate;
+    SaveFirstScanThread.WaitFor;
     freeandnil(SaveFirstScanThread);
   end;
   {$ENDIF}
@@ -8719,7 +8388,6 @@ begin
 
   self.fastscandigitcount:=length(fastscanparameter);
 
-  //OutputDebugString('Vartype='+inttostr(integer(VariableType)));
 
   scanController:=TscanController.Create(true);
   scanController.OwningMemScan:=self;
@@ -8747,8 +8415,8 @@ begin
     scanValue2:=UTF8ToWinCP(scanvalue1);
   end;
 
-  scanController.scanValue1:=scanvalue1; //usual scanvalue
-  scanController.scanValue2:=scanValue2; //2nd value for between scan
+  scanController.scanValue1:=scanvalue1;
+  scanController.scanValue2:=scanValue2;
 
 
   scanController.startaddress:=startaddress;
@@ -8760,7 +8428,7 @@ begin
   scancontroller.casesensitive:=casesensitive;
   scancontroller.floatscanWithoutExponents:=floatscanWithoutExponents;
   scancontroller.inverseScan:=InverseScan;
-  scancontroller.percentage:=false; //first scan does not have a percentage scan
+  scancontroller.percentage:=false;
   scancontroller.luaformula:=fLuaFormula;
   scancontroller.newluastate:=fNewLuaState;
   scancontroller.isUnique:=fIsUnique;
@@ -8774,17 +8442,12 @@ begin
 
 end;
 
-{procedure TMemscan.setScanDoneCallback(notifywindow: thandle; notifymessage: integer);
-begin
-  //self.notifywindow:=notifywindow;
-  //self.notifymessage:=notifymessage;
-end;  }
 
 procedure TMemScan.parseProtectionflags(protectionflags: string);
 var i: integer;
     currentstate: Tscanregionpreference;
 begin
-  //parse the protectionflags string and set scanWritable, scanExecutable and scanCopyOnWrite ;
+
   scanWritable:=scanDontCare;
   scanCopyOnWrite:=scanDontCare;
   scanExecutable:=scanDontCare;
@@ -8832,14 +8495,14 @@ end;
 
 procedure TMemScan.setVariableType(t: TVariableType);
 begin
-  if fLastScanType=stNewScan then //only allow change on a new scan
+  if fLastScanType=stNewScan then
     fVariableType:=t;
 end;
 
 constructor TMemScan.create(progressbar: TCustomProgressbar);
 begin
   self.progressbar:=progressbar;
-  //setup the location of the scan results
+
 
   busyformIsModal:=true;
 
@@ -8857,7 +8520,7 @@ var guid: TGUID;
 
     utf8: boolean;
 begin
-  //OutputDebugString('CreateScanfolder');
+
   CreateGUID(guid);
   if (length(trim(tempdiralternative))>2) and dontusetempdir then
     usedtempdir:=trim(tempdiralternative)
@@ -8867,8 +8530,6 @@ begin
   usedtempdir:=IncludeTrailingPathDelimiter(usedtempdir);
 
   fScanResultFolder:=usedtempdir+strCheatEngine+pathdelim;
-
- // OutputDebugString('fScanResultFolder='+fScanResultFolder);
 
 
   if DirectoryExistsUTF8(usedtempdir) then
@@ -8884,7 +8545,7 @@ begin
   begin
     if (utf8 and (not CreateDirUTF8(fScanResultFolder))) or ((not utf8) and (not CreateDir(fScanResultFolder))) then
     begin
-      //failure in creating the dir
+
       {$IFDEF windows}
       MakePathAccessible(fScanResultFolder);
       {$ENDIF}
@@ -8898,12 +8559,11 @@ begin
   {$ENDIF}
 
 
-
   fScanResultFolder:=fScanResultFolder+GUIDToString(guid)+pathdelim;
   CreateDir(fScanResultFolder);
 
 
-  InuseFile:=TFilestream.Create(fScanResultFolder+pathdelim+'inuse.lock',fmCreate or fmShareExclusive); //has an exclusive lock marking other CE's that this folder is still in use
+  InuseFile:=TFilestream.Create(fScanResultFolder+pathdelim+'inuse.lock',fmCreate or fmShareExclusive);
   InuseFile.WriteDword(GetCurrentProcessId);
 
 end;
@@ -8919,9 +8579,7 @@ var usedtempdir: string;
     iuf: TFilestream;
 
 begin
- // OutputDebugString('TMemscan.DeleteScanfolder');
- { if (attachedFoundlist<>nil) then
-    TFoundList(attachedFoundlist).Deinitialize; }
+
 
   if fScanResultFolder<>'' then
   begin
@@ -8935,8 +8593,6 @@ begin
       if DeleteFolder(fScanResultFolder)=false then outputdebugstring('Failure deleting the scanresults');
 
 
-
-      //check if there are folders left
       if (length(tempdiralternative)>2) and dontusetempdir then
       begin
         usedtempdir:=tempdiralternative;
@@ -8958,9 +8614,9 @@ begin
           begin
             if length(info.Name)>5 then
             begin
-              //if found, delete them if older than 2 days
+
               {$ifndef windows}
-              //exclusivity means nothing to unix
+
               f:=usedtempdir+strCheatEngine+pathdelim+info.name;
               if FileExists(f+PathDelim+'inuse.lock') then
               begin
@@ -8969,7 +8625,7 @@ begin
                   iuf:=tfilestream.Create(f+PathDelim+'inuse.lock', fmOpenRead);
                   pid:=iuf.ReadDWord;
                   freeandnil(iuf);
-                  if (pid=GetCurrentProcessId) or pidexists(pid) then continue; //still exists
+                  if (pid=GetCurrentProcessId) or pidexists(pid) then continue;
 
                   deletefile(f+PathDelim+'inuse.lock');
                 except
@@ -8981,7 +8637,7 @@ begin
               {$endif}
 
 
-              if (FileExists(f+PathDelim+'inuse.lock')=false) {$ifdef windows}or deletefile(f+PathDelim+'inuse.lock'){$endif} then //if deleting inuse.lock succeeds, then the file wasn't used anymore (only work on ainwodws)
+              if (FileExists(f+PathDelim+'inuse.lock')=false) {$ifdef windows}or deletefile(f+PathDelim+'inuse.lock'){$endif} then
                 deletefolder(f);
 
 
@@ -9004,11 +8660,11 @@ var
   DirInfo: TSearchRec;
   r : Integer;
 begin
- // OutputDebugString('TMemScan.DeleteFolder('+dir+')');
+
   ZeroMemory(@DirInfo,sizeof(TSearchRec));
   result := true;
 
-  while dir[length(dir)]=pathdelim do //cut of \
+  while dir[length(dir)]=pathdelim do
     dir:=copy(dir,1,length(dir)-1);
 
 
@@ -9038,25 +8694,19 @@ begin
   {$IFNDEF LOWMEMORYUSAGE}
   if SaveFirstScanThread<>nil then
   begin
-    //OutputDebugString('SaveFirstScanThread exists. Cleaning it up');
+
     SaveFirstScanThread.Terminate;
 
-    //if not SaveFirstScanThread.Finished then
-   //   OutputDebugString('The thread was not yet finished. Waiting for it');
 
     SaveFirstScanThread.WaitFor;
 
-   // OutputDebugString('Done waiting');
 
     SaveFirstScanThread.Free;
   end;
- // else
-  //  OutputDebugString('SaveFirstScanThread is nil');
+
 
   if previousMemoryBuffer<>nil then virtualfree(previousMemoryBuffer,0,MEM_RELEASE);
   {$endif}
-
-
 
 
   DeleteScanfolder;

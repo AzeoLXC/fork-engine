@@ -1,8 +1,5 @@
 unit WindowsDebugger;
-{
-Debugger interface for the default windows api.
-It's basically just a forward for everything
-}
+
 
 {$mode delphi}
 
@@ -84,7 +81,7 @@ end;
 function TWindowsDebuggerInterface.DebugActiveProcess(dwProcessId: DWORD): WINBOOL;
 var d: tstringlist;
 begin
- // OutputDebugString('Windows Debug Active Process');
+
   if processhandler.processid<>dwProcessId then
   begin
     processhandler.processid:=dwProcessID;
@@ -118,8 +115,7 @@ begin
       getlasterror)])
   else
     symhandler.reinitialize;
-  //processhandler.processid:=dwProcessID;
-  //Open_Process;
+
 
 end;
 

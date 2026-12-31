@@ -54,7 +54,6 @@ begin
 end;
 
 
-
 function TFoundList_getCount(PEnv: PJNIEnv; Obj: JObject): jlong; cdecl;
 var
   extra: dword;

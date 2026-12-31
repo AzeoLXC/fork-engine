@@ -31,7 +31,6 @@ end;
 
 type
 
-  { TfrmEnumerateDLLs }
 
   TfrmEnumerateDLLs = class(TForm)
     CopySymbolName: TAction;
@@ -63,12 +62,12 @@ type
     procedure FindExecute(Sender: TObject);
     procedure FindDialog1Find(Sender: TObject);
   private
-    { Private declarations }
+
     enumthread: tenumthread;
     findpos: tpoint;
 
   public
-    { Public declarations }
+
 
     procedure Enumerate;
 
@@ -84,7 +83,7 @@ uses MemoryBrowserFormUnit, Parsers;
 resourcestring
   rsNothingFound = 'nothing found';
 
-var canceled: boolean; //global var for only this unit
+var canceled: boolean;
 
 procedure tenumthread.Done;
 begin
@@ -136,7 +135,6 @@ begin
   symbolcount:=0;
   Priority:=tpLower;
 
- // symhandler.waitforsymbolsloaded;
 
   if not canceled then
   begin
@@ -307,7 +305,7 @@ begin
   begin
     if treeview1.Selected.Level=1 then
     begin
-      //showmessage('dblclick: '+treeview1.Selected.Text);
+
       s:='';
       for i:=1 to length(treeview1.Selected.Text)-1 do
         if not (treeview1.Selected.Text[i] in ['0'..'9','a'..'f','A'..'F'] ) then
@@ -317,11 +315,11 @@ begin
         end;
 
 
-      if s='' then //should never happen
+      if s='' then
         s:=treeview1.Selected.Text;
 
       address:=StrToQWordEx('$'+s);
-      { val('$'+s,address,i); fpc 2.4.1 doesn't handle this correctly }
+
 
       i:=pos(' --> ',treeview1.Selected.Text);
       if i>0 then
@@ -336,7 +334,7 @@ begin
       end
       else
         memorybrowser.disassemblerview.SelectedAddress:=address;
-     //showmessage('s='+s+' address='+inttohex(address,8));
+
 
     end;
   end;
@@ -390,7 +388,7 @@ begin
   end;
 
   errorbeep;
-  //showmessage(rsNothingFound);
+
 end;
 
 initialization

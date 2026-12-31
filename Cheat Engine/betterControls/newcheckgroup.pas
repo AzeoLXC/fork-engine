@@ -20,7 +20,7 @@ implementation
 
 uses windows, betterControls, newGroupBox;
 
- 
+
 procedure TNewCheckGroup.ChildHandlesCreated;
 begin
   inherited ChildHandlesCreated;

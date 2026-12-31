@@ -2,9 +2,6 @@ unit frmFloatingPointPanelUnit;
 
 {$MODE Delphi}
 
-{
-This window will be used to display the floating point values of a context structure
-}
 
 interface
 
@@ -24,7 +21,6 @@ resourcestring
 
 type
 
-  { TfrmFloatingPointPanel }
 
   TfrmFloatingPointPanel = class(TForm)
     cbClassicView: TCheckBox;
@@ -43,14 +39,14 @@ type
     procedure Label6DblClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
     context: PContext;
     contexthandler: TContextInfo;
 
     loadedFormPosition: boolean;
     procedure ValueDoubleClick(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
   public
-    { Public declarations }
+
     procedure UpdatedContext;
     procedure SetContextPointer(context: pointer);
   end;
@@ -69,7 +65,7 @@ implementation
 uses MemoryBrowserFormUnit, processhandlerunit, debughelper, DPIHelper, networkInterfaceApi;
 
 {$ifdef cpux86_64}
-//coded by mgr.inz.player
+
 procedure extendedtodouble(float80:pointer;var outdouble:double); assembler;
   var
     oldcw,newcw: word;
@@ -110,7 +106,6 @@ procedure doubletoextended(float64:pointer; outextended:pointer); assembler;
 {$endif}
 
 
-
 procedure TfrmFloatingPointPanel.SetContextPointer(context: pointer);
 var
   oldscrollpos: integer;
@@ -146,7 +141,7 @@ var
 begin
 
   p:=nil;
-  if self<>frmFloatingPointPanel then exit; //readonly for all other panels
+  if self<>frmFloatingPointPanel then exit;
   if button<>mbLeft then exit;
 
   if (debuggerthread=nil) or (debuggerthread.CurrentThread=nil) then exit;
@@ -182,10 +177,8 @@ begin
 end;
 
 procedure TfrmFloatingPointPanel.UpdatedContext;
-{
-Called by the debugger and initial display
-Will fetch the debuggerthread's context and show the floating point values
-}
+
+
 var i,j: integer;
     lastentry: integer;
     line, row: integer;
@@ -232,7 +225,7 @@ var i,j: integer;
       lbl.parent:=sbData;
       if contextpointer<>nil then
       begin
-        //lbl.OnDblClick:=ValueDoubleClick;
+
         lbl.OnMouseDown:=ValueDoubleClick;
       end;
     end;
@@ -245,7 +238,7 @@ begin
   altFPUList:=contexthandler.getAlternateFloatingPointRegisters;
   if altFPUList=nil then
   begin
-    //no alternate, only use the main one
+
     cbContextSection.enabled:=false;
     cbContextSection.visible:=false;
     cbContextSection.ItemIndex:=1;
@@ -267,15 +260,15 @@ begin
       sbdata.Components[0].Free;
 
     case cbContextSection.ItemIndex of
-      0: //fpu (old)
+      0:
       begin
         if altFPUList=nil then exit;
 
-        if altFPUList^[0].size=10 then //extended type
+        if altFPUList^[0].size=10 then
         begin
           if cbDisplayType.Items.Count=6 then
           begin
-            cbDisplayType.Items.Add(rsFPPExtended);    //make it the default selection
+            cbDisplayType.Items.Add(rsFPPExtended);
             cbDisplayType.OnSelect:=nil;
             cbDisplayType.itemindex:=6;
             cbDisplayType.OnSelect:=ComboBox1Select;
@@ -283,15 +276,14 @@ begin
         end;
 
 
-        //if extended the other types are really useless, but it's there just in case...
         case cbDisplayType.ItemIndex of
-          0: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size; //byte
-          1: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 2; //word
-          2: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 4; //dword
-          3: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 8; //8 byte
-          4: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 4; //single
-          5: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 8; //double
-          6: sbData.ChildSizing.ControlsPerLine:=1+1; //extended
+          0: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size;
+          1: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 2;
+          2: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 4;
+          3: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 8;
+          4: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 4;
+          5: sbData.ChildSizing.ControlsPerLine:=1+altFPUList^[0].size div 8;
+          6: sbData.ChildSizing.ControlsPerLine:=1+1;
         end;
 
         for i:=0 to length(altFPUList^)-1 do
@@ -301,7 +293,7 @@ begin
 
           str:=altFPUList^[i].name+':';
           case cbDisplayType.ItemIndex of
-            0: //byte
+            0:
             begin
               for j:=0 to altFPUList^[i].size-1 do
               begin
@@ -315,7 +307,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            1: //word
+            1:
             begin
               lastentry:=(altFPUList^[i].size div 2)-1;
 
@@ -331,7 +323,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            2:  //dword
+            2:
             begin
               lastentry:=(altFPUList^[i].size div 4)-1;
 
@@ -347,7 +339,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            3:  //qword
+            3:
             begin
               lastentry:=(altFPUList^[i].size div 8)-1;
 
@@ -363,7 +355,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            4: //single
+            4:
             begin
               lastentry:=(altFPUList^[i].size div 4)-1;
 
@@ -379,7 +371,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            5: //double
+            5:
             begin
               lastentry:=(altFPUList^[i].size div 8)-1;
 
@@ -402,7 +394,7 @@ begin
               {$else}
               d:=pea[0];
               {$endif}
-              mData.Lines.Add(str+format('%f', [d])); //extended
+              mData.Lines.Add(str+format('%f', [d]));
 
               newLabel(format('%f',[d]), p);
             end;
@@ -410,11 +402,11 @@ begin
         end;
       end;
 
-      1: //xmm (main)
+      1:
       begin
         if fpulist=nil then exit;
 
-        if cbDisplayType.Items.Count>6 then //no extended type
+        if cbDisplayType.Items.Count>6 then
         begin
           if cbDisplayType.ItemIndex=6 then
           begin
@@ -431,12 +423,12 @@ begin
 
 
         case cbDisplayType.ItemIndex of
-          0: sbData.ChildSizing.ControlsPerLine:=1+bytelength; //byte
-          1: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 2; //word
-          2: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 4; //dword
-          3: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 8; //8 byte
-          4: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 4; //single
-          5: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 8; //double
+          0: sbData.ChildSizing.ControlsPerLine:=1+bytelength;
+          1: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 2;
+          2: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 4;
+          3: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 8;
+          4: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 4;
+          5: sbData.ChildSizing.ControlsPerLine:=1+bytelength div 8;
           else
             sbData.ChildSizing.ControlsPerLine:=1+bytelength div 8;
         end;
@@ -450,7 +442,7 @@ begin
           str:=regname+':';
 
           case cbDisplayType.ItemIndex of
-            0: //byte
+            0:
             begin
               lastentry:=bytelength-1;
               for j:=0 to lastentry do
@@ -465,7 +457,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            1: //word
+            1:
             begin
               lastentry:=(bytelength div 2)-1;
               for j:=0 to lastentry do
@@ -480,7 +472,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            2: //dword
+            2:
             begin
               lastentry:=(bytelength div 4)-1;
               for j:=0 to lastentry do
@@ -495,7 +487,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            3:   //8 byte
+            3:
             begin
               lastentry:=(bytelength div 8)-1;
               for j:=0 to lastentry do
@@ -510,7 +502,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            4: //float
+            4:
             begin
               lastentry:=(bytelength div 4)-1;
               for j:=0 to lastentry do
@@ -525,7 +517,7 @@ begin
               mData.Lines.Add(str);
             end;
 
-            5: //double
+            5:
             begin
               lastentry:=(bytelength div 8)-1;
               for j:=0 to lastentry do
@@ -552,10 +544,10 @@ end;
 procedure TfrmFloatingPointPanel.FormShow(Sender: TObject);
 var w: integer;
 begin
-  if self<>frmFloatingPointPanel then //only show the new one on the memview version
+  if self<>frmFloatingPointPanel then
   begin
     cbClassicView.checked:=true;
-    //cbClassicView.visible:=false;
+
   end;
 
   mData.Font.Height:=GetFontData(font.Handle).Height;
@@ -604,7 +596,7 @@ begin
   sbdata.font.color:=clWindowtext;
 
   mdata.font.Name:='Courier New';
-//  mdata.font.size:=;
+
 end;
 
 initialization

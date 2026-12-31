@@ -16,12 +16,10 @@ uses lclproc,
 
 const CurrentPluginVersion=6;
 
-//todo: Move the type definitions to a different unit
 
-//structures
 type TPluginVersion = record
-  version: dword; //version number of ce plugin it is developed for (compatibility for the future)
-  pluginname: pchar; //pointer to a 0-terminated string in the dll
+  version: dword;
+  pluginname: pchar;
 end;
 type PPluginVersion=^TPluginVersion;
 
@@ -37,10 +35,10 @@ type
 
   TExportedFunctionsDotNetV1=record
     sizeofExportedFunctions: integer;
-    GetLuaState: pointer;  //rest is kinda obsolete with lua, e.g hooking happens with AA scripts in the local CE
+    GetLuaState: pointer;
     LuaRegister: pointer;
     LuaPushClassInstance: pointer;
-    ProcessMessages: pointer; //in case it's a messy plugin that wants to run in the main thread
+    ProcessMessages: pointer;
     CheckSynchronize: pointer;
   end;
 
@@ -65,7 +63,7 @@ type
     reloadsettings: pointer;
     getaddressfrompointer: pointer;
 
-    //pointers to the address that contains the pointers to the functions
+
     ReadProcessMemory     :pointer;
     WriteProcessMemory    :pointer;
     GetThreadContext      :pointer;
@@ -131,16 +129,16 @@ type
     Heap32ListFirst         :pointer;
     Heap32ListNext          :pointer;
 
-    //advanced for delphi 7 enterprise dll programmers only
+
     mainform                :pointer;
     memorybrowser           :pointer;
 
-    //version 2 extension:
+
     sym_nameToAddress         : pointer;
     sym_addressToName         : pointer;
     sym_generateAPIHookScript : pointer;
 
-    //version 3 extension
+
     loadDBK32         : pointer;
     loaddbvmifneeded  : pointer;
     previousOpcode    : pointer;
@@ -150,7 +148,7 @@ type
     aa_AddExtraCommand: pointer;
     aa_RemoveExtraCommand: pointer;
 
-    //version 4 extension
+
     createTableEntry: pointer;
     getTableEntry: pointer;
     memrec_setDescription: pointer;
@@ -218,7 +216,7 @@ type
     messageDialog: pointer;
     speedhack_setSpeed: pointer;
 
-    //version 5
+
     ExecuteKernelCode: pointer;
     UserdefinedInterruptHook: pointer;
     GetLuaState: pointer;
@@ -227,7 +225,7 @@ type
 
 type PExportedFunctions5 = ^TExportedFunctions5;
 
-type TExportedFunctions = TExportedFunctions5; //<----adjust on new version
+type TExportedFunctions = TExportedFunctions5;
 
 
 type TExportedFunctions4 = record
@@ -251,7 +249,7 @@ type TExportedFunctions4 = record
   reloadsettings: pointer;
   getaddressfrompointer: pointer;
 
-  //pointers to the address that contains the pointers to the functions
+
   ReadProcessMemory     :pointer;
   WriteProcessMemory    :pointer;
   GetThreadContext      :pointer;
@@ -317,16 +315,16 @@ type TExportedFunctions4 = record
   Heap32ListFirst         :pointer;
   Heap32ListNext          :pointer;
 
-  //advanced for delphi 7 enterprise dll programmers only
+
   mainform                :pointer;
   memorybrowser           :pointer;
 
-  //version 2 extension:
+
   sym_nameToAddress         : pointer;
   sym_addressToName         : pointer;
   sym_generateAPIHookScript : pointer;
 
-  //version 3 extension
+
   loadDBK32         : pointer;
   loaddbvmifneeded  : pointer;
   previousOpcode    : pointer;
@@ -336,7 +334,7 @@ type TExportedFunctions4 = record
   aa_AddExtraCommand: pointer;
   aa_RemoveExtraCommand: pointer;
 
-  //version 4 extension
+
   createTableEntry: pointer;
   getTableEntry: pointer;
   memrec_setDescription: pointer;
@@ -428,7 +426,7 @@ type TExportedFunctions3 = record
   reloadsettings: pointer;
   getaddressfrompointer: pointer;
 
-  //pointers to the address that contains the pointers to the functions
+
   ReadProcessMemory     :pointer;
   WriteProcessMemory    :pointer;
   GetThreadContext      :pointer;
@@ -494,16 +492,16 @@ type TExportedFunctions3 = record
   Heap32ListFirst         :pointer;
   Heap32ListNext          :pointer;
 
-  //advanced for delphi 7 enterprise dll programmers only
+
   mainform                :pointer;
   memorybrowser           :pointer;
 
-  //version 2 extension:
+
   sym_nameToAddress         : pointer;
   sym_addressToName         : pointer;
   sym_generateAPIHookScript : pointer;
 
-  //version 3 extension
+
   loadDBK32         : pointer;
   loaddbvmifneeded  : pointer;
   previousOpcode    : pointer;
@@ -512,8 +510,6 @@ type TExportedFunctions3 = record
   loadModule        : pointer;
   aa_AddExtraCommand: pointer;
   aa_RemoveExtraCommand: pointer;
-
-
 
 
 end;
@@ -540,7 +536,7 @@ type TExportedFunctions2 = record
   reloadsettings: pointer;
   getaddressfrompointer: pointer;
 
-  //pointers to the address that contains the pointers to the functions
+
   ReadProcessMemory     :pointer;
   WriteProcessMemory    :pointer;
   GetThreadContext      :pointer;
@@ -606,11 +602,11 @@ type TExportedFunctions2 = record
   Heap32ListFirst         :pointer;
   Heap32ListNext          :pointer;
 
-  //advanced for delphi 7 enterprise dll programmers only
+
   mainform                :pointer;
   memorybrowser           :pointer;
 
-  //version 2 extension:
+
   sym_nameToAddress         : pointer;
   sym_addressToName         : pointer;
   sym_generateAPIHookScript : pointer;
@@ -638,7 +634,7 @@ type TExportedFunctions1 = record
   reloadsettings: pointer;
   getaddressfrompointer: pointer;
 
-  //pointers to the address that contains the pointers to the functions
+
   ReadProcessMemory     :pointer;
   WriteProcessMemory    :pointer;
   GetThreadContext      :pointer;
@@ -704,7 +700,7 @@ type TExportedFunctions1 = record
   Heap32ListFirst         :pointer;
   Heap32ListNext          :pointer;
 
-  //advanced for delphi 7 enterprise dll programmers only
+
   mainform                :pointer;
   memorybrowser           :pointer;
   previousOpcode          :pointer;
@@ -712,31 +708,28 @@ end;
 type PExportedFunctions1 = ^TExportedFunctions1;
 
 
-type PExportedFunctions = ^TExportedFunctions; //same
+type PExportedFunctions = ^TExportedFunctions;
 
 
-//exported functions of the plugin
 type TGetVersion=function(var PluginVersion:TPluginVersion; TPluginVersionSize: integer):BOOL; stdcall;
 type TInitializePlugin=function(var ExportedFunctions: TExportedFunctions; pluginid: dword):BOOL; stdcall;
 type TDisablePlugin=function:BOOL; stdcall;
 
 
-//plugin type 0:
-//where: rightclick on the address list in the menu plugin, user activated
 type TPlugin0_SelectedRecord=record
-  interpretedaddress: pchar; //pointer to a 255 bytes long string (0 terminated)
-  address: ptrUint; //this is a read-only representaion of the address. Change interpretedaddress if you want to change this
-  ispointer: BOOL; //readonly
-  countoffsets: integer; //readonly
-  offsets: PDWordArray; //pointer to a array of dwords randing from 0 to countoffsets-1 (readonly)
-  description: pchar; //pointer to a 255 bytes long string
+  interpretedaddress: pchar;
+  address: ptrUint;
+  ispointer: BOOL;
+  countoffsets: integer;
+  offsets: PDWordArray;
+  description: pchar;
   valuetype: byte;
-  size: byte; //stringlenth or bitlength (max 255);
+  size: byte;
 end;
 type PPlugin0_SelectedRecord=^TPlugin0_SelectedRecord;
 type TPluginfunction0=function(selectedrecord: PPlugin0_SelectedRecord):bool; stdcall;
 
-//private plugin data
+
 type TPluginfunctionType0=class
   public
     pluginid: integer;
@@ -746,11 +739,10 @@ type TPluginfunctionType0=class
     menuitem: TMenuItem;
 end;
 
-//plugin type 1:
-//where: menu bar under plugins in memory view, user activated
+
 type TPluginfunction1=function(disassembleraddress: pptruint; selected_disassembler_address: pptruint; hexviewaddress:pptruint ):bool; stdcall;
 
-//private plugin data
+
 type TPluginfunctionType1=class
   public
     pluginid: integer;
@@ -761,9 +753,7 @@ type TPluginfunctionType1=class
 end;
 
 
-//plugin type 2:
-//where: when a debug event happens
-type TPluginFunction2=function(debugevent: PDebugEvent):integer; stdcall; //return 0 if you want to let ce handle it as well, 1 if you don't want to let ce handle it as well  (in case of not handling, do ContinueDebugEvent yourself)
+type TPluginFunction2=function(debugevent: PDebugEvent):integer; stdcall;
 type TPluginfunctionType2=class
   public
     pluginid: integer;
@@ -771,8 +761,7 @@ type TPluginfunctionType2=class
     callback: TPluginFunction2;
 end;
 
-//plugin type 3:
-//where: a new process created according to the processwatcher
+
 type TPluginFunction3=function(processid: dword; peprocess:ptruint; created: BOOL):integer; stdcall;
 type TPluginFunction3Version1=function(processid: dword; peprocess:ptruint):integer; stdcall;
 type TPluginfunctionType3=class
@@ -782,8 +771,7 @@ type TPluginfunctionType3=class
     callback: TPluginfunction3;
 end;
 
-//plugin type 4:
-//where: Functionpointerchange notification
+
 type TPluginFunction4=function(section: integer):boolean; stdcall;
 type TPluginfunctionType4=class
   public
@@ -792,11 +780,10 @@ type TPluginfunctionType4=class
     callback: TPluginFunction4;
 end;
 
-//plugin type 5:
-//where: Main form's menu, plugin
+
 type TPluginfunction5=procedure; stdcall;
 
-//private plugin data
+
 type TPluginfunctionType5=class
   public
     pluginid: integer;
@@ -807,13 +794,11 @@ type TPluginfunctionType5=class
 end;
 
 
-//plugin type 6:
-//where: rightclick context of the disassembler
 type TPluginfunction6=function(selectedAddress: pptruint):bool; stdcall;
 type Tpluginfuntion6OnContext=function(selectedAddress: ptruint; addressofname: pointer; show: pbool):bool; stdcall;
 type Tpluginfuntion6OnContextVersion5=function(selectedAddress: ptruint; addressofname: pointer):bool; stdcall;
 
-//private plugin data
+
 type TPluginfunctionType6=class
   public
     pluginid: integer;
@@ -824,8 +809,7 @@ type TPluginfunctionType6=class
     menuitem: TMenuItem;
 end;
 
-//plugin type 7:
-//where: when a disassembler line is being rendered
+
 type TPluginFunction7=procedure(address: ptruint; addressStringPointer: pointer; bytestringpointer: pointer; opcodestringpointer: pointer; specialstringpointer: pointer; textcolor: PColor); stdcall;
 type TPluginfunctionType7=class
   public
@@ -834,8 +818,7 @@ type TPluginfunctionType7=class
     callback: TPluginFunction7;
 end;
 
-//plugin type 8
-//where: when the autoassembler is used in the first and 2nd stage
+
 type TPluginFunction8=procedure(line: ppchar; phase: integer; id: integer); stdcall;
 type TPluginFunction8Version5=procedure(line: ppchar; phase: integer); stdcall;
 
@@ -900,15 +883,12 @@ type TPluginHandler=class
 end;
 
 
-
-
 var pluginhandler: TPluginhandler;
     exportedfunctions: TExportedFunctions;
     exportedfunctionsdotnet: TExportedFunctionsDotNetV1;
 
 
     onAPIPointerChange: TNotifyEvent;
-
 
 
 implementation
@@ -961,7 +941,7 @@ type Tfunction6=record
   shortcut: pchar;
 end;
 type PFunction0=^TFunction0;
-type Pfunction1=^TFunction1;   //same
+type Pfunction1=^TFunction1;
 type Pfunction2=^TFunction2;
 type PFunction3=^TFunction2;
 type PFunction4=^TFunction2;
@@ -991,7 +971,7 @@ begin
 
     case functiontype of
       0: begin
-           //plugin for the rightclick on the addresslist
+
            f0:=TPluginfunctionType0.Create;
            f0.pluginid:=pluginid;
            f0.functionid:=plugins[pluginid].nextid;
@@ -1016,7 +996,7 @@ begin
          end;
 
       1: begin
-           //plugin for the memorybrowser
+
            f1:=TPluginfunctionType1.Create;
            f1.pluginid:=pluginid;
            f1.functionid:=plugins[pluginid].nextid;
@@ -1039,7 +1019,7 @@ begin
              except
 
              end;
-           end;           
+           end;
            memorybrowser.Plugins1.Add(newmenuitem);
 
            f1.menuitem:=newmenuitem;
@@ -1051,7 +1031,7 @@ begin
          end;
 
       2: begin
-           //debugger for the memorybrowser
+
            f2:=TPluginfunctionType2.Create;
            f2.pluginid:=pluginid;
            f2.functionid:=plugins[pluginid].nextid;
@@ -1064,7 +1044,7 @@ begin
          end;
 
       3: begin
-           //process created
+
            f3:=TPluginfunctionType3.Create;
            f3.pluginid:=pluginid;
            f3.functionid:=plugins[pluginid].nextid;
@@ -1077,7 +1057,7 @@ begin
          end;
 
       4: begin
-           //function pointers changed
+
            f4:=TPluginfunctionType4.Create;
            f4.pluginid:=pluginid;
            f4.functionid:=plugins[pluginid].nextid;
@@ -1090,7 +1070,7 @@ begin
          end;
 
       5: begin
-           //main menu
+
            f5:=TPluginfunctionType5.Create;
            f5.pluginid:=pluginid;
            f5.functionid:=plugins[pluginid].nextid;
@@ -1121,12 +1101,10 @@ begin
            result:=plugins[pluginid].nextid;
 
 
-
-
          end;
 
       6: begin
-           //memorybrowser rightclick on disassembler
+
            f6:=TPluginfunctionType6.Create;
            f6.pluginid:=pluginid;
            f6.functionid:=plugins[pluginid].nextid;
@@ -1157,7 +1135,7 @@ begin
          end;
 
       7: begin
-           //disassemblerlines render
+
            f7:=TPluginfunctionType7.Create;
            f7.pluginid:=pluginid;
            f7.functionid:=plugins[pluginid].nextid;
@@ -1170,7 +1148,7 @@ begin
          end;
 
       8: begin
-           //autoassembler
+
            f8:=TPluginfunctionType8.Create;
            f8.pluginid:=pluginid;
            f8.functionid:=plugins[pluginid].nextid;
@@ -1195,13 +1173,13 @@ function TPluginHandler.unregisterfunction(pluginid,functionid: integer): boolea
 var i,j: integer;
     f: ^TPluginfunctionType0;
 begin
-  //remove it
+
   result:=false;
   pluginCS.enter;
   try
     if pluginid>=length(plugins) then exit;
 
-    //function0 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions0)-1 do
       if plugins[pluginid].RegisteredFunctions0[i].functionid=functionid then
       begin
@@ -1222,7 +1200,7 @@ begin
         exit;
       end;
 
-    //function1 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions1)-1 do
       if plugins[pluginid].RegisteredFunctions1[i].functionid=functionid then
       begin
@@ -1243,7 +1221,7 @@ begin
         exit;
       end;
 
-    //function2 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions2)-1 do
       if plugins[pluginid].RegisteredFunctions2[i].functionid=functionid then
       begin
@@ -1258,7 +1236,7 @@ begin
         exit;
       end;
 
-    //function3 check (processwatcher)
+
     for i:=0 to length(plugins[pluginid].Registeredfunctions3)-1 do
       if plugins[pluginid].Registeredfunctions3[i].functionid=functionid then
       begin
@@ -1273,7 +1251,7 @@ begin
         exit;
       end;
 
-    //function4 check (changed pointers)
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions4)-1 do
       if plugins[pluginid].RegisteredFunctions4[i].functionid=functionid then
       begin
@@ -1288,7 +1266,7 @@ begin
         exit;
       end;
 
-    //function5 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions5)-1 do
       if plugins[pluginid].RegisteredFunctions5[i].functionid=functionid then
       begin
@@ -1309,7 +1287,7 @@ begin
         exit;
       end;
 
-    //function6 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions6)-1 do
       if plugins[pluginid].RegisteredFunctions6[i].functionid=functionid then
       begin
@@ -1330,7 +1308,7 @@ begin
         exit;
       end;
 
-    //function7 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions7)-1 do
       if plugins[pluginid].RegisteredFunctions7[i].functionid=functionid then
       begin
@@ -1345,7 +1323,7 @@ begin
         exit;
       end;
 
-    //function8 check
+
     for i:=0 to length(plugins[pluginid].RegisteredFunctions8)-1 do
       if plugins[pluginid].RegisteredFunctions8[i].functionid=functionid then
       begin
@@ -1372,7 +1350,7 @@ var e: texportedfunctions;
     x: boolean;
 begin
   if (pluginid<0) or (pluginid>=length(plugins)) then exit;
-  e:=exportedfunctions;  //save it to prevent plugins from fucking it up
+  e:=exportedfunctions;
 
 
   case plugins[pluginid].pluginversion of
@@ -1410,13 +1388,12 @@ begin
 end;
 
 procedure TPluginHandler.UnloadPlugin(pluginid: integer);
-//will disable and unload the plugin
+
 begin
   if (pluginid<0) or (pluginid>=length(plugins)) then exit;
   pluginCS.Enter;
   try
-    DisablePlugin(pluginid); //disable the plugin if it was active
-
+    DisablePlugin(pluginid);
 
 
     FreeLibrary(plugins[pluginid].hmodule);
@@ -1439,8 +1416,6 @@ begin
       if not plugins[pluginid].DisablePlugin() then raise exception.Create(Format(rsErrorDisabling, [plugins[pluginid].dllname]));
       plugins[pluginid].enabled:=false;
 
-      //unregister all functions
-//      for i:=0 to
 
       while length(plugins[pluginid].Registeredfunctions0)>0 do
         unregisterfunction(pluginid,plugins[pluginid].Registeredfunctions0[0].functionid);
@@ -1608,11 +1583,11 @@ begin
   try
     for i:=0 to length(plugins)-1 do
     begin
-      //check if it was loaded already or not
+
       if s=uppercase(plugins[i].dllname) then
       begin
         result:=i;
-        exit; //already in the list so no need to load again
+        exit;
       end;
     end;
   finally
@@ -1887,13 +1862,12 @@ begin
   exportedfunctions.InjectDLL:=@ce_injectdll;
   exportedfunctions.freezemem:=@ce_freezemem;
   exportedfunctions.unfreezemem:=@ce_unfreezemem;
-  exportedfunctions.fixmem:=nil; //obsolete
+  exportedfunctions.fixmem:=nil;
   exportedfunctions.processlist:=@ce_processlist;
   exportedfunctions.reloadsettings:=@ce_reloadsettings;
   exportedfunctions.getaddressfrompointer:=@ce_getaddressfrompointer;
 
 
-  //pointers to the address that contains the pointers to the functions
   {$ifdef windows}
   exportedfunctions.ReadProcessMemory:=@@ReadProcessMemoryActual;
   exportedfunctions.WriteProcessMemory:=@@WriteProcessMemoryActual;
@@ -1906,7 +1880,7 @@ begin
   exportedfunctions.ContinueDebugEvent:=@@ContinueDebugEvent;
   exportedfunctions.DebugActiveProcess:=@@DebugActiveProcess;
   exportedfunctions.StopDebugging:=nil;
-  exportedfunctions.StopRegisterChange:=nil; //@@StopRegisterChange;
+  exportedfunctions.StopRegisterChange:=nil;
   exportedfunctions.VirtualProtect:=@@VirtualProtect;
   exportedfunctions.VirtualProtectEx:=@@VirtualProtectEx;
   exportedfunctions.VirtualQueryEx:=@@VirtualQueryExActual;
@@ -1917,20 +1891,20 @@ begin
   exportedfunctions.GetPEThread:=@GetPEThread;
   exportedfunctions.GetThreadsProcessOffset:=@GetThreadsProcessOffset;
   exportedfunctions.GetThreadListEntryOffset:=@GetThreadListEntryOffset;
-  exportedfunctions.GetProcessnameOffset:=nil; //obsolete
+  exportedfunctions.GetProcessnameOffset:=nil;
   exportedfunctions.GetDebugportOffset:=@GetDebugportOffset;
   exportedfunctions.GetPhysicalAddress:=@GetPhysicalAddress;
   exportedfunctions.ProtectMe:=nil;
   exportedfunctions.GetCR4:=@GetCR4;
   exportedfunctions.GetCR3:=@GetCR3;
-  exportedfunctions.SetCR3:=nil; //@@SetCR3;
+  exportedfunctions.SetCR3:=nil;
   exportedfunctions.GetSDT:=@GetSDT;
   exportedfunctions.GetSDTShadow:=@GetSDTShadow;
-  exportedfunctions.setAlternateDebugMethod:=nil; //@@setAlternateDebugMethod;
-  exportedfunctions.getAlternateDebugMethod:=nil; //@@getAlternateDebugMethod;
-  exportedfunctions.DebugProcess:=nil; //@@DebugProcess;
-  exportedfunctions.ChangeRegOnBP:=nil; //@@ChangeRegOnBP;
-  exportedfunctions.RetrieveDebugData:=nil; //@@RetrieveDebugData;
+  exportedfunctions.setAlternateDebugMethod:=nil;
+  exportedfunctions.getAlternateDebugMethod:=nil;
+  exportedfunctions.DebugProcess:=nil;
+  exportedfunctions.ChangeRegOnBP:=nil;
+  exportedfunctions.RetrieveDebugData:=nil;
   exportedfunctions.StartProcessWatch:=@StartProcessWatch;
   exportedfunctions.WaitForProcessListData:=@WaitForProcessListData;
   exportedfunctions.GetProcessNameFromID:=@GetProcessNameFromID;
@@ -1963,17 +1937,15 @@ begin
   {$endif}
 
 
-
-  //give the address of the variable since there is a change they arn't initialized just yet...
   exportedfunctions.mainform:=@mainform;
   exportedfunctions.memorybrowser:=@memorybrowser;
 
-  //version2 init:
+
   exportedfunctions.sym_nameToAddress:=@ce_sym_nameToAddress;
   exportedfunctions.sym_addressToName:=@ce_sym_addressToName;
   exportedfunctions.sym_generateAPIHookScript:=@ce_generateAPIHookScript;
 
-  //version3 init
+
   {$ifdef windows}
   exportedfunctions.loadDBK32:=@LoadDBK32;
   exportedfunctions.loaddbvmifneeded:=@loaddbvmifneeded;
@@ -1986,7 +1958,7 @@ begin
   exportedfunctions.aa_AddExtraCommand:=@aa_AddExtraCommand;
   exportedfunctions.aa_RemoveExtraCommand:=@aa_RemoveExtraCommand;
 
-  //version 4 init
+
   exportedfunctions.createTableEntry:=@ce_createTableEntry;
   exportedfunctions.getTableEntry:=@ce_getTableEntry;
   exportedfunctions.memrec_setDescription:=@ce_memrec_setDescription;
@@ -2054,7 +2026,7 @@ begin
   exportedfunctions.messageDialog:=@ce_messageDialog;
   exportedfunctions.speedhack_setSpeed:=@ce_speedhack_setSpeed;
 
-  //version 5
+
   {$ifdef windows}
   exportedfunctions.ExecuteKernelCode:=@ExecuteKernelCode;
   exportedfunctions.UserdefinedInterruptHook:=@UserdefinedInterruptHook;
@@ -2073,5 +2045,4 @@ end;
 
 
 end.
-
 

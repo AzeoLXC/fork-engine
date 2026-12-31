@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TformPointerOrPointee }
 
   TformPointerOrPointee = class(TForm)
     btnFindWhatWritesPointer: TButton;
@@ -18,9 +17,9 @@ type
     Label1: TLabel;
     Panel1: TPanel;
   private
-    { Private declarations }
+
   public
-    { Public declarations }
+
   end;
 
 var

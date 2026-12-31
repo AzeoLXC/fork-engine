@@ -12,7 +12,6 @@ type tbarray=array of byte;
 
 type
 
-  { TfrmLoadMemory }
 
   TfrmLoadMemory = class(TForm)
     Button1: TButton;
@@ -27,12 +26,12 @@ type
     procedure ListBox1Click(Sender: TObject);
     procedure Button3Click(Sender: TObject);
   private
-    { Private declarations }
+
     size:integer;
     datafile: tfilestream;
     buf: array of tbarray;
   public
-    { Public declarations }
+
     procedure Showmodal(filename:string); overload;
   end;
 
@@ -84,7 +83,7 @@ begin
 
     if check='CHEATENGINE' then
     begin
-      //this is a file with a header. (if not the user has been lame enough to copy memory starting with CHEATENGINE)
+
       temp:=0;
       datafile.ReadBuffer(temp,4);
       case temp of
@@ -130,7 +129,7 @@ begin
         end
         else
         begin
-          datafile.Position:=0; //NO HEADER, this is a professional user, or someone who doesn't know what he's doing
+          datafile.Position:=0;
           size:=datafile.size;
           listbox1.items.addobject('00000000-'+inttohex(size-1,8),tregion.create(0,size));
 
@@ -145,7 +144,7 @@ begin
     end
     else
     begin
-      datafile.Position:=0; //NO HEADER, this is a professional user, or someone who doesn't know what he's doing
+      datafile.Position:=0;
       size:=datafile.size;
       listbox1.items.addobject('00000000-'+inttohex(size-1,8),tregion.create(0,size));
 
@@ -177,7 +176,6 @@ begin
   for i:=0 to length(buf)-1 do
     setlength(buf[i],0);
   setlength(buf,0);
-
 
 
   action:=cafree;

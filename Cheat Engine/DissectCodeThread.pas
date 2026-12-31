@@ -21,12 +21,10 @@ type
     maxsize: integer;
     a: PPtrUintArray;
     isstring: boolean;
-    pointsto: ptruint; //0 if not a pointer
+    pointsto: ptruint;
     pointstostring: boolean;
   end;
   PAddresslist=^TAddresslist;
-
-
 
 
 type tjumptype=(jtCall=0, jtUnconditional=1, jtConditional=2, jtMemory=3);
@@ -39,10 +37,10 @@ type tdissectarray= array of record
 type tjumpdata = record
                    address:ptrUint;
                    codes: integer;
-                   code: array[0..7] of ptrUint; //default space for 8 addresses
+                   code: array[0..7] of ptrUint;
 
                    nrofextracodes: integer;
-                   extracodes: array of ptrUint; //but can be expanded to more if really needed
+                   extracodes: array of ptrUint;
                  end;
 
 type tjumparray=array of tjumpdata;
@@ -57,7 +55,7 @@ end;
 
 type TDissectReference=class(tobject)
   address: ptruint;
-  addressname: string;   //fill these in later
+  addressname: string;
   references: array of record
       address: ptruint;
       addressname: string;
@@ -71,11 +69,11 @@ type
 
   TDissectCodeThread = class(TThread)
   private
-    { Private declarations }
+
     calllist: TMap;
     unconditionaljumplist: TMap;
     conditionaljumplist: TMap;
-    memorylist: TMap; //e.g strings
+    memorylist: TMap;
 
     cs: TCriticalSection;
 
@@ -84,7 +82,7 @@ type
 
     canceled: boolean;
 
-    oldAddressToNewAddressTree: TAvgLvlTree; //used for loading back addresses and conver them to the new one
+    oldAddressToNewAddressTree: TAvgLvlTree;
 
     usedModuleList: TStringList;
 
@@ -92,7 +90,7 @@ type
     function findaddress(list: TMap; address: ptrUint):PAddresslist;
     procedure clearList(list: Tmap);
 
-    //relocation handlers:
+
     function OldAddressToNewAddressLookup(Tree: TAvgLvlTree; Data1, Data2: pointer): integer;
     procedure saveModuleListToStream(s: TStream);
     procedure loadModuleListFromStream(s: TStream);
@@ -137,11 +135,10 @@ type
     procedure loadFromFile(filename: string);
 
 
-
     procedure getstringlist(s: tstrings);
     procedure getCallList(s: TList);
 
-//    procedure getCallListEx(callback: TOnCallListEntry);
+
     constructor create(suspended: boolean);
   protected
     procedure Execute; override;
@@ -158,19 +155,12 @@ resourcestring
   rsInvalidDissectCodeFile = 'Invalid dissect code file';
   rsTDissectCodeThreadgetCallListCalledWithANonEmptyList = 'TDissectCodeThread.getCallList called with a non empty list';
 
-{ TDissectCodeThread }
-
-{
-This thread will scan the memory for jumps and conditional jumps
-that data will be added to a list that the disassemblerview can read out for data
-
-}
 
 procedure TDissectCodeThread.saveModuleListToStream(s: TStream);
 var
   i: integer;
 begin
-  //get the current modulelist and save that to the stream
+
 
   s.WriteDWord(usedModuleList.Count);
   for i:=0 to usedModuleList.count-1 do
@@ -183,9 +173,9 @@ end;
 
 type
   TAddressToNewAddressEntry=record
-    baseaddress: qword; //old address/searchkey
+    baseaddress: qword;
     size: dword;
-    relocatedTo: qword; //new address
+    relocatedTo: qword;
   end;
   PAddressToNewAddressEntry=^TAddressToNewAddressEntry;
 
@@ -278,7 +268,7 @@ var mi: TMapIterator;
 begin
   mi:=TMapIterator.Create(list);
   try
-    count:=0; //first get the count
+    count:=0;
     mi.First;
     while not mi.EOM do
     begin
@@ -317,7 +307,7 @@ begin
   fs:=tfilestream.create(filename, fmCreate);
 
   try
-    fs.WriteDWord($ce00dc02);  //cheat engine dissect code v1
+    fs.WriteDWord($ce00dc02);
     saveModuleListToStream(fs);
     saveListToStream(calllist, fs);
     saveListToStream(unconditionaljumplist, fs);
@@ -402,7 +392,7 @@ begin
 
     cleanModuleListRelocator;
 
-    symhandler.getModuleList(usedmodulelist); //all loaded back addresses are relative to this one now
+    symhandler.getModuleList(usedmodulelist);
   finally
     fs.free;
   end;
@@ -417,7 +407,7 @@ begin
   canceled:=false;
 end;
 
-procedure TDissectCodeThread.waitTillDone; //mainly for lua
+procedure TDissectCodeThread.waitTillDone;
 begin
   while done=false do
     ready.WaitFor(INFINITE);
@@ -425,7 +415,7 @@ end;
 
 procedure TDissectCodeThread.dowork;
 begin
-  //if done=false then exit; Really, if you don't watch the done state it's your own fault
+
 
   done:=false;
   haswork.SetEvent;
@@ -476,10 +466,8 @@ begin
 end;
 
 function TDissectCodeThread.findaddress(list: TMap; address:ptrUint):PAddresslist;
-{
-locates the given address and returns the AddressList object pointer if found.
-returns nil if not found
-}
+
+
 begin
   cs.enter;
   try
@@ -502,7 +490,7 @@ begin
   cs.Enter;
   try
     unclist:=findaddress(unconditionaljumplist, address);
-    if unclist<>nil then //it has unconditonal jumps jumping to it
+    if unclist<>nil then
       inc(totalsize, unclist.pos);
 
     condlist:=findaddress(conditionaljumplist, address);
@@ -519,7 +507,7 @@ begin
 
     if totalsize>0 then
     begin
-      //has results
+
       setlength(aresult,totalsize);
       j:=0;
       if condlist<>nil then
@@ -672,7 +660,7 @@ end;
 
 procedure TDissectCodeThread.removeReference(FromAddress, ToAddress: ptruint);
 begin
-  //for each list
+
   removeAddress(calllist, ToAddress, FromAddress);
   removeAddress(unconditionaljumplist, ToAddress, FromAddress);
   removeAddress(conditionaljumplist, ToAddress, FromAddress);
@@ -687,19 +675,19 @@ begin
   try
     if list.GetData(address, al) then
     begin
-      //find this address in the list and remove it
+
       for i:=0 to al.pos-1 do
       begin
         if al.a[i]=referencedBy then
         begin
-          //found it, shift all entries after it one spot back
+
           for j:=i to al.pos-2 do
             al.a[j]:=al.a[j+1];
 
-          //and decrease the pos
+
           dec(al.pos);
 
-          if al.pos<=0 then //list is empty
+          if al.pos<=0 then
             list.Delete(address);
 
           exit;
@@ -713,7 +701,6 @@ begin
 end;
 
 
-
 procedure TDissectCodeThread.addAddress(list: TMap; address: ptrUint; referencedBy: ptruint; couldbestring: boolean=false);
 var
   al: PAddresslist;
@@ -724,7 +711,7 @@ begin
   try
     if list.GetData(address, al)=false then
     begin
-      //not in the list yet, add it
+
       getmem(al, sizeof(TAddresslist));
       ZeroMemory(al, sizeof(TAddresslist));
       if couldbestring then
@@ -742,7 +729,7 @@ begin
         end;
       end;
 
-      //allocate some space for it
+
       al.maxsize:=2;
       getmem(al.a, 2*sizeof(pointer));
 
@@ -750,11 +737,10 @@ begin
     end;
 
     if (couldbestring) and (al.isstring=false) and (al.pointstostring) then
-      addAddress(list, al.pointsto,referencedby,couldbestring); //add pointers to pointers to strings
+      addAddress(list, al.pointsto,referencedby,couldbestring);
 
-    //might also be used for function references...
 
-    if al.pos>=al.maxsize then //realloc
+    if al.pos>=al.maxsize then
     begin
       ReallocMem(al.a, al.maxsize*2*sizeof(pointer));
       al.maxsize:=al.maxsize*2;
@@ -781,9 +767,9 @@ begin
   result:=false;
   if readprocessmemory(processhandle, pointer(address), @tempbuf[0], 8, x) then
   begin
-    //check if ascii string
+
     result:=true;
-    for i:=0 to 4 do //only interested in the first 5 for ascii
+    for i:=0 to 4 do
     begin
       if not (tempbuf[i] in [32..127]) then
       begin
@@ -794,7 +780,7 @@ begin
 
     if result then exit;
 
-    //check if unicode string
+
     i:=0;
     result:=true;
     while i<8 do
@@ -820,11 +806,9 @@ begin
 end;
 
 
-
 function TDissectCodeThread.FindOffset(s: string):ptrUint;
-//check an address specifier for an offset
-//returns 0 if no offset
-//yes yes, I know this also finds the EAx EBx, ECx EDx, but I bet there are bigger offsets to be found
+
+
 var
   i: integer;
   first: integer;
@@ -834,11 +818,11 @@ begin
   first:=0;
   for i:=1 to length(s) do
   begin
-    if first=0 then //find a start
+    if first=0 then
     begin
       if s[i] in ['0'..'9','A'..'F','a'..'f'] then
         first:=i;
-    end else  //find an end
+    end else
     begin
       if not (s[i] in ['0'..'9','A'..'F','a'..'f']) then
       begin
@@ -888,10 +872,10 @@ begin
 
     while not terminated do
     begin
-      //wait for the haswork event to be set
+
       if haswork.WaitFor(INFINITE)=wrSignaled then
       begin
-        //find out how much memory to go through (for the progressbar)
+
         symhandler.getModuleList(usedmodulelist);
 
         ready.ResetEvent;
@@ -914,36 +898,33 @@ begin
             percentagedone:=(totalread * 100) div totalmemory;
 
 
-            //evaluate S
             splitDisassembledString(s, false, a,b,o,special);
             if hasAddress(o,tempaddress) then
             begin
 
-              //check if it's an indirect jump
 
               tempaddress2:=0;
 
 
-
               if readprocessmemory(processhandle, pointer(tempaddress), @tempaddress2, processhandler.pointersize, br) then
               begin
-                if ((tempaddress2 and $ffff)=$25ff) then //it's pointing to a jmp [xxxxxxxx] evaluate that as well
+                if ((tempaddress2 and $ffff)=$25ff) then
                 begin
                   value:=0;
                   if readprocessmemory(processhandle,pointer(tempaddress+2),@value,4,br) then
                   begin
                     if processhandler.is64bit then
-                      value:=tempaddress2+6+value; //in 64-bit ff 25 is relative encoded
+                      value:=tempaddress2+6+value;
 
                     if readprocessmemory(processhandle,pointer(value),@value,processhandler.Pointersize,br) then
-                      tempaddress:=value; //get the address it actually points to
+                      tempaddress:=value;
                   end;
 
 
                 end
                 else
                 begin
-                  //use the address it points to
+
                   if (d.LastDisassembleData.isjump or d.LastDisassembleData.isret) and (d.LastDisassembleData.modrmValueType=dvtAddress) then
                     tempaddress:=tempaddress2;
                 end;
@@ -951,9 +932,8 @@ begin
               end;
 
 
-              //check the kind of address (calltarget, jumptarget, memory access/indicator)
               case o[1] of
-                'c' : //call
+                'c' :
                 begin
                   if (o[2]='a') and (o[3]='l') then
                   begin
@@ -962,20 +942,19 @@ begin
                   end;
                 end;
 
-                'j' : //jmp, conditional or not
+                'j' :
                 begin
-
 
 
                   if o[2]='m' then
                   begin
-                    //jmp
+
                     addAddress(unconditionaljumplist, tempaddress,oldaddress);
                     inc(nrofunconditionaljumps);
                   end
                   else
                   begin
-                    //jx
+
                     addAddress(conditionaljumplist, tempaddress,oldaddress);
                     inc(nrofconditionaljumps);
                   end;
@@ -983,7 +962,7 @@ begin
 
                 else
                 begin
-                  //memoryaccess/indicator
+
                   addAddress(memorylist, tempaddress, oldaddress, true);
                   inc(nrofdata);
                 end;
@@ -992,12 +971,12 @@ begin
 
             end else
             begin
-              //it doesn't have an address
+
               j:=pos('[',o);
               if j>0 then
               begin
-                //it has an address specifier
-                //maxoffset:=max(maxoffset, FindOffset(copy(o,j,pos(']',o)-j+1)));
+
+
               end;
             end;
           end;
@@ -1017,7 +996,7 @@ end;
 
 constructor TDissectCodeThread.create(suspended: boolean);
 begin
-  done:=true; //ready to do some work
+  done:=true;
   calllist:=TMap.Create(ituPtrSize, sizeof(PAddresslist) );
   unconditionaljumplist:=TMap.Create(ituPtrSize, sizeof(PAddresslist) );
   conditionaljumplist:=TMap.Create(ituPtrSize, sizeof(PAddresslist) );

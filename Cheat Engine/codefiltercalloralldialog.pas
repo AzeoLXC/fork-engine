@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TCallOrAllDialog }
 
   TCallOrAllDialog = class(TForm)
     Button1: TButton;
@@ -19,9 +18,9 @@ type
     Label1: TLabel;
     Panel1: TPanel;
   private
-    { private declarations }
+
   public
-    { public declarations }
+
   end;
 
 implementation

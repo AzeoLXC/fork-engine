@@ -10,7 +10,7 @@ uses
 type
   TDiagramBlockSide=(dbsTop, dbsLeft, dbsRight, dbsBottom, dbsTopLeft, dbsTopRight, dbsBottomLeft, dbsBottomRight);
 
-  TArrowStyle=(asOrigin, asDestination, asPoints, asCenterBetweenPoints, asCenter); //centerbetweenpoints and asCenter will eat you cpu
+  TArrowStyle=(asOrigin, asDestination, asPoints, asCenterBetweenPoints, asCenter);
   TArrowStyles=set of TArrowStyle;
 
 

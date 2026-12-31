@@ -14,7 +14,6 @@ implementation
 uses LuaCustomControl, CECustomButton, LuaClass, LuaHandler;
 
 
-
 function cecustombutton_startAnimatorTimer(L: PLua_state): integer; cdecl;
 begin
   TCECustomButton(luaclass_getClassObject(L)).startAnimatorTimer;
@@ -53,7 +52,6 @@ end;
 
 initialization
   luaclass_register(TCECustomButton, cecustombutton_addMetaData);
-
 
 
 end.

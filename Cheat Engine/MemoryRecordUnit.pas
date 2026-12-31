@@ -21,7 +21,7 @@ uses
 {$endif}
 
 {$ifdef jni}
-//only used as a class to store entries and freeze/setvalue. It won't have a link with the addresslist and does not decide it's position
+
 uses
   unixporthelper, Classes, sysutils, symbolhandler, NewKernelHandler, DOM,
   XMLRead, XMLWrite, CustomTypeHandler, FileUtil, commonTypeDefs, math, pointerparser;
@@ -58,9 +58,9 @@ type
   private
     fowner: TMemoryRecord;
     foffset: integer;
-    special: boolean; //if set, look at luaref or text, else just keep it to offset (also, update offset to the latest value while at it)
-    text: string; //symhandler interpretable value, or a luastatement
-    luaref: integer; //if lua, this contains a reference to the function (so it doesn't have to be parsed each time)
+    special: boolean;
+    text: string;
+    luaref: integer;
 
     finvalid: boolean;
     funparsed: boolean;
@@ -75,7 +75,7 @@ type
     lastOffsetBase: ptruint;
 
     LastUpdateInterval: qword;
-    forced: boolean; //set to true if you wish to let getOffset ignore the no-update rules
+    forced: boolean;
 
     function getOffsetNoBase: integer;
     procedure cleanupluaref;
@@ -110,12 +110,12 @@ type
     fID: integer;
     FrozenValue   : string;
     CurrentValue  : string;
-    UndoValue     : string;  //keeps the last value before a manual edit
+    UndoValue     : string;
     LastSeenValue : string;
 
     UnreadablePointer: boolean;
-    BaseAddress: ptrUint; //Base address
-    RealAddress: ptrUint; //If pointer, or offset the real address
+    BaseAddress: ptrUint;
+    RealAddress: ptrUint;
     fIsOffset: boolean;
 
 
@@ -128,7 +128,7 @@ type
     fOwner: TObject;
 
     fShowAsHex: boolean;
-    editcount: integer; //=0 when not being edited
+    editcount: integer;
 
     fDescription : string;
     fOptions: TMemrecOptions;
@@ -140,13 +140,13 @@ type
 
     fVarType : TVariableType;
 
-    couldnotinterpretaddress: boolean; //set when the address interpetation has failed since last eval
+    couldnotinterpretaddress: boolean;
 
     hknameindex: integer;
 
     Hotkeylist: tlist;
-    fisGroupHeader: Boolean; //set if it's a groupheader, only the description matters then
-    fisAddressGroupHeader: Boolean; // AddressGroupHeader is a special case of GroupHeader
+    fisGroupHeader: Boolean;
+    fisAddressGroupHeader: Boolean;
     fIsReadableAddress: boolean;
 
     fDropDownList: Tstringlist;
@@ -158,18 +158,18 @@ type
     fDropDownLinkedMemrec: string;
 
     linkedDropDownMemrec: TMemoryRecord;
-    memrecsLinkedToMe: array of TMemoryRecord; // a list of all memrecs linked to this memrec
+    memrecsLinkedToMe: array of TMemoryRecord;
 
 
     fDontSave: boolean;
 
     fAsync: boolean;
-    processingThread: TMemoryRecordProcessingThread; //not nil when doing work
+    processingThread: TMemoryRecordProcessingThread;
     processingTimeStart: qword;
-    wantedstate: boolean; //last state the user wanted to set it to
+    wantedstate: boolean;
 
 
-    luaref: integer; //luaclass object to this instance
+    luaref: integer;
 
     fonactivate, fondeactivate: TMemoryRecordActivateEvent;
     fOnDestroy: TNotifyEvent;
@@ -177,7 +177,7 @@ type
 
     fOnValueChanged, fOnValueChangedByUser: TMemoryRecordChangedValueEvent;
 
-    fpointeroffsets: array of TMemrecOffset; //if longer than 0, this is a pointer
+    fpointeroffsets: array of TMemrecOffset;
 
 
     function getPointerOffset(index: integer): TMemrecOffset;
@@ -206,7 +206,6 @@ type
     function getChild(index: integer): TMemoryRecord;
 
 
-
     procedure setID(i: integer);
     function getIndex: integer;
     function getParent: TMemoryRecord;
@@ -226,18 +225,13 @@ type
     function GetCollapsed: boolean;
     procedure SetCollapsed(state: boolean);
 
-    procedure processingDone; //called by the processingThread when finished
+    procedure processingDone;
     procedure setDescription(d: string);
 
   public
 
 
-
-
-
     interpretableaddress: string;
-
-
 
 
     Extra: TMemRecExtraData;
@@ -245,18 +239,17 @@ type
 
     {$ifndef jni}
     treenode: TTreenode;
-    autoAssembleWindow: TCustomForm; //window storage for an auto assembler editor window
+    autoAssembleWindow: TCustomForm;
     {$endif}
 
-    isSelected: boolean; //lazarus bypass. Because lazarus does not implement multiselect I have to keep track of which entries are selected
+    isSelected: boolean;
 
-    //showAsHex: boolean;
 
-    fScriptHotKey: TMemoryRecordHotkey; //set when a hotkey is used to toggle a script
+    fScriptHotKey: TMemoryRecordHotkey;
 
     function getuniquehotkeyid: integer;
 
-    //free for editing by user:
+
     function hasSelectedParent: boolean;
     function hasParent: boolean;
 
@@ -283,13 +276,13 @@ type
     procedure increaseValue(value: string);
     procedure decreaseValue(value: string);
     function GetRealAddress: PtrUInt;
-    function getBaseAddress: ptrUint; //return the base address, if offset, the calculated address
+    function getBaseAddress: ptrUint;
     procedure RefreshCustomType;
     function ReinterpretAddress(forceremovalofoldaddress: boolean=false): boolean;
 
     function parseAddressString(s: string; out address: ptruint): boolean;
 
-    //property Value: string read GetValue write SetValue;
+
     property bytesize: integer read getByteSize;
 
     function hasHotkeys: boolean;
@@ -297,8 +290,8 @@ type
     function Addhotkey(keys: tkeycombo; action: TMemrecHotkeyAction; value, description: string; onlyWhileDown: boolean=false): TMemoryRecordHotkey;
     function removeHotkey(hk: TMemoryRecordHotkey): boolean;
 
-    procedure DoHotkey(hk :TMemoryRecordHotkey); //execute the specific hotkey action
-    procedure DoHotkeyDisable(hk :TMemoryRecordHotkey); //disable the specific hotkey
+    procedure DoHotkey(hk :TMemoryRecordHotkey);
+    procedure DoHotkeyDisable(hk :TMemoryRecordHotkey);
 
 
     procedure disablewithoutexecute;
@@ -336,7 +329,7 @@ type
   published
     property IsGroupHeader: boolean read fisGroupHeader write fisGroupHeader;
     property IsAddressGroupHeader: boolean read fisAddressGroupHeader write setAddressGroupHeader;
-    property IsReadableAddress: boolean read fIsReadableAddress; //gets set by getValue, so at least read the value once
+    property IsReadableAddress: boolean read fIsReadableAddress;
     property IsReadable: boolean read fIsReadableAddress;
     property ID: integer read fID write setID;
     property Index: integer read getIndex;
@@ -387,7 +380,7 @@ type
     property OnValueChangedByUser: TMemoryRecordChangedValueEvent read fOnValueChangedByUser write fOnValueChangedByUser;
   end;
 
-  THKSoundFlag=(hksPlaySound=0, hksSpeakText=1, hksSpeakTextEnglish=2); //playSound excludes speakText
+  THKSoundFlag=(hksPlaySound=0, hksSpeakText=1, hksSpeakTextEnglish=2);
 
   TMemoryRecordHotkey=class
   private
@@ -410,8 +403,6 @@ type
     fActive: boolean;
 
     Down: boolean;
-
-
 
 
     procedure playActivateSound;
@@ -456,7 +447,6 @@ function TextToMemRecHotkeyAction(text: string): TMemrecHotkeyAction;
 implementation
 
 
-
 {$ifdef jni}
 uses processhandlerunit, Parsers;
 {$else}
@@ -469,8 +459,6 @@ resourcestring
   rsUnknown = 'Unknown';
 
 
-{---------------------TMemoryRecordProcessingThread-------------------------}
-
 procedure TMemoryRecordProcessingThread.reinterpretAddresses;
 begin
   TAddresslist(owner.fOwner).ReinterpretAddresses;
@@ -482,7 +470,7 @@ begin
     if autoassemble(owner.autoassemblerdata.script, false, state, false, false, owner.autoassemblerdata.disableinfo, owner) then
     begin
       owner.fActive:=state;
-      if (owner.autoassemblerdata.disableinfo.registeredsymbols.Count>0) or (owner.autoassemblerdata.disableinfo.ccodesymbols.count>0)  then //if it has a registered symbol then reinterpret all addresses
+      if (owner.autoassemblerdata.disableinfo.registeredsymbols.Count>0) or (owner.autoassemblerdata.disableinfo.ccodesymbols.count>0)  then
         Queue(ReinterpretAddresses);
 
       owner.autoassemblerdata.lastExecutionFailed:=false;
@@ -493,7 +481,7 @@ begin
       owner.autoassemblerdata.lastExecutionFailedReason:='Unknown';
     end;
   except
-    //running the script failed, state unchanged
+
     on e:exception do
     begin
       owner.autoassemblerdata.lastExecutionFailed:=true;
@@ -512,7 +500,6 @@ begin
   inherited create(false);
 end;
 
-{-----------------------------TMemrecOffset---------------------------------}
 
 procedure TMemrecOffset.forceUpdate;
 begin
@@ -549,7 +536,7 @@ begin
     hasValue:=false;
     foffset:=0;
 
-    //parse it/call the lua function
+
     if luaref<>-1 then
     begin
       {$ifndef JNI}
@@ -587,7 +574,7 @@ begin
       end;
 
       if funparsed then
-        setoffsetText(text);   //will be fixed next run
+        setoffsetText(text);
 
       {$endif}
     end;
@@ -612,7 +599,7 @@ end;
 procedure TMemrecOffset.cleanupluaref;
 begin
   {$ifndef JNI}
-  if luaref<>-1 then //dereference this lua function
+  if luaref<>-1 then
   begin
     luaL_unref(LuaVM, LUA_REGISTRYINDEX, luaref);
     luaref:=-1;
@@ -658,12 +645,12 @@ begin
 
   special:=true;
 
-  //parse it as lua (because that can be called by ref, which is faster, and gets the memrec and address variables), if that fails, try the symbolhandler
+
   s2:='local memrec, address=... ; return '+s;
   stack:=lua_Gettop(luavm);
   try
     if luaL_loadstring(luavm, pchar(s2))=0 then
-      if lua_isfunction(luavm,-1) then //store a reference to this function
+      if lua_isfunction(luavm,-1) then
       begin
         lua_pushvalue(LuaVM,-1);
         lua_rawgeti(Luavm, LUA_REGISTRYINDEX, fowner.getLuaRef);
@@ -707,10 +694,9 @@ begin
 end;
 
 
-{-----------------------------TMemoryRecordHotkey------------------------------}
 constructor TMemoryRecordHotkey.create(AnOwner: TMemoryRecord);
 begin
-  //add to the hotkeylist
+
   fid:=-1;
   fowner:=AnOwner;
   fowner.hotkeylist.Add(self);
@@ -725,7 +711,7 @@ destructor TMemoryRecordHotkey.destroy;
 begin
   UnregisterAddressHotkey(self);
 
-  //remove this hotkey from the memoryrecord
+
   if owner<>nil then
   begin
     owner.hotkeylist.Remove(self);
@@ -756,7 +742,7 @@ begin
   if assigned(fonhotkey) then
     fOnHotkey(self);
 
-  if owner<>nil then //just be safe (e.g other app sending message)
+  if owner<>nil then
     owner.DoHotkey(self);
 
   if OnlyWhileDown then
@@ -782,7 +768,6 @@ begin
 
       s:=StringReplace(s,'{MRValue}', fowner.Value,[rfIgnoreCase, rfReplaceAll]);
       s:=StringReplace(s,'{Value}', Value, [rfIgnoreCase, rfReplaceAll]);
-
 
 
       if ActivateSoundFlag=hksSpeakTextEnglish then
@@ -824,7 +809,6 @@ begin
 end;
 
 
-{---------------------------------MemoryRecord---------------------------------}
 procedure TMemoryRecord.SetAddressGroupHeader(state: boolean);
 begin
   fisGroupHeader:=true;
@@ -851,8 +835,8 @@ end;
 procedure TMemoryRecord.setDropDownLinkedMemrec(s: string);
 var i: integer;
 begin
-  // changing DropDownLinkedMemrec to other memrec
-  // remove old link(s) (if any)
+
+
   if linkedDropDownMemrec<>nil then
     for i:=0 to length(linkedDropDownMemrec.memrecsLinkedToMe)-1 do
       if linkedDropDownMemrec.memrecsLinkedToMe[i]=self then
@@ -1046,7 +1030,7 @@ begin
               appendText:=true;
           end;
         end
-        else if relativeaswell then // relative address
+        else if relativeaswell then
         begin
           try
             x:=symhandler.getAddressFromName(interpretableaddress);
@@ -1059,7 +1043,7 @@ begin
       end;
 
       if appendText then
-        interpretableaddress:=interpretableaddress+IntToHexSignedWithPlus(offset,1); // append text
+        interpretableaddress:=interpretableaddress+IntToHexSignedWithPlus(offset,1);
 
     ReinterpretAddress;
   end;
@@ -1070,7 +1054,7 @@ begin
       x:=x+pointerlastoffset;
       offsets[0].offsetText:=IntToHexSigned(int64(x),1);
     except
-      offsets[0].offsetText:=offsets[0].offsetText+IntToHexSignedWithPlus(pointerlastoffset,1); // append text
+      offsets[0].offsetText:=offsets[0].offsetText+IntToHexSignedWithPlus(pointerlastoffset,1);
     end;
 
   if childrenaswell then
@@ -1143,8 +1127,6 @@ begin
     freeandnil(processingThread);
   end;
 
-  {----------------DropDownList linking----------------}
-  // remove the link(s) (if any)
 
   if linkedDropDownMemrec<>nil then
     for i:=0 to length(linkedDropDownMemrec.memrecsLinkedToMe)-1 do
@@ -1157,12 +1139,11 @@ begin
 
   setlength(memrecsLinkedToMe,0);
 
-  {-------------^^^DropDownList linking^^^-------------}
 
   if assigned(fOnDestroy) then
     fOnDestroy(self);
 
-  //unregister hotkeys
+
   if hotkeylist<>nil then
   begin
     while hotkeylist.count>0 do
@@ -1171,15 +1152,15 @@ begin
     hotkeylist.free;
   end;
 
-  //free script space
+
   if autoassemblerdata.script<>nil then
     autoassemblerdata.script.free;
 
-  //free script info
+
   if autoassemblerdata.disableinfo<>nil then
     freeandnil(autoassemblerdata.disableinfo);
 
-  //free the group's children
+
   {$IFNDEF JNI}
   while (treenode.count>0) do
     TMemoryRecord(treenode[0].data).free;
@@ -1201,9 +1182,8 @@ begin
 end;
 
 
-
 procedure TMemoryRecord.SetVisibleChildrenState;
-{Called when options change and when children are assigned}
+
 begin
   {$IFNDEF jni}
   if ((not factive) and (moHideChildren in foptions)) or (moAlwaysHideChildren in fOptions) then
@@ -1218,7 +1198,7 @@ var oldoptions: TMemrecOptions;
 begin
   oldoptions:=foptions;
 
-  if (moHideChildren in options) and (moAlwaysHideChildren in newOptions) then //mutually exclusive
+  if (moHideChildren in options) and (moAlwaysHideChildren in newOptions) then
     newOptions:=newOptions-[moHideChildren];
 
   if (moAlwaysHideChildren in options) and (moHideChildren in newOptions) then
@@ -1226,7 +1206,7 @@ begin
 
   foptions:=newOptions;
 
-  //apply changes (moHideChildren, moBindActivation, moRecursiveSetValue)
+
   SetVisibleChildrenState;
 
   refresh;
@@ -1240,9 +1220,9 @@ end;
 
 procedure TMemoryRecord.setVarType(v:  TVariableType);
 begin
-  //setup some of the default settings
+
   case v of
-    vtUnicodeString: //this type was added later. convert it to a string
+    vtUnicodeString:
     begin
       fvartype:=vtString;
       extra.stringData.unicode:=true;
@@ -1258,7 +1238,7 @@ begin
       extra.stringData.ZeroTerminate:=true;
     end;
 
-    vtPointer:  //also added later. In this case show as a hex value
+    vtPointer:
     begin
       if processhandler.is64bit then
         fvartype:=vtQword
@@ -1269,14 +1249,13 @@ begin
     end;
 
 
-    vtString: //if setting to the type of string enable the zero terminate method by default
+    vtString:
       extra.stringData.ZeroTerminate:=true;
 
     vtAutoAssembler:
       if AutoAssemblerData.script=nil then
         AutoAssemblerData.script:=tstringlist.create;
   end;
-
 
 
   fVarType:=v;
@@ -1286,7 +1265,7 @@ procedure TMemoryRecord.setColor(c: TColor);
 begin
   if (c=graphics.clWindowText) or
      (c=graphics.clDefault)
-  then  //in case clWindowText isn't good to use
+  then
     c:=clWindowtext;
 
   fColor:=c;
@@ -1308,7 +1287,7 @@ var
   a:TDOMNode;
 begin
   {$IFNDEF jni}
-  if TDOMElement(CheatEntry).TagName<>'CheatEntry' then exit; //invalid node type
+  if TDOMElement(CheatEntry).TagName<>'CheatEntry' then exit;
 
   tempnode:=Cheatentry.FindNode('ID');
   if tempnode<>nil then
@@ -1331,7 +1310,7 @@ begin
       if (a<>nil) and (a.TextContent='1') then
           foptions:=foptions+[moHideChildren];
 
-      a:=tempnode.Attributes.GetNamedItem('moBindActivation');  //support for loading older tables that use this
+      a:=tempnode.Attributes.GetNamedItem('moBindActivation');
       if (a<>nil) and (a.TextContent='1') then
       begin
         foptions:=foptions+[moActivateChildrenAsWell];
@@ -1433,14 +1412,13 @@ begin
     currentEntry:=tempnode.FirstChild;
     while currentEntry<>nil do
     begin
-      //create a blank entry
+
       memrec:=TMemoryRecord.create(fOwner);
 
       memrec.treenode:=treenode.owner.AddObject(nil,'',memrec);
-      memrec.treenode.MoveTo(treenode, naAddChild); //make it the last child of this node
+      memrec.treenode.MoveTo(treenode, naAddChild);
 
 
-      //fill the entry with the node info
       memrec.setXMLnode(currentEntry);
       currentEntry:=currentEntry.NextSibling;
     end;
@@ -1568,14 +1546,14 @@ begin
         end;
       end;
 
-      offsetcount:=j;  //set to the proper size
+      offsetcount:=j;
     end;
 
     tempnode:=CheatEntry.FindNode('Hotkeys');
 
     if tempnode<>nil then
     begin
-      while hotkeycount>0 do //erase the old hotkey list
+      while hotkeycount>0 do
         hotkey[0].free;
 
 
@@ -1670,7 +1648,7 @@ begin
         end;
       end;
 
-      //check if a hotkey has an id, and if not create one for it
+
       for i:=0 to HotkeyCount-1 do
         if hotkey[i].id=-1 then
           hotkey[i].fid:=getuniquehotkeyid;
@@ -1720,7 +1698,7 @@ var tn: TTreenode;
   m: TMemoryRecord;
 {$ENDIF}
 begin
-  //if this node has a direct parent that is selected it returns true, else it will ask the parent if that one has a selected parent etc... untill there is no more parent, or one is selected
+
   {$IFNDEF jni}
   result:=false;
   tn:=treenode.Parent;
@@ -1799,13 +1777,13 @@ begin
   {$IFNDEF JNI}
   if selectedonly then
   begin
-    if (not isselected) then exit; //don't add if not selected and only the selected items should be added
+    if (not isselected) then exit;
 
-    //it is selected, check if it has a parent that is selected, if not, continue, else exit
+
     if hasSelectedParent then exit;
   end
   else
-    if fDontSave then exit; //don't save this and it's children if it's not a selection copy (and if it is a selection, don't copy the fDontSave)
+    if fDontSave then exit;
 
 
   doc:=node.OwnerDocument;
@@ -1813,12 +1791,10 @@ begin
   cheatEntry.AppendChild(doc.CreateElement('ID')).TextContent:=IntToStr(ID);
 
 
-
   s:=utf8tosys(description);
   cheatEntry.AppendChild(doc.CreateElement('Description')).TextContent:='"'+s+'"';
 
-  //save options
-  //(moHideChildren, moBindActivation, moRecursiveSetValue);
+
   if options<>[] then
   begin
     opt:=cheatEntry.AppendChild(doc.CreateElement('Options'));
@@ -1932,9 +1908,6 @@ begin
   end;
 
 
-
-
-
   if showAsHex then
     cheatEntry.AppendChild(doc.CreateElement('ShowAsHex')).TextContent:='1';
 
@@ -2004,7 +1977,6 @@ begin
     if VarType<>vtAutoAssembler then AddressAndOffsets;
   end;
 
-  //hotkeys
 
   if HotkeyCount>0 then
   begin
@@ -2027,7 +1999,6 @@ begin
         a.TextContent:='1';
         hk.Attributes.SetNamedItem(a);
       end;
-
 
 
       hkkc:=hk.AppendChild(doc.createElement('Keys'));
@@ -2086,14 +2057,14 @@ begin
 
   end;
 
-  //append the children if it has any
+
   if treenode.HasChildren then
   begin
     CheatEntries:=doc.CreateElement('CheatEntries');
     tn:=treenode.GetFirstChild;
     while tn<>nil do
     begin
-      TMemoryRecord(tn.data).getXMLNode(CheatEntries, false); //take over ALL attached nodes, not just the selected ones
+      TMemoryRecord(tn.data).getXMLNode(CheatEntries, false);
       tn:=tn.GetNextSibling;
     end;
 
@@ -2211,7 +2182,7 @@ begin
   {$IFNDEF jni}
   if i<>fid then
   begin
-    //new id, check fo duplicates (e.g copy/paste)
+
     a:=TAddresslist(fOwner);
 
     if a.getRecordWithID(i)<>nil then
@@ -2223,7 +2194,7 @@ begin
 end;
 
 function TMemoryRecord.getuniquehotkeyid: integer;
-//goes through the hotkeylist and returns an unused id
+
 var i: integer;
   isunique: boolean;
 begin
@@ -2243,10 +2214,8 @@ begin
 end;
 
 function TMemoryRecord.Addhotkey(keys: tkeycombo; action: TMemrecHotkeyAction; value, description: string; onlyWhileDown: boolean=false): TMemoryRecordHotkey;
-{
-adds and registers a hotkey and returns the hotkey index for this hotkey
-return -1 if failure
-}
+
+
 var
   hk: TMemoryRecordHotkey;
 begin
@@ -2273,7 +2242,7 @@ begin
   if VarType in [vtByte, vtWord, vtDword, vtQword, vtSingle, vtDouble, vtCustom] then
   begin
     try
-      if showAsHex then //separate handler for hexadecimal. (handle as int, even for the float types)
+      if showAsHex then
       begin
         oldvalue:=StrToQWordEx('$'+getvalue);
         increasevalue:=StrToQwordEx('$'+value);
@@ -2312,7 +2281,7 @@ begin
   if VarType in [vtByte, vtWord, vtDword, vtQword, vtSingle, vtDouble, vtCustom] then
   begin
     try
-      if showAsHex then //separate handler for hexadecimal. (handle as int, even for the float types)
+      if showAsHex then
       begin
         oldvalue:=StrToQWordEx('$'+getvalue);
         decreasevalue:=StrToQwordEx('$'+value);
@@ -2350,7 +2319,7 @@ begin
   {$ENDIF}
 end;
 
-procedure TMemoryRecord.DoHotkeyDisable(hk :TMemoryRecordHotkey); //disable the specific hotkey
+procedure TMemoryRecord.DoHotkeyDisable(hk :TMemoryRecordHotkey);
 begin
   if (hk<>nil) and (hk.owner=self) and (hk.OnlyWhileDown) then
   begin
@@ -2424,7 +2393,7 @@ begin
             if active then
               hk.playActivateSound
             else
-              hk.playDeactivateSound; //also gives a signal when failing to activate
+              hk.playDeactivateSound;
           end;
         end;
 
@@ -2441,7 +2410,7 @@ begin
             if active then
               hk.playActivateSound
             else
-              hk.playDeactivateSound; //also gives a signal when failing to activate
+              hk.playDeactivateSound;
           end;
 
         end;
@@ -2463,13 +2432,13 @@ begin
 
           active:=false;
           if (VarType<>vtAutoAssembler) and (not active) then
-            hk.playDeactivateSound;  //also gives a signal when failing to activate
+            hk.playDeactivateSound;
         end;
 
 
       end;
     except
-      //don't complain about incorrect values
+
     end;
   end;
 
@@ -2482,7 +2451,7 @@ procedure TMemoryRecord.setAllowDecrease(state: boolean);
 begin
   fAllowDecrease:=state;
   if state then
-    fAllowIncrease:=false; //at least one of the 2 must always be false
+    fAllowIncrease:=false;
 
   {$IFNDEF jni}
   treenode.update;
@@ -2493,7 +2462,7 @@ procedure TMemoryRecord.setAllowIncrease(state: boolean);
 begin
   fAllowIncrease:=state;
   if state then
-    fAllowDecrease:=false; //at least one of the 2 must always be false
+    fAllowDecrease:=false;
 
   {$IFNDEF jni}
   treenode.update;
@@ -2519,12 +2488,12 @@ begin
 end;
 
 procedure TMemoryRecord.processingDone;
-//called after an aa script has finished processing
+
 var i: integer;
 begin
   if not fActive then
   begin
-    //on disable or failure setting the state to true, also reset the option if it's allowed to increase/decrease
+
     allowDecrease:=false;
     allowIncrease:=false;
   end;
@@ -2539,7 +2508,7 @@ begin
   {$IFNDEF jni}
   if active and (moActivateChildrenAsWell in options) then
   begin
-    //apply this state to all the children
+
     for i:=0 to treenode.Count-1 do
       TMemoryRecord(treenode[i].data).setActive(true);
   end;
@@ -2547,20 +2516,20 @@ begin
 
   {$ENDIF}
 
-  //6.5+
+
 {$ifndef jni}
   LUA_functioncall('onMemRecPostExecute',[self, wantedstate, fActive=wantedstate]);
 {$endif}
 
-  //6.1+
-  if wantedstate and assigned(fonactivate) then fonactivate(self, false, factive); //activated , after
-  if not wantedstate and assigned(fondeactivate) then fondeactivate(self, false, factive); //deactivated , after
+
+  if wantedstate and assigned(fonactivate) then fonactivate(self, false, factive);
+  if not wantedstate and assigned(fondeactivate) then fondeactivate(self, false, factive);
 
   SetVisibleChildrenState;
 
   if fScriptHotKey<>nil then
   begin
-    //play sounds if needed
+
     if active then
       fScriptHotKey.playActivateSound
     else
@@ -2576,61 +2545,50 @@ var f: string;
 
     p: boolean;
 begin
-  if state=fActive then exit; //no need to execute this is it's the same state
-  if processingThread<>nil then exit; //don't change the state while processing
+  if state=fActive then exit;
+  if processingThread<>nil then exit;
 
- // outputdebugstring('setting active state with description:'+description+' to '+BoolToStr(state,true));
 
-{ deprecated
-
-  //6.0 compatibility
-  if (state) then
-    LUA_memrec_callback(self, '_memrec_'+description+'_activating')
-  else
-    LUA_memrec_callback(self, '_memrec_'+description+'_deactivating');
-}
-
-  //6.5+
   {$ifndef jni}
   LUA_functioncall('onMemRecPreExecute',[self, state]);
   {$endif}
 
-  //6.1+
+
   if state then
   begin
-    if assigned(fonactivate) then //activating , before
-      if not fonactivate(self, true, fActive) then exit; //do not activate if it returns false
+    if assigned(fonactivate) then
+      if not fonactivate(self, true, fActive) then exit;
   end
   else
   begin
-    if assigned(fondeactivate) then //deactivating , before
-      if not fondeactivate(self, true, fActive) then exit; //do not deactivate if it returns false
+    if assigned(fondeactivate) then
+      if not fondeactivate(self, true, fActive) then exit;
   end;
 
   wantedstate:=state;
 
   if (state=false) and (moDeactivateChildrenAsWell in options) then
   begin
-    //apply this state to all the children
+
     for i:=0 to treenode.Count-1 do
       TMemoryRecord(treenode[i].data).setActive(false);
 
     if async then
       processingTimeStart:=gettickcount64;
 
-    //and wait for them to finish
+
     for i:=0 to treenode.count-1 do
     begin
       while TMemoryRecord(treenode[i].data).isProcessing do
       begin
         if async then
         begin
-          processingThread:=TMemoryRecordProcessingThread(1); //fake it
+          processingThread:=TMemoryRecordProcessingThread(1);
           application.ProcessMessages;
         end;
         CheckSynchronize(100);
 
-//        TMemoryRecord(treenode[i].data).treenode.Update;
+
         Taddresslist(fOwner).Repaint;
       end;
     end;
@@ -2643,7 +2601,7 @@ begin
     if self.VarType = vtAutoAssembler then
     begin
       {$IFNDEF jni}
-      //aa script
+
       if (state=true) and (autoassemblerdata.disableinfo<>nil) then
         freeandnil(autoassemblerdata.disableinfo);
 
@@ -2654,8 +2612,8 @@ begin
 
       if async then
       begin
-        //spawn a thread to activate this entry.
-        //set the state to "Activating"
+
+
         processingTimeStart:=gettickcount64;
         processingThread:=TMemoryRecordProcessingThread.Create(self,state);
         treenode.update;
@@ -2668,7 +2626,7 @@ begin
           if autoassemble(autoassemblerdata.script, false, state, false, false, autoassemblerdata.disableinfo, self) then
           begin
             fActive:=state;
-            if (autoassemblerdata.disableinfo.registeredsymbols.Count>0) or (autoassemblerdata.disableinfo.ccodesymbols.Count>0) then //if it has a registered symbol then reinterpret all addresses
+            if (autoassemblerdata.disableinfo.registeredsymbols.Count>0) or (autoassemblerdata.disableinfo.ccodesymbols.Count>0) then
               TAddresslist(fOwner).ReinterpretAddresses;
 
             autoassemblerdata.lastExecutionFailed:=false;
@@ -2679,7 +2637,7 @@ begin
             autoassemblerdata.lastExecutionFailedReason:=rsUnknown;
           end;
         except
-          //running the script failed, state unchanged
+
           on e:exception do
           begin
             autoassemblerdata.lastExecutionFailed:=true;
@@ -2692,7 +2650,6 @@ begin
     end
     else
     begin
-      //freeze/unfreeze
 
 
       if state then
@@ -2704,7 +2661,7 @@ begin
         try
 
           SetValue(f);
-         // OutputDebugString('SetValue returned');
+
 
         except
 
@@ -2713,8 +2670,6 @@ begin
           exit;
         end;
 
-        //still here so F is ok
-        //enabled
 
         FrozenValue:=f;
       end;
@@ -2746,28 +2701,28 @@ end;
 procedure TMemoryRecord.setShowAsHex(state:boolean);
 var x: QWord;
 begin
-  if Active and (fvartype in [vtbyte..vtDouble]) then  //currently frozen
+  if Active and (fvartype in [vtbyte..vtDouble]) then
   begin
 
-    if state<>fShowAsHex then //change in state
+    if state<>fShowAsHex then
     begin
       try
-        //convert from hex to dec or dec to hex
+
         if fShowAsHex then
         begin
-          //hex->dec
+
           x:=StrToQWordEx('$'+FrozenValue);
           FrozenValue:=IntToStr(x);
         end
         else
         begin
-          //dec->hex
+
           x:=StrToQWordEx(FrozenValue);
           FrozenValue:=IntToHex(x,1);
         end;
 
       except
-        exit; //it's not possible to set the state
+        exit;
       end;
     end;
 
@@ -2813,7 +2768,7 @@ begin
 end;
 
 function TMemoryRecord.parseAddressString(s: string; out address: ptruint): boolean;
-//parses the addressString based on the memoryrecord it's in (relative offsets are memrec dependant)
+
 var
   err: boolean;
   relative: boolean;
@@ -2828,18 +2783,18 @@ begin
     s:=trim(s);
     if hasparent and ((s<>'') and (s[1] in ['+','-'])) then
     begin
-      //relative
+
       parentMR:=parent;
-      while ((parentMR.interpretableaddress='') or (parentMR.interpretableaddress='0')) and parentMR.hasParent do parentMR:=parentMR.parent; // find first ancestor with interpretableaddress
+      while ((parentMR.interpretableaddress='') or (parentMR.interpretableaddress='0')) and parentMR.hasParent do parentMR:=parentMR.parent;
 
       if not ((parentMR.interpretableaddress='') or (parentMR.interpretableaddress='0')) then
-        address:=parentMR.RealAddress+address; //assuming that the ancestor has had it's real address calculated first
+        address:=parentMR.RealAddress+address;
     end;
   end;
 end;
 
 function TMemoryRecord.ReinterpretAddress(forceremovalofoldaddress: boolean=false): boolean;
-//Returns false if interpretation failed (not really used for anything right now)
+
 var
   a: ptrUint;
   s: string;
@@ -2871,10 +2826,9 @@ begin
   end;
 
 
-
   GetRealAddress;
 
-  //update the children
+
   for i:=0 to count-1 do
     Child[i].ReinterpretAddress(forceremovalofoldaddress);
 end;
@@ -2890,14 +2844,11 @@ begin
 
       if allowIncrease or allowDecrease  then
       begin
-        //get the new value
+
         oldvalue:=frozenValue;
         newvalue:=GetValue;
         if showashex or (VarType in [vtByte..vtQword, vtCustom]) then
         begin
-          //handle as a decimal
-
-
 
 
           if showAsHex then
@@ -2922,7 +2873,7 @@ begin
         else
         if Vartype in [vtSingle, vtdouble] then
         begin
-          //handle as floating point value
+
           oldfloatvalue:=strtofloat(oldvalue);
           newfloatvalue:=strtofloat(newvalue);
 
@@ -2936,7 +2887,7 @@ begin
         try
           setValue(frozenValue, true);
         except
-          //new value gives an error, use the old one
+
           frozenvalue:=oldvalue;
         end;
       end
@@ -2967,20 +2918,20 @@ begin
 end;
 
 function TMemoryRecord.BinaryToString(b: pbytearray; bufsize: integer): string;
-{separate function for the binary value since it's a bit more complex}
+
 var
   temp,mask: qword;
 begin
-  temp:=0; //initialize
+  temp:=0;
 
   if bufsize>8 then bufsize:=8;
 
   CopyMemory(@temp,b,bufsize);
 
-  temp:=temp shr extra.bitData.Bit; //shift to the proper start
-  mask:=qword($ffffffffffffffff) shl extra.bitData.bitlength; //create a mask that stripps of the excessive bits
+  temp:=temp shr extra.bitData.Bit;
+  mask:=qword($ffffffffffffffff) shl extra.bitData.bitlength;
 
-  temp:=temp and (not mask); //temp now only contains the bits that are of meaning
+  temp:=temp and (not mask);
 
 
   if not extra.bitData.showasbinary then
@@ -3009,7 +2960,7 @@ begin
     found:=false;
     hasNotFoundResult:=false;
 
-    //convert the value to a dropdown list item value
+
     for i:=0 to c-1 do
     begin
       if DropDownReadOnly and DropDownDescriptionOnly and DisplayAsDropDownListItem and (DropDownValue[i]='*') then
@@ -3058,7 +3009,6 @@ var
 begin
 
 
-
   result:='';
   if fisGroupHeader then exit;
 
@@ -3073,7 +3023,6 @@ begin
   end;
 
   getmem(buf,bufsize);
-
 
 
   GetRealAddress;
@@ -3094,7 +3043,7 @@ begin
           else
           if fcustomtype.scriptUsesFloat then
           begin
-            if ShowAsHex then  //so stupid, but whatever
+            if ShowAsHex then
             begin
               f:=fcustomtype.ConvertDataToFloat(buf, RealAddress);
               result:=inttohex(pdword(@f)^,8);
@@ -3103,7 +3052,7 @@ begin
               result:=FloatToStr(fcustomtype.ConvertDataToFloat(buf, RealAddress))
           end
           else
-            if showashex         then result:=inttohex(fcustomtype.ConvertDataToInteger(buf, RealAddress),8) 
+            if showashex         then result:=inttohex(fcustomtype.ConvertDataToInteger(buf, RealAddress),8)
             else if showassigned then result:=inttostr(integer(fcustomtype.ConvertDataToInteger(buf, RealAddress)))
             else                      result:=inttostr(dword(fcustomtype.ConvertDataToInteger(buf, RealAddress)));
         end
@@ -3145,7 +3094,7 @@ begin
             result:=result+inttostr(pba[i])+' ';
 
         if result<>'' then
-          result:=copy(result,1,length(result)-1); //cut off the last space
+          result:=copy(result,1,length(result)-1);
       end;
 
 
@@ -3159,7 +3108,7 @@ begin
     if (baseaddress<>0) then
     begin
       baseaddress:=symhandler.getAddressFromName(interpretableaddress,false, e);
-      if e then  //symbol is gone
+      if e then
         BaseAddress:=0;
     end;
   end;
@@ -3194,9 +3143,8 @@ begin
 end;
 
 procedure TMemoryRecord.SetValue(v: string; isFreezer: boolean);
-{
-Changes this address to the value V
-}
+
+
 var
   buf: pointer;
   bufsize: integer;
@@ -3244,7 +3192,7 @@ var
 
   suspended: boolean;
 begin
-  //check if it is a '(description)' notation
+
 
   unparsedvalue:=v;
 
@@ -3256,11 +3204,11 @@ begin
 
     if vartype in [vtByte..vtDouble, vtCustom] then
     begin
-      //numeric type: scan for (...) and replace it with the apropriate values
-      //then apply the magic of math/lua to the what is left  (assuming math is used, which is found out during the first pass scan)
+
+
       usesmath:=false;
 
-      if (length(v)>1) and (v[1]<>'[') then //not a legacy lua specific value
+      if (length(v)>1) and (v[1]<>'[') then
       begin
         lastBraceOpen:=0;
         parsedvalue:='';
@@ -3282,11 +3230,10 @@ begin
                 temps:=copy(v,lastBraceOpen+1,i-lastBraceOpen-1);
 
 
-
                 mr:=TAddresslist(fOwner).getRecordWithDescription(temps);
                 if mr<>nil then
                 begin
-                  //replace the (memrecdescription) with the memrecvalue
+
                   temps:=mr.getValue;
                   if mr.ShowAsHex then
                   begin
@@ -3297,7 +3244,7 @@ begin
                     begin
                       if (vartype<>vtCustom) or (fcustomtype.scriptUsesFloat) then
                       begin
-                        //handle it as an actual float(why the fuck would anyone put a float as hex...)
+
                         try
                           v64:=strtoint64(temps);
                           buf:=@v64;
@@ -3308,7 +3255,7 @@ begin
                             temps:=FloatToStr(pd^);
                         except
 
-                          //ugh...  whatever
+
                         end;
                       end;
                     end;
@@ -3324,7 +3271,7 @@ begin
 
 
                 lastBraceOpen:=0;
-              end else usesMath:=true; //weird math that I don't get and should fail, but whatever...
+              end else usesMath:=true;
             end;
 
 
@@ -3335,17 +3282,17 @@ begin
         end;
 
         if usesmath then
-          v:='['+v+']'; //send it to the lua parser
+          v:='['+v+']';
       end;
     end
     else
     begin
-      //not an integer type, can still use the notation though
+
       if (length(v)>2) and (v[1]='(') and (v[length(v)]=')') then
       begin
-        //yes, it's a (description)
+
         temps:=copy(v, 2,length(v)-2);
-        //search the addresslist for a entry with name (temps)
+
 
         mr:=TAddresslist(fOwner).getRecordWithDescription(temps);
         if mr<>nil then
@@ -3360,30 +3307,27 @@ begin
     newundovalue:=GetValue;
 
 
-  realAddress:=GetRealAddress; //quick update
+  realAddress:=GetRealAddress;
 
   {$IFNDEF jni}
-  if (not isfreezer) and (moRecursiveSetValue in options) then //do this for all it's children
+  if (not isfreezer) and (moRecursiveSetValue in options) then
   begin
     for i:=0 to treenode.Count-1 do
     begin
       try
         TMemoryRecord(treenode[i].data).SetValue(v);
       except
-        //some won't take the value, like 12.1112 on a 4 byte value, so just skip that error
+
       end;
     end;
   end;
   {$ENDIF}
 
-  //and now set it for myself
-
 
   if fisGroupHeader then exit;
 
 
-
-  currentValue:={utf8toansi}(v);
+  currentValue:=(v);
 
   if fShowAsHex and (not (vartype in [vtSingle, vtDouble, vtByteArray, vtString] )) then
   begin
@@ -3405,7 +3349,7 @@ begin
     end;
   end;
 
-  bufsize:=4+getbytesize; //+4 because of 1 byte custom types that may show as a hexadecimal float.. ugh..  why...
+  bufsize:=4+getbytesize;
 
   if (vartype=vtbinary) and (bufsize=3) then bufsize:=4;
   if (vartype=vtbinary) and (bufsize>4) then bufsize:=8;
@@ -3435,13 +3379,13 @@ begin
 
 
     check:=ReadProcessMemory(processhandle, pointer(realAddress), buf, bufsize,x);
-    if vartype in [vtBinary, vtByteArray] then //fill the buffer with the original byte
+    if vartype in [vtBinary, vtByteArray] then
       if not check then exit;
 
     {$IFNDEF jni}
     if (Vartype in [vtByte..vtDouble, vtCustom]) then
     begin
-      //check if it's a bracket enclosed value [    ]
+
       CurrentValue:=trim(CurrentValue);
       if (length(CurrentValue)>2) and (CurrentValue[1]='[') and (currentValue[length(CurrentValue)]=']') then
       begin
@@ -3473,7 +3417,7 @@ begin
         Begin
           if fcustomtype.scriptUsesString then
           begin
-            fCustomType.ConvertStringToData(pchar(v), pb, RealAddress); //utf8 format
+            fCustomType.ConvertStringToData(pchar(v), pb, RealAddress);
           end
           else
           if fcustomtype.scriptUsesFloat then
@@ -3482,7 +3426,7 @@ begin
               fcustomtype.ConvertFloatToData(StrToFloatEx(currentValue), ps, RealAddress)
             else
             begin
-              v64:=StrToQWordEx(currentvalue); //hexvalue yeah...
+              v64:=StrToQWordEx(currentvalue);
               fcustomtype.ConvertFloatToData(psingle(@v64)^, ps, RealAddress)
             end;
           end
@@ -3513,11 +3457,11 @@ begin
         temp:=StrToQWordEx(temps);
         temp:=temp shl extra.bitData.Bit;
         mask:=qword($ffffffffffffffff) shl extra.bitData.BitLength;
-        mask:=not mask; //mask now contains the length of the bits (4 bits would be 0001111)
+        mask:=not mask;
 
 
-        mask:=mask shl extra.bitData.Bit; //shift the mask to the proper start position
-        temp:=temp and mask; //cut off extra bits
+        mask:=mask shl extra.bitData.Bit;
+        temp:=temp and mask;
 
         case bufsize of
           1: pb^:=(pb^ and (not mask)) or temp;
@@ -3529,7 +3473,7 @@ begin
 
       vtString:
       begin
-        //x contains the max length in characters for the string
+
         if extra.stringData.length<length(currentValue) then
         begin
           extra.stringData.length:=length(currentValue);
@@ -3540,21 +3484,18 @@ begin
 
         x:=bufsize;
         if extra.stringData.unicode then
-          x:=bufsize div 2; //each character is 2 bytes so only half the size is available
-
+          x:=bufsize div 2;
 
 
         tempsw:=currentvalue;
         tempsa:=currentvalue;
 
 
-
-        //copy the string to the buffer
         if extra.stringData.unicode then
         begin
           x:=min(x,PtrUInt(length(tempsw)));
           if extra.stringData.ZeroTerminate then
-            inc(x); //include the zero terminator
+            inc(x);
 
           if length(tempsw)=0 then
             zeromemory(buf, x*2)
@@ -3568,7 +3509,7 @@ begin
 
           x:=min(x,PtrUInt(length(tempsa)));
           if extra.stringData.ZeroTerminate then
-            inc(x); //include the zero terminator
+            inc(x);
 
           if length(tempsa)=0 then
             zeromemory(buf, x)
@@ -3577,7 +3518,7 @@ begin
         end;
 
         if extra.stringData.unicode then
-          bufsize:=x*2 //two times the number of characters
+          bufsize:=x*2
         else
           bufsize:=x;
       end;
@@ -3587,8 +3528,8 @@ begin
         ConvertStringToBytes(currentValue, showAsHex, bts, true);
         if length(bts)>bufsize then
         begin
-          //the user wants to input more bytes than it should have
-          Extra.byteData.bytelength:=length(bts);  //so next time this won't happen again
+
+          Extra.byteData.bytelength:=length(bts);
           bufsize:=length(bts);
           freememandnil(buf);
           getmem(buf,bufsize);
@@ -3605,7 +3546,7 @@ begin
 
             if not showashex then raise exception.create(rsMRNibbleSupportIsOnlyForHexadecimalDisplay);
 
-            //nibble
+
             pba[i]:=(((not (bts[i] shr 8)) and $ff) and pba[i]) or (bts[i] and $ff);
           end;
       end;
@@ -3624,7 +3565,7 @@ begin
 
   freememandnil(buf);
 
-  frozenValue:=unparsedvalue;     //we got till the end, so update the frozen value
+  frozenValue:=unparsedvalue;
 
   if (not isfreezer) then
   begin
@@ -3636,8 +3577,6 @@ begin
   end;
 
 
-
-
 end;
 
 function TMemoryRecord.getBaseAddress: ptrUint;
@@ -3646,10 +3585,10 @@ begin
   if fIsOffset and hasParent then
   begin
     parentMR:=parent;
-    while ((parentMR.interpretableaddress='') or (parentMR.interpretableaddress='0')) and parentMR.hasParent do parentMR:=parentMR.parent; // find first ancestor with interpretableaddress
+    while ((parentMR.interpretableaddress='') or (parentMR.interpretableaddress='0')) and parentMR.hasParent do parentMR:=parentMR.parent;
 
     if not ((parentMR.interpretableaddress='') or (parentMR.interpretableaddress='0')) then
-      result:=parentMR.RealAddress+baseaddress //assuming that the ancestor has had it's real address calculated first
+      result:=parentMR.RealAddress+baseaddress
     else
       result:=BaseAddress;
   end
@@ -3667,7 +3606,7 @@ var
 begin
   realAddress:=0;
 
-  if isPointer then //it's a pointer
+  if isPointer then
   begin
     realAddress2:=getBaseAddress;
 
@@ -3698,7 +3637,7 @@ begin
     result:=realaddress2;
   end
   else
-    result:=getBaseAddress; //not a pointer
+    result:=getBaseAddress;
 
   self.RealAddress:=result;
 end;
@@ -3733,7 +3672,7 @@ begin
   mr_slow:=linkedDropDownMemrec;
   mr_fast:=linkedDropDownMemrec;
 
-  // Floyd’s Cycle-Finding Algorithm
+
   while (mr_slow<>nil) and (mr_fast<>nil) and (mr_fast.getlinkedDropDownMemrec<>nil) do
   begin
     mr_slow:=mr_slow.getlinkedDropDownMemrec;
@@ -3746,7 +3685,7 @@ end;
 function MemRecHotkeyActionToText(action: TMemrecHotkeyAction): string;
 begin
   result:='';
-  //DO NOT TRANSLATE THIS
+
   case action of
     mrhToggleActivation: result:='Toggle Activation';
     mrhToggleActivationAllowIncrease: result:='Toggle Activation Allow Increase';
@@ -3761,7 +3700,7 @@ end;
 
 function TextToMemRecHotkeyAction(text: string): TMemrecHotkeyAction;
 begin
-  //DO NOT TRANSLATE THIS
+
   if text = 'Toggle Activation' then result:=mrhToggleActivation else
   if text = 'Toggle Activation Allow Increase' then result:=mrhToggleActivationAllowIncrease else
   if text = 'Toggle Activation Allow Decrease' then result:=mrhToggleActivationAllowDecrease else

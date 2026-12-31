@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmRearrangeStructureList }
 
   TfrmRearrangeStructureList = class(TForm)
     lbStructlist: TListBox;
@@ -25,9 +24,9 @@ type
     procedure spbDownClick(Sender: TObject);
     procedure spbUpClick(Sender: TObject);
   private
-    { private declarations }
+
   public
-    { public declarations }
+
     procedure updateList;
   end;
 
@@ -36,8 +35,6 @@ implementation
 {$R *.lfm}
 
 uses StructuresFrm2;
-
-{ TfrmRearrangeStructureList }
 
 
 procedure TfrmRearrangeStructureList.updatelist;
@@ -82,7 +79,6 @@ begin
   for i:=0 to frmStructures2.count-1 do
     TfrmStructures2(frmStructures2[i]).onStructListChange;
 end;
-
 
 
 procedure TfrmRearrangeStructureList.spbDownClick(Sender: TObject);

@@ -10,7 +10,6 @@ uses
 
 type
 
-  { TfrmDebugSymbolStructureList }
 
   TfrmDebugSymbolStructureList = class(TForm)
     btnSelect: TButton;
@@ -38,7 +37,6 @@ type
 
 implementation
 
-{ TfrmDebugSymbolStructureList }
 
 resourcestring
   rsThereAreStructuresInThisList = 'There are %d structures in this list';
@@ -123,7 +121,6 @@ begin
     fcurrentlist:=tstringlist.create;
 
   fcurrentlist.clear;
-
 
 
   for i:=0 to foriginallist.Count-1 do

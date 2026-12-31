@@ -24,7 +24,7 @@ type TButton2 = class (TButton)
 end;
 
 type tcheat = class (twincontrol)
-//a cheat exists of 2 parts, the hotkey and the description   (what about cheats that enable you to change values them?)
+
   private
     hotkeylabel: tlabel;
     descriptionlabel: tlabel;
@@ -69,8 +69,6 @@ type tcheat = class (twincontrol)
     function getCheckboxVisible: boolean;
     function editPresent: boolean;
   public
-
-
 
 
     beeponactivate: boolean;
@@ -151,13 +149,11 @@ type TCheatList = class (twincontrol)
   published
     property onmousedown;
     property OnMouseMove;
-    property OnMouseUp;    
-   // property bevelkind;
-   // property BevelInner;
-    //property BevelOuter;
-  //  property BevelWidth;
+    property OnMouseUp;
+
+
     property Color;
-    property Items[Index: Integer]: TCheat read GetItem;  //no write
+    property Items[Index: Integer]: TCheat read GetItem;
 end;
 
 implementation
@@ -165,7 +161,6 @@ implementation
 resourcestring
   rsUndefinedHotkey = 'undefined hotkey';
   rsUndefinedDescription = 'undefined description';
-
 
 
 procedure TCheat.md(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -226,7 +221,7 @@ end;
 procedure tcheat.setactivated(x:boolean);
 begin
   factivated:=x;
-  if x then //set activate color
+  if x then
   begin
     descriptionlabel.Font.Color:=activationcolor;
     hotkeylabel.Font.Color:=activationcolor;
@@ -255,7 +250,7 @@ begin
     if b>a then a:=b;
   end;
 
-  //width:=a;
+
 end;
 
 
@@ -273,7 +268,7 @@ end;
 procedure tcheat.setTextColor(c:tcolor);
 begin
   ftextcolor:=c;
-  //set the color of description and hotkey
+
   if not activated then
   begin
     descriptionlabel.Font.Color:=c;
@@ -293,8 +288,6 @@ begin
 end;
 
 
-
-
 procedure tcheat.seteditleft(x:integer);
 begin
   feditleft:=x;
@@ -312,7 +305,7 @@ end;
 procedure tcheat.Setdescriptionleft(x:integer);
 begin
   descriptionlabel.Left:=x;
-  //change the width of the component
+
   resetwidth;
 end;
 
@@ -443,21 +436,16 @@ begin
   OnResize:=resizeControl;
 
 
-  beeponactivate:=true; //default
+  beeponactivate:=true;
 end;
 
-
-
-//-------------------------------------------------------
-//Tcheatlist
-//-------------------------------------------------------
 
 procedure tcheatlist.setTextColor(c:tcolor);
 var i:integer;
 begin
   ftextcolor:=c;
 
-  //set the color of the cheats
+
   for i:=0 to cheatcount-1 do
     cheats[i].textcolor:=c;
 end;
@@ -490,7 +478,7 @@ procedure tcheatlist.setHotkeyleft(i:integer);
 var j: integer;
 begin
   fhotkeyleft:=i;
-  //set the descleft of aal cheats
+
   for j:=0 to cheatcount-1 do
     cheats[j].hotkeyleft:=i;
 end;
@@ -499,7 +487,7 @@ procedure tcheatlist.setDescriptionleft(i:integer);
 var j: integer;
 begin
   fdescriptionleft:=i;
-  //set the descleft of aal cheats
+
   for j:=0 to cheatcount-1 do
     cheats[j].descriptionleft:=i;
 end;
@@ -508,7 +496,7 @@ procedure tcheatlist.setEditLeft(i:integer);
 var j: integer;
 begin
   feditleft:=i;
-  //set the descleft of aal cheats
+
   for j:=0 to cheatcount-1 do
     cheats[j].editleft:=i;
 end;
@@ -517,7 +505,7 @@ procedure tcheatlist.setEditWidth(i:integer);
 var j: integer;
 begin
   feditwidth:=i;
-  //set the descleft of aal cheats
+
   for j:=0 to cheatcount-1 do
     cheats[j].editwidth:=i;
 end;
@@ -525,7 +513,7 @@ end;
 procedure tcheatlist.SetAutosize(x:boolean);
 begin
   fautosize:=x;
-  if x and (cheatcount>0) then //autosize enabled
+  if x and (cheatcount>0) then
     height:=6+cheats[count-1].top+cheats[count-1].height;
 end;
 
@@ -557,7 +545,7 @@ begin
     editwidth:=self.feditwidth;
     activationcolor:=self.activationcolor;
     hascheckbox:=self.HasCheckbox;
-    beeponactivate:=fbeepOnactivate;    
+    beeponactivate:=fbeepOnactivate;
     parent:=self;
   end;
 
@@ -584,12 +572,6 @@ begin
 
   setlength(cheats,0);
 
-//  self.BevelEdges:=[beTop, beBottom,beleft,beright];
- // self.BevelInner:=bvNone;
-//  self.BevelOuter:=bvNone;
- // self.BevelKind:=bknone;
- // self.BevelInner:=bvlowered;
- // self.BorderWidth:=2;
 
  fBeepOnActivate:=true;
 
@@ -611,12 +593,12 @@ end;
 
 procedure tcheatlist.deletelast;
 begin
-  //in case the update encounters a delete
+
   dec(cheatcount);
   cheats[cheatcount].Free;
   setlength(cheats,cheatcount);
 
-  //and adjust the size to fit the new cheat
+
   if autosize then
   begin
     if count>0 then

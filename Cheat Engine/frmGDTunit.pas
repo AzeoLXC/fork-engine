@@ -28,10 +28,10 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
+
     procedure dissectGDTentry(entry: uint64; var segmentlimit_0_15: word; var baseaddress_0_23: dword; var segmenttype: byte; var dpl: byte; var p: byte; var segmentlimit_16_19: byte; var AVL: byte; var bigordefault: byte; var gran: byte; var baseaddress_24_31: byte );
   public
-    { Public declarations }
+
   end;
 
 
@@ -130,7 +130,6 @@ begin
           end;
 
 
-
           baseaddress:=baseaddress_0_23+(baseaddress_24_31 shl 24);
           seglimit:=segmentlimit_0_15+(segmentlimit_16_19 shl 16);
           if gran=1 then
@@ -148,13 +147,13 @@ begin
           if segtype in [0,1] then
             treeview1.items.addchild(t,rsGDTAccessed+inttostr(segmenttype and 1));
 
-          if segtype = 0 then //data
+          if segtype = 0 then
           begin
             treeview1.items.addchild(t,rsGDTWritable+inttostr((segmenttype shr 1) and 1));
             treeview1.items.addchild(t,rsGDTExpansionDirection+inttostr((segmenttype shr 2) and 1));
           end;
 
-          if segtype = 1 then //code
+          if segtype = 1 then
           begin
             treeview1.items.addchild(t,rsGDTReadable+inttostr((segmenttype shr 1) and 1));
             treeview1.items.addchild(t,rsGDTConforming+inttostr((segmenttype shr 2) and 1));
