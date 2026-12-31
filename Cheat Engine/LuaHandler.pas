@@ -4570,11 +4570,15 @@ begin
   tt:=GetTickCount64;
   st:=GetTickCount64;
   ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32, pid);
+  if (ths=INVALID_HANDLE_VALUE) and (GetLastError=ERROR_BAD_LENGTH) then
+    ths:=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE or TH32CS_SNAPMODULE32, pid);
 
-  if ths<>0 then
+  lua_newtable(L);
+  tableindex:=lua_gettop(L);
+  result:=1;
+
+  if ths<>INVALID_HANDLE_VALUE then
   begin
-    lua_newtable(L);
-    tableindex:=lua_gettop(L);
 
     me32.dwSize:=sizeof(MODULEENTRY32);
 
@@ -4620,9 +4624,6 @@ begin
       inc(i);
       st:=GetTickCount64;
     until Module32Next(ths, me32)=false;
-
-    lua_pushvalue(L, tableindex);
-    result:=1;
 
     closehandle(ths);
 
