@@ -1,9 +1,9 @@
 
 #ifndef AppVersion
-  #define AppVersion "0.0.10"
+  #define AppVersion "0.1.0"
 #endif
 #ifndef VersionInfoVersion
-  #define VersionInfoVersion "0.0.10.0"
+  #define VersionInfoVersion "0.1.0.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\Cheat Engine\bin"
