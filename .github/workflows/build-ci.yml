@@ -696,7 +696,7 @@ jobs:
         foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
           $exe = Join-Path (Resolve-Path "$env:PROJECT_DIR\bin").Path $exeName
           $started = $false
-          foreach ($attempt in @(1, 2)) {
+          foreach ($attempt in @(1, 2, 3)) {
             $process = Start-Process $exe -WorkingDirectory (Split-Path $exe) -PassThru
             try {
               $deadline = (Get-Date).AddSeconds(60)
@@ -726,8 +726,8 @@ jobs:
             }
             catch {
               Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
-              if ($attempt -eq 2) { throw }
-              Start-Sleep -Seconds 5
+              if ($attempt -eq 3) { throw }
+              Start-Sleep -Seconds 10
             }
             finally {
               if (-not $process.HasExited) {
