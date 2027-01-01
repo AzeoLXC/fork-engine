@@ -20,7 +20,7 @@ uses
 
 const
   ceversion=0.10;
-  strVersionPart='0.0.10';
+  strVersionPart='0.1.0';
 {$ifdef altname}
   strCheatEngine='Runtime Modifier';
   strCheatTable='Code Table';
