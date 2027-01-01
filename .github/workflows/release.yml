@@ -140,7 +140,8 @@ jobs:
               elif kind in ('ci', 'build', 'chore'): groups['CI and build'].append(entry)
               else: groups['Other'].append(entry)
           sha = open('package/SHA256SUMS.txt').read().strip()
-          out = [f'Fork Engine {version} for Windows. One installer with both x86 and x64 builds.',
+          milestone = ' This is the first minor milestone release.' if version == '0.1.0' else ''
+          out = [f'Fork Engine {version} for Windows. One installer with both x86 and x64 builds.{milestone}',
                  '',
                  'Install: run the Setup executable and pick per-user or per-machine. Use the x64 shortcut for 64-bit programs and x86 for 32-bit programs.',
                  '',
