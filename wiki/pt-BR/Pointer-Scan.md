@@ -2,7 +2,7 @@
 
 Os endereços que você encontra na busca normalmente mudam toda vez
 que o programa reinicia. Os dados mudaram de lugar, então o endereço
-da sessão passada agora aponta para qualquer coisa. Um **ponteiro** é
+da sessão passada não aponta mais para nada útil. Um **ponteiro** é
 um endereço que guarda outro endereço, e os programas mantêm ponteiros
 estáveis para os objetos importantes deles. O pointer scanner trabalha
 de trás para frente: parte do endereço que você encontrou e vai até um
@@ -29,11 +29,11 @@ certo em toda execução.
    resultados.
 4. Quando a busca terminar, reinicie o programa alvo, encontre o valor
    de novo no endereço novo dele e use **Pointer scanner > Rescan
-   memory** com esse novo endereço. As cadeias que ainda apontam para
-   o lugar certo ficam; o resto sai da lista.
+   memory** com esse novo endereço. As cadeias que continuam
+   valendo ficam; o resto sai da lista.
 5. Repita o rescan depois de mais uma ou duas reinicializações. O que
    sobra normalmente é uma lista curta de cadeias confiáveis.
-6. Clique duas vezes em um resultado para adicioná-lo à sua lista de
+6. Dê dois cliques em um resultado para adicioná-lo à sua lista de
    endereços como uma entrada de ponteiro.
 
 ## Dicas
