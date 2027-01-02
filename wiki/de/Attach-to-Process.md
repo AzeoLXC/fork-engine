@@ -1,22 +1,24 @@
-# Attach to Process
+# An einen Prozess anhängen
 
-Bevor du irgendetwas scannen kannst, muss Fork Engine das Programm
-öffnen, das du untersuchen willst. Das nennt man „Attach“.
+Bevor du irgendetwas scannen kannst, muss Fork Engine zuerst das
+Programm öffnen, das du untersuchen möchtest. Das nennt man Anhängen
+(englisch: Attach).
 
 ## Einen Prozess öffnen
 
-1. Starte zuerst das Zielprogramm und bring es zu der Stelle, an der
-   der Wert, der dich interessiert, auf dem Bildschirm sichtbar ist.
-2. Klick in Fork Engine auf den Button mit dem Computersymbol oben
-   links oder geh über **File > Open Process**.
-3. Wähle dein Programm aus der Liste und klick auf **Open**. Hat das
-   Anhängen geklappt, erscheint der Prozessname oben im Hauptfenster.
+1. Starte zuerst das Zielprogramm und bringe es an die Stelle, an der
+   der gewünschte Wert auf dem Bildschirm zu sehen ist.
+2. Klicke in Fork Engine oben links auf die Schaltfläche mit dem
+   Computersymbol oder gehe über **File > Open Process**.
+3. Wähle dein Programm aus der Liste und klicke auf **Open**. War das
+   Anhängen erfolgreich, erscheint der Prozessname oben im
+   Hauptfenster.
 
-Die Liste zeigt die laufenden Programme samt ihren Symbolen. Ist deins
-nicht dabei, läuft es vielleicht noch gar nicht, oder es läuft unter
-einem anderen Benutzerkonto beziehungsweise mit
-Administratorrechten. In dem Fall hilft es in der Regel, Fork Engine
-als Administrator zu starten.
+Die Liste zeigt die laufenden Programme samt ihren Symbolen. Taucht
+deines dort nicht auf, läuft es möglicherweise noch nicht oder es
+läuft unter einem anderen Benutzerkonto beziehungsweise mit
+Administratorrechten. Dann hilft es in der Regel, Fork Engine als
+Administrator zu starten.
 
 ## Den richtigen Build wählen
 
@@ -25,33 +27,33 @@ Nimm den Build, der zum Zielprogramm passt:
 - 64-Bit-Programm: **Fork Engine (x64)**
 - 32-Bit-Programm: **Fork Engine (x86)**
 
-Mit dem falschen Build lässt sich der Prozess unter Umständen gar
-nicht öffnen, oder die Scans bleiben leer, obwohl der Wert
-offensichtlich da ist.
+Passt der Build nicht, lässt sich der Prozess möglicherweise gar
+nicht öffnen, oder die Scans liefern keine Treffer, obwohl der Wert
+eindeutig vorhanden ist.
 
 ## Dein erster Scan
 
-1. Trag den Wert, den du im Programm siehst, ins **Value**-Feld ein
-   und klick auf **First Scan**.
-2. Geh zurück ins Programm und ändere den Wert (nimm Schaden, gib Geld
-   aus, sammle ein Item auf).
-3. Trag den neuen Wert ein und klick auf **Next Scan**. Wiederhol
+1. Trage den Wert, den du im Programm siehst, in das Feld **Value**
+   ein und klicke auf **First Scan**.
+2. Gehe zurück in das Programm und ändere den Wert (nimm Schaden, gib
+   Geld aus, sammle einen Gegenstand ein).
+3. Trage den neuen Wert ein und klicke auf **Next Scan**. Wiederhole
    das, bis nur noch wenige Adressen übrig sind.
-4. Mit einem Doppelklick auf eine Adresse nimmst du sie in die
-   Adressliste unten auf. Dort kannst du sie einfrieren oder ihren
-   Wert ändern.
+4. Doppelklicke auf eine Adresse, um sie in die Adressliste unten
+   aufzunehmen. Dort kannst du sie einfrieren oder ihren Wert ändern.
 
-Wird die genaue Zahl gar nicht angezeigt, helfen dir Scan-Typen wie
-**Increased value** oder **Decreased value** weiter. Dafür musst du
-die Zahl nicht kennen.
+Ist die genaue Zahl nicht sichtbar, helfen Scan-Typen wie
+**Increased value** oder **Decreased value** weiter, ganz ohne die
+Zahl zu kennen.
 
 ## Hinweise
 
-- Manche Programme sind dagegen geschützt, geöffnet zu werden. Fork
-  Engine kann sich nicht an alles anhängen, das ist normal.
-- Sobald du das Zielprogramm schließt, ist die Sitzung vorbei.
-  Gefundene Adressen können beim nächsten Mal woanders liegen. Auf
+- Manche Programme schützen sich davor, geöffnet zu werden. Fork
+  Engine kann sich nicht an jeden Prozess anhängen, und das ist zu
+  erwarten.
+- Schließt du das Zielprogramm, endet die Sitzung. Gefundene
+  Adressen können beim nächsten Start an anderer Stelle liegen. Auf
   der Seite [Pointer Scan](Pointer-Scan.md) steht, wie du Adressen
-  findest, die auch nach einem Neustart noch stimmen.
+  findest, die auch nach einem Neustart gültig bleiben.
 
-Zurück zu [Home](Home.md).
+Zurück zur [Startseite](Home.md).
