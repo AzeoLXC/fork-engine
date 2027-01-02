@@ -17,7 +17,7 @@ download pedir dinheiro, não é nossa. Baixe da
 
 ## Meu antivírus sinaliza o instalador. Ele está infectado?
 
-Scanner de memória e debugger têm cara de malware para o antivírus:
+Scanners de memória e debuggers têm cara de malware para o antivírus:
 eles abrem outros processos e alteram a memória deles. Isso dispara
 detecções genéricas mesmo em build limpa. Baixe somente da página
 oficial de Releases acima e, para ter certeza, confira o download com
@@ -38,12 +38,12 @@ Normalmente é uma destas, nesta ordem:
    guardar 99,6 por trás. Nesse caso, busca float com a opção de
    exibição arredondada ajuda.
 4. **O processo está protegido.** Alguns programas, principalmente
-   jogos online com anti-cheat, impedem a abertura.
+   jogos online com anti-cheat, bloqueiam a abertura de vez.
 
 ## O endereço funcionava ontem e hoje está errado.
 
 Isso é normal: os dados mudaram de lugar. Use o
-[Pointer Scan](Pointer-Scan.md) para achar uma cadeia que continue
+[Pointer Scan](Pointer-Scan.md) para achar cadeias que continuam
 valendo depois de reiniciar, ou um script de
 [Auto Assembler](Auto-Assembler.md) que faz hook no código.
 
@@ -51,7 +51,7 @@ valendo depois de reiniciar, ou um script de
 
 As versões do Fork Engine começam em 0.0.1, então `getCEVersion()`
 retorna um número pequeno como `0.04`. Scripts com uma verificação
-rígida de versão 7.x interpretam isso como "velho demais". Os recursos
+rígida de versão 7.x interpretam isso como "antigo demais". Os recursos
 estão todos lá; o problema é só a verificação. Veja a página
 [Lua](Lua.md) para os detalhes e para saber como contornar.
 
@@ -61,6 +61,14 @@ O Fork Engine guarda as configurações separado do Cheat Engine
 oficial, para os dois conviverem no mesmo PC. As configurações antigas
 não são importadas automaticamente: configure uma vez no Fork Engine
 e fica salvo.
+
+## Cadê o CE Share?
+
+Desativado por padrão. O Fork Engine não mostra a configuração
+inicial da comunidade do upstream nem busca a lista de servidores do
+cheatengine.org ao iniciar. Os arquivos do CE Share continuam
+incluídos: renomeie `autorun/ceshare.lua.disabled` de volta para
+`ceshare.lua` e reinicie para ativar manualmente.
 
 ## Onde relato um bug ou peço ajuda?
 
