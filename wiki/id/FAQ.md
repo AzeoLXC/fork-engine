@@ -1,73 +1,80 @@
 # FAQ
 
-## Apakah Fork Engine sama dengan Cheat Engine?
+## Fork Engine sama saja dengan Cheat Engine?
 
-Ini fork-nya: berbasis Cheat Engine karya Dark Byte dan para
+Ini fork: asalnya dari Cheat Engine karya Dark Byte dan para
 kontributornya, tapi dikelola terpisah oleh AzeoLXC, dengan nama,
 logo, installer, dan penomoran versinya sendiri. Table, trainer,
-script Lua, dan plugin tetap kompatibel. Perbedaan lengkapnya ada di
+script Lua, dan plugin tetap kompatibel. Bedanya lengkap ada di
 [About](About.md).
 
-## Apakah berbayar? Di mana tombol donasinya?
+## Bayar tidak? Tombol donasinya di mana?
 
-Tidak ada, dan memang tidak berbayar. Fork Engine adalah proyek
-non-donasi: tanpa Patreon, tanpa iklan, tanpa microtransaction. Kalau
-ada halaman download yang meminta uang, itu bukan dari kami. Ambil
-saja dari
+Tidak ada. Fork Engine memang gratis dan non-donasi: tanpa Patreon,
+tanpa iklan, tanpa microtransaction. Kalau ada halaman download yang
+minta uang, itu bukan halaman resmi. Ambil saja dari
 [halaman GitHub Releases](https://github.com/AzeoLXC/fork-engine/releases).
 
-## Antivirusku menandai installer-nya. Apakah terinfeksi?
+## Antivirus menandai installer-nya. Ini virus bukan?
 
-Memory scanner dan debugger memang kelihatan mencurigakan di mata
-antivirus, karena kerjanya membuka proses lain dan mengubah
-memorinya. Itu saja sudah cukup buat memicu deteksi generik, bahkan
-untuk build yang bersih. Download hanya dari halaman Releases resmi
-di atas, dan kalau mau lebih yakin, cocokkan file-nya dengan
-`SHA256SUMS.txt` yang diterbitkan. Langkah verifikasinya dijelaskan
-di `SECURITY.md` di repo.
+Memory scanner dan debugger memang gampang dicurigai antivirus,
+soalnya kerjanya membuka proses lain dan mengubah memorinya. Itu saja
+sudah bisa memicu deteksi generik, bahkan di build yang bersih.
+Download cuma dari halaman Releases resmi di atas, dan kalau mau lebih
+yakin, cocokkan file-nya dengan `SHA256SUMS.txt` yang diterbitkan.
+Langkah verifikasinya ada di `SECURITY.md` di repo.
 
-## Scan tidak menemukan apa pun. Apa yang salah?
+## Scan-nya kosong terus. Salahnya di mana?
 
-Penyebab paling umum, urut dari yang paling sering kejadian:
+Biasanya salah satu dari ini, urut dari yang paling sering:
 
-1. **Build-nya salah.** Target 64-bit butuh **Fork Engine (x64)**,
-   target 32-bit butuh **Fork Engine (x86)**.
-2. **Tipe nilainya salah.** Health yang tampil sebagai bar mungkin
-   tersimpan sebagai float, bukan integer 4-byte. Coba tipe **All**,
-   atau scan increased/decreased saja, bukan nilai pasti.
-3. **Angka yang tampil sudah dibulatkan.** Bar yang menunjukkan 100
-   bisa saja nilai aslinya 99.6. Di kasus seperti ini, scan float
-   dengan opsi pembulatan tampilan bisa membantu.
-4. **Prosesnya dilindungi.** Sebagian program, terutama game online
-   dengan anti-cheat, memang memblokir akses sama sekali.
+1. **Build-nya tidak cocok.** Target 64-bit butuh
+   **Fork Engine (x64)**, target 32-bit butuh **Fork Engine (x86)**.
+2. **Tipe nilainya salah.** Health yang tampil sebagai bar bisa saja
+   float, bukan integer 4-byte. Coba **All**, atau scan
+   increased/decreased, jangan nilai pasti.
+3. **Angka tampilannya dibulatkan.** Bar yang kelihatan 100 bisa saja
+   aslinya 99.6. Scan float dengan opsi tampilan dibulatkan bisa
+   membantu di kasus kayak gini.
+4. **Prosesnya dilindungi.** Sebagian program, apalagi game online
+   dengan anti-cheat, memang tidak bisa dibuka sama sekali.
 
-## Alamatnya kemarin bekerja, hari ini salah.
+## Kemarin alamatnya bisa dipakai, hari ini kok salah?
 
-Itu normal, datanya memang berpindah. Pakai
-[Pointer Scan](Pointer-Scan.md) buat mencari rantai yang tetap awet
-setelah restart, atau buat script [Auto Assembler](Auto-Assembler.md)
-yang meng-hook kodenya langsung.
+Itu normal, datanya memang pindah. Pakai
+[Pointer Scan](Pointer-Scan.md) buat mencari rantai yang
+tetap valid setelah restart, atau bikin script
+[Auto Assembler](Auto-Assembler.md) yang meng-hook kodenya langsung.
 
-## Table bilang butuh Cheat Engine 7.x dan menolak berjalan.
+## Table-nya minta Cheat Engine 7.x dan menolak jalan
 
-Penomoran versi Fork Engine mulai dari 0.0.1, jadi `getCEVersion()`
-mengembalikan angka kecil seperti `0.04`. Script yang mengecek versi
-7.x secara kaku akan salah mengira angka itu "terlalu tua". Fiturnya
-sebenarnya ada, pengecekannya saja yang bermasalah. Detail dan cara
-mengatasinya ada di halaman [Lua](Lua.md).
+Versi Fork Engine mulai dari 0.0.1, jadi `getCEVersion()`
+mengembalikan angka kecil seperti `0.04`. Script yang kaku mengecek
+7.x bakal salah mengira angka itu "terlalu lama". Fiturnya ada, yang
+bermasalah cuma pengecekannya. Detail dan cara mengatasinya ada di
+halaman [Lua](Lua.md).
 
-## Setting Cheat Engine-ku ke mana?
+## Pengaturan Cheat Engine-mu ke mana?
 
-Fork Engine menyimpan setting-nya terpisah dari Cheat Engine resmi,
-jadi keduanya bisa terpasang bareng. Setting lama tidak diimpor
-otomatis. Atur saja preferensimu sekali di Fork Engine, nanti akan
-tersimpan sendiri.
+Fork Engine menyimpan pengaturannya terpisah dari Cheat Engine resmi,
+jadi keduanya bisa dipakai bareng. Pengaturan lama tidak ikut diimpor
+otomatis; atur preferensimu sekali di Fork Engine dan pengaturan itu
+bakal tetap tersimpan.
 
-## Di mana aku melaporkan bug atau minta bantuan?
+## CE Share-nya ke mana?
+
+Secara default mati. Fork Engine tidak menampilkan setup komunitas
+saat pertama kali dibuka seperti upstream, dan tidak mengambil daftar
+server cheatengine.org waktu startup. File CE Share-nya tetap ikut
+terpasang: ubah nama `autorun/ceshare.lua.disabled` jadi
+`ceshare.lua`, lalu restart Fork Engine kalau mau mengaktifkannya
+manual.
+
+## Lapor bug atau minta bantuan ke mana?
 
 Buka issue di [repo GitHub](https://github.com/AzeoLXC/fork-engine).
-Sertakan versi Fork Engine yang kamu pakai, build-nya x64 atau x86,
-dan ceritakan kamu lagi ngapain waktu masalahnya muncul. Screenshot
-juga sangat membantu.
+Tulis versi Fork Engine yang kamu pakai, build-nya x64 atau x86, dan
+kamu lagi ngapain waktu masalahnya muncul. Screenshot juga sangat
+membantu.
 
 Kembali ke [Home](Home.md).
