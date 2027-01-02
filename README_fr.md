@@ -1,16 +1,18 @@
-# Fork Engine
+<p align="center">
+  <img src=".github/assets/readme-hero.png" alt="Fork Engine" width="100%">
+</p>
 
 Fork Engine vous permet de fouiller dans la mémoire d'un programme
 Windows en cours d'exécution, d'y trouver des valeurs comme les
 points de vie, le score ou le nombre d'objets, puis de les surveiller
-ou de les modifier pendant que le programme tourne. On s'en sert
-surtout avec des jeux hors ligne, et c'est aussi un bon moyen de
+ou de les modifier pendant que le programme tourne. Il est surtout
+utilisé avec des jeux hors ligne, et c'est aussi un bon moyen de
 comprendre comment les logiciels fonctionnent sous le capot.
 
 Fork Engine est un fork communautaire de Cheat Engine, maintenu par
 AzeoLXC, avec des builds Windows publiées sur la
 [page Releases](https://github.com/AzeoLXC/fork-engine/releases). Il
-n'a rien à voir avec la version officielle de Cheat Engine.
+est distinct de la version officielle de Cheat Engine.
 
 [English](README.md) | [简体中文](README_zh-CN.md) | [Español](README_es.md) | [Deutsch](README_de.md) | [日本語](README_ja.md) | [Français](README_fr.md) | [Português (Brasil)](README_pt-BR.md) | [Русский](README_ru.md) | [한국어](README_ko.md) | [Bahasa Indonesia](README_id.md)
 
@@ -25,11 +27,11 @@ n'a rien à voir avec la version officielle de Cheat Engine.
 Récupérez la dernière build sur la page
 [Releases](https://github.com/AzeoLXC/fork-engine/releases). Il n'y a
 qu'un seul installeur, **`Fork-Engine_..._Setup.exe`**. Lancez-le et
-choisissez une installation pour votre utilisateur uniquement ou pour
-tous les utilisateurs du PC ; dans le premier cas, aucun droit
-administrateur n'est nécessaire. Fork Engine apparaît ensuite dans le
-menu Démarrer et se désinstalle depuis les Paramètres de Windows,
-comme n'importe quelle autre application.
+choisissez une installation pour votre compte utilisateur
+uniquement ou pour tous les comptes du PC ; dans le premier cas,
+les droits d'administrateur ne sont pas nécessaires. Fork Engine
+apparaît ensuite dans le menu Démarrer et se désinstalle depuis les
+Paramètres de Windows, comme n'importe quelle autre application.
 
 L'installeur contient les deux builds. Celle à lancer dépend du
 programme que vous voulez inspecter, pas seulement de votre version
@@ -46,17 +48,18 @@ architecture. Si les scans ne donnent rien ou si le processus refuse
 de s'ouvrir, vérifiez d'abord que vous avez lancé la bonne version.
 
 Ne téléchargez Fork Engine que depuis la page Releases de ce dépôt.
-Les outils de ce genre sont une cible de choix pour les faux
-téléchargements, et un site douteux est le meilleur moyen de se
-retrouver avec un truc que vous n'avez jamais demandé.
+Le nom d'outils comme celui-ci est souvent repris pour de faux
+téléchargements, et passer par un site quelconque est le meilleur
+moyen de se retrouver avec quelque chose que vous n'aviez pas
+demandé.
 
 ## Votre premier scan
 
 Le principe de base, avec une valeur bien visible à l'écran :
 
 1. Lancez le jeu ou le programme, et repérez une valeur que vous
-   pouvez faire changer, comme votre score, vos points de vie ou
-   votre nombre d'objets.
+   pouvez faire changer, comme votre score, vos points de vie ou le
+   nombre de vos objets.
 2. Ouvrez Fork Engine et choisissez le programme en cours d'exécution
    avec le sélecteur de processus.
 3. Tapez la valeur actuelle dans le champ de scan et cliquez sur
@@ -70,16 +73,17 @@ Le principe de base, avec une valeur bien visible à l'écran :
    Double-cliquez sur l'adresse pour l'ajouter à votre liste, puis
    modifiez sa valeur ou cochez la case pour la geler.
 
-Si vous ne connaissez pas la valeur exacte, commencez par un scan en
-valeur inconnue, puis affinez avec des scans « valeur augmentée » ou
-« valeur diminuée » au fil des changements dans le programme.
+Si vous ne connaissez pas la valeur exacte, commencez par un scan
+« valeur initiale inconnue », puis affinez avec des scans « valeur
+augmentée » ou « valeur diminuée » au fil des changements dans le
+programme.
 
 ## Qu'est-ce qu'il sait faire d'autre ?
 
 Une fois les scans de base maîtrisés, il y a de quoi aller beaucoup
 plus loin :
 
-- Un debugger et un désassembleur pour suivre ce que fait un
+- Un débogueur et un désassembleur pour suivre ce que fait un
   programme
 - Le scripting Lua pour automatiser les scans et créer de petits
   outils
@@ -88,7 +92,7 @@ plus loin :
 - Un générateur de trainers pour regrouper vos modifications dans un
   fichier autonome
 
-Rien de tout ça n'est nécessaire pour débuter. Les scans de base
+Rien de tout cela n'est nécessaire pour débuter. Les scans de base
 suffisent pour la plupart des usages.
 
 ## Compatibilité
@@ -97,10 +101,18 @@ Nouveau nom, pas nouveau format. Les cheat tables (`.CT`), les
 trainers (`.CETRAINER`), les scripts Lua et les plugins de Cheat
 Engine continuent de fonctionner comme avant.
 
-Seule exception : les paramètres. Fork Engine garde les siens sous
-`HKEY_CURRENT_USER\Software\Fork Engine`, séparément d'une
-installation officielle de Cheat Engine, donc vos réglages Cheat
-Engine existants ne sont pas repris.
+Seule exception : les paramètres. Fork Engine conserve les siens
+sous `HKEY_CURRENT_USER\Software\Fork Engine`, dans un emplacement
+distinct de celui d'une installation officielle de Cheat Engine ;
+vos réglages Cheat Engine existants ne sont donc pas repris.
+
+La fonction communautaire CE Share, héritée du projet d'origine,
+est désactivée par défaut : aucune fenêtre de configuration ne
+s'affiche au premier lancement et aucune liste de serveurs n'est
+récupérée au démarrage. Ses fichiers sont tout de même inclus pour
+qui souhaite l'activer manuellement. Renommez
+`autorun/ceshare.lua.disabled` en `ceshare.lua`, puis redémarrez
+Fork Engine pour l'activer.
 
 ## Si quelque chose ne va pas
 
@@ -108,21 +120,41 @@ Engine existants ne sont pas repris.
   l'architecture. Si le programme cible tourne en administrateur, il
   faudra peut-être aussi lancer Fork Engine en administrateur.
   Certains programmes se protègent volontairement : n'essayez pas de
-  contourner ça.
+  contourner cette protection.
 - **Aucun résultat, ou la liste se vide :** la valeur affichée est
-  peut-être arrondie, stockée dans un autre type, ou modifiée par
+  peut-être arrondie, stockée sous un autre type, ou modifiée par
   autre chose entre deux scans. Repartez d'un scan neuf et essayez un
   autre type de valeur.
-- **L'adresse ne marche plus après un redémarrage :** c'est normal,
-  les adresses changent à chaque lancement. C'est justement à ça que
-  servent le scan de pointeurs et les cheat tables enregistrées.
+- **L'adresse ne fonctionne plus après un redémarrage :** c'est
+  normal, les adresses changent à chaque lancement. C'est
+  précisément à cela que servent le scan de pointeurs et les cheat
+  tables enregistrées.
 - **Windows ou votre antivirus signale le téléchargement :** les
   outils qui inspectent la mémoire d'autres programmes font souvent
   réagir les logiciels de sécurité. Vérifiez que le fichier vient
   bien de la page Releases de ce dépôt, et ne désactivez pas votre
   protection juste pour lancer une copie venue d'ailleurs. Si une
-  release d'ici est signalée, ouvrez une issue avec vos versions de
-  Windows et d'antivirus pour qu'on puisse regarder.
+  release provenant de ce dépôt est signalée, ouvrez une issue en
+  indiquant vos versions de Windows et de votre antivirus afin que
+  le problème puisse être examiné.
+
+## Construit à partir des sources
+
+Fork Engine est conçu pour être autonome et vérifiable.
+L'application, Lua, le débogueur VEH, speedhack, les tutoriels, le
+lanceur, les bibliothèques TCC, l'agent Java et les hooks Direct3D
+sont compilés en CI à partir des sources de ce dépôt. SQLite,
+LuaFileSystem, libipt et libmikmod sont intégrés sous
+`third_party/` avec leurs licences d'origine. Les seuls binaires
+précompilés restants sont `dbghelp.dll` et `symsrv.dll` de
+Microsoft, ainsi que les stubs de trainer autonome du projet
+d'origine, `standalonephase1.dat` et `tiny.dat`, fournis tels
+quels et non recompilés en CI.
+
+Chaque composant tiers, son propriétaire et sa licence sont
+répertoriés dans [THIRD_PARTY.md](THIRD_PARTY.md). Les installeurs
+publiés sont accompagnés d'un fichier `SHA256SUMS.txt` permettant
+de vérifier les téléchargements.
 
 ## À propos de ce fork
 
@@ -134,7 +166,11 @@ s'il existe une build plus récente.
 Un bug dans ce fork, une question sur une release ? Passez par
 [GitHub Issues](https://github.com/AzeoLXC/fork-engine/issues).
 
-Fork Engine est basé sur Cheat Engine, le projet upstream hébergé sur
+Fork Engine est basé sur Cheat Engine, le projet d'origine,
+hébergé sur
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
 Tout le mérite de l'outil d'origine revient à son auteur, Dark Byte,
 et à ses contributeurs.
+
+Les composants tiers, leurs propriétaires et leurs licences sont
+répertoriés dans [THIRD_PARTY.md](THIRD_PARTY.md).
