@@ -1,9 +1,9 @@
 # Tutorials
 
 Fork Engine est livré avec les programmes tutoriels classiques : de
-petites cibles d'entraînement avec des valeurs connues, faites pour
-apprendre le scanner sans risquer de casser un vrai jeu. Ouvrez-les
-depuis le menu **Help** :
+petites cibles d'entraînement avec des valeurs connues, conçues
+pour apprendre à utiliser l'outil de recherche sans risquer de
+perturber un vrai jeu. Ouvrez-les depuis le menu **Help** :
 
 - **Fork Engine Tutorial** - le tutoriel 32 bits. Utilisez
   **Fork Engine (x86)**.
@@ -22,10 +22,10 @@ Le tutoriel couvre les bases, dans l'ordre :
 3. Les valeurs float et double, comme les barres de vie qui ne sont
    pas des nombres entiers.
 4. Trouver ce qui écrit à une adresse, et gérer le code qui
-   s'applique à plein d'objets à la fois.
+   s'applique à de nombreux objets à la fois.
 5. Les pointeurs : des valeurs qui changent à chaque lancement, et
-   comment les traquer. La page [Pointer Scan](Pointer-Scan.md)
-   explique comment automatiser ça.
+   comment les retrouver. La page [Pointer Scan](Pointer-Scan.md)
+   explique comment automatiser cette recherche.
 6. L'injection de code avec l'[Auto Assembler](Auto-Assembler.md).
 7. Les structures de données, pour qu'une adresse trouvée mène au
    reste des champs d'un objet.
@@ -36,12 +36,13 @@ Le tutoriel couvre les bases, dans l'ordre :
   partent du principe que vous avez fait les précédentes.
 - Si un scan ne trouve rien, vérifiez d'abord la correspondance des
   builds (tutoriel x86 avec Fork Engine x86), puis relisez le texte
-  de l'étape. La [FAQ](FAQ.md) liste les pièges habituels.
-- Une fois qu'une étape marche, refaites-la avec une autre méthode.
+  de l'étape. La [FAQ](FAQ.md) liste les problèmes courants.
+- Une fois qu'une étape fonctionne, refaites-la avec une autre
+  méthode.
   Par exemple, résolvez l'étape des pointeurs à la main, puis à
   nouveau avec le scanner de pointeurs, et comparez.
 
-Quand le tutoriel devient ennuyeux, vous êtes prêt pour un vrai jeu
+Quand le tutoriel devient ennuyeux, vous pouvez passer à un vrai jeu
 hors ligne. Commencez par [Attach to Process](Attach-to-Process.md).
 
 Retour à [Home](Home.md).
