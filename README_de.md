@@ -1,12 +1,15 @@
-# Fork Engine
+<p align="center">
+  <img src=".github/assets/readme-hero.png" alt="Fork Engine" width="100%">
+</p>
 
 Mit Fork Engine kannst du einem laufenden Windows-Programm unter die
-Haube schauen: Du suchst Werte wie Gesundheit, Punkte oder die Anzahl
-deiner Items und beobachtest oder änderst sie, während das Programm
-läuft. Die meisten nutzen es für Offline-Spiele, es eignet sich aber
-auch gut, um zu verstehen, wie Software im Inneren funktioniert.
+Haube schauen: Du suchst Werte wie Lebenspunkte, der Punktestand oder
+die Anzahl deiner Items und beobachtest oder änderst sie, während das
+Programm läuft. Die meisten nutzen es für Offline-Spiele, es eignet
+sich aber auch gut, um zu verstehen, wie Software im Inneren
+funktioniert.
 
-Fork Engine ist ein Community-Fork von Cheat Engine, betreut von
+Fork Engine ist ein Community-Fork von Cheat Engine, gepflegt von
 AzeoLXC. Die Windows-Builds gibt es auf der
 [Releases-Seite](https://github.com/AzeoLXC/fork-engine/releases).
 Das ist nicht die offizielle Cheat-Engine-Version.
@@ -15,21 +18,21 @@ Das ist nicht die offizielle Cheat-Engine-Version.
 
 > [!NOTE]
 > Nutze Fork Engine bitte nur mit Software, die dir gehört oder die
-> du untersuchen darfst, am besten offline. Wer in Online-Spielen
-> etwas verändert, geht das auf Kosten anderer Spieler und verstößt
-> womöglich gegen die Spielregeln. Außerdem riskiert man, dass der
-> eigene Account gesperrt wird.
+> du untersuchen darfst, am besten offline. Wenn du in Online-Spielen
+> etwas änderst, geht das auf Kosten anderer Spieler, verstößt
+> womöglich gegen die Spielregeln und kann dazu führen, dass dein
+> Account gesperrt wird.
 
 ## Download
 
-Hol dir den neuesten Build von
+Hol dir den neuesten Build unter
 [Releases](https://github.com/AzeoLXC/fork-engine/releases). Es gibt
-einen Installer, **`Fork-Engine_..._Setup.exe`**. Starte ihn und wähle,
-ob du nur für dein eigenes Benutzerkonto oder für alle Benutzer auf
-dem Rechner installieren willst. Für die Installation nur für dich
-brauchst du keine Administratorrechte. Fork Engine taucht danach im
-Startmenü auf und lässt sich wie jede andere App über die
-Windows-Einstellungen wieder deinstallieren.
+nur einen Installer, **`Fork-Engine_..._Setup.exe`**. Starte ihn und
+wähle, ob du nur für dein eigenes Benutzerkonto oder für alle
+Benutzer auf dem Rechner installieren willst. Für die Installation
+nur für dich brauchst du keine Administratorrechte. Fork Engine
+taucht danach im Startmenü auf und lässt sich wie jede andere App
+über die Windows-Einstellungen wieder deinstallieren.
 
 Der Installer enthält beide Builds. Welchen du startest, hängt von dem
 Programm ab, das du untersuchen willst, nicht nur von deiner
@@ -41,9 +44,9 @@ Windows-Version:
 - **Fork Engine (x86)** für 32-Bit-Programme, also auch für ältere
   Spiele.
 
-Fork Engine und das Zielprogramm müssen zusammenpassen. Bleiben deine
-Scans leer oder lässt sich der Prozess gar nicht erst öffnen, prüf
-zuerst, ob du den richtigen Build erwischt hast.
+Fork Engine und das Zielprogramm müssen dieselbe Architektur haben.
+Bleiben deine Scans leer oder lässt sich der Prozess gar nicht erst
+öffnen, prüf zuerst, ob du den richtigen Build erwischt hast.
 
 Lade Fork Engine nur von der Releases-Seite dieses Repositorys
 herunter. Der Name solcher Tools wird gern für Fake-Downloads
@@ -56,17 +59,17 @@ So läuft ein typischer erster Scan ab, am Beispiel eines Spielwerts,
 den du auf dem Bildschirm sehen kannst:
 
 1. Starte das Spiel oder Programm und merk dir einen Wert, den du
-   ändern kannst, zum Beispiel deine Punkte, deine Gesundheit oder
-   die Anzahl deiner Items.
+   ändern kannst, zum Beispiel deinen Punktestand, deine
+   Lebenspunkte oder die Anzahl deiner Items.
 2. Öffne Fork Engine und wähle über die Prozessauswahl das laufende
    Programm aus.
 3. Trag den aktuellen Wert ins Scan-Feld ein und klick auf
    **First Scan**. Du bekommst in der Regel eine lange Liste
    möglicher Adressen. Das ist ganz normal.
 4. Geh zurück ins Programm und ändere den Wert, zum Beispiel indem du
-   ein Item verbrauchst oder Schaden nimmst.
-5. Trag den neuen Wert ein und klick auf **Next Scan**. Mit jeder
-   Runde wird die Liste kürzer.
+   ein Item verbrauchst oder Schaden einsteckst.
+5. Trag den neuen Wert ein und klick auf **Next Scan**. Mit jedem
+   Scan wird die Liste kürzer.
 6. Wiederhol das, bis nur noch eine oder wenige Adressen übrig sind.
    Mit einem Doppelklick auf die Adresse nimmst du sie in deine Liste
    auf. Dort kannst du ihren Wert ändern oder das Häkchen daneben
@@ -80,12 +83,12 @@ oder gesunkenem Wert ein, während sich die Zahl im Programm ändert.
 
 Sobald einfache Scans sitzen, gibt es noch einiges mehr zu entdecken:
 
-- Einen Debugger und Disassembler, um nachzuvollziehen, was ein
+- Ein Debugger und Disassembler, um nachzuvollziehen, was ein
   Programm gerade tut
 - Lua-Scripting, um Scans zu automatisieren und kleine Tools zu bauen
 - Pointer-Scanning, damit du eine gefundene Adresse auch nach einem
   Neustart des Programms wiederfindest
-- Einen Trainer-Maker, um deine Änderungen in eine eigenständige
+- Ein Trainer-Maker, um deine Änderungen in eine eigenständige
   Trainer-Datei zu packen
 
 Für den Anfang brauchst du nichts davon. Mit einfachen Scans kommst
@@ -103,13 +106,20 @@ seine eigenen Einstellungen unter
 offiziellen Cheat-Engine-Installation. Deine bestehenden
 Cheat-Engine-Einstellungen werden also nicht übernommen.
 
+Die CE-Share-Community-Funktion aus dem Upstream ist standardmäßig
+deaktiviert: Beim ersten Start erscheint kein Einrichtungs-Popup, und
+beim Start wird keine Serverliste abgerufen. Die zugehörigen Dateien
+sind trotzdem enthalten, falls du die Funktion manuell aktivieren
+möchtest. Benenne dafür `autorun/ceshare.lua.disabled` wieder in
+`ceshare.lua` um und starte Fork Engine neu.
+
 ## Wenn etwas schiefgeht
 
-- **Der Prozess lässt sich nicht öffnen:** Prüf zuerst, ob der Build
-  zum Zielprogramm passt. Läuft das Zielprogramm als Administrator,
-  muss Fork Engine eventuell auch als Administrator laufen. Manche
-  Programme sind absichtlich dagegen geschützt. Versuch bitte nicht,
-  das zu umgehen.
+- **Der Prozess lässt sich nicht öffnen:** Prüf zuerst, ob Fork
+  Engine und das Zielprogramm dieselbe Architektur haben. Läuft das
+  Zielprogramm als Administrator, muss Fork Engine eventuell auch als
+  Administrator laufen. Manche Programme sind absichtlich dagegen
+  geschützt. Versuch bitte nicht, das zu umgehen.
 - **Keine Ergebnisse, oder die Liste wird leer:** Der Wert auf dem
   Bildschirm ist vielleicht gerundet, wird als anderer Typ
   gespeichert oder wurde zwischen den Scans von etwas anderem
@@ -123,13 +133,31 @@ Cheat-Engine-Einstellungen werden also nicht übernommen.
   Sicherheitssoftware von Natur aus verdächtig aus. Prüf, ob die
   Datei wirklich von der Releases-Seite dieses Repositorys stammt,
   und schalte deinen Schutz bitte nicht aus, nur um eine Kopie von
-  woanders zu starten. Wird ein Release von hier gemeldet, mach ein
-  Issue auf und schreib deine Windows- und Antiviren-Version dazu,
-  damit sich das jemand ansehen kann.
+  woanders zu starten. Wird ein Release von hier gemeldet, erstelle
+  ein Issue und gib deine Windows- und Antiviren-Version an, damit
+  sich das jemand ansehen kann.
+
+## Aus dem Quellcode gebaut
+
+Fork Engine ist auf einen eigenständigen, überprüfbaren Build
+ausgelegt. Die App, Lua, der VEH-Debugger, Speedhack, die Tutorials,
+der Launcher, die TCC-Bibliotheken, der Java-Agent und die
+Direct3D-Hooks werden in der CI aus dem Quellcode in diesem
+Repository gebaut. SQLite, LuaFileSystem, libipt und libmikmod sind
+unter `third_party/` eingebunden, jeweils mit ihrer Upstream-Lizenz.
+Als vorgefertigte Binärdateien bleiben nur Microsofts
+`dbghelp.dll`/`symsrv.dll` sowie die Standalone-Trainer-Stubs
+`standalonephase1.dat` und `tiny.dat` aus dem Upstream übrig; sie
+werden unverändert mitgeliefert und in der CI nicht neu gebaut.
+
+Alle Komponenten von Drittanbietern sind mit ihrem jeweiligen
+Eigentümer und ihrer Lizenz in [THIRD_PARTY.md](THIRD_PARTY.md)
+aufgeführt. Den Release-Installern liegt eine `SHA256SUMS.txt` bei,
+mit der du Downloads überprüfen kannst.
 
 ## Über diesen Fork
 
-Dieser Fork wird von [AzeoLXC](https://github.com/AzeoLXC) betreut.
+Dieser Fork wird von [AzeoLXC](https://github.com/AzeoLXC) gepflegt.
 Der Link **Fork maintained by AzeoLXC** im About-Fenster der App
 öffnet dieses Repository, so bist du mit einem Klick bei den neueren
 Builds.
@@ -140,5 +168,9 @@ Release? Dafür gibt es die
 
 Fork Engine basiert auf Cheat Engine, dem Upstream-Projekt unter
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
-Der Dank für das ursprüngliche Tool geht an seinen Autor Dark Byte und
-alle Mitwirkenden.
+Der Dank für das ursprüngliche Tool gebührt seinem Autor Dark Byte
+und allen Mitwirkenden.
+
+Eine Übersicht aller Komponenten von Drittanbietern mit ihren
+Eigentümern und Lizenzen findest du in
+[THIRD_PARTY.md](THIRD_PARTY.md).
