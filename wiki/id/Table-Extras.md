@@ -1,39 +1,36 @@
 # Table Extras
 
-Cheat table (file `.CT`) isinya bukan cuma alamat. **Table Extras**
-adalah tempat catatan bebas yang ikut tersimpan di dalam table:
-petunjuk pemakaian, kredit, catatan versi, peringatan, atau apa pun
-yang sebaiknya dibaca dulu oleh orang lain yang membuka table itu.
+Isi cheat table (file `.CT`) bukan cuma alamat. **Table Extras** itu
+area catatan bebas yang ikut tersimpan di table: petunjuk pemakaian,
+kredit, catatan versi, peringatan, atau apa pun yang perlu dibaca
+orang berikutnya yang membuka table itu.
 
-## Membuka Table Extras
+## Cara membukanya
 
-Klik tombol **Table Extras** di kanan bawah jendela utama. Editor
-teks akan terbuka, dan apa pun yang kamu ketik di sana akan ikut
-tersimpan bersama table, lalu ditampilkan lagi saat table-nya
-dimuat.
+Klik tombol **Table Extras** di kanan bawah jendela utama. Editor teks
+bakal terbuka; apa pun yang kamu ketik di sana ikut tersimpan bareng
+table dan ditampilkan lagi waktu table dimuat.
 
-## Isi yang sebaiknya ditulis
+## Apa saja yang perlu ditulis
 
-- Table ini dibuat buat versi game atau program yang mana.
-- Cara memakai tiap entri, terutama yang harus diaktifkan dengan
-  urutan tertentu atau nilainya perlu diatur dulu sebelum diaktifkan.
-- Masalah yang sudah diketahui, misalnya entri yang hanya jalan
-  offline atau rusak setelah game dapat update.
-- Kredit buat siapa pun yang karyanya jadi dasar table ini.
+- Table ini dibuat buat versi game/program yang mana.
+- Cara memakai tiap entri, apalagi yang harus diaktifkan berurutan
+  atau nilainya diatur dulu sebelum diaktifkan.
+- Masalah yang sudah diketahui, misalnya entri yang cuma jalan offline
+  atau rusak setelah game update.
+- Kredit buat siapa pun yang karyanya dipakai di table ini.
 
-## Kebiasaan baik
+## Tips menulisnya
 
-- Tulis singkat saja, tapi selalu perbarui. Petunjuk yang sudah basi
-  justru menimbulkan lebih banyak pertanyaan daripada tidak ada
-  petunjuk sama sekali.
-- Sebutkan versi Fork Engine yang kamu pakai buat menguji. Table-nya
-  memang kompatibel dengan table Cheat Engine, tapi script tetap bisa
-  bergantung pada fitur tertentu. Lihat halaman [Lua](Lua.md).
-- Kalau table-mu menjalankan script Lua saat dimuat, sebutkan di
-  sini. Orang akan lebih tenang kalau tahu dari awal, sebelum mereka
-  klik yes.
+- Tulis singkat dan jaga tetap aktual. Petunjuk basi malah menimbulkan
+  lebih banyak pertanyaan daripada tidak ada petunjuk sama sekali.
+- Sebutkan versi Fork Engine yang kamu pakai waktu menguji. Table
+  memang kompatibel dengan table Cheat Engine, tapi script bisa saja
+  bergantung pada fitur tertentu; lihat halaman [Lua](Lua.md).
+- Kalau table-mu menjalankan script Lua waktu dimuat, tulis di sini.
+  Orang lebih tenang kalau tahu dari awal, sebelum klik yes.
 
-Table Extras cuma teks biasa. Isinya tidak menjalankan kode, tidak
-mengubah alamat, dan tidak memengaruhi scan dengan cara apa pun.
+Table Extras cuma teks biasa: tidak menjalankan kode, tidak mengubah
+alamat, dan tidak memengaruhi scan sama sekali.
 
 Kembali ke [Home](Home.md).
