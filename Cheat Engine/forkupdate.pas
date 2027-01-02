@@ -245,7 +245,13 @@ begin
           name := asset.Get('name', '');
           if LowerCase(name) = 'sha256sums.txt' then
             info.ChecksumsURL := asset.Get('browser_download_url', '')
-          else if LowerCase(ExtractFileExt(name)) = '.exe' then
+          else if Pos('_universal_setup.exe', LowerCase(name)) > 0 then
+          begin
+            info.InstallerURL := asset.Get('browser_download_url', '');
+            info.InstallerName := name;
+          end
+          else if (info.InstallerURL = '') and
+            (Pos('_setup.exe', LowerCase(name)) > 0) then
           begin
             info.InstallerURL := asset.Get('browser_download_url', '');
             info.InstallerName := name;
