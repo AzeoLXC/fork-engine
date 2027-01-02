@@ -50,6 +50,13 @@ plainly instead of guessed.
   (`third_party/libipt/`): Intel Corporation, BSD-3-Clause license
   in `third_party/libipt/LICENSE`. Built in CI as `libipt-32.dll`
   and `libipt-64.dll`.
+- **Standalone trainer stubs** (`Cheat Engine/sfx/`): Cheat Engine
+  components, source in this repository, built in CI as
+  `standalonephase1.dat` and `tiny.dat` from
+  `sfx/level1/standalonelevel1/` and as `standalonephase2.dat` from
+  `sfx/level2/`. The generated trainer extracts and runs its payload
+  by design, so antivirus heuristics can still flag generated
+  trainers even though the stubs are built from this source.
 - **libmikmod 3.1.18** (`third_party/libmikmod/`): Miodrag Vallat
   and contributors, GNU Library General Public License version 2
   or later (`third_party/libmikmod/COPYING.LIB`; the LGPL 2.1 text
@@ -66,12 +73,6 @@ built in CI from the sources above are not in that manifest.
   6.3.9600.x under `win64/old/`): proprietary Microsoft binaries,
   redistributed unmodified for symbol handling. Not Fork Engine
   code and not open source.
-- **`standalonephase1.dat` / `tiny.dat`** (`Cheat Engine/bin/`):
-  prebuilt upstream Cheat Engine standalone trainer stub executables,
-  copied into generated standalone trainers. The stub source is in
-  `Cheat Engine/sfx/level1/`, but the shipped `.dat` files are not
-  rebuilt in CI, so they are listed here and in the payload manifest
-  as prebuilt binaries.
 
 ## License not yet proven from repository contents
 
