@@ -1,48 +1,48 @@
 # Memory View
 
-Hier schaust du dir den eigentlichen Code und den rohen Speicher des
-Zielprogramms an. Öffnen kannst du die Memory View über den Button
-**Memory View** im Hauptfenster oder per Rechtsklick auf eine Adresse
-mit **Browse this memory region**.
+In der Memory View siehst du den eigentlichen Code und den rohen
+Speicher des Zielprogramms. Öffnen kannst du sie über die
+Schaltfläche **Memory View** im Hauptfenster oder per Rechtsklick auf
+eine Adresse und **Browse this memory region**.
 
 ## Die beiden Bereiche
 
 - **Oben: der Disassembler.** Er zeigt den Maschinencode des Programms
-  als Assembler-Anweisungen, die Adressen stehen links daneben. Du
+  als Assembler-Anweisungen mit den Adressen auf der linken Seite. Du
   kannst scrollen, mit **Ctrl+G** zu einer Adresse springen, nach
-  Anweisungen suchen und Sprüngen und Aufrufen folgen.
+  Anweisungen suchen und Sprüngen sowie Aufrufen folgen.
 - **Unten: die Hex-Ansicht.** Rohe Bytes aus dem Speicher, rechts
-  daneben eine Textspalte. Praktisch, um dir Datenstrukturen, Strings
-  und Werte rund um eine Adresse anzusehen, die du per Scan gefunden
-  hast.
+  daneben eine Textspalte. Nützlich, um Datenstrukturen, Strings und
+  Werte rund um eine per Scan gefundene Adresse zu prüfen.
 
 ## Was du hier tun kannst
 
-- **Finden, was auf eine Adresse schreibt.** Rechtsklick auf eine
-  Adresse im Hauptfenster, dann
+- **Finden, was auf eine Adresse schreibt.** Klicke im Hauptfenster
+  mit der rechten Maustaste auf eine Adresse und wähle
   **Find out what writes to this address**. Fork Engine setzt einen
-  Breakpoint und listet die Anweisungen auf, die den Wert ändern.
-  Damit fängt man üblicherweise an, wenn man ein
-  [Auto-Assembler](Auto-Assembler.md)-Skript schreiben will, das
-  direkt am Code ansetzt statt nur einen Wert einzufrieren.
+  Breakpoint und listet die Anweisungen auf, die den Wert ändern. Das
+  ist üblicherweise der erste Schritt zu einem
+  [Auto Assembler](Auto-Assembler.md)-Skript, das im Code ansetzt,
+  statt nur einen Wert einzufrieren.
 - **Finden, was auf eine Adresse zugreift.** Gleiches Prinzip, nur
-  werden auch Lesezugriffe mit erfasst. Hilfreich, wenn du verstehen
-  willst, wofür ein Wert überhaupt benutzt wird.
-- **Breakpoints auf Anweisungen setzen**, damit das Programm genau
-  dort anhält und du dir Register und Stack ansehen kannst.
-- **Bytes direkt in der Hex-Ansicht ändern**, wenn du mal schnell
-  etwas ausprobieren willst. Speichere deine Tabelle vorher: Ein
-  falsches Byte, und das Zielprogramm stürzt ab.
+  werden auch Lesezugriffe erfasst. Das hilft, wenn du verstehen
+  möchtest, wie ein Wert verwendet wird.
+- **Breakpoints auf Anweisungen setzen**, um das Programm dort
+  anzuhalten und Register sowie Stack zu prüfen.
+- **Bytes direkt in der Hex-Ansicht ändern**, wenn du schnell etwas
+  ausprobieren möchtest. Sichere deine Tabelle vorher: Ein falsches
+  Byte kann das Zielprogramm zum Absturz bringen.
 
 ## Ein Wort zur Vorsicht
 
 Der Debugger hält das Zielprogramm an. Online-Spiele und
-Anti-Cheat-Systeme merken das, und ein angehaltener Prozess kann
-außerdem Watchdogs auslösen. Debugge also nur Offline-Programme, die
-du untersuchen darfst, wie auf der Seite [Home](Home.md) beschrieben.
+Anti-Cheat-Systeme bemerken das, und ein angehaltener Prozess kann
+außerdem Watchdogs auslösen. Beschränke das Debuggen daher auf
+Offline-Programme, die du untersuchen darfst, wie auf der
+[Startseite](Home.md) beschrieben.
 
-Sieht die Disassembly nach Kauderwelsch aus, schaust du dir vermutlich
-Daten statt Code an, oder du hast den falschen Build angehängt. Schau
-in die [FAQ](FAQ.md).
+Ergibt die Disassembly keinen Sinn, schaust du dir vermutlich Daten
+statt Code an oder hast den falschen Build angehängt. Wirf einen
+Blick in die [FAQ](FAQ.md).
 
-Zurück zu [Home](Home.md).
+Zurück zur [Startseite](Home.md).
