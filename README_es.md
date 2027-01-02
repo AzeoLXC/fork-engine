@@ -1,132 +1,170 @@
-# Fork Engine
+<p align="center">
+  <img src=".github/assets/readme-hero.png" alt="Fork Engine" width="100%">
+</p>
 
-Con Fork Engine puedes echar un vistazo por dentro de un programa de
-Windows mientras está en marcha: buscar valores como la salud, los
-puntos o la cantidad de objetos, y vigilarlos o cambiarlos sobre la
-marcha. Se usa sobre todo con juegos offline, y de paso es una buena
-manera de entender cómo funciona el software por dentro.
+Fork Engine te permite ver el interior de un programa de Windows en
+ejecución: buscar valores como la salud, la puntuación o la cantidad
+de objetos, y seguirlos o cambiarlos mientras el programa sigue
+corriendo. Se usa sobre todo con juegos offline, y también es una
+buena forma de aprender cómo funciona el software por dentro.
 
-Fork Engine es un fork comunitario de Cheat Engine que mantiene
-AzeoLXC. Las versiones para Windows se publican en la
-[página de Releases](https://github.com/AzeoLXC/fork-engine/releases)
-y no tiene nada que ver con la versión oficial de Cheat Engine.
+Fork Engine es un fork comunitario de Cheat Engine, mantenido por
+AzeoLXC, con builds para Windows publicadas en la
+[página de Releases](https://github.com/AzeoLXC/fork-engine/releases).
+Es un proyecto separado de la versión oficial de Cheat Engine.
 
 [English](README.md) | [简体中文](README_zh-CN.md) | [Español](README_es.md) | [Deutsch](README_de.md) | [日本語](README_ja.md) | [Français](README_fr.md) | [Português (Brasil)](README_pt-BR.md) | [Русский](README_ru.md) | [한국어](README_ko.md) | [Bahasa Indonesia](README_id.md)
 
 > [!NOTE]
-> Úsalo solo en programas tuyos o que tengas permiso para inspeccionar,
-> a ser posible offline. Tocar juegos online perjudica a los demás
-> jugadores, puede ir contra las reglas del juego y te puede costar
-> la cuenta.
+> Úsalo solo con software propio o que tengas permiso para
+> inspeccionar, de preferencia offline. Modificar juegos online
+> perjudica a los demás jugadores, puede infringir las reglas del
+> juego y hacer que te baneen la cuenta.
 
 ## Descargar
 
-Descarga la versión más reciente desde
+Descarga la build más reciente desde
 [Releases](https://github.com/AzeoLXC/fork-engine/releases). Hay un
-único instalador, **`Fork-Engine_..._Setup.exe`**: ejecútalo y elige si
-lo instalas solo para tu usuario o para todos los del PC. Para
-instalarlo solo para ti no necesitas ser administrador. Fork Engine
-queda en el menú Inicio y se desinstala desde la Configuración de
-Windows, como cualquier otra app.
+único instalador, **`Fork-Engine_..._Setup.exe`**: ejecútalo y elige
+si lo instalas solo para ti o para todos los usuarios del PC. Para
+instalarlo solo para ti no necesitas permisos de administrador. Fork
+Engine aparece en el menú Inicio y se puede desinstalar desde la
+Configuración de Windows, como cualquier otra app.
 
-El instalador trae las dos builds. La que tienes que abrir depende del
-programa que vayas a inspeccionar, no de tu versión de Windows:
+El instalador trae las dos builds. La que tienes que abrir depende
+del programa que vayas a inspeccionar, no solo de tu versión de
+Windows:
 
-- **Fork Engine (x64)**, para programas de 64 bits. Casi todos los
-  juegos y apps actuales de Windows son de 64 bits, así que por lo
-  general es la que necesitas.
-- **Fork Engine (x86)**, para programas de 32 bits, como los juegos
-  más antiguos.
+- **Fork Engine (x64)**, para programas de 64 bits. La mayoría de
+  los juegos y apps actuales de Windows son de 64 bits, así que
+  normalmente es la que vas a usar.
+- **Fork Engine (x86)**, para programas de 32 bits, incluidos los
+  juegos antiguos.
 
-Fork Engine y el programa tienen que ser de la misma arquitectura. Si
-los escaneos no encuentran nada o el proceso no se abre, eso es lo
-primero que hay que comprobar.
+Fork Engine y el programa objetivo deben coincidir en arquitectura.
+Si los escaneos no encuentran nada o el proceso no se abre, lo
+primero que conviene revisar es eso.
 
-Descárgalo solo desde la página de Releases de este repositorio. Las
-herramientas de este tipo son un cebo habitual para descargas falsas,
-y bajarlas de cualquier página es la forma más fácil de acabar con
-algo que no pediste.
+Descárgalo solo desde la página de Releases de este repositorio. El
+nombre de herramientas como esta se usa mucho para publicar
+descargas falsas, y bajarlas de sitios al azar es una forma fácil de
+terminar con algo que no querías.
 
 ## Tu primer escaneo
 
-El ciclo básico es este, con un valor que se vea en pantalla:
+El proceso básico es este, con un valor que se vea en pantalla:
 
-1. Abre el juego o programa y fíjate en un valor que puedas cambiar:
-   los puntos, la salud, la cantidad de objetos...
-2. Abre Fork Engine y elige el programa en el selector de procesos.
-3. Escribe ese valor en el campo de escaneo y pulsa **First Scan**. Lo
-   normal es que salga una lista larga de direcciones posibles, no te
-   preocupes.
+1. Abre el juego o programa y anota un valor que puedas cambiar:
+   tu puntuación, tu salud, la cantidad de objetos...
+2. Abre Fork Engine y selecciona el programa en ejecución con el
+   selector de procesos.
+3. Escribe ese valor en el campo de escaneo y haz clic en
+   **First Scan**. Suele salir una lista larga de direcciones
+   posibles; es normal.
 4. Vuelve al programa y cambia el valor, por ejemplo gastando un
    objeto o recibiendo daño.
-5. Escribe el valor nuevo y pulsa **Next Scan**. Con cada pasada la
-   lista se va acortando.
-6. Repite hasta que queden una o unas pocas direcciones. Haz doble
-   clic en la tuya para pasarla a tu lista, y desde ahí cambia su
-   valor o marca la casilla para congelarlo.
+5. Escribe el valor nuevo y haz clic en **Next Scan**. La lista se
+   acorta en cada ronda.
+6. Repite hasta que solo quede una dirección o unas pocas. Haz
+   doble clic en la dirección para agregarla a tu lista, y desde
+   ahí edita su valor o marca la casilla para congelarlo.
 
-Si no sabes el valor exacto, empieza con un escaneo de valor inicial
-desconocido y ve filtrando con escaneos de valor aumentado o
-disminuido según cambie el número en el programa.
+Si no sabes el valor exacto, empieza con un escaneo de valor
+inicial desconocido y ve acotándolo con escaneos de valor aumentado
+o reducido a medida que el número cambie en el programa.
 
 ## ¿Qué más puede hacer?
 
-Cuando ya domines los escaneos básicos, hay bastante más:
+Una vez que domines los escaneos básicos, hay mucho más por
+explorar:
 
-- Un debugger y un desensamblador para seguir qué hace un programa
-- Scripts en Lua para automatizar escaneos y montar herramientas
+- Un depurador y un desensamblador para seguir lo que hace un
+  programa
+- Scripts en Lua para automatizar escaneos y crear herramientas
   pequeñas
-- Escaneo de punteros, para volver a dar con una dirección después de
-  reiniciar el programa
-- Un creador de trainers para guardar tus cambios en un archivo
+- Escaneo de punteros, para poder volver a encontrar una dirección
+  cuando el programa se reinicie
+- Un creador de trainers para empaquetar tus cambios en un archivo
   independiente
 
-Para empezar no necesitas nada de eso: los escaneos básicos ya cubren
-casi todo lo que la gente viene a hacer con Fork Engine.
+Para empezar no necesitas nada de eso: los escaneos básicos cubren
+la mayoría de los usos habituales de Fork Engine.
 
 ## Compatibilidad
 
-Cambia el nombre, no el formato. Las cheat tables (`.CT`), los
-trainers (`.CETRAINER`), los scripts de Lua y los plugins de Cheat
-Engine siguen funcionando igual que antes.
+Es un cambio de nombre, no de formato. Las cheat tables (`.CT`),
+los trainers (`.CETRAINER`), los scripts de Lua y los plugins de
+Cheat Engine siguen funcionando como antes.
 
-La única excepción es la configuración: Fork Engine guarda la suya en
-`HKEY_CURRENT_USER\Software\Fork Engine`, aparte de la de Cheat Engine
-oficial, así que tus ajustes de Cheat Engine no se importan.
+La única excepción es la configuración: Fork Engine guarda la suya
+en `HKEY_CURRENT_USER\Software\Fork Engine`, separada de la de una
+instalación oficial de Cheat Engine, así que la configuración que
+ya tenías en Cheat Engine no se traslada.
+
+La función comunitaria CE Share del proyecto original viene
+desactivada por defecto: no aparece ninguna ventana de
+configuración al abrirlo por primera vez ni se descarga ninguna
+lista de servidores al iniciar. Sus archivos se incluyen de todos
+modos, por si quieres activarla a mano. Para hacerlo, renombra
+`autorun/ceshare.lua.disabled` a `ceshare.lua` y reinicia Fork
+Engine.
 
 ## Si algo sale mal
 
-- **El proceso no se abre:** comprueba primero que la arquitectura
-  coincida. Si el programa se ejecuta como administrador, puede que
-  Fork Engine también tenga que ejecutarse como administrador. Y hay
-  programas que se protegen a propósito: no intentes saltarte esa
-  protección.
-- **No sale nada, o la lista se queda vacía:** el valor que ves puede
-  estar redondeado, guardarse como otro tipo de dato o haber cambiado
-  por otra cosa entre un escaneo y otro. Empieza de cero y prueba con
-  otro tipo de valor.
-- **La dirección deja de funcionar al reiniciar:** es lo normal. Las
-  direcciones cambian en cada ejecución; para eso están el escaneo de
-  punteros y las cheat tables guardadas.
-- **Windows o tu antivirus marcan la descarga:** las herramientas que
-  miran la memoria de otros programas suelen hacer saltar el software
-  de seguridad. Comprueba que el archivo viene de la página de
-  Releases de este repositorio y no desactives tu protección solo
-  para ejecutar una copia bajada de otro sitio. Si una release de
-  aquí salta en tu antivirus, abre un issue con tu versión de Windows
-  y la del antivirus para que se pueda revisar.
+- **El proceso no se abre:** revisa primero que la arquitectura
+  coincida. Si el programa objetivo se ejecuta con permisos de
+  administrador, puede que Fork Engine también necesite ejecutarse
+  así. Algunos programas se protegen a propósito; por favor no
+  intentes evadir esa protección.
+- **No sale nada, o la lista se queda vacía:** el valor que ves
+  puede estar redondeado, almacenado como otro tipo de dato o
+  haber cambiado por otra razón entre un escaneo y otro. Empieza
+  un escaneo nuevo y prueba con otro tipo de valor.
+- **La dirección deja de funcionar al reiniciar:** es lo esperado.
+  Las direcciones cambian entre una ejecución y otra; para eso
+  están el escaneo de punteros y las cheat tables guardadas.
+- **Windows o tu antivirus detectan la descarga:** las
+  herramientas que inspeccionan la memoria de otros programas
+  suelen disparar alertas del software de seguridad. Asegúrate de
+  que el archivo venga de la página de Releases de este
+  repositorio y no desactives tu protección solo para ejecutar una
+  copia descargada de otro lado. Si tu antivirus detecta una
+  release de aquí, abre un issue indicando tu versión de Windows y
+  la de tu antivirus para que se pueda investigar.
+
+## Compilado desde el código fuente
+
+Fork Engine está pensado para ser independiente y auditable. La
+app, Lua, el depurador VEH, speedhack, los tutoriales, el launcher,
+las bibliotecas de TCC, el agente de Java y los hooks de Direct3D
+se compilan en CI desde el código fuente de este repositorio.
+SQLite, LuaFileSystem, libipt y libmikmod están en `third_party/`
+con las licencias de sus proyectos originales. Los únicos binarios
+precompilados que quedan son `dbghelp.dll` y `symsrv.dll` de
+Microsoft, además de los stubs para trainers independientes del
+proyecto original, `standalonephase1.dat` y `tiny.dat`, que se
+distribuyen tal cual y no se recompilan en CI.
+
+Todos los componentes de terceros, sus titulares y sus licencias
+están listados en [THIRD_PARTY.md](THIRD_PARTY.md). Los
+instaladores de cada release incluyen un `SHA256SUMS.txt` para
+verificar las descargas.
 
 ## Sobre este fork
 
-Este fork lo mantiene [AzeoLXC](https://github.com/AzeoLXC). El enlace
-**Fork maintained by AzeoLXC** de la ventana About de la app abre este
-repositorio, así que mirar si hay una versión más nueva es cosa de un
-clic.
+Este fork lo mantiene [AzeoLXC](https://github.com/AzeoLXC). El
+enlace **Fork maintained by AzeoLXC** de la ventana About de la app
+abre este repositorio, así que basta un clic para revisar si hay
+una build más nueva.
 
-¿Encontraste un problema o tienes alguna duda con una release? Pásate
-por [GitHub Issues](https://github.com/AzeoLXC/fork-engine/issues).
+¿Encontraste un problema con este fork o tienes alguna duda sobre
+una release? Déjalo en
+[GitHub Issues](https://github.com/AzeoLXC/fork-engine/issues).
 
-Fork Engine parte de Cheat Engine, el proyecto original de
+Fork Engine está basado en Cheat Engine, del proyecto original en
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
-Todo el mérito de la herramienta original es de su autor, Dark Byte, y
-de quienes colaboran con él.
+Todo el crédito por la herramienta original es de su autor, Dark
+Byte, y de sus colaboradores.
+
+Los componentes de terceros, sus titulares y sus licencias están
+listados en [THIRD_PARTY.md](THIRD_PARTY.md).
