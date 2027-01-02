@@ -2,49 +2,46 @@
 
 [English](../Home.md) | [简体中文](../zh-CN/Home.md) | [Español](../es/Home.md) | [Deutsch](../de/Home.md) | [日本語](../ja/Home.md) | [Français](../fr/Home.md) | [Português (Brasil)](../pt-BR/Home.md) | [Русский](../ru/Home.md) | [한국어](../ko/Home.md) | [Bahasa Indonesia](../id/Home.md)
 
-Selamat datang di wiki Fork Engine. Dengan Fork Engine, kamu bisa
-melihat isi program Windows yang sedang berjalan, mencari nilai
-seperti health, skor, atau jumlah item, lalu memantau atau
-mengubahnya langsung saat program berjalan. Alat ini kebanyakan
-dipakai buat game offline, tapi juga enak buat belajar cara kerja
-software dari dalam.
+Selamat datang di wiki Fork Engine. Fork Engine bikin kamu bisa
+mengintip isi program Windows yang lagi jalan, mencari nilai seperti
+health, skor, atau jumlah item, lalu memantau atau mengubahnya selagi
+program jalan. Kebanyakan dipakai buat game offline, tapi juga enak
+buat belajar cara kerja software dari dalam.
 
-Fork Engine adalah fork komunitas Cheat Engine, berbasis Cheat Engine
-karya Dark Byte dan para kontributornya, dan dikelola oleh AzeoLXC.
-Ini proyek non-donasi: tidak ada Patreon, tidak ada iklan, dan tidak
-ada yang dijual. Download dan source code-nya ada di
+Fork Engine itu fork komunitas dari Cheat Engine karya Dark Byte dan
+para kontributornya, dikelola oleh AzeoLXC. Proyek ini non-donasi:
+tidak ada Patreon, tidak ada iklan, dan tidak ada yang dijual.
+Download dan source code-nya ada di
 [github.com/AzeoLXC/fork-engine](https://github.com/AzeoLXC/fork-engine).
 
-> Pakai Fork Engine hanya untuk software milikmu sendiri atau yang
-> memang boleh kamu periksa, sebaiknya yang offline saja. Mengubah
-> game online berdampak ke pemain lain, bisa melanggar aturan game,
-> dan akunmu bisa kena ban.
+> Pakai Fork Engine cuma buat software milikmu atau yang memang boleh
+> kamu periksa, idealnya yang offline. Mengubah game online merugikan
+> pemain lain, bisa melanggar aturan game, dan akunmu bisa kena ban.
 
 ## Halaman
 
-- [About](About.md) - apa itu Fork Engine dan bedanya dengan rilis
+- [About](About.md) - Fork Engine itu apa dan bedanya dengan rilis
   resmi Cheat Engine
-- [Attach ke Proses](Attach-to-Process.md) - cara membuka program
-  supaya bisa kamu scan
+- [Attach ke Proses](Attach-to-Process.md) - membuka program supaya
+  bisa di-scan
 - [Memory View](Memory-View.md) - disassembler dan editor hex
-- [Table Extras](Table-Extras.md) - catatan dan info tambahan yang
-  disimpan di dalam cheat table
-- [Lua](Lua.md) - scripting di Fork Engine pakai Lua
-- [Auto Assembler](Auto-Assembler.md) - cara menulis patch kode dan
-  hook
-- [Tutorial](Tutorials.md) - program latihan bawaan buat belajar
-- [Pointer Scan](Pointer-Scan.md) - cara mencari alamat yang tetap
-  awet setelah restart
-- [FAQ](FAQ.md) - pertanyaan yang sering muncul dan solusinya
+- [Table Extras](Table-Extras.md) - catatan dan info ekstra di dalam
+  cheat table
+- [Lua](Lua.md) - menulis script Lua di Fork Engine
+- [Auto Assembler](Auto-Assembler.md) - menulis patch kode dan hook
+- [Tutorial](Tutorials.md) - program latihan bawaan
+- [Pointer Scan](Pointer-Scan.md) - mencari alamat yang
+  tetap valid setelah restart
+- [FAQ](FAQ.md) - pertanyaan umum dan solusinya
 
-## Mulai cepat
+## Cara mulai
 
 1. Download installer-nya dari
    [halaman Releases](https://github.com/AzeoLXC/fork-engine/releases),
    lalu jalankan.
-2. Jalankan **Fork Engine (x64)** untuk program 64-bit atau
-   **Fork Engine (x86)** untuk program 32-bit. Yang penting cocok
-   dengan program targetnya, bukan dengan versi Windows-mu.
-3. [Attach ke proses](Attach-to-Process.md), scan nilai yang bisa
-   kamu lihat di program, ubah nilai itu, lalu scan lagi buat
-   mempersempit hasilnya.
+2. Pilih **Fork Engine (x64)** buat program 64-bit atau
+   **Fork Engine (x86)** buat program 32-bit. Yang harus cocok itu
+   program targetnya, bukan versi Windows-mu.
+3. [Attach ke proses](Attach-to-Process.md), scan nilai yang kelihatan
+   di program, ubah nilainya, lalu scan lagi sampai hasilnya
+   menyempit.
