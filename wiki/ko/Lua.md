@@ -55,4 +55,4 @@ rec.Active = true                         -- freeze that entry
 있어요. **Help > Lua documentation**에서 열 수 있어요. 그 파일이
 공식 레퍼런스고, 이 페이지는 개요일 뿐이에요.
 
-[홈](Home.md)으로 돌아가기
+[홈](Home.md)으로 돌아가세요.
