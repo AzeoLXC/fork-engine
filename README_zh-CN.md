@@ -17,12 +17,20 @@ Fork Engine 是 Cheat Engine 的社区 Fork，由 AzeoLXC 维护，Windows
 ## 下载
 
 从 [Releases](https://github.com/AzeoLXC/fork-engine/releases) 下载
-最新构建。只有一个安装包：**`Fork-Engine_..._Setup.exe`**。运行后
-可以选择仅为当前用户安装，或为这台电脑上的所有用户安装；仅为当前
-用户安装时无需管理员权限。安装后可以在开始菜单中找到 Fork Engine，
-也可以像其他应用一样在 Windows 设置中卸载。
+最新构建。一共有两个版本，两个都包含 x86 和 x64 两种构建：
 
-安装包包含两种构建。启动哪一种取决于你要检查的程序，而不只是你的
+- **`Fork-Engine_..._universal_Setup.exe`** 是通常的选择。运行后
+  可以选择仅为当前用户安装，或为这台电脑上的所有用户安装；仅为
+  当前用户安装时无需管理员权限。安装后可以在开始菜单中找到
+  Fork Engine，也可以像其他应用一样在 Windows 设置中卸载。应用内
+  更新下载的也是这个。
+- **`Fork-Engine_..._portable.zip`** 无需安装。解压到任意位置，
+  从解压出的文件夹运行 `forkengine-x86_64.exe` 或
+  `forkengine-i386.exe` 即可。设置仍保存在注册表的
+  `HKEY_CURRENT_USER\Software\Fork Engine` 中，所以便携的只是
+  文件，不包括设置。
+
+无论选哪个版本，都包含两种构建。启动哪一种取决于你要检查的程序，而不只是你的
 Windows 版本：
 
 - **Fork Engine (x64)** 适用于 64 位程序。如今大多数 Windows 游戏
