@@ -19,7 +19,7 @@ alloc(newmem, 1024, inject)
 label(return)
 
 newmem:
-  // your code here, then the original instruction
+  // seu código aqui, depois a instrução original
   sub [rbx+148], eax
   jmp return
 
@@ -47,7 +47,7 @@ O que cada parte faz:
 - `registersymbol` dá um nome ao ponto de injeção, para a seção
   `[DISABLE]` e outros scripts conseguirem encontrá-lo depois.
 - A seção `[DISABLE]` precisa restaurar os bytes originais exatamente
-  como eram. Um script que não desativa direito vai acabar travando o
+  como eram. Um script que não desativa direito vai acabar derrubando o
   programa alvo, mais cedo ou mais tarde.
 
 ## Escrevendo um script
