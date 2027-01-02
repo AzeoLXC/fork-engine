@@ -953,6 +953,7 @@ jobs:
         RELEASE_VERSION: ${{ inputs.version }}
       run: |
         $ErrorActionPreference = 'Stop'
+        trap { Write-Host "::error::$($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"; throw }
         $version = $env:RELEASE_VERSION -replace '^v', ''
         if ($version -notmatch '^\d+\.\d+\.\d+') {
           if ($env:RELEASE_VERSION) {
@@ -985,6 +986,8 @@ jobs:
         New-Item -ItemType Directory -Force $portableStage | Out-Null
         robocopy $payload $portableStage /E /XF *.dbg /NFL /NDL /NJH /NJS | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "Portable staging copy failed with exit code $LASTEXITCODE" }
+        $global:LASTEXITCODE = 0
+        Write-Host "Portable staging files: $((Get-ChildItem $portableStage -Recurse -File).Count)"
         $portableNote = @(
           'Fork Engine portable',
           '',
