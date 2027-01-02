@@ -125,9 +125,8 @@ Fork Engine은 독립적으로 실행할 수 있고, 내용을 검증할 수 있
 바탕으로 CI에서 빌드돼요. SQLite, LuaFileSystem, libipt,
 libmikmod는 업스트림 라이선스와 함께 `third_party/`에 포함되어
 있어요. 미리 빌드된 바이너리로 남아 있는 것은 Microsoft의
-`dbghelp.dll`/`symsrv.dll`과 업스트림 독립형 트레이너 스텁인
-`standalonephase1.dat`, `tiny.dat`뿐이에요. 이 파일들은 있는
-그대로 포함되며 CI에서 다시 빌드되지 않아요.
+`dbghelp.dll`/`symsrv.dll`뿐이에요. 독립형 트레이너 스텁도
+CI에서 소스로부터 빌드돼요.
 
 모든 서드파티 구성 요소와 소유자, 라이선스는
 [THIRD_PARTY.md](THIRD_PARTY.md)에 정리되어 있어요. 릴리스 설치
