@@ -1039,6 +1039,8 @@ jobs:
           $exe = Join-Path $installDir $exeName
           $started = $false
           foreach ($attempt in @(1, 2, 3, 4, 5)) {
+          Get-Process -Name 'forkengine-i386','forkengine-x86_64' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
           $process = Start-Process $exe -WorkingDirectory $installDir -PassThru
           try {
             $deadline = (Get-Date).AddSeconds(60)
@@ -1086,7 +1088,9 @@ jobs:
           $exe = Join-Path $portableDir $exeName
           $started = $false
           foreach ($attempt in @(1, 2, 3, 4, 5)) {
-            $process = Start-Process $exe -WorkingDirectory $portableDir -PassThru
+            Get-Process -Name 'forkengine-i386','forkengine-x86_64' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $process = Start-Process $exe -WorkingDirectory $portableDir -PassThru
             try {
               $deadline = (Get-Date).AddSeconds(60)
               while ((Get-Date) -lt $deadline) {
