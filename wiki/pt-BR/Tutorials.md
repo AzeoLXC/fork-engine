@@ -1,7 +1,7 @@
 # Tutoriais
 
 O Fork Engine vem com os clássicos programas de tutorial:
-programinhas de treino com valores conhecidos, feitos para você
+programas de treino com valores conhecidos, feitos para você
 aprender a usar o scanner sem precisar de um jogo de verdade. Você
 abre pelo menu **Help**:
 
@@ -9,7 +9,7 @@ abre pelo menu **Help**:
   **Fork Engine (x86)**.
 - **Fork Engine Tutorial (x86_64)** - o tutorial de 64 bits. Anexe com
   o **Fork Engine (x64)**.
-- **Fork Engine Tutorial Games** - alguns joguinhos para treinar
+- **Fork Engine Tutorial Games** - alguns jogos pequenos para treinar
   quando o básico já estiver fácil.
 
 ## O que as etapas ensinam
@@ -38,7 +38,7 @@ O tutorial cobre as habilidades principais, em ordem:
   (tutorial x86 com Fork Engine x86) e depois releia o texto da etapa.
   O [FAQ](FAQ.md) lista as armadilhas mais comuns.
 - Depois que uma etapa funcionar, repita com outro método. Por
-  exemplo: resolva a etapa de ponteiros na mão, depois de novo com o
+  exemplo: resolva a etapa de ponteiros manualmente, depois de novo com o
   pointer scanner, e compare os dois jeitos.
 
 Quando o tutorial ficar chato, você está pronto para um jogo offline
