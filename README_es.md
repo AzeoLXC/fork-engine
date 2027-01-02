@@ -24,14 +24,23 @@ Es un proyecto separado de la versión oficial de Cheat Engine.
 ## Descargar
 
 Descarga la build más reciente desde
-[Releases](https://github.com/AzeoLXC/fork-engine/releases). Hay un
-único instalador, **`Fork-Engine_..._Setup.exe`**: ejecútalo y elige
-si lo instalas solo para ti o para todos los usuarios del PC. Para
-instalarlo solo para ti no necesitas permisos de administrador. Fork
-Engine aparece en el menú Inicio y se puede desinstalar desde la
-Configuración de Windows, como cualquier otra app.
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). Hay dos
+variantes y las dos traen las builds x86 y x64:
 
-El instalador trae las dos builds. La que tienes que abrir depende
+- **`Fork-Engine_..._universal_Setup.exe`** es la opción normal.
+  Ejecútalo y elige si lo instalas solo para ti o para todos los
+  usuarios del PC. Para instalarlo solo para ti no necesitas
+  permisos de administrador. Fork Engine aparece en el menú Inicio
+  y se puede desinstalar desde la Configuración de Windows, como
+  cualquier otra app. El actualizador de la app descarga esta.
+- **`Fork-Engine_..._portable.zip`** no necesita instalación.
+  Descomprímelo donde quieras y ejecuta `forkengine-x86_64.exe` o
+  `forkengine-i386.exe` desde la carpeta extraída. Los ajustes se
+  siguen guardando en el registro, en
+  `HKEY_CURRENT_USER\Software\Fork Engine`, así que es portable en
+  archivos, no en ajustes.
+
+Elijas la variante que elijas, trae las dos builds. La que tienes que abrir depende
 del programa que vayas a inspeccionar, no solo de tu versión de
 Windows:
 
