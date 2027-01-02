@@ -947,7 +947,7 @@ jobs:
         ) | Where-Object { Test-Path $_ } | Select-Object -First 1
         if (-not $iscc) { throw 'ISCC.exe was not found after installing Inno Setup' }
         "ISCC=$iscc" | Out-File $env:GITHUB_ENV -Append
-    - name: Build Inno Setup installer
+    - name: Build universal installer and portable zip
       shell: pwsh
       env:
         RELEASE_VERSION: ${{ inputs.version }}
@@ -964,7 +964,8 @@ jobs:
         $versionInfo = ($versionParts.Split('.') + @('0', '0', '0', '0'))[0..3] -join '.'
         $date = Get-Date -AsUTC -Format 'yyyyMMdd'
         $hash = $env:GITHUB_SHA.Substring(0, 7)
-        $outputName = "Fork-Engine_v${version}_${date}_${hash}_Setup"
+        $outputName = "Fork-Engine_v${version}_${date}_${hash}_universal_Setup"
+        $portableName = "Fork-Engine_v${version}_${date}_${hash}_portable"
         $outputDir = Join-Path $PWD 'package'
         $payload = Join-Path $env:RUNNER_TEMP 'fork-engine-payload'
         New-Item -ItemType Directory -Force $outputDir | Out-Null
@@ -980,10 +981,29 @@ jobs:
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed with exit code $LASTEXITCODE" }
         $setupFile = Join-Path $outputDir "$outputName.exe"
         if (-not (Test-Path $setupFile)) { throw "Installer $setupFile was not produced" }
+        $portableStage = Join-Path $env:RUNNER_TEMP 'fork-engine-portable\Fork-Engine'
+        New-Item -ItemType Directory -Force $portableStage | Out-Null
+        robocopy $payload $portableStage /E /XF *.dbg /NFL /NDL /NJH /NJS | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "Portable staging copy failed with exit code $LASTEXITCODE" }
+        $portableNote = @(
+          'Fork Engine portable',
+          '',
+          'Extract this zip anywhere and run forkengine-x86_64.exe for 64-bit programs or forkengine-i386.exe for 32-bit programs. No installation is needed.',
+          '',
+          'Settings are still stored in the registry under HKEY_CURRENT_USER\Software\Fork Engine, so this build is portable in files, not in settings.'
+        )
+        $portableNote | Out-File (Join-Path $portableStage 'PORTABLE.txt') -Encoding ascii
+        $portableFile = Join-Path $outputDir "$portableName.zip"
+        Compress-Archive -Path $portableStage -DestinationPath $portableFile -CompressionLevel Optimal -Force
+        if (-not (Test-Path $portableFile)) { throw "Portable zip $portableFile was not produced" }
         "PACKAGE_DIR=$outputDir" | Out-File $env:GITHUB_ENV -Append
         "SETUP_FILE=$setupFile" | Out-File $env:GITHUB_ENV -Append
+        "PORTABLE_FILE=$portableFile" | Out-File $env:GITHUB_ENV -Append
         $setupHash = (Get-FileHash $setupFile -Algorithm SHA256).Hash.ToLowerInvariant()
-        "$setupHash  $outputName.exe" | Out-File (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ascii
+        $portableHash = (Get-FileHash $portableFile -Algorithm SHA256).Hash.ToLowerInvariant()
+        @("$setupHash  $outputName.exe", "$portableHash  $portableName.zip") | Out-File (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ascii
+        Write-Host "Universal installer: $outputName.exe ($([math]::Round((Get-Item $setupFile).Length / 1MB, 2)) MB)"
+        Write-Host "Portable zip: $portableName.zip ($([math]::Round((Get-Item $portableFile).Length / 1MB, 2)) MB)"
     - name: Verify installer upgrade cleanup
       shell: pwsh
       run: |
@@ -1047,6 +1067,56 @@ jobs:
           }
         }
         Write-Host 'Installer upgrade cleanup OK: stale files removed, user files kept'
+    - name: Smoke test portable zip
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        trap { Write-Host "::error::$($_.Exception.Message)"; throw }
+        $extractDir = Join-Path $env:RUNNER_TEMP 'fork-engine-portable-test'
+        Expand-Archive -Path $env:PORTABLE_FILE -DestinationPath $extractDir -Force
+        $portableDir = Join-Path $extractDir 'Fork-Engine'
+        foreach ($required in @('forkengine-i386.exe', 'forkengine-x86_64.exe', 'PORTABLE.txt', 'standalonephase1.dat', 'tiny.dat', 'standalonephase2.dat')) {
+          if (-not (Test-Path (Join-Path $portableDir $required))) { throw "Portable zip is missing $required" }
+        }
+        if (Get-ChildItem $portableDir -Recurse -Filter '*.dbg') { throw 'Portable zip contains debug symbol files' }
+        foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
+          $exe = Join-Path $portableDir $exeName
+          $started = $false
+          foreach ($attempt in @(1, 2)) {
+            $process = Start-Process $exe -WorkingDirectory $portableDir -PassThru
+            try {
+              $deadline = (Get-Date).AddSeconds(60)
+              while ((Get-Date) -lt $deadline) {
+                $process.Refresh()
+                if ($process.HasExited) { throw "$exeName exited during startup with exit code $($process.ExitCode)" }
+                if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle) { break }
+                Start-Sleep -Milliseconds 500
+              }
+              $process.Refresh()
+              if ($process.MainWindowHandle -eq 0 -or -not $process.MainWindowTitle) {
+                throw "$exeName did not show a main window within 60 seconds from the portable zip"
+              }
+              Write-Host "$exeName main window from portable zip: $($process.MainWindowTitle)"
+              Start-Sleep -Seconds 5
+              $process.Refresh()
+              if ($process.HasExited) { throw "$exeName exited after showing its main window with exit code $($process.ExitCode)" }
+              $started = $true
+            }
+            catch {
+              Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
+              if ($attempt -eq 2) { throw }
+              Start-Sleep -Seconds 5
+            }
+            finally {
+              if (-not $process.HasExited) {
+                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                $process.WaitForExit(10000) | Out-Null
+              }
+            }
+            if ($started) { break }
+          }
+        }
+        Write-Host 'Portable zip smoke test OK: both executables run from the extracted folder'
     - name: Upload build artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
