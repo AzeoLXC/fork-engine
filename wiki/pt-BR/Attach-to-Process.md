@@ -32,11 +32,11 @@ retornar nada mesmo com o valor bem na sua frente.
 
 1. Digite o valor que você vê no programa na caixa **Value** e clique
    em **First Scan**.
-2. Volte ao programa e mude o valor (leve dano, gaste dinheiro, pegue
+2. Volte ao programa e mude o valor (tome dano, gaste dinheiro, pegue
    um item).
 3. Digite o novo valor e clique em **Next Scan**. Repita até sobrarem
-   só poucos endereços.
-4. Dê um clique duplo em um endereço para jogá-lo na lista de
+   poucos endereços.
+4. Dê dois cliques em um endereço para adicioná-lo à lista de
    endereços, na parte de baixo da janela, onde dá para congelar ou
    editar o valor.
 
@@ -51,6 +51,6 @@ o valor.
 - Fechar o programa alvo encerra a sessão. Os endereços que você
   encontrou podem mudar da próxima vez; a página
   [Pointer Scan](Pointer-Scan.md) explica como achar endereços que
-  continuam válidos.
+  continuam valendo.
 
 Voltar para [Home](Home.md).
