@@ -138,9 +138,8 @@ agent, dan hook Direct3D semuanya di-build di CI dari source di
 repo ini. SQLite, LuaFileSystem, libipt, dan libmikmod disertakan
 di `third_party/` lengkap dengan lisensi upstream-nya. Binary
 prebuilt yang tersisa cuma `dbghelp.dll`/`symsrv.dll` dari
-Microsoft dan stub trainer standalone dari upstream,
-`standalonephase1.dat` dan `tiny.dat`, yang disertakan apa adanya
-dan tidak di-build ulang di CI.
+Microsoft. Stub trainer standalone juga di-build di CI dari
+source-nya.
 
 Semua komponen pihak ketiga, pemiliknya, dan lisensinya tercantum
 di [THIRD_PARTY.md](THIRD_PARTY.md). Installer rilis juga disertai
