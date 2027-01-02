@@ -862,13 +862,13 @@ jobs:
           Remove-Item $marker -ErrorAction SilentlyContinue
           $process = Start-Process $exe -WorkingDirectory $smokeDir -PassThru
           if (-not $process.WaitForExit(60000)) {
-            Write-Host "$label marker present: $(Test-Path $marker)"
+            Write-Host "::error::$label marker present: $(Test-Path $marker)"
             Get-Process | Where-Object { $_.ProcessName -match 'smoke|marker' } | ForEach-Object {
-              Write-Host "process $($_.Id) $($_.ProcessName) title '$($_.MainWindowTitle)'"
+              Write-Host "::error::process $($_.Id) $($_.ProcessName) title '$($_.MainWindowTitle)'"
             }
             $cetrainers = Join-Path $env:TEMP 'cetrainers'
             if (Test-Path $cetrainers) {
-              Get-ChildItem $cetrainers -Recurse -Force | ForEach-Object { Write-Host "temp $($_.FullName)" }
+              Get-ChildItem $cetrainers -Recurse -Force | ForEach-Object { Write-Host "::error::temp $($_.FullName)" }
             }
             Get-Process | Where-Object { $_.ProcessName -match 'smoke|marker' } | Stop-Process -Force -ErrorAction SilentlyContinue
             throw "$label did not exit within 60 seconds"
