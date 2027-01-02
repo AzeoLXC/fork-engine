@@ -22,14 +22,22 @@ separate from the official Cheat Engine release.
 ## Download
 
 Grab the latest build from
-[Releases](https://github.com/AzeoLXC/fork-engine/releases). There is
-one installer, **`Fork-Engine_..._Setup.exe`**. Run it and pick whether
-to install for just your user or for everyone on the PC; no
-administrator rights are needed for a per-user install. Fork Engine
-shows up in the Start Menu and can be removed again from Windows
-Settings like any other app.
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). There are
+two variants, and both contain the x86 and x64 builds:
 
-The installer contains both builds. Which one you launch depends on the
+- **`Fork-Engine_..._universal_Setup.exe`** is the normal choice. Run
+  it and pick whether to install for just your user or for everyone
+  on the PC; no administrator rights are needed for a per-user
+  install. Fork Engine shows up in the Start Menu and can be removed
+  again from Windows Settings like any other app. The in-app updater
+  downloads this one.
+- **`Fork-Engine_..._portable.zip`** needs no installation. Extract it
+  anywhere and run `forkengine-x86_64.exe` or `forkengine-i386.exe`
+  from the extracted folder. Settings are still stored in the
+  registry under `HKEY_CURRENT_USER\Software\Fork Engine`, so it is
+  portable in files, not in settings.
+
+Whichever variant you pick, it contains both builds. Which one you launch depends on the
 program you want to inspect, not just on your Windows version:
 
 - **Fork Engine (x64)** for 64-bit programs. Most modern Windows games
