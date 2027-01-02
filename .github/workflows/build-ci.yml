@@ -1005,8 +1005,8 @@ jobs:
         $setupHash = (Get-FileHash $setupFile -Algorithm SHA256).Hash.ToLowerInvariant()
         $portableHash = (Get-FileHash $portableFile -Algorithm SHA256).Hash.ToLowerInvariant()
         @("$setupHash  $outputName.exe", "$portableHash  $portableName.zip") | Out-File (Join-Path $outputDir 'SHA256SUMS.txt') -Encoding ascii
-        Write-Host "Universal installer: $outputName.exe ($([math]::Round((Get-Item $setupFile).Length / 1MB, 2)) MB)"
-        Write-Host "Portable zip: $portableName.zip ($([math]::Round((Get-Item $portableFile).Length / 1MB, 2)) MB)"
+        Write-Host "::notice::Universal installer: $outputName.exe ($([math]::Round((Get-Item $setupFile).Length / 1MB, 2)) MB)"
+        Write-Host "::notice::Portable zip: $portableName.zip ($([math]::Round((Get-Item $portableFile).Length / 1MB, 2)) MB)"
     - name: Verify installer upgrade cleanup
       shell: pwsh
       run: |
