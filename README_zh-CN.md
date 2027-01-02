@@ -102,9 +102,8 @@ speedhack、教程、启动器、TCC 库、Java agent 和 Direct3D hooks 都由
 CI 直接从本仓库的源码构建。SQLite、LuaFileSystem、libipt 和
 libmikmod 以 vendored 形式存放在 `third_party/` 下，并附带各自的
 上游许可证。剩下的预编译二进制文件只有 Microsoft 的
-`dbghelp.dll`/`symsrv.dll`，以及上游的独立修改器 stub
-`standalonephase1.dat` 和 `tiny.dat`；这些文件随发布版原样提供，
-不在 CI 中重新构建。
+`dbghelp.dll`/`symsrv.dll`。独立修改器 stub 同样由 CI 从源码
+构建。
 
 每个第三方组件、其所有者和许可证都列在
 [THIRD_PARTY.md](THIRD_PARTY.md) 中。发布版安装包附带
