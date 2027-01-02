@@ -1,34 +1,36 @@
-# Fork Engine
+<p align="center">
+  <img src=".github/assets/readme-hero.png" alt="Fork Engine" width="100%">
+</p>
 
 Com o Fork Engine, você consegue ver o que acontece dentro de um
 programa do Windows enquanto ele roda: encontrar valores como vida,
-pontuação ou quantidade de itens e acompanhar ou alterar esses valores
-em tempo real. A maioria das pessoas usa em jogos offline, mas ele
-também é um ótimo jeito de entender como um programa funciona por
-dentro.
+pontuação ou quantidade de itens e acompanhar ou alterar esses valores.
+A maioria das pessoas usa em jogos offline, mas ele também é um ótimo
+jeito de entender como um programa funciona por dentro.
 
-O Fork Engine é um fork da comunidade do Cheat Engine, mantido por
+O Fork Engine é um fork comunitário do Cheat Engine, mantido por
 AzeoLXC, com builds para Windows publicadas na
 [página de Releases](https://github.com/AzeoLXC/fork-engine/releases).
-Ele é separado da versão oficial do Cheat Engine.
+Não é a versão oficial do Cheat Engine.
 
 [English](README.md) | [简体中文](README_zh-CN.md) | [Español](README_es.md) | [Deutsch](README_de.md) | [日本語](README_ja.md) | [Français](README_fr.md) | [Português (Brasil)](README_pt-BR.md) | [Русский](README_ru.md) | [한국어](README_ko.md) | [Bahasa Indonesia](README_id.md)
 
 > [!NOTE]
 > Use só em programas que são seus ou que você tem permissão para
 > inspecionar, de preferência offline. Mexer em jogos online afeta os
-> outros jogadores, pode violar as regras do jogo e ainda render um
-> banimento da sua conta.
+> outros jogadores, pode violar as regras do jogo e sua conta pode ser
+> banida.
 
 ## Download
 
 Baixe a build mais recente em
-[Releases](https://github.com/AzeoLXC/fork-engine/releases). Há um
-único instalador, **`Fork-Engine_..._Setup.exe`**. É só executar e
-escolher se a instalação é só para o seu usuário ou para todo mundo
-que usa o PC; a opção por usuário não pede permissão de administrador.
-O Fork Engine aparece no Menu Iniciar e dá para desinstalar depois
-pelas Configurações do Windows, como qualquer outro aplicativo.
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). Só tem um
+instalador, **`Fork-Engine_..._Setup.exe`**. É só executar e escolher
+se a instalação é só para o seu usuário ou para todo mundo que usa o
+PC; instalar só para o seu usuário não pede permissão de
+administrador. O Fork Engine aparece no Menu Iniciar e dá para
+desinstalar depois pelas Configurações do Windows, como qualquer
+outro aplicativo.
 
 O instalador traz as duas builds. A que você deve abrir depende do
 programa que quer inspecionar, e não apenas da sua versão do Windows:
@@ -39,13 +41,14 @@ programa que quer inspecionar, e não apenas da sua versão do Windows:
 - **Fork Engine (x86)** para programas de 32 bits, incluindo jogos
   mais antigos.
 
-O Fork Engine e o programa alvo precisam ser da mesma arquitetura. Se
+A arquitetura do Fork Engine e a do programa alvo precisam bater. Se
 a busca não retornar nada ou o processo não abrir, confira isso antes
 de qualquer outra coisa.
 
-Baixe somente da página de Releases deste repositório. Ferramentas
-desse tipo são isca comum para download falso, e baixar de site
-aleatório é um jeito fácil de acabar com algo que você não queria.
+Baixe somente da página de Releases deste repositório. O nome de
+ferramentas desse tipo é muito usado em downloads falsos, e baixar de
+um site qualquer é um jeito fácil de acabar com algo que você não
+queria.
 
 ## Sua primeira busca
 
@@ -56,20 +59,21 @@ ver na tela:
    mudar, como sua pontuação, vida ou quantidade de itens.
 2. Abra o Fork Engine e use o seletor de processos para escolher o
    programa em execução.
-3. Digite o valor atual na caixa de busca e clique em **First Scan**.
+3. Digite o valor atual no campo de busca e clique em **First Scan**.
    Normalmente aparece uma lista enorme de endereços possíveis. É
    assim mesmo.
 4. Volte ao programa e mude o valor, por exemplo gastando um item ou
-   levando dano.
+   tomando dano.
 5. Digite o novo valor e clique em **Next Scan**. A lista fica menor
-   a cada rodada.
+   a cada busca.
 6. Repita até sobrar um ou poucos endereços. Dê um clique duplo no
-   endereço para jogá-lo na sua lista; aí é só editar o valor ou
+   endereço para adicioná-lo à sua lista; aí é só editar o valor ou
    marcar a caixinha para congelá-lo.
 
 Se você não sabe o valor exato, comece pela busca de valor inicial
-desconhecido (unknown initial value) e vá refinando com as buscas de
-valor aumentado ou diminuído, conforme o número muda no programa.
+desconhecido (unknown initial value) e vá estreitando a lista com as
+buscas de valor aumentado ou diminuído, conforme o número muda no
+programa.
 
 ## O que mais ele faz?
 
@@ -81,7 +85,7 @@ Depois que você pega o jeito das buscas básicas, tem bem mais coisa:
 - Pointer scanning, para que um endereço que você encontrou possa ser
   encontrado de novo depois que o programa reinicia
 - Um criador de trainers, para transformar suas alterações em um
-  arquivo que funciona sozinho
+  arquivo independente
 
 Nada disso é necessário para começar: as buscas básicas já resolvem a
 maior parte do que as pessoas querem fazer com o Fork Engine.
@@ -97,6 +101,13 @@ A única exceção são as configurações: o Fork Engine guarda as dele em
 oficial do Cheat Engine. Ou seja, suas configurações atuais do Cheat
 Engine não vêm junto.
 
+O recurso comunitário CE Share, vindo do upstream, vem desligado por
+padrão: não aparece nenhuma janela de configuração na primeira
+execução e nenhuma lista de servidores é baixada na inicialização. Os
+arquivos dele continuam sendo distribuídos para ativação manual. Para
+ativar, renomeie `autorun/ceshare.lua.disabled` de volta para
+`ceshare.lua` e reinicie o Fork Engine.
+
 ## Se algo der errado
 
 - **O processo não abre:** confira primeiro se a arquitetura bate. Se
@@ -110,19 +121,37 @@ Engine não vêm junto.
 - **O endereço para de funcionar depois de reiniciar:** isso é
   esperado. Os endereços mudam entre execuções, e é para isso que
   servem o pointer scanning e as cheat tables salvas.
-- **O Windows ou seu antivírus sinaliza o download:** ferramentas que
+- **O Windows ou seu antivírus acusa o download:** ferramentas que
   inspecionam a memória de outros programas costumam acionar o
   antivírus mesmo. Confira se o arquivo veio da página de Releases
   deste repositório e não desligue sua proteção só para rodar uma
-  cópia baixada de outro lugar. Se uma release daqui for sinalizada,
-  abra uma issue informando as versões do seu Windows e do seu
-  antivírus, para a gente poder investigar.
+  cópia baixada de outro lugar. Se o antivírus acusar uma release
+  daqui, abra uma issue informando as versões do seu Windows e do seu
+  antivírus, para podermos investigar.
+
+## Compilado a partir do código-fonte
+
+O Fork Engine é feito para ser independente e auditável. O
+aplicativo, o Lua, o debugger VEH, o speedhack, os tutoriais, o
+launcher, as bibliotecas do TCC, o agente Java e os hooks de Direct3D
+são compilados no CI a partir do código-fonte deste repositório.
+SQLite, LuaFileSystem, libipt e libmikmod são incluídos em
+`third_party/`, com as licenças dos projetos originais. Os únicos
+binários pré-compilados restantes são `dbghelp.dll`/`symsrv.dll`, da
+Microsoft, e os stubs de trainer independente do upstream,
+`standalonephase1.dat` e `tiny.dat`, distribuídos do jeito que vêm,
+sem recompilação no CI.
+
+Todos os componentes de terceiros, seus responsáveis e suas licenças
+estão listados em [THIRD_PARTY.md](THIRD_PARTY.md). Os instaladores
+das releases acompanham um `SHA256SUMS.txt` para verificar os
+downloads.
 
 ## Sobre este fork
 
 Este fork é mantido por [AzeoLXC](https://github.com/AzeoLXC). O link
 **Fork maintained by AzeoLXC** na janela About do aplicativo abre este
-repositório, então dá para conferir se saiu uma build nova em um
+repositório, então dá para conferir se saiu uma build nova com um
 clique.
 
 Encontrou um problema neste fork, ou tem uma pergunta sobre uma
@@ -132,3 +161,6 @@ O Fork Engine é baseado no Cheat Engine, do projeto upstream em
 [github.com/cheat-engine/cheat-engine](https://github.com/cheat-engine/cheat-engine).
 Todo o crédito pela ferramenta original é do autor dela, Dark Byte, e
 dos contribuidores do projeto.
+
+Os componentes de terceiros, seus responsáveis e suas licenças estão
+listados em [THIRD_PARTY.md](THIRD_PARTY.md).
