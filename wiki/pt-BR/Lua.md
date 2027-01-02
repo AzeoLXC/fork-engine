@@ -22,7 +22,7 @@ O Fork Engine tem numeração de versão própria, começando em 0.0.1.
 Por isso, `getCEVersion()` retorna um número pequeno (por exemplo,
 `0.04` para a versão 0.0.2), e não os valores 7.x do Cheat Engine
 oficial. Scripts que verificam `getCEVersion()` contra um mínimo 7.x
-vão achar que o Fork Engine é velho demais. Se você escreve scripts
+vão achar que o Fork Engine é antigo demais. Se você escreve scripts
 para o Fork Engine, verifique os recursos de que precisa em vez de
 exigir uma versão mínima, ou aceite explicitamente a faixa 0.0x.
 
@@ -35,12 +35,12 @@ scripts que já existem continuarem funcionando.
 Uma pequena amostra da API:
 
 ```lua
-local hp = readInteger("game.exe+1234")   -- read a 4-byte value
-writeInteger("game.exe+1234", 999)        -- write it back
-print(getCEVersion())                     -- Fork Engine version
-local list = getAddressList()             -- the address list
+local hp = readInteger("game.exe+1234")   -- lê um valor de 4 bytes
+writeInteger("game.exe+1234", 999)        -- escreve de volta
+print(getCEVersion())                     -- versão do Fork Engine
+local list = getAddressList()             -- a lista de endereços
 local rec = list.getMemoryRecordByDescription("Health")
-rec.Active = true                         -- freeze that entry
+rec.Active = true                         -- congela essa entrada
 ```
 
 Leitura e escrita vêm em tamanhos: `readByte`, `readSmallInteger`,
@@ -53,7 +53,7 @@ número ou uma string que o interpretador de símbolos entende, como
 
 A lista completa de funções acompanha o Fork Engine como
 **`celua.txt`** na pasta de instalação. **Help > Lua documentation**
-abre esse arquivo. É ele a referência oficial; esta página é só um
+abre esse arquivo. Ele é a referência oficial; esta página é só um
 resumo.
 
 Voltar para [Home](Home.md).
