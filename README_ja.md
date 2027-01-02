@@ -133,10 +133,8 @@ Direct3D フックは、このリポジトリのソースから CI で
 ビルドされます。SQLite、LuaFileSystem、libipt、libmikmod は、
 それぞれのアップストリームのライセンスとともに `third_party/` に
 同梱されています。残るプリビルドのバイナリは、Microsoft の
-`dbghelp.dll` / `symsrv.dll` と、アップストリームの
-スタンドアロントレーナースタブ `standalonephase1.dat` および
-`tiny.dat` のみで、これらはそのまま同梱され、CI では
-再ビルドされません。
+`dbghelp.dll` / `symsrv.dll` のみです。スタンドアロントレーナースタブも
+CI でソースからビルドされます。
 
 すべてのサードパーティコンポーネントについて、権利者と
 ライセンスを [THIRD_PARTY.md](THIRD_PARTY.md) にまとめています。
