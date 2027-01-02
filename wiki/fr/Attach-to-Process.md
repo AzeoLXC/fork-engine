@@ -12,13 +12,13 @@ s'attacher à un processus.
    d'ordinateur), ou passez par **File > Open Process**.
 3. Choisissez votre programme dans la liste et cliquez sur **Open**.
    Le nom du processus s'affiche en haut de la fenêtre principale
-   quand c'est fait.
+   une fois le processus ouvert.
 
 La liste affiche les programmes en cours d'exécution avec leurs
 icônes. Si le vôtre n'y est pas, il n'est peut-être pas encore lancé,
 ou il tourne sous un autre utilisateur ou avec des droits
-administrateur. Dans ce cas, lancer Fork Engine en administrateur
-règle généralement le problème.
+d'administrateur. Dans ce cas, lancer Fork Engine avec les droits
+d'administrateur règle généralement le problème.
 
 ## Choisir la bonne build
 
@@ -42,8 +42,8 @@ scans ne rien donner alors que la valeur est clairement là.
    d'adresses en bas, où vous pourrez la geler ou la modifier.
 
 Si la valeur exacte est cachée, des types de scan comme
-**Increased value** ou **Decreased value** marchent même sans la
-connaître du tout.
+**Increased value** ou **Decreased value** fonctionnent même sans
+connaître cette valeur.
 
 ## Notes
 
