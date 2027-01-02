@@ -1,52 +1,56 @@
 # Pointer Scan
 
-Las direcciones que encuentras escaneando suelen cambiar cada vez que
-reinicias el programa: los datos se movieron de sitio y la dirección
-de la sesión anterior ya apunta a cualquier cosa. Un **puntero** es una
-dirección que guarda otra dirección, y los programas mantienen
-punteros estables hacia sus objetos importantes. El escáner de
-punteros retrocede desde la dirección que encontraste hasta un punto
-de partida estable, normalmente dentro del módulo principal del
-programa.
+Las direcciones que encuentras mediante un escaneo suelen cambiar
+cada vez que el programa se reinicia. Los datos cambiaron de
+ubicación, así que la dirección de la sesión anterior ahora apunta a
+datos sin sentido. Un **puntero** es una dirección que almacena otra
+dirección, y los programas mantienen punteros estables hacia sus
+objetos importantes. El escáner de punteros rastrea hacia atrás
+desde la dirección que encontraste hasta un punto de partida
+estable, por lo general dentro del módulo principal del programa.
 
 ## La idea en un párrafo
 
-Tu valor de salud está en una dirección que cambia en cada ejecución.
-Pero en alguna parte hay un puntero que guarda esa dirección, y otro
-puntero que guarda la dirección de ese puntero, y así hasta llegar a
-una ubicación fija dentro del propio archivo del programa. Esa cadena,
-escrita como `game.exe+1234` más una lista de offsets, apunta al lugar
+Tu valor de salud se encuentra en una dirección que cambia en cada
+ejecución. Sin embargo, en algún lugar hay un puntero que almacena
+esa dirección, y otro puntero que almacena la dirección de ese
+puntero, y así sucesivamente, hasta llegar a una ubicación fija
+dentro del propio archivo del programa. Esa cadena, escrita como
+`game.exe+1234` más una lista de offsets, se resuelve en el lugar
 correcto en cada ejecución.
 
 ## Ejecutar un escaneo
 
-1. Encuentra primero la dirección como siempre, igual que en
-   [Conectarse a un proceso](Attach-to-Process.md).
-2. Haz clic derecho en ella y elige **Pointer scan for this address**.
-3. La primera vez deja los valores por defecto. Un **max level** más
-   alto encuentra cadenas más largas, pero tarda mucho más y devuelve
-   muchísimos más resultados.
-4. Cuando termine el escaneo, reinicia el programa, vuelve a encontrar
-   el valor en su dirección nueva y usa
-   **Pointer scanner > Rescan memory** con esa dirección. Las cadenas
-   que siguen apuntando bien se quedan; el resto se descarta.
-5. Repite el reescaneo tras uno o dos reinicios más. Lo que queda suele
-   ser una lista corta de cadenas fiables.
-6. Haz doble clic en un resultado para pasarlo a tu lista de
-   direcciones como entrada de puntero.
+1. Primero encuentra la dirección de la manera habitual, como se
+   explica en [Asociarse a un proceso](Attach-to-Process.md).
+2. Haz clic derecho en ella y elige
+   **Pointer scan for this address**.
+3. En el primer intento, acepta los valores predeterminados. Un
+   **max level** más alto encuentra cadenas más largas, pero tarda
+   mucho más y devuelve muchos más resultados.
+4. Cuando el escaneo termine, reinicia el programa de destino,
+   vuelve a encontrar el valor en su nueva dirección y usa
+   **Pointer scanner > Rescan memory** con esa dirección nueva. Las
+   cadenas que siguen resolviéndose correctamente se conservan; las
+   demás se descartan.
+5. Repite el nuevo escaneo después de uno o dos reinicios más. Lo
+   que queda suele ser una lista corta de cadenas confiables.
+6. Haz doble clic en un resultado para agregarlo a tu lista de
+   direcciones como una entrada de puntero.
 
 ## Consejos
 
-- Quédate con las cadenas que empiezan en el módulo principal
-  (`game.exe+...`) antes que con las que empiezan en reservas del heap:
-  las de módulo aguantan mejor los reinicios.
-- Las cadenas cortas con offsets pequeños suelen ser más fiables que
-  las largas con offsets enormes.
-- Reescanear con otra partida guardada u otro nivel es un buen filtro
-  extra.
-- Si no sobrevive ninguna cadena, puede que al valor se acceda desde
-  el código y no haya un puntero estable. La alternativa habitual es
-  un script de [Auto Assembler](Auto-Assembler.md) que parchee la
-  instrucción que accede a él.
+- Prefiere las cadenas que comienzan en el módulo principal
+  (`game.exe+...`) en lugar de las que comienzan en asignaciones del
+  heap: las cadenas basadas en módulos resisten mejor los reinicios.
+- Las cadenas más cortas con offsets pequeños suelen ser más
+  confiables que las cadenas largas con offsets enormes.
+- Realizar un nuevo escaneo con otra partida guardada u otro nivel
+  es un buen filtro adicional.
+- Si ninguna cadena sigue siendo válida, es posible que se acceda al
+  valor mediante código y no mediante un puntero estable. La
+  alternativa habitual es un script de
+  [Auto Assembler](Auto-Assembler.md) que intercepte la instrucción
+  que accede a él.
 
 Volver a [Inicio](Home.md).
