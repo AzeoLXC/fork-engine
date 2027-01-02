@@ -145,10 +145,9 @@ der Launcher, die TCC-Bibliotheken, der Java-Agent und die
 Direct3D-Hooks werden in der CI aus dem Quellcode in diesem
 Repository gebaut. SQLite, LuaFileSystem, libipt und libmikmod sind
 unter `third_party/` eingebunden, jeweils mit ihrer Upstream-Lizenz.
-Als vorgefertigte Binärdateien bleiben nur Microsofts
-`dbghelp.dll`/`symsrv.dll` sowie die Standalone-Trainer-Stubs
-`standalonephase1.dat` und `tiny.dat` aus dem Upstream übrig; sie
-werden unverändert mitgeliefert und in der CI nicht neu gebaut.
+Auch die Standalone-Trainer-Stubs werden in der CI aus dem
+Quellcode gebaut. Als vorgefertigte Binärdateien bleiben nur
+Microsofts `dbghelp.dll`/`symsrv.dll` übrig.
 
 Alle Komponenten von Drittanbietern sind mit ihrem jeweiligen
 Eigentümer und ihrer Lizenz in [THIRD_PARTY.md](THIRD_PARTY.md)
