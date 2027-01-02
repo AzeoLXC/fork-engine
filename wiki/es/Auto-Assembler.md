@@ -1,16 +1,17 @@
 # Auto Assembler
 
-Con el Auto Assembler puedes parchear el código del programa en vez de
-limitarte a congelar valores. Un script localiza una instrucción, la
-sustituye por un salto a tu propio código, hace ahí lo que necesites y
-vuelve. Si está bien hecho, un mismo script sigue funcionando tras
-reinicios y actualizaciones del juego que dejarían inservible una
-simple lista de direcciones.
+El Auto Assembler te permite aplicar parches al código del programa
+de destino en lugar de limitarte a congelar valores. Un script
+encuentra una instrucción, la reemplaza por un salto a tu propio
+código, realiza allí una acción adicional y luego regresa. Si está
+bien hecho, un mismo script sigue funcionando después de reinicios y
+actualizaciones del juego que harían inútil una simple lista de
+direcciones.
 
 ## Anatomía de un script
 
-Cada script tiene un bloque `[ENABLE]`, que aplica el parche, y un
-bloque `[DISABLE]`, que lo deshace:
+Cada script tiene una sección `[ENABLE]`, que aplica el parche, y
+una sección `[DISABLE]`, que lo revierte:
 
 ```
 [ENABLE]
@@ -36,40 +37,46 @@ unregistersymbol(inject)
 dealloc(newmem)
 ```
 
-Qué hace cada parte:
+Elementos clave:
 
 - `aobscanmodule` busca un patrón de bytes (un *array of bytes*)
-  dentro de un módulo, para que el script dé con el sitio correcto
-  aunque las direcciones cambien en cada ejecución. Con los comodines
-  `x` y `?` puedes dejar pasar los bytes que cambian entre versiones.
-- `alloc` reserva memoria cerca del punto de inyección para tu código.
-- `registersymbol` le pone nombre a ese punto para que el bloque
-  `[DISABLE]` y otros scripts puedan volver a encontrarlo.
-- El bloque `[DISABLE]` tiene que restaurar los bytes originales tal
-  cual. Un script que no se puede desactivar limpiamente termina por
-  tumbar el programa, antes o después.
+  dentro de un módulo, para que el script encuentre el lugar
+  correcto aunque las direcciones cambien entre ejecuciones. Los
+  comodines `x` y `?` del patrón permiten ignorar los bytes que
+  cambian entre versiones.
+- `alloc` reserva memoria cerca del punto de inyección para tu
+  código.
+- `registersymbol` asigna un nombre al punto de inyección para que
+  la sección `[DISABLE]` y otros scripts puedan encontrarlo de
+  nuevo.
+- La sección `[DISABLE]` debe restaurar los bytes originales
+  exactamente. Un script que no se puede desactivar correctamente
+  tarde o temprano hará que el programa de destino se cierre.
 
-## Escribir uno
+## Cómo escribir uno
 
-1. Primero localiza la instrucción con
-   **Find out what writes to this address** desde la ventana principal,
-   como se explica en [Memory View](Memory-View.md).
-2. En Memory View, selecciona la instrucción, ve a
-   **Tools > Auto Assemble** y usa el menú de plantillas para generar
-   un script de partida (inyección de código, inyección AOB, etc.).
-3. Rellena tu código y deja la instrucción original, salvo que quieras
-   quitar su efecto a propósito.
-4. Prueba a activarlo y desactivarlo unas cuantas veces. El programa
-   tiene que aguantar las dos cosas, siempre.
+1. Primero encuentra la instrucción: usa
+   **Find out what writes to this address** desde la ventana
+   principal, como se describe en [Memory View](Memory-View.md).
+2. En Memory View, selecciona la instrucción y usa
+   **Tools > Auto Assemble**; luego utiliza el menú de plantillas
+   para generar un script inicial (inyección de código, inyección
+   AOB y otros).
+3. Completa tu código y conserva la instrucción original, a menos
+   que quieras eliminar su efecto de forma intencional.
+4. Prueba la activación y la desactivación varias veces. El programa
+   de destino debe seguir funcionando en ambos casos, siempre.
 
 ## Consejos
 
-- Usa escaneos AOB en vez de direcciones fijas: las direcciones fijas
-  se rompen con la siguiente actualización del juego.
-- Deja los patrones lo más cortos que puedas sin que dejen de ser
-  únicos. Si un patrón coincide más de una vez, el ensamblador te
-  avisa.
-- En los scripts puedes meter bloques de [Lua](Lua.md) con `{$lua}`
-  para la preparación que sale más fácil en Lua que en ensamblador.
+- Prefiere los escaneos AOB en lugar de las direcciones fijas: las
+  direcciones fijas dejan de funcionar con la siguiente
+  actualización del juego.
+- Mantén los patrones lo más cortos posible sin que dejen de ser
+  únicos. El ensamblador te advierte cuando un patrón coincide más
+  de una vez.
+- Los scripts pueden incluir bloques de [Lua](Lua.md) con `{$lua}`
+  para tareas de preparación que resultan más fáciles en Lua que en
+  lenguaje ensamblador.
 
 Volver a [Inicio](Home.md).
