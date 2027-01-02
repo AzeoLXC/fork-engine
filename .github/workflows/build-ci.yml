@@ -1044,6 +1044,9 @@ jobs:
           $exe = Join-Path $installDir $exeName
           $started = $false
           foreach ($attempt in @(1, 2, 3, 4, 5)) {
+          Remove-Item -Path 'HKCU:\Software\Fork Engine' -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -Path 'HKCU:\Software\Fork Engine' -Force | Out-Null
+          Set-ItemProperty -Path 'HKCU:\Software\Fork Engine' -Name 'UpdateCheckEnabled' -Value '0'
           Get-Process -Name 'forkengine-i386','forkengine-x86_64' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
           $process = Start-Process $exe -WorkingDirectory $installDir -PassThru
@@ -1097,7 +1100,10 @@ jobs:
           $exe = Join-Path $portableDir $exeName
           $started = $false
           foreach ($attempt in @(1, 2, 3, 4, 5)) {
-            Get-Process -Name 'forkengine-i386','forkengine-x86_64' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Remove-Item -Path 'HKCU:\Software\Fork Engine' -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -Path 'HKCU:\Software\Fork Engine' -Force | Out-Null
+          Set-ItemProperty -Path 'HKCU:\Software\Fork Engine' -Name 'UpdateCheckEnabled' -Value '0'
+          Get-Process -Name 'forkengine-i386','forkengine-x86_64' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 2
           $process = Start-Process $exe -WorkingDirectory $portableDir -PassThru
             try {
