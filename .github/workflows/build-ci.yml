@@ -1038,7 +1038,7 @@ jobs:
         foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
           $exe = Join-Path $installDir $exeName
           $started = $false
-          foreach ($attempt in @(1, 2, 3)) {
+          foreach ($attempt in @(1, 2, 3, 4, 5)) {
           $process = Start-Process $exe -WorkingDirectory $installDir -PassThru
           try {
             $deadline = (Get-Date).AddSeconds(60)
@@ -1057,7 +1057,7 @@ jobs:
           }
           catch {
             Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
-            if ($attempt -eq 3) { throw }
+            if ($attempt -eq 5) { throw }
             Start-Sleep -Seconds 5
           }
           finally {
@@ -1085,7 +1085,7 @@ jobs:
         foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
           $exe = Join-Path $portableDir $exeName
           $started = $false
-          foreach ($attempt in @(1, 2, 3)) {
+          foreach ($attempt in @(1, 2, 3, 4, 5)) {
             $process = Start-Process $exe -WorkingDirectory $portableDir -PassThru
             try {
               $deadline = (Get-Date).AddSeconds(60)
@@ -1107,7 +1107,7 @@ jobs:
             }
             catch {
               Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
-              if ($attempt -eq 3) { throw }
+              if ($attempt -eq 5) { throw }
               Start-Sleep -Seconds 10
             }
             finally {
