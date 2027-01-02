@@ -778,8 +778,11 @@ jobs:
             }
             finally {
               if (-not $process.HasExited) {
-                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-                $process.WaitForExit(10000) | Out-Null
+                $process.CloseMainWindow() | Out-Null
+                if (-not $process.WaitForExit(10000)) {
+                  Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                  $process.WaitForExit(10000) | Out-Null
+                }
               }
             }
             if ($started) { break }
@@ -1064,8 +1067,11 @@ jobs:
           }
           finally {
             if (-not $process.HasExited) {
-              Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-              $process.WaitForExit(10000) | Out-Null
+              $process.CloseMainWindow() | Out-Null
+              if (-not $process.WaitForExit(10000)) {
+                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                $process.WaitForExit(10000) | Out-Null
+              }
             }
           }
           if ($started) { break }
@@ -1116,8 +1122,11 @@ jobs:
             }
             finally {
               if (-not $process.HasExited) {
-                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-                $process.WaitForExit(10000) | Out-Null
+                $process.CloseMainWindow() | Out-Null
+                if (-not $process.WaitForExit(10000)) {
+                  Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                  $process.WaitForExit(10000) | Out-Null
+                }
               }
             }
             if ($started) { break }
