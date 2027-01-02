@@ -2,7 +2,7 @@
 
 [English](../Home.md) | [简体中文](../zh-CN/Home.md) | [Español](../es/Home.md) | [Deutsch](../de/Home.md) | [日本語](../ja/Home.md) | [Français](../fr/Home.md) | [Português (Brasil)](../pt-BR/Home.md) | [Русский](../ru/Home.md) | [한국어](../ko/Home.md) | [Bahasa Indonesia](../id/Home.md)
 
-Bem-vindo à wiki do Fork Engine. Com ele, você consegue ver o que
+Boas-vindas à wiki do Fork Engine. Com ele, você consegue ver o que
 acontece dentro de um programa do Windows enquanto ele roda: encontrar
 valores como vida, pontuação ou quantidade de itens e acompanhar ou
 alterar esses valores em tempo real. Ele é usado principalmente em
@@ -18,7 +18,7 @@ comprar. Os downloads e o código-fonte estão em
 > Use o Fork Engine só em programas que são seus ou que você tem
 > permissão para inspecionar, de preferência offline. Mexer em jogos
 > online afeta os outros jogadores, pode violar as regras do jogo e
-> ainda render um banimento da sua conta.
+> ainda fazer sua conta ser banida.
 
 ## Páginas
 
@@ -42,7 +42,7 @@ comprar. Os downloads e o código-fonte estão em
 
 1. Baixe o instalador da
    [página de Releases](https://github.com/AzeoLXC/fork-engine/releases)
-   e execute-o.
+   e execute.
 2. Abra o **Fork Engine (x64)** para programas de 64 bits ou o
    **Fork Engine (x86)** para programas de 32 bits. O que importa é
    combinar com o programa alvo, não a sua versão do Windows.
