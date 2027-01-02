@@ -739,6 +739,8 @@ jobs:
       run: |
         $ErrorActionPreference = 'Stop'
         trap { Write-Host "::error::$($_.Exception.Message)"; throw }
+        New-Item -Path 'HKCU:\Software\Fork Engine' -Force | Out-Null
+        Set-ItemProperty -Path 'HKCU:\Software\Fork Engine' -Name 'UpdateCheckEnabled' -Value '0'
         foreach ($exeName in @('forkengine-i386.exe', 'forkengine-x86_64.exe')) {
           $exe = Join-Path (Resolve-Path "$env:PROJECT_DIR\bin").Path $exeName
           $started = $false
@@ -1062,6 +1064,7 @@ jobs:
           }
           catch {
             Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
+            Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'forkengine' } | Select-Object -First 2 | ForEach-Object { Write-Host "::error::$($_.Message -replace '\s+',' ')" }
             if ($attempt -eq 5) { throw }
             Start-Sleep -Seconds 5
           }
@@ -1117,6 +1120,7 @@ jobs:
             }
             catch {
               Write-Host "$exeName attempt $attempt failed: $($_.Exception.Message)"
+            Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'forkengine' } | Select-Object -First 2 | ForEach-Object { Write-Host "::error::$($_.Message -replace '\s+',' ')" }
               if ($attempt -eq 5) { throw }
               Start-Sleep -Seconds 10
             }
