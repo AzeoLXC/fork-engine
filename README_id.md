@@ -24,14 +24,22 @@ dan fork ini terpisah dari rilis resmi Cheat Engine.
 ## Download
 
 Download build terbaru dari
-[Releases](https://github.com/AzeoLXC/fork-engine/releases).
-Installer-nya cuma satu, **`Fork-Engine_..._Setup.exe`**. Jalankan
-installer itu, lalu pilih mau install buat akunmu saja atau buat
-semua akun di PC. Install per-user tidak butuh hak administrator.
-Setelah terpasang, Fork Engine muncul di Start Menu dan bisa
-di-uninstall dari Windows Settings seperti aplikasi lain.
+[Releases](https://github.com/AzeoLXC/fork-engine/releases). Ada dua
+varian, dan dua-duanya berisi build x86 dan x64:
 
-Di dalam installer itu sudah ada kedua build. Mana yang perlu kamu
+- **`Fork-Engine_..._universal_Setup.exe`** pilihan normalnya.
+  Jalankan installer itu, lalu pilih mau install buat akunmu saja
+  atau buat semua akun di PC. Install per-user tidak butuh hak
+  administrator. Setelah terpasang, Fork Engine muncul di Start Menu
+  dan bisa di-uninstall dari Windows Settings seperti aplikasi lain.
+  Update checker di dalam aplikasi mengunduh varian ini.
+- **`Fork-Engine_..._portable.zip`** tidak perlu install. Ekstrak di
+  mana saja, lalu jalankan `forkengine-x86_64.exe` atau
+  `forkengine-i386.exe` dari folder hasil ekstrak. Pengaturan tetap
+  disimpan di registry `HKEY_CURRENT_USER\Software\Fork Engine`,
+  jadi portable-nya di file, bukan di pengaturan.
+
+Varian mana pun yang kamu pilih, isinya kedua build. Mana yang perlu kamu
 jalankan tergantung program yang mau kamu periksa, bukan cuma
 versi Windows-mu:
 
