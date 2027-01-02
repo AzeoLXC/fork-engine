@@ -2,12 +2,13 @@
 
 L'Auto Assembler vous permet de patcher le code du programme cible au
 lieu de simplement geler des valeurs. Un script trouve une
-instruction, la remplace par un saut vers votre propre code, fait
-quelque chose en plus à cet endroit, puis saute en retour. Bien fait,
-un seul script continue de fonctionner après les redémarrages et les
+instruction, la remplace par un saut vers votre propre code,
+exécute du code supplémentaire à cet endroit, puis revient au code
+d'origine. Bien écrit, un seul script
+continue de fonctionner après les redémarrages et les
 mises à jour du jeu qui casseraient une simple liste d'adresses.
 
-## Anatomie d'un script
+## Structure d'un script
 
 Chaque script a une section `[ENABLE]` qui applique le patch et une
 section `[DISABLE]` qui l'annule :
@@ -38,9 +39,9 @@ dealloc(newmem)
 
 Les éléments importants :
 
-- `aobscanmodule` recherche un motif d'octets (un « array of
-  bytes ») dans un module, pour que le script retrouve le bon endroit
-  même quand les adresses changent d'un lancement à l'autre. Les
+- `aobscanmodule` recherche un motif d'octets (un tableau d'octets)
+  dans un module, pour que le script retrouve le bon endroit même
+  quand les adresses changent d'un lancement à l'autre. Les
   jokers `x` et `?` dans le motif permettent d'ignorer les octets qui
   changent entre versions.
 - `alloc` réserve de la mémoire près du point d'injection pour votre
@@ -67,13 +68,13 @@ Les éléments importants :
 
 ## Conseils
 
-- Préférez les scans AOB aux adresses fixes ; les adresses fixes
-  cassent à la prochaine mise à jour du jeu.
+- Préférez les scans AOB aux adresses fixes ; ces dernières
+  cessent de fonctionner à la prochaine mise à jour du jeu.
 - Gardez les motifs aussi courts que possible, tout en restant
   uniques. L'assembleur vous prévient quand un motif correspond à
   plusieurs endroits.
 - Les scripts peuvent intégrer du [Lua](Lua.md) avec des blocs
-  `{$lua}`, pour tout ce qui est plus simple à faire en Lua qu'en
+  `{$lua}`, pour les tâches de préparation plus simples en Lua qu'en
   assembleur.
 
 Retour à [Home](Home.md).
