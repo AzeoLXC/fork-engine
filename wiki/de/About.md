@@ -1,40 +1,41 @@
 # Über Fork Engine
 
 Fork Engine ist ein Memory-Scanner, Debugger und Disassembler für
-Windows. Du hängst es an ein laufendes Programm an, durchsuchst dessen
-Speicher nach Werten und beobachtest, frierst oder änderst diese Werte
-dann. Neben dem eigentlichen Scannen bringt es eine komplette
-[Memory View](Memory-View.md) mit Disassembler und Debugger mit,
-[Auto-Assembler](Auto-Assembler.md)-Skripte für Code-Patches, einen
+Windows. Du verbindest es mit einem laufenden Programm, durchsuchst
+dessen Speicher nach Werten und beobachtest, frierst oder änderst sie.
+Neben dem reinen Scannen bietet es eine vollständige
+[Memory View](Memory-View.md) mit Disassembler und Debugger,
+[Auto Assembler](Auto-Assembler.md)-Skripte für Code-Patches, einen
 [Pointer-Scanner](Pointer-Scan.md) und [Lua](Lua.md)-Scripting für
 Automatisierung und Trainer.
 
-## Woher es kommt
+## Herkunft
 
 Fork Engine basiert auf Cheat Engine von Dark Byte und Mitwirkenden
-und wird von AzeoLXC als Community-Fork betreut. Die Engine, die
-Dateiformate und die Scripting-API stammen aus dem Upstream-Projekt,
-und der Fork hält sie absichtlich kompatibel. Bestehende
+und wird von AzeoLXC als Community-Fork gepflegt. Die Engine, die
+Dateiformate und die Scripting-API stammen aus dem Upstream-Projekt;
+der Fork bleibt dazu bewusst kompatibel, sodass bestehende
 `.CT`-Cheat-Tabellen, `.CETRAINER`-Trainer, Lua-Skripte und Plugins
-funktionieren also weiter.
+weiter funktionieren.
 
-Was der Fork anders macht:
+Was der Fork ändert:
 
 - Eigener Name, eigenes Logo und eigene Versionsnummerierung
-  (beginnend bei 0.0.1), damit er sich nie als offizielle Version
+  (beginnend bei 0.0.1), sodass er sich nie als offizielle Version
   ausgibt.
 - Ein Installer, der sowohl den x64- als auch den x86-Build enthält.
-  Du kannst nur für dein eigenes Benutzerkonto oder für den ganzen
-  Rechner installieren, und einen normalen Uninstaller gibt es auch.
-- Keine Werbung, keine Mikrotransaktionen und keine Spenden-Buttons.
-  Der Fork kommt ganz ohne Spenden aus.
+  Die Installation ist wahlweise nur für dein Benutzerkonto oder für
+  den ganzen Rechner möglich, und ein normaler Uninstaller ist
+  ebenfalls dabei.
+- Keine Werbung, keine Mikrotransaktionen und keine Spenden-Buttons:
+  Fork Engine ist ein Projekt, das keine Spenden annimmt.
 - Hilfe-Links, die auf dieses Wiki und das
-  [GitHub-Repository](https://github.com/AzeoLXC/fork-engine) zeigen
-  statt auf die Upstream-Website.
+  [GitHub-Repository](https://github.com/AzeoLXC/fork-engine)
+  verweisen statt auf die Website des Upstream-Projekts.
 - Einstellungen, die getrennt von der offiziellen Cheat Engine
-  gespeichert werden. Beide können also nebeneinander auf demselben PC
-  installiert sein. Deine alten Cheat-Engine-Einstellungen werden
-  dabei nicht automatisch übernommen.
+  gespeichert werden, sodass beide nebeneinander auf demselben PC
+  laufen können. Deine bisherigen Cheat-Engine-Einstellungen werden
+  nicht automatisch übernommen.
 
 ## Welchen Build brauche ich?
 
@@ -44,9 +45,9 @@ Was der Fork anders macht:
 - **Fork Engine (x86)** für 32-Bit-Programme, also auch für ältere
   Spiele.
 
-Fork Engine und das Zielprogramm müssen zusammenpassen. Bleiben deine
-Scans leer oder lässt sich der Prozess gar nicht erst öffnen, prüf
-zuerst, ob du den richtigen Build erwischt hast. Mehr dazu steht in
-der [FAQ](FAQ.md).
+Fork Engine und Zielprogramm müssen zueinander passen. Bleiben deine
+Scans leer oder lässt sich der Prozess gar nicht erst öffnen, prüfe
+zuerst, ob der Build zum Zielprogramm passt. Weitere Lösungen stehen
+in der [FAQ](FAQ.md).
 
-Zurück zu [Home](Home.md).
+Zurück zur [Startseite](Home.md).
