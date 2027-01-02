@@ -895,7 +895,7 @@ jobs:
         }
         $writer.Flush()
         $compressed = New-Object IO.MemoryStream
-        $zlib = New-Object IO.Compression.ZLibStream($compressed, [IO.Compression.CompressionLevel]::Optimal, $true)
+        $zlib = New-Object IO.Compression.DeflateStream($compressed, [IO.Compression.CompressionLevel]::Optimal, $true)
         $raw.Position = 0
         $raw.CopyTo($zlib)
         $zlib.Dispose()
