@@ -138,9 +138,8 @@ são compilados no CI a partir do código-fonte deste repositório.
 SQLite, LuaFileSystem, libipt e libmikmod são incluídos em
 `third_party/`, com as licenças dos projetos originais. Os únicos
 binários pré-compilados restantes são `dbghelp.dll`/`symsrv.dll`, da
-Microsoft, e os stubs de trainer independente do upstream,
-`standalonephase1.dat` e `tiny.dat`, distribuídos do jeito que vêm,
-sem recompilação no CI.
+Microsoft. Os stubs de trainer independente também são compilados
+no CI a partir do código-fonte.
 
 Todos os componentes de terceiros, seus responsáveis e suas licenças
 estão listados em [THIRD_PARTY.md](THIRD_PARTY.md). Os instaladores
