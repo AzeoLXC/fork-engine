@@ -12,8 +12,8 @@ automação e trainers.
 ## De onde ele vem
 
 O Fork Engine é baseado no Cheat Engine, de Dark Byte e
-contribuidores, e mantido como um fork da comunidade por AzeoLXC. O
-motor, os formatos de arquivo e a API de scripts vêm do projeto
+contribuidores, e mantido como um fork da comunidade por AzeoLXC. A
+engine, os formatos de arquivo e a API de scripts vêm do projeto
 upstream, e o fork mantém tudo compatível de propósito: cheat tables
 `.CT`, trainers `.CETRAINER`, scripts Lua e plugins que você já tem
 continuam funcionando.
