@@ -23,12 +23,12 @@ junto com a table e aparece de novo quando alguém abre a table.
 ## Bons hábitos
 
 - Seja breve e mantenha tudo atualizado. Instrução desatualizada gera
-  mais pergunta de suporte do que instrução nenhuma.
+  mais perguntas de suporte do que instrução nenhuma.
 - Diga em qual versão do Fork Engine você testou. As tables são
   compatíveis com as do Cheat Engine, mas os scripts ainda podem
   depender de recursos específicos; veja a página [Lua](Lua.md).
 - Se a sua table executa um script Lua ao carregar, avise aqui. As
-  pessoas gostam de saber disso antes de aceitar.
+  pessoas gostam de saber disso antes de clicar em sim.
 
 O Table Extras é só texto puro: não executa código, não muda endereço
 nenhum e não interfere em nada na busca.
