@@ -817,7 +817,13 @@ jobs:
         }
         '@
         $markerExe = Join-Path $smokeDir 'marker.exe'
-        Add-Type -TypeDefinition $markerSource -OutputAssembly $markerExe -OutputType ConsoleApplication
+        $markerCs = Join-Path $smokeDir 'marker.cs'
+        Set-Content -Path $markerCs -Value $markerSource -Encoding ascii
+        $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+        if (-not (Test-Path $csc)) { throw "csc.exe was not found at $csc" }
+        $cscLog = & $csc /nologo /target:exe /platform:x86 "/out:$markerExe" $markerCs 2>&1
+        $cscLog | ForEach-Object { Write-Host $_ }
+        if ($LASTEXITCODE -ne 0) { throw "Marker compile failed with exit code $LASTEXITCODE" }
         $updaterSource = @'
         using System;
         using System.Runtime.InteropServices;
