@@ -1,38 +1,42 @@
 # Lua
 
-Fork Engine trae Lua integrado, así que las tablas y los trainers
-pueden automatizar escaneos, crear ventanas propias, reaccionar a
-atajos de teclado y hacer cálculos que con una simple lista de
-direcciones no se pueden hacer. Si al abrir una tabla te pide ejecutar
-un script de Lua, esta página explica de qué va eso.
+Fork Engine incluye Lua integrado, de modo que las tablas de trucos y
+los trainers pueden automatizar escaneos, crear ventanas
+personalizadas, responder a atajos de teclado y realizar cálculos
+que una simple lista de direcciones no puede hacer. Si una tabla de
+trucos te pide ejecutar un script de Lua al abrirla, esta página
+explica de qué se trata.
 
 ## Dónde están los scripts
 
-- **Table > Show Cheat Table Lua Script** edita el script que va
-  guardado dentro de la tabla actual. Se ejecuta al cargar la tabla
-  (preguntando antes, salvo que hayas desactivado ese aviso).
+- **Table > Show Cheat Table Lua Script** edita el script guardado
+  dentro de la tabla de trucos actual. Se ejecuta cuando la tabla se
+  carga (después de pedir confirmación, a menos que hayas
+  desactivado ese aviso).
 - **Memory View > Tools > Lua Engine** abre una consola interactiva
-  para probar cosas sobre el proceso conectado.
+  para hacer pruebas con el proceso asociado.
 - Los scripts de [Auto Assembler](Auto-Assembler.md) también pueden
   llamar a Lua con el bloque `{$lua}`.
 
 ## Nota sobre la versión
 
-Fork Engine numera sus versiones por su cuenta, desde la 0.0.1. Por
-eso `getCEVersion()` devuelve un número pequeño (por ejemplo `0.04`
-para la versión 0.0.2) y no los valores 7.x de Cheat Engine oficial.
-Los scripts que comparan `getCEVersion()` con un mínimo 7.x van a
-pensar que Fork Engine es demasiado antiguo. Si escribes scripts para
-Fork Engine, comprueba que estén las funciones que necesitas en vez de
-exigir una versión mínima, o acepta también el rango 0.0x.
+Fork Engine tiene su propia numeración de versiones, que comienza en
+la 0.0.1. Por eso, `getCEVersion()` devuelve un número pequeño (por
+ejemplo, `0.04` para la versión 0.0.2) y no los valores 7.x de Cheat
+Engine oficial. Los scripts que comparan `getCEVersion()` con un
+mínimo de 7.x interpretarán que Fork Engine es demasiado antiguo. Si
+escribes scripts para Fork Engine, verifica que las funciones que
+necesitas estén disponibles en lugar de exigir una versión mínima, o
+acepta explícitamente también el rango 0.0x.
 
 Los nombres de las funciones no cambian, por compatibilidad:
-`getCEVersion`, `getCheatEngineDir` y compañía se quedan con su nombre
-original para que los scripts de siempre sigan funcionando.
+`getCEVersion`, `getCheatEngineDir` y funciones similares conservan
+sus nombres originales para que los scripts existentes sigan
+funcionando.
 
 ## Funciones comunes
 
-Un vistazo rápido a la API:
+Algunos ejemplos de la API:
 
 ```lua
 local hp = readInteger("game.exe+1234")   -- read a 4-byte value
@@ -43,18 +47,18 @@ local rec = list.getMemoryRecordByDescription("Health")
 rec.Active = true                         -- freeze that entry
 ```
 
-Para leer y escribir hay funciones según el tamaño: `readByte`,
-`readSmallInteger`, `readInteger`, `readQword`, `readFloat`,
-`readDouble`, `readString` y sus equivalentes `write...`. Las
-direcciones pueden ser números o cadenas que entienda el gestor de
-símbolos, como `"game.exe+1234"` o el nombre de un símbolo
-registrado.
+Las funciones de lectura y escritura están disponibles en distintos
+tamaños: `readByte`, `readSmallInteger`, `readInteger`, `readQword`,
+`readFloat`, `readDouble`, `readString` y sus equivalentes
+`write...`. Las direcciones pueden ser números o cadenas que el
+manejador de símbolos interprete, como `"game.exe+1234"` o el nombre
+de un símbolo registrado.
 
 ## La referencia completa
 
-La lista completa de funciones viene con Fork Engine en el archivo
-**`celua.txt`**, en la carpeta de instalación, y
-**Help > Lua documentation** lo abre. Ese archivo es la referencia que
-manda; esta página es solo un resumen.
+La lista completa de funciones se incluye con Fork Engine en el
+archivo **`celua.txt`**, en la carpeta de instalación.
+**Help > Lua documentation** lo abre. Ese archivo es la referencia
+oficial; esta página es solo una descripción general.
 
 Volver a [Inicio](Home.md).
