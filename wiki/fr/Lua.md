@@ -4,7 +4,7 @@ Fork Engine intègre Lua : les tables et les trainers peuvent donc
 automatiser les scans, créer des fenêtres personnalisées, réagir aux
 raccourcis clavier et faire des calculs qu'une simple liste
 d'adresses ne permet pas. Si une table demande d'exécuter un script
-Lua quand vous l'ouvrez, c'est de ce script que parle cette page.
+Lua quand vous l'ouvrez, cette page concerne ce script.
 
 ## Où se trouvent les scripts
 
@@ -17,20 +17,21 @@ Lua quand vous l'ouvrez, c'est de ce script que parle cette page.
 - Les scripts [Auto Assembler](Auto-Assembler.md) peuvent aussi
   appeler Lua avec le bloc `{$lua}`.
 
-## Attention à la version
+## Remarque sur la version
 
 Fork Engine a sa propre numérotation de version, à partir de 0.0.1.
 `getCEVersion()` renvoie donc un petit nombre (par exemple `0.04`
 pour la version 0.0.2), et non les valeurs 7.x du Cheat Engine
 officiel. Les scripts qui comparent `getCEVersion()` à un minimum de
 7.x croiront que Fork Engine est trop vieux. Si vous écrivez des
-scripts pour Fork Engine, testez les fonctionnalités dont vous avez
-besoin plutôt qu'un numéro de version minimum, ou acceptez
-explicitement la plage 0.0x.
+scripts pour Fork Engine, vérifiez la présence des fonctionnalités
+dont vous avez besoin plutôt qu'un numéro de version minimum, ou
+acceptez explicitement la plage 0.0x.
 
 Les noms de fonctions sont inchangés pour la compatibilité :
-`getCEVersion`, `getCheatEngineDir` et compagnie gardent leurs noms
-upstream pour que les scripts existants continuent de fonctionner.
+`getCEVersion`, `getCheatEngineDir` et les autres fonctions du même
+type gardent les noms qu'elles avaient dans le projet d'origine,
+pour que les scripts existants continuent de fonctionner.
 
 ## Fonctions courantes
 
