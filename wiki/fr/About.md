@@ -1,11 +1,11 @@
 # À propos de Fork Engine
 
-Fork Engine est un scanner de mémoire, un debugger et un
-désassembleur pour Windows. Vous le branchez sur un programme en
+Fork Engine est un scanner de mémoire, un débogueur et un
+désassembleur pour Windows. Vous l'attachez à un programme en
 cours d'exécution, vous cherchez des valeurs dans sa mémoire, puis
 vous les surveillez, les gelez ou les modifiez. Au-delà du scan
 simple, il inclut une [Memory View](Memory-View.md) complète avec
-désassembleur et debugger, des scripts
+désassembleur et débogueur, des scripts
 [Auto Assembler](Auto-Assembler.md) pour patcher du code, un
 [scanner de pointeurs](Pointer-Scan.md) et le scripting [Lua](Lua.md)
 pour l'automatisation et les trainers.
@@ -15,9 +15,10 @@ pour l'automatisation et les trainers.
 Fork Engine est basé sur le Cheat Engine de Dark Byte et de ses
 contributeurs, et maintenu en tant que fork communautaire par
 AzeoLXC. Le moteur, les formats de fichiers et l'API de scripting
-viennent de ce projet upstream ; le fork les maintient volontairement
-compatibles, donc les cheat tables `.CT`, les trainers `.CETRAINER`,
-les scripts Lua et les plugins existants continuent de fonctionner.
+viennent du projet d'origine ; cette version les garde
+volontairement compatibles, donc les cheat tables `.CT`, les
+trainers `.CETRAINER`, les scripts Lua et les plugins existants
+continuent de fonctionner.
 
 Ce que le fork change :
 
@@ -30,7 +31,7 @@ Ce que le fork change :
   Fork Engine est un projet sans appel aux dons.
 - Des liens d'aide qui pointent vers ce wiki et le
   [dépôt GitHub](https://github.com/AzeoLXC/fork-engine) plutôt que
-  vers le site upstream.
+  vers le site du projet d'origine.
 - Des paramètres stockés séparément de Cheat Engine officiel, pour
   que les deux puissent coexister sur le même PC. Vos anciens réglages
   Cheat Engine ne sont pas repris automatiquement.
